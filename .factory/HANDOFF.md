@@ -1,27 +1,20 @@
-# Handoff — 2026-11-29 ~19:00 — LP-1 landing page: done, PR #2 waiting for Dan to merge
+# Handoff — 2026-11-29 ~evening — LP-2 hero visual: PRD approved, build starting
 
 ## Task
-Dan: "separate progress the landing page and bring it live separately ... fast track, skip rigorous testing. bring live to cloudflare." Plus a "choose what lands in your calendar" demo (switches), and "also have an english version based on browser preferences". Dan approved the PRD in chat ("approve").
+Dan asked for a cinematic "Noise in, calm out" second-brain visual on the landing page. Decisions in chat: hero placement (not How it works), whole site dark only, compact hero with left-to-right flow on all widths (also phones). PRD docs/specs/landing-hero-visual.md approved ("approve", 2026-11-29). Open questions settled: self-host Geist fonts; Dutch example wording proposed in build, Dan reviews in screenshots.
 
 ## State
-- PRD docs/specs/landing-page.md approved (+ scope revision: English by browser language, criterion 12). GOAL.md line added. BACKLOG LP-1 [~]; HC-22 (per-parent calendar categories in the app) added, PRD to write.
-- Built in landing/ (own Workers project "parentos-landing", KV binding WAITLIST, placeholder id): commits 9d56ca8, copy trim after it. Tests: `node --test landing/test/*.test.js` (8 pass before English).
-- English version (en/ pages, pickLang Accept-Language, per-language messages): being built by a developer subagent; verify its commit, tests, screenshot lp-en-360-fold.png in scratchpad.
-- check.sh: doc budget fixed (498efef); rerun after English lands.
-- Branch claude/adoring-knuth-5w7u7r (has all Phase 1 work; PR #1 to main still pending Dan).
+- LP-1 is merged to main (PR #3 merge 315c6d2); landing/ on this branch == main. LP-1 still [~] in BACKLOG until live smoke test (ask Dan for workers.dev URL).
+- LP-2 [~] in docs/BACKLOG.md. Branch claude/awesome-albattani-i6inje (main merged in at ea1d219).
+- Reference mock (v2, the look to match): https://claude.ai/artifact/Lggyy3dXeEcpX5FkgFxbmT ; local copy /tmp/claude-0/-home-user-homebrain/f7c95b60-d4bb-5691-b89f-6536e0314ca6/scratchpad/parentos-second-brain-mock.html (scratchpad may be wiped). Mode B (scroll section) in the mock is out of scope.
+- Build: delegated to a `developer` subagent (landing/public: hero.js + CSS, self-hosted fonts, NL/EN labels, dark-only tokens). Verify its commit, `node --test landing/test/*.test.js`, screenshots NL/EN 360 + 1280 + reduced motion.
 
-## Update ~19:00
-- English + inputs→outcomes story built; reviewer verdict ship (7503f50, `Review: ship`); local gate PASS. KV id wired; Cloudflare project is named `copilothome` (wrangler name matches). PR https://github.com/dalhhorn-ship-it/homebrain/pull/2 open; Dan to merge. Cloudflare builds failed only because main lacks landing/.
-- After merge: ask Dan for the workers.dev URL, smoke-test NL/EN, sign-up and /api/remove; tick LP-1.
-
-## Next steps (older)
-1. Verify English build; run check.sh; push branch.
-2. Make a landing-only branch off origin/main (e.g. claude/landing-page) with just landing/ (+ PRD), push, open PR to main — Dan merges (agents never merge to main). Approved plan says "a small PR to main containing only the landing work".
-3. Send Dan the Cloudflare steps (landing/README.md): create KV "parentos-waitlist" → id into landing/wrangler.jsonc; Workers & Pages → import repo, root `landing`, prod branch main, watch path `landing/**`; merge PR. Then deploy-watcher in background once a URL exists.
-4. Tick LP-1 when live. Republish dashboard artifact (see old handoff: https://claude.ai/artifact/26kZii7ybp45ynQBB47X8D).
+## Next steps
+1. Verify developer result against PRD criteria 1–13; send Dan screenshots (SendUserFile) and Dutch wording.
+2. check.sh + metrics test; push branch; Dan opens/merges PR to main (agents never merge to main). Fast track L1.
+3. After live: tick LP-1 and LP-2.
 
 ## Watch out
-- Dan: plain words, one recommendation. Fast track = L1 (no acceptance suite).
-- Error texts are Dutch on NL page (PRD criterion 4 English text applies to /en/).
-- No Cloudflare credentials in this container; deploy only via git integration.
-- Code writes need [~] item with approved PRD (LP-1 is fine).
+- Dan: plain words, one recommendation. Don't infer pronouns.
+- No third-party requests from the landing page (no Google Fonts).
+- No Cloudflare credentials here; deploy only via git integration.
