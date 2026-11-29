@@ -29,7 +29,7 @@ describe("HC-6 daily triage (automation API, replayed proposals, store API)", ()
     expect(dates).toHaveLength(2); // only the two future tests; performance, Maandag, author visit and 5 old tests are not Dates
     for (const d of dates) expect(d.visibility).toBe("cockpit");
     expect(n(run.posts[0]!.body?.dropped)).toBe(8);
-    const texts = await summaryTexts(s.store, run.posts.map((p) => p.body));
+    const texts = await summaryTexts(s, run.posts.map((p) => p.body));
     const line = texts.find((t) => t.includes("Wat we ermee deden"));
     expect(line, "a 'Wat we ermee deden' line is exposed (summary text or response)").toBeTruthy();
     expect(line!).toMatch(/\b8\b/);
@@ -38,7 +38,7 @@ describe("HC-6 daily triage (automation API, replayed proposals, store API)", ()
   it("c3: the summary has 3 to 5 Dutch bullets and a closing 'Wat we ermee deden' line matching the counts", async () => {
     const s = await setup();
     const run = await s.runTriage([klassenbrief4()]);
-    const texts = await summaryTexts(s.store, run.posts.map((p) => p.body));
+    const texts = await summaryTexts(s, run.posts.map((p) => p.body));
     const full = texts.find((t) => t.includes("Wat we ermee deden") && t.includes("\n"));
     expect(full, "stored or returned summary text with bullets and the closing line").toBeTruthy();
     const lines = full!.split("\n").map((l) => l.trim()).filter(Boolean);
@@ -54,7 +54,7 @@ describe("HC-6 daily triage (automation API, replayed proposals, store API)", ()
     const s = await setup();
     await s.runTriage([klassenbrief4()]);
     const before = await s.snapshot();
-    const summariesBefore = typeof (s.store as any).listSummaries === "function" ? (await (s.store as any).listSummaries()).length : null;
+    const summariesBefore = (await s.news()).length;
     await s.runTriage([klassenbrief4()]); // runner path: processed-check skips the mail
     const direct = await s.startRun();
     await s.postMail(direct.runId, klassenbrief4()); // even a direct re-post of a processed messageId adds nothing
@@ -63,14 +63,14 @@ describe("HC-6 daily triage (automation API, replayed proposals, store API)", ()
     expect(after.dates).toHaveLength(before.dates.length);
     expect(after.cards).toHaveLength(before.cards.length);
     expect(after.review).toHaveLength(before.review.length);
-    if (summariesBefore !== null) expect((await (s.store as any).listSummaries()).length).toBe(summariesBefore);
+    expect((await s.news()).length).toBe(summariesBefore);
     const chk = await s.json(await s.call("POST", "/processed-check", { messageIds: ["klassenbrief-4", "nieuw-1"] }));
     expect(chk.processed).toEqual(["klassenbrief-4"]);
   });
 
   it("c5: 'Maandag' in a mail sent Fri 18-09-2026 resolves to Mon 21-09-2026", async () => {
     const s = await setup("2026-09-19T10:00:00+02:00");
-    const m = { messageId: "maandag-1", sentAt: SENT_KLASSENBRIEF, proposal: { summary: ["a", "b", "c"].map((x) => `Punt ${x}`), items: [item("date", "Superheldendag", { weekday: "maandag" }, { kind: "event" })] } };
+    const m = { messageId: "maandag-1", sentAt: SENT_KLASSENBRIEF, proposal: { summary: ["a", "b", "c"].map((x) => `Punt ${x}`), items: [item("date", "Superheldendag", { weekday: "monday" }, { kind: "event" })] } };
     await s.runTriage([m]);
     const dates = await s.store.listDates();
     expect(dates).toHaveLength(1);

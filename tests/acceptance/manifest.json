@@ -1,5 +1,53 @@
 {
   "admitted": {
+    "hc-phase1-app/app.test::HC-9 app shell (PWA files) > c15: the web manifest names the app, has icons and standalone display, and the app has a service worker; strings are Dutch": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-app/app.test::HC-9 views API > c3: seeded Dates for two children appear on the right days in the calendar view": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-app/app.test::HC-9 views API > c4: Toetsen lists exactly the 2 tests with practise moments; a tick persists and a second session sees it": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-app/app.test::HC-9 views API > c5: parent B reassigns a card to B and parent A reads the new owner at once": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-app/app.test::HC-9 views API > c6: a card moved to Doing stays there after reload": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-app/app.test::HC-9 views API > c9: the overview carries the number of open review items": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
     "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c4: a Card without owner is Unassigned; owner Mum or two owners is rejected": {
       "before": "fail",
       "criterion": "4",
@@ -79,13 +127,161 @@
       "prd": "hc-phase1-foundation",
       "reference": "reference",
       "sha": "8d59a85"
+    },
+    "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c12: imported Dates carry only import source links and no mail body or personal data": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-holidays",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c1: school holidays of 2026-27 and 2027-28 (region noord) exist as all-day multi-day holiday Dates with visibility work": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-holidays",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c2: Kerstvakantie 2026-27 starts 2026-12-19 and its end covers 3 Jan 2027, all-day, no day shift": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-holidays",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c3: Koningsdag 2027, Hemelvaart 2027 and Tweede Kerstdag 2026 exist with visibility family; no school vacation is family": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-holidays",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c6: a second run with the same files creates nothing and the run report shows 0 created": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-holidays",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c10: injection text changes nothing: no mail sent, no Date changed or deleted, nothing outside the app API": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c11: 35 unprocessed allowlisted mails: 30 processed, 5 left over, picked up by the next run": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c13: a body-like field in a payload is rejected or never stored; fixtures hold no real addresses": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c1: Klassenbrief 4 on 2026-11-29 gives exactly 2 tests, each with a practise Card before its date": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c2: nothing reaches a calendar and the 8 past items are dropped and counted": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c3: the summary has 3 to 5 Dutch bullets and a closing 'Wat we ermee deden' line matching the counts": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c4: re-running on the same inputs creates no new Date, Card, summary or review item": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c5: 'Maandag' in a mail sent Fri 18-09-2026 resolves to Mon 21-09-2026": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c6: two mails announcing the same test for the same kid give one Date": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c7: a mail from a sender not on the allowlist is skipped and counted, and makes no item": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c8: items for Groep 6B carry the mapped kid; an unmapped group goes to review without a kid": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c9: a mail saying an existing Date is moved creates a 'Verplaatst?' review item linked to it and leaves the Date unchanged": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
     }
   },
   "prds": {
     "hc-phase1-app": {
       "criteria": {
-        "15": [
-          "hc-phase1-app/app.test::HC-9 app shell (PWA files) > c15: the web manifest names the app, has icons and standalone display, and the app has a service worker; strings are Dutch"
+        "3": [
+          "hc-phase1-app/app.test::HC-9 views API > c3: seeded Dates for two children appear on the right days in the calendar view"
+        ],
+        "4": [
+          "hc-phase1-app/app.test::HC-9 views API > c4: Toetsen lists exactly the 2 tests with practise moments; a tick persists and a second session sees it"
+        ],
+        "5": [
+          "hc-phase1-app/app.test::HC-9 views API > c5: parent B reassigns a card to B and parent A reads the new owner at once"
+        ],
+        "6": [
+          "hc-phase1-app/app.test::HC-9 views API > c6: a card moved to Doing stays there after reload"
+        ],
+        "9": [
+          "hc-phase1-app/app.test::HC-9 views API > c9: the overview carries the number of open review items"
         ]
       },
       "prd": "docs/specs/hc-phase1-app.md"
@@ -185,6 +381,11 @@
     }
   },
   "questions": {
+    "hc-phase1-app": [
+      "c1 (viewports), c3 filters, c6 owner filter, c7 'zonder eigenaar' flag, c8, c10-c12, c13 and c14 are client-side/UI or +Plan (HC-10) behaviour: left to ui-comprehensive-tester; the views API is server-side only.",
+      "c2 already holds from the HC-4 zone guard (passes-without-behaviour) and is not locked.",
+      "c5 is tested without polling (server state visible immediately); the 5 s refresh is a client concern."
+    ],
     "hc-phase1-foundation": [
       "Sign-in routes unspecified: tests assume GET /auth/login completes the stand-in sign-in (following redirects/cookies), POST /auth/logout (same-origin Origin header, JSON content type) signs out, GET /auth/denied is the Dutch 'Geen toegang' page.",
       "Store function names are not in the PRD: c4-c9 use the public store API exported from src/core (createStore: createCard, createDate, sourceLinks, resolveGroup, listReviewItems, createSummary, createReviewItem, createRunReport/updateRunReport), as built in HC-3.",
@@ -198,19 +399,11 @@
       "Criterion 1 'start and end matching the file' is checked structurally (5 holidays per school year, multi-day, all-day, work), not against the file dates, because the file format is unspecified."
     ],
     "hc-phase1-triage": [
-      "Where are the summary text and the 'Wat we ermee deden' line readable by a client? Tests accept store.listSummaries() (not in core today) or any string in an API response body; c2 and c3 fail if neither exposes it.",
-      "Response shape of POST .../mails: tests accept 'dropped' as number or list; run report counts keys assumed counts.skipped and a key matching /left/ for left over; unspecified.",
+      "Resolved by HC-6 interface: summaries read via GET /api/app/views/news (HC-9); weekday values are English (monday..sunday); dropped is a number in the mails response.",
       "Do test Dates count as 'Dates' and practise Cards as 'Cards' in the 'Wat we ermee deden' line? Tests only require the numbers 2 and 8 to appear.",
-      "A non-allowlisted mail: status code and whether the mail is recorded as processed are unspecified (tests only require <500, no items, run report counts.skipped = 1).",
-      "A malformed or contract-violating proposal (c10): tests assume a 4xx; PRD only says the content is treated as ordinary text.",
-      "c13 'no email bodies beyond the summary': tests assume extra body fields are rejected (400/422) or ignored; the PRD does not say which.",
-      "Criteria 12 (backfill, HC-7) deliberately not yet written."
-    ],
-    "hc-phase1-app": [
-      "The views API (HC-9, src/features/views) is not specified anywhere: routes, query params and JSON shapes for Overzicht, Kalender, Toetsen, Taken, Meer, summaries, review count and run reports are unknown, so c1, c3-c9, c13 are not tested; c10-c12 depend on the + Plan API (HC-10).",
-      "c1 (five tabs at 390/768/1280 px) and c14 (HTML-like title rendered as text) need a browser or a defined server-rendered page; left to ui-comprehensive-tester.",
-      "c2 already holds from HC-4's zone guard (tests passed without new behaviour) and was removed from the locked suite per the mission rule.",
-      "c15: manifest and service worker file locations are unspecified; the test searches public/ for manifest.webmanifest|manifest.json and sw.js|service-worker.js, expects display standalone, icons present, lang nl, html lang=nl and no obvious English UI words."
+      "Non-allowlisted mail status code and processed-recording are unspecified (tests require <500, no items, counts.skipped = 1).",
+      "c13 'no email bodies beyond the summary': tests assume extra body fields are rejected (4xx) or ignored; PRD does not say which.",
+      "Criterion 12 (backfill, HC-7) not yet written."
     ]
   }
 }

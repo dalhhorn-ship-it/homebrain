@@ -1,6 +1,7 @@
 // Helpers for hc-phase1-triage acceptance tests. Public surface only: createTestApp(), the automation HTTP API
 // (ADR 0004 "Triage runner contract") and the src/core store API. Fixtures are synthetic, anonymised ("Kind A").
 import { TEST_AUTOMATION_TOKEN, createTestApp } from "../../../src/platform/testing";
+import { signIn } from "../hc-phase1-foundation/helpers";
 
 export { createTestApp };
 export const SCHOOL = "school@example.test";
@@ -34,7 +35,7 @@ export function klassenbrief4(): Mail {
         item("test", "Topografie Groningen", { day: 7, month: 12 }),
         item("test", "Engels song 5", { day: 16, month: 12 }),
         item("date", "Voorstelling groep 6B", { day: 16, month: 11 }, { kind: "event" }),
-        item("date", "Superheldendag", { weekday: "maandag" }, { kind: "event" }),
+        item("date", "Superheldendag", { weekday: "monday" }, { kind: "event" }),
         item("date", "Bezoek schrijver", { relative: "next_week" }, { kind: "event" }),
       ],
     },
@@ -86,16 +87,22 @@ export async function setup(now = PROCESSING, env: Record<string, string> = {}) 
     cards: await store.listCards(),
     review: await store.listReviewItems(),
   });
-  return { t, store, call, json, startRun, postMail, finish, runTriage, snapshot };
+  /** Summaries as a signed-in parent reads them: GET /api/app/views/news (HC-9 views API). */
+  async function news(): Promise<{ id: string; text: string }[]> {
+    const cookie = await signIn(t, "parent-a@example.test");
+    const res = await t.request("/api/app/views/news", { headers: { cookie } });
+    const body: any = await json(res);
+    return body?.news ?? [];
+  }
+  return { t, store, news, call, json, startRun, postMail, finish, runTriage, snapshot };
 }
 
 /** A count that the API may report either as a number or as a list. */
 export const n = (x: unknown): number => (Array.isArray(x) ? x.length : typeof x === "number" ? x : 0);
 
-/** All text the run produced for a reader: stored summaries (if the store lists them) plus API response bodies. */
-export async function summaryTexts(store: any, bodies: unknown[]): Promise<string[]> {
-  const out: string[] = [];
-  if (typeof store.listSummaries === "function") for (const s of await store.listSummaries()) out.push(s.text);
+/** All text the run produced for a reader: summaries from the news view plus API response bodies. */
+export async function summaryTexts(s: { news: () => Promise<{ text: string }[]> }, bodies: unknown[]): Promise<string[]> {
+  const out: string[] = (await s.news()).map((x) => x.text);
   const walk = (x: unknown) => {
     if (typeof x === "string") out.push(x);
     else if (Array.isArray(x)) x.forEach(walk);
