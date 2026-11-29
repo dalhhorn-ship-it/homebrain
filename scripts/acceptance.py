@@ -48,6 +48,7 @@ DEFAULTS = {"dir": "tests/acceptance", "command": "", "reference_command": ""}
 BASELINE = "metrics/acceptance-baseline.json"
 CRIT_RE = re.compile(r"^\s*(\d+)[.)]\s+(.*\S)")
 TEST_NAME_RE = re.compile(r"^test_c(\d+)(?:_|$)")
+JUNIT_NAME_RE = re.compile(r"^(?:test_)?c(\d+)(?:_|:|\s|$)")  # custom (JUnit) runners: "c4: ..." or "test_c4_..."
 
 
 # ---------------------------------------------------------------- files and config
@@ -116,6 +117,18 @@ def criteria_of(root, slug):
 
 def scan_tests(root, slug):
     """Test ids of a slug found statically (AST): [(id, criterion or None)], sorted. No test code runs."""
+    cfg = config(root)
+    if cfg["command"]:  # custom runner: also the JUnit ids under <slug>/ of a run (python files are still scanned below)
+        out = [x for x in _scan_py(root, slug)]
+        for t in run_custom(root, cfg["command"]).get("tests") or []:
+            if t["id"].startswith(slug + "/"):
+                m = JUNIT_NAME_RE.match(t["id"].split("::", 1)[-1].split(" > ")[-1])  # vitest: "describe > c4: name"
+                out.append((t["id"], m.group(1) if m else None))
+        return sorted(set(out))
+    return _scan_py(root, slug)
+
+
+def _scan_py(root, slug):
     d = os.path.join(root, config(root)["dir"], slug)
     res = []
     try:
@@ -256,7 +269,11 @@ def cmd_map(a, root):
     if not os.path.isfile(os.path.join(root, "docs", "specs", a.slug + ".md")):
         print("no PRD at docs/specs/%s.md" % a.slug, file=sys.stderr)
         return 2
-    uc, ut, mapped = do_map(root, a.slug)
+    try:
+        uc, ut, mapped = do_map(root, a.slug)
+    except RunnerError as ex:
+        print("runner error: %s" % ex, file=sys.stderr)
+        return 2
     crit = criteria_of(root, a.slug)
     print("%s: %d criteria, %d tests mapped" % (a.slug, len(crit), len(mapped)))
     for n in uc:
@@ -271,7 +288,11 @@ def cmd_admit(a, root):
     if not os.path.isfile(os.path.join(root, "docs", "specs", a.slug + ".md")):
         print("no PRD at docs/specs/%s.md" % a.slug, file=sys.stderr)
         return 2
-    uc, ut, mapped = do_map(root, a.slug)
+    try:
+        uc, ut, mapped = do_map(root, a.slug)
+    except RunnerError as ex:
+        print("runner error: %s" % ex, file=sys.stderr)
+        return 2
     man = load_manifest(root)
     crit_of = {i: n for n, ids in man["prds"][a.slug]["criteria"].items() for i in ids}
     cands = sorted(i for i in mapped if i not in man["admitted"])
