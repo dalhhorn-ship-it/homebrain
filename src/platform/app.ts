@@ -74,11 +74,20 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
     await next();
   });
 
+  app.use("/api/delivery/v1/*", async (c, next) => {
+    const token = env.DELIVERY_TOKEN;
+    const m = /^Bearer (.+)$/.exec(c.req.header("Authorization") ?? "");
+    // Fail closed: unset, too short, or equal to the automation token (the two zones must stay separate, ADR 0007 T17).
+    if (!token || token.length < 32 || token === env.AUTOMATION_TOKEN || !m || !(await safeEqual(m[1]!, token))) return c.json({ error: "unauthorized" }, 401);
+    await next();
+  });
+
   for (const f of all) {
     if (f.routes?.public) app.route("/auth", f.routes.public);
     if (f.routes?.app) app.route("/api/app", f.routes.app);
     if (f.routes?.automation) app.route("/api/automation/v1", f.routes.automation);
     if (f.routes?.wall) app.route("/api/wall", f.routes.wall);
+    if (f.routes?.delivery) app.route("/api/delivery/v1", f.routes.delivery);
   }
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));

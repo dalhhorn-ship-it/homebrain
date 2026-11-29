@@ -30,7 +30,7 @@ Phase 1 needs a few things: a Dutch PWA for two parents, a JSON API, and a narro
   - mail sender (HC-13)
 
   `ADAPTERS=standin|google` picks the implementation. Stand-in plus `ENVIRONMENT=production` refuses to run (ADR 0003 T15). Real Google adapters are written against the same interface, but are **parked** until credentials exist.
-- **Worker entry** (`src/worker.ts`): `fetch` handles the Hono app plus the assets binding for the PWA. `scheduled` runs every 15 min (`*/15 * * * *`) and calls each registered job with the clock. Jobs decide on local Amsterdam time and are idempotent: digest Sun 19:00 (DST-safe), publisher with retry, the 36 h watch, and the 1 Aug rollover.
+- **Worker entry** (`src/worker.ts`): `fetch` handles the Hono app plus the assets binding for the PWA. `scheduled` runs every 15 min (`*/15 * * * *`) and calls each registered job with the clock. Jobs decide on local Amsterdam time and are idempotent: digest Sun 07:00 (DST-safe), publisher with retry, the 36 h watch, and the 1 Aug rollover.
 - **UI**: Preact SPA, Dutch, bundled by esbuild into `public/build/` (gitignored). Tokens are copied from the reference `tokens.css`. Layout is by width (phone < 744, tablet 744–1179, laptop ≥ 1180). Tabs are Overzicht · Kalender · Toetsen · Taken · Meer, plus "+ Plan". Polling runs every ≤ 5 s while visible. The wall page is a separate small entry (`src/features/wall/ui/page.tsx`) that carries no app code. `tools/build.mjs` bundles `src/ui/main.tsx` plus every `src/features/*/ui/page.tsx`.
 
 ## Data model (D1; migrations `migrations/NNNN_*.sql`, number reserved per slice)

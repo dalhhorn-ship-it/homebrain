@@ -6,17 +6,20 @@ export interface Env {
   ASSETS?: { fetch(request: Request): Promise<Response> };
   ENVIRONMENT?: string; // "production" | "development" | "test"
   ADAPTERS?: string; // "standin" | "google"
-  AUTH_PROVIDER?: string; // "standin" | "google"
+  AUTH_PROVIDER?: string; // "access" | "standin" ("google" is retired, kept unused)
+  ACCESS_TEAM_DOMAIN?: string; // Cloudflare Access team domain, e.g. team.cloudflareaccess.com
+  ACCESS_AUD?: string; // Access application AUD tag
   PARENTS?: string; // JSON [{email, owner}]
   SENDER_ALLOWLIST?: string;
   AUTOMATION_TOKEN?: string;
+  DELIVERY_TOKEN?: string; // ADR 0007: bearer for /api/delivery/v1 only, separate from AUTOMATION_TOKEN
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   GOOGLE_ASSISTANT_REFRESH_TOKEN?: string;
   WORK_EMAIL_DAN?: string;
   APP_URL?: string;
   OFFICE_HOURS?: string; // default 08:30-17:30
-  PAUSED?: string; // kill switches, comma-separated: invites, digest, ingest, wall (HC-16 rollback plan)
+  PAUSED?: string; // kill switches, comma-separated: invites, digest, ingest, wall, delivery (HC-16 rollback plan, ADR 0007)
 }
 
 export const DEFAULT_OFFICE_HOURS = "08:30-17:30";
@@ -25,12 +28,21 @@ export const DEFAULT_OFFICE_HOURS = "08:30-17:30";
  * "development"/"test" ENVIRONMENT may use stand-ins; unset or unknown ENVIRONMENT is treated as production. */
 export function standinInProduction(env: Env): boolean {
   if (env.ENVIRONMENT === "development" || env.ENVIRONMENT === "test") return false;
+  if (env.AUTH_PROVIDER === "access") return false; // real sign-in; delivery goes through the outbox (ADR 0007)
   return env.ADAPTERS !== "google" || env.AUTH_PROVIDER !== "google";
 }
 
+/** T15 for adapters (calendar, mail sender), separate from sign-in: in production only ADAPTERS=google is allowed, so a stand-in
+ * adapter or sender is refused even when sign-in is real (AUTH_PROVIDER=access). Kept as TD-023 reads: production sets ADAPTERS=google. */
+export function standinAdaptersInProduction(env: Env): boolean {
+  if (env.ENVIRONMENT === "development" || env.ENVIRONMENT === "test") return false;
+  return env.ADAPTERS !== "google";
+}
+
 /** Kill switches (HC-16 rollback plan). PAUSED="invites,digest,ingest,wall" stops those parts without deleting secrets:
- * invites = calendar publisher job, digest = Sunday digest job, ingest = the whole automation API (503), wall = wall API (503). */
-export const SWITCHES = ["invites", "digest", "ingest", "wall"] as const;
+ * invites = calendar publisher job, digest = Sunday digest job, ingest = the whole automation API (503), wall = wall API (503),
+ * delivery = the outbox serves nothing (claim returns an empty list; acks are still accepted so in-flight items settle). */
+export const SWITCHES = ["invites", "digest", "ingest", "wall", "delivery"] as const;
 export type Switch = (typeof SWITCHES)[number];
 const JOB_SWITCH: Record<string, Switch> = { invites: "invites", "sunday-digest": "digest" };
 

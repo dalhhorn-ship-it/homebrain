@@ -1,5 +1,5 @@
 // Calendar adapter interface, offline stand-in and the (parked) real Google adapter. ADR 0004 / 0003 T10, T15.
-import { standinInProduction, type Env } from "../../../env";
+import { standinAdaptersInProduction, type Env } from "../../../env";
 import type { DesiredEvent } from "./targets";
 
 export class ConfigError extends Error {
@@ -68,7 +68,7 @@ export class GoogleCalendarAdapter implements CalendarAdapter {
 }
 
 export function createAdapter(env: Env): CalendarAdapter {
-  if (standinInProduction(env)) throw new ConfigError("stand-in adapters zijn niet toegestaan in productie", "standin_in_production");
+  if (standinAdaptersInProduction(env)) throw new ConfigError("stand-in adapters zijn niet toegestaan in productie", "standin_in_production");
   if (env.ADAPTERS === "google") return new GoogleCalendarAdapter(env);
   return standinAdapter(standinCalendar, env.DB);
 }

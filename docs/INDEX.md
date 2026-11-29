@@ -7,21 +7,11 @@
 <!-- curated:start -->
 | Question | Go to |
 |---|---|
-| Goal? | docs/GOAL.md |
-| How we work? | docs/OPERATING-MODEL.md |
-| Save tokens? | docs/policies/token-economy.md |
-| Budgets? | factory.json -> budgets |
-| Status? | `python3 scripts/dashboard.py --print` |
-| Plan? | docs/BACKLOG.md |
-| Can I build it? | approved PRD: docs/policies/prd-approval.md |
-| Shortcuts? | docs/TECH-DEBT.md |
-| Deploy waits? | docs/policies/async-delivery.md |
-| Which agent? | docs/operating-model/AGENT-ROUTING.md |
-| Where did we stop? | .factory/HANDOFF.md (handoff skill) |
-| Overnight build? | docs/policies/mission.md |
-| Evals? | docs/policies/evals.md (`python3 scripts/evals.py`) |
-| Deploy / rollback? | docs/DEPLOY-CHECKLIST.md |
-| Last security audit? | docs/security/audit-2026-11-29.md |
+| Goal / how we work / path | docs/GOAL.md, docs/OPERATING-MODEL.md |
+| Tokens, budgets | docs/policies/token-economy.md, factory.json budgets |
+| Plan, debt | docs/BACKLOG.md, docs/TECH-DEBT.md |
+| May I build? (PRD, mission) | docs/policies/prd-approval.md, docs/policies/mission.md |
+| Deploys, rollback, audits | docs/DEPLOY-CHECKLIST.md, docs/security/ |
 <!-- curated:end -->
 
 ## Documents
@@ -30,20 +20,23 @@
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded instructions. Keep short and… |
 | docs/BACKLOG.md | 48 | Milestones and work items; the dashboard reads… |
-| docs/DEPLOY-CHECKLIST.md | 89 | For Dan, first production deploy and every… — sections: 1. Accounts and…:5, 2. Config (names only):13, 3. Database:39, 4. Go / no-go (all…:43, 5. Smoke checks…:52, 6. Kill switches (no…:62, 7. Rollback plan:76 |
-| docs/GOAL.md | 63 | Parent OS (technical name `parent-os`, renamed… — sections: Outcome:5, Users:16, Artifact type:22, Constraints:25, Risk profile:32, Acceptance criteria:39, Non-goals:48, First milestone:55, Open questions:58 |
+| docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every deploy. Names only, never… — sections: 1. One-time setup…:5, 2. Config (names only):24, 3. Database:52, 4. Go / no-go (all…:56, 5. Smoke test after…:65, 6. Kill switches (no…:75, 7. Rollback plan:90 |
+| docs/GOAL.md | 63 | Parent OS (`parent-os`, formerly Home… |
 | docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… — sections: Path and rigor:5, Agents and skills:11, Practices and habits:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations from path…:68 |
-| docs/TECH-DEBT.md | 32 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:29 |
+| docs/TECH-DEBT.md | 39 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:36 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting Claude Code projects.… — sections: Start a new project:5, Adopt an existing…:18, The flow:38, What's inside:69, Guard rails, in…:84, Autonomy pack:91, Commands:111, Maintaining the…:128, License:132 |
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the danfactory template |
 | docs/decisions/0002-operating-model.md | 17 | 0002 — Operating model: software-product +… |
-| docs/decisions/0003-threat-model.md | 75 | 0003 — Threat model (HC-2, rigor L3) — sections: Context:5, Assets:8, Trust boundaries:18, Threats and…:36, Options considered:56, Decision:61, Assumptions (mission…:64, Residual risks:70, Consequences:74 |
+| docs/decisions/0003-threat-model.md | 83 | 0003 — Threat model (HC-2, rigor L3) — sections: Context:5, Assets:8, Trust boundaries:18, Threats and…:36, Options considered:64, Decision:69, Assumptions (mission…:72, Residual risks:78, Consequences:82 |
 | docs/decisions/0004-architecture.md | 114 | 0004 — Architecture: one TypeScript Worker +… — sections: Context:5, Options:8, Decision:14, Components and…:17, Data model (D1;…:36, Triage runner…:39, Test strategy:60, Commands…:66, Folder layout:79, Secrets and bindings…:82, Risks and spikes:85, Assumptions:89, Build order (slices;…:92, Consequences:113 |
 | docs/decisions/0005-kill-switches.md | 24 | 0005 — Kill switches via the PAUSED variable… |
 | docs/decisions/0006-gate-trailer-parsing.md | 17 | 0006 — Gate reads Review and Acceptance-Change… |
+| docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound delivery through Claude… — sections: Context:5, Options:8, Decision:17, Threat-model deltas…:60, Spikes and go-live…:72, Test strategy:81, Build order:89, Consequences:99 |
 | docs/missions/_TEMPLATE.md | 23 | Copy to docs/missions/<slug>.md with `python3… |
-| docs/missions/hc-phase1-report.md | 79 | Mission report: hc-phase1 — sections: Shipped:9, Assumptions:27, Parked:43, Cost:47, Time:53, Gate verdicts:59, Not done (mission…:69, Notes for Dan:75 |
+| docs/missions/hc-connectors-report.md | 56 | Mission report: hc-connectors |
+| docs/missions/hc-connectors.md | 30 | Mission: Real delivery via Claude connectors… — sections: Brief:17, Decision log:20 |
+| docs/missions/hc-phase1-report.md | 79 | Mission report: hc-phase1 |
 | docs/missions/hc-phase1.md | 40 | Mission: Home Copilot Phase 1 |
 | docs/missions/hc-phase1b-report.md | 63 | Mission report: hc-phase1b |
 | docs/missions/hc-phase1b.md | 31 | Mission: Parent OS Phase 1 part 2 |
@@ -74,7 +67,7 @@
 | docs/policies/template-maintenance.md | 11 | How a checkout is recognised as the template… |
 | docs/policies/testing-and-metrics.md | 28 | Fast feedback is a feature. Measure test time,… |
 | docs/policies/token-economy.md | 35 | Spend tokens on decisions, not on moving… |
-| docs/proposed-automations.md | 60 | Proposed Claude automations — sections: A. In the product…:12, Run results (every…:29, B. For building…:45, Setup this needs…:56 |
+| docs/proposed-automations.md | 60 | Proposed Claude automations |
 | docs/reference/copilothome/GOAL.md | 71 | Goal |
 | docs/reference/copilothome/README.md | 8 | Reference: copilothome (inspiration only) |
 | docs/reference/copilothome/design-system/README.md | 76 | docs/reference/copilothome/design-system/README… — sections: Principles:3, Content fundamentals:10, Color:21, Typography:32, Spacing and layout:42, Shape and depth:49, Motion:55, Iconography:61, Using the components:69 |
@@ -97,8 +90,11 @@
 | docs/security/audit-2026-11-29.md | 60 | Skill: `security-audit-run` -> Cloudflare… — sections: Summary for Dan:5, Method and limits:11, Coverage:14, Findings:32, Accepted by design…:57 |
 | docs/specs/_TEMPLATE.md | 33 | PRD: <feature name> |
 | docs/specs/gate-trailer-parsing.md | 45 | PRD: Merge gate reads trailers from the whole… |
+| docs/specs/hc-connectors-access.md | 47 | PRD: Parent sign-in via Cloudflare Access |
+| docs/specs/hc-connectors-delivery.md | 61 | PRD: Real delivery via Claude connectors (app… |
+| docs/specs/hc-connectors-drive.md | 44 | PRD: Drive input folder in the import path |
 | docs/specs/hc-phase1-app.md | 63 | PRD: Parent OS responsive app and + Plan — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:18, Non-goals:24, Acceptance criteria:29, UX / behaviour notes:46, Risks and assumptions:52, Effort and sequencing:59, Open questions:62 |
-| docs/specs/hc-phase1-digest.md | 55 | PRD: Sunday digest email |
+| docs/specs/hc-phase1-digest.md | 56 | PRD: Sunday digest email |
 | docs/specs/hc-phase1-foundation.md | 78 | PRD: Phase 1 foundation (walking skeleton,… — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:17, Non-goals:37, Acceptance criteria:44, UX / behaviour notes:60, Risks and assumptions:65, Effort and sequencing:74, Open questions:77 |
 | docs/specs/hc-phase1-holidays.md | 62 | PRD: Yearly import of holidays and school… — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:16, Non-goals:25, Acceptance criteria:31, UX / behaviour notes:45, Risks and assumptions:50, Effort and sequencing:58, Open questions:61 |
 | docs/specs/hc-phase1-invites.md | 62 | PRD: Calendar invites (Family master, personal… |
@@ -112,3 +108,4 @@
 | docs/specs/hc-phase1b-school-dates.md | 50 | PRD: Real school calendar (Ter Cleeff 2026-27) |
 | docs/specs/landing-hero-visual.md | 77 | PRD: Landing hero visual ("Noise in, calm out") — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:16, Non-goals:30, Acceptance criteria:38, UX / behaviour notes:61, Risks and assumptions:66, Effort and sequencing:72, Open questions:75 |
 | docs/specs/landing-page.md | 90 | PRD: Landing page — sections: Problem:7, Goal and success…:10, Users:14, Scope:21, Non-goals:37, Hosting and delivery:45, Acceptance criteria:54, UX notes:68, Risks:74, Effort:81, Open questions…:84 |
+| docs/specs/morning-schedule.md | 42 | PRD: Morning schedule (digest 07:00, triage… |

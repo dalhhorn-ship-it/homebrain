@@ -133,7 +133,7 @@ describe("components", () => {
   });
 
   it("shows the login screen with the demo link only on localhost", () => {
-    expect(squash(text(<LoginScreen />))).toContain("Inloggen met Google");
+    expect(squash(text(<LoginScreen />))).toContain("Inloggen");
     expect(squash(text(<LoginScreen />))).not.toContain("Demo-account");
   });
 

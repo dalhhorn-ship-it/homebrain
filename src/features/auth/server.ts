@@ -3,6 +3,7 @@ import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import type { AppEnv, Feature } from "../../platform/feature";
 import { findParent, type Parent } from "./allowlist";
+import { verifyAccessEmail } from "./access";
 import { selectProvider, standinAuth } from "./provider";
 import { createSession, deleteSession, lookupSession, pkceChallenge, randomToken, SESSION_DAYS } from "./sessions";
 
@@ -13,7 +14,7 @@ const parents = new WeakMap<Request, Parent>();
 /** The signed-in parent for a request that passed the app guard. */
 export const currentParent = (c: Context<AppEnv>): Parent | undefined => parents.get(c.req.raw);
 
-const DENIED_HTML = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Geen toegang</title></head><body><main><h1>Geen toegang</h1><p>Je hebt geen toegang tot deze app.</p><p><a href="/auth/login">Opnieuw inloggen</a></p></main></body></html>`;
+const DENIED_HTML = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Geen toegang</title></head><body><main><h1>Geen toegang</h1><p>Je hebt geen toegang tot deze app.</p><p><a href="/">Opnieuw inloggen</a></p></main></body></html>`;
 const denied = (c: Context<AppEnv>) => c.html(DENIED_HTML, 403);
 
 const origin = (c: Context<AppEnv>) => new URL(c.req.url).origin;
@@ -29,10 +30,20 @@ function sameOrigin(c: Context<AppEnv>): boolean {
 }
 
 export const appGuard: MiddlewareHandler<AppEnv> = async (c, next) => {
-  const id = getCookie(c, SESSION_COOKIE);
-  const s = id ? await lookupSession(c.get("db"), id, c.get("clock").now()) : null;
+  const env = c.get("env");
+  let email: string | null = null;
+  let accessMode = false;
+  if (env.AUTH_PROVIDER === "access") {
+    email = await verifyAccessEmail(env, c.req.header("Cf-Access-Jwt-Assertion"), c.get("clock").now().getTime());
+    if (!email) return c.json({ error: "unauthorized" }, 401);
+    accessMode = true;
+  } else if (env.AUTH_PROVIDER === "standin" && (env.ENVIRONMENT === "development" || env.ENVIRONMENT === "test")) {
+    const id = getCookie(c, SESSION_COOKIE);
+    email = (id ? await lookupSession(c.get("db"), id, c.get("clock").now()) : null)?.email ?? null;
+  }
   // Re-check the allowlist on every request so removing an address revokes access.
-  const parent = s ? findParent(c.get("env").PARENTS, s.email) : null;
+  const parent = email ? findParent(env.PARENTS, email) : null;
+  if (!parent && accessMode) return c.json({ error: "forbidden" }, 403);
   if (!parent) return c.json({ error: "unauthorized" }, 401);
   const m = c.req.method;
   if (m !== "GET" && m !== "HEAD" && m !== "OPTIONS") {
