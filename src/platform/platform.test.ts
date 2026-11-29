@@ -19,6 +19,15 @@ describe("createTestApp", () => {
     expect(a.standins.auth.signedInAs).toBeNull();
     expect(a.standins.calendar.events).toEqual([]);
   });
+
+  it("uses registry-provided stand-ins as defaults; explicit opts win", () => {
+    const shared = { signedInAs: "parent-a@example.test" };
+    const features = { x: { standins: { auth: shared } } };
+    expect(createTestApp({ features }).standins.auth).toBe(shared);
+    const explicit = { signedInAs: null };
+    expect(createTestApp({ features, standins: { auth: explicit } }).standins.auth).toBe(explicit);
+    expect(createTestApp({ features }).standins.outbox.sent).toEqual([]);
+  });
 });
 
 describe("node:sqlite D1 shim (spike)", () => {

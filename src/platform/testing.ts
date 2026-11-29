@@ -4,15 +4,11 @@ import { features as registered } from "../generated/features.server";
 import type { Env } from "../env";
 import { createApp } from "./app";
 import { fixedClock } from "./clock";
-import type { Feature } from "./feature";
+import type { Feature, Standins } from "./feature";
 import { applyMigrations } from "./migrate";
 import { NodeSqliteDb } from "./node-sqlite";
 
-export interface Standins {
-  auth: { signedInAs: string | null };
-  calendar: { events: unknown[] };
-  outbox: { sent: { to: string; subject: string }[] };
-}
+export type { Standins };
 
 export interface TestAppOptions {
   env?: Partial<Env>;
@@ -40,9 +36,11 @@ export function createTestApp(opts: TestAppOptions = {}) {
     OFFICE_HOURS: "08:30-17:30",
     ...opts.env,
   };
-  // TODO(HC-4): default auth to `standinAuth` from src/features/auth/provider.ts once it lands, so standins.auth is that same object.
-  const standins: Standins = { auth: { signedInAs: null }, calendar: { events: [] }, outbox: { sent: [] }, ...opts.standins };
-  const app = createApp({ env, db, clock, features: opts.features ?? registered, log: { info() {}, error() {} } });
+  const featureMap = opts.features ?? registered;
+  const fromRegistry: Partial<Standins> = {};
+  for (const f of Object.values(featureMap)) Object.assign(fromRegistry, f.standins);
+  const standins: Standins = { auth: { signedInAs: null }, calendar: { events: [] }, outbox: { sent: [] }, ...fromRegistry, ...opts.standins };
+  const app = createApp({ env, db, clock, features: featureMap, log: { info() {}, error() {} } });
   const request = (path: string, init?: RequestInit) => app.request(path, init, env);
   return { app, request, db, clock, env, standins };
 }
