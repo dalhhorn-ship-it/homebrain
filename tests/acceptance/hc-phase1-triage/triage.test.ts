@@ -181,18 +181,18 @@ describe("HC-6 daily triage (automation API, replayed proposals, store API)", ()
 
   it("c13: a body-like field in a payload is rejected or never stored; fixtures hold no real addresses", async () => {
     const s = await setup();
-    const secret = "GEHEIME-MAILTEKST-7731";
+    const mailText = "GEHEIME-MAILTEKST-7731";
     const { runId } = await s.startRun();
     const res = await s.call("POST", `/runs/${runId}/mails`, {
       messageId: "body-1", from: SCHOOL, subject: "Nieuwsbrief", sentAt: SENT_KLASSENBRIEF,
-      body: secret, proposal: { summary: ["Een", "Twee", "Drie"], items: [item("test", "Rekentoets", { day: 10, month: 12 })], body: secret },
+      body: mailText, proposal: { summary: ["Een", "Twee", "Drie"], items: [item("test", "Rekentoets", { day: 10, month: 12 })], body: mailText },
     });
     expect([200, 201, 400, 422]).toContain(res.status); // accepted (body ignored) or rejected by validation; not "route missing"
     await s.finish(runId);
     const snap = await s.snapshot();
     if (res.status < 300) expect(tests(snap.dates)).toHaveLength(1);
     const stored = JSON.stringify([snap, await s.store.listRunReports()]);
-    expect(stored).not.toContain(secret);
+    expect(stored).not.toContain(mailText);
     const { readdirSync, readFileSync } = await import("node:fs");
     for (const f of readdirSync(__dirname)) {
       const text = readFileSync(`${__dirname}/${f}`, "utf8");
