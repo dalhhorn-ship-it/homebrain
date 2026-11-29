@@ -72,7 +72,7 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
             const on = datesOnDay(dates, day);
             return (
               <Section key={day} title={formatDay(day)}>
-                {on.length ? <ul class="rows card">{on.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} />)}</ul> : <p class="muted">Niets gepland.</p>}
+                {on.length ? <ul class="rows card">{on.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} today={data.today} />)}</ul> : <p class="muted">Niets gepland.</p>}
               </Section>
             );
           })}
@@ -81,7 +81,7 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
 
       {mode === "maand" ? (
         <Section title={formatLongDay(selected)}>
-          {shown.length ? <ul class="rows card">{shown.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} />)}</ul> : <Empty>Geen afspraken op deze dag.</Empty>}
+          {shown.length ? <ul class="rows card">{shown.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} today={data.today} />)}</ul> : <Empty>Geen afspraken op deze dag.</Empty>}
         </Section>
       ) : null}
     </TabFrame>

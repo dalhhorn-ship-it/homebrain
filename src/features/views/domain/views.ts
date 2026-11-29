@@ -9,7 +9,7 @@ export const COLUMN_LABELS: Record<Column, string> = { inbox: "Triage", todo: "T
 
 export interface DateView {
   id: string; title: string; day: string; endDay: string | null; time: string | null; allDay: boolean;
-  kind: DateKind; kidId: string | null; layer: Visibility; status: DateRow["status"];
+  kind: DateKind; kidId: string | null; layer: Visibility; status: DateRow["status"]; attend: boolean;
 }
 export interface CardView {
   id: string; title: string; notes: string; due: string | null; owner: Owner; column: Column; done: boolean;
@@ -30,7 +30,7 @@ export function toDateView(r: DateRow): DateView {
   const p = r.all_day ? null : localParts(new Date(r.start));
   return {
     id: r.id, title: r.title, day: dayOf(r.start, r.all_day), endDay: r.end ? dayOf(r.end, r.all_day) : null,
-    time: p ? p.time : null, allDay: r.all_day, kind: r.kind, kidId: r.kid_id, layer: r.visibility, status: r.status,
+    time: p ? p.time : null, allDay: r.all_day, kind: r.kind, kidId: r.kid_id, layer: r.visibility, status: r.status, attend: r.attend,
   };
 }
 

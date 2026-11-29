@@ -79,7 +79,7 @@ export function OverviewView(p: OverviewViewProps) {
       <section class="pane" data-pane="agenda" aria-label="Agenda">
         <div class="pane-head"><h2>Agenda</h2></div>
         <div class="pane-body">
-          {dates.length ? <ul class="rows">{dates.map((d) => <DateItem key={d.id} date={d} kids={kids} />)}</ul>
+          {dates.length ? <ul class="rows">{dates.map((d) => <DateItem key={d.id} date={d} kids={kids} today={data.today} />)}</ul>
             : <Empty icon="▦" action={{ label: "+ Afspraak plannen", onClick: () => p.onPlan?.() }}>Geen afspraken in deze periode.</Empty>}
         </div>
       </section>
