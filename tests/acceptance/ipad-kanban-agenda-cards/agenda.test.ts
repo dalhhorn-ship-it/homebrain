@@ -33,7 +33,7 @@ describe("HC-26 agenda cards", () => {
   });
 
   it("c2: each of the seven kinds has data-kind, an icon element and its Dutch accessible label", async () => {
-    const dates = DATE_KINDS.map((k, i) => day(`2026-12-0${i + 1}`, { id: `k${i}`, title: `Item ${k}`, kind: k }));
+    const dates = DATE_KINDS.map((k, i) => day(["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"][i], { id: `k${i}`, title: `Item ${k}`, kind: k }));
     load({ dates });
     const m = await mountShell();
     for (const k of DATE_KINDS) {
