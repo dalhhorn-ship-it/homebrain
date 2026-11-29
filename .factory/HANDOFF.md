@@ -9,7 +9,7 @@ Dan (PM, plain words, one recommendation) builds Parent OS in homebrain. Mission
 - Dashboard artifact: https://claude.ai/artifact/26kZii7ybp45ynQBB47X8D (stale; republish at end: `python3 scripts/dashboard.py`, read live version, publish dashboard/index.html to same url).
 
 ## Next steps
-0. PR #1 → main: CI gate PASSES (after c048efc YAML fix + HC-21 gate trailer fix, 91e427d); only the template-only 'New-project smoke' CI step fails (bootstrap.sh deletes its test). Removing that step was blocked by the permission classifier; asked Dan: merge / remove the smoke step / wait. Comment posted on PR #1. danfactory session_01JD4gekYsv8mQNgihA15aHh has PR danfactory#2 with learnings PRD (needs Dan's approve there), told about YAML bug, HC-21 and the smoke step.
+0. PR #1 MERGED into main (merge 6095bd8, 2026-11-29) after CI green (YAML fix c048efc, HC-21 gate trailer fix, smoke step removed c18da07 with Dan's ok). Commits after this need a new PR. danfactory PR #2 (learnings PRD, parts G/H/I urgent) awaits Dan's approve in session_01JD4gekYsv8mQNgihA15aHh.
 1. Mission hc-phase1b complete: report docs/missions/hc-phase1b-report.md (section "For Dan: before go-live"). Retro done (LEARNINGS + docs/policies/mission.md "Learned").
 2. Next brief to propose to Dan: HC-20 connector-based delivery (Claude run uses Calendar/Gmail/Drive connectors; parent sign-in via Cloudflare Access) — PRD + ADR, then a new mission go typed by Dan in that session.
 3. Republish dashboard to https://claude.ai/artifact/26kZii7ybp45ynQBB47X8D (read live version first; dashboard/index.html is regenerated).
