@@ -1,95 +1,233 @@
-import { useState } from "preact/hooks";
+import { Fragment } from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { Kid, Owner } from "../../core/model";
-import { COLUMN_LABELS, COLUMNS, filterCards, groupByColumn, type CardView, type Column, type Me, type OwnerFilter } from "../../features/views/domain/views";
+import { systemClock, todayLocal } from "../../platform/clock";
+import { COLUMN_LABELS, COLUMNS, groupByColumn, type CardView, type Column, type Me } from "../../features/views/domain/views";
 import { api, usePoll } from "../api";
-import { Empty, ErrorNote, KidTag, Pill, TabFrame } from "../components";
-import { formatDay, OWNER_LABELS } from "../format";
+import { Empty, ErrorNote, TabFrame, TaskRow } from "../components";
+import { OWNER_LABELS } from "../format";
 import type { SectionProps } from "../registry";
+import { applyFilters, applyPatch, DEADLINE_LABELS, inScope, NO_FILTERS, type CardPatch, type Deadline, type Filters, type Scope } from "./board";
+import { CardMenu, InlineCreate, Inspector, KanbanCard, type CardHandlers, type MenuState } from "./TaskBoard";
 
 export interface TasksData { me: Me; kids: Kid[]; cards: CardView[] }
-export interface TaskActions { move(id: string, column: Column): void; assign(id: string, owner: Owner): void }
+export interface TaskActions { patch(id: string, patch: CardPatch): void; create(title: string, column: Column, owner: Owner): void }
+export type TasksViewMode = "bord" | "lijst";
 
-const OWNER_FILTERS: { id: OwnerFilter; label: string }[] = [
-  { id: "all", label: "Iedereen" }, { id: "mine", label: "Van mij" }, { id: "partner", label: "Partner" }, { id: "unassigned", label: "Zonder eigenaar" },
-];
+const SCOPES: { id: Scope; label: string }[] = [{ id: "mine", label: "Mijn taken" }, { id: "unassigned", label: "Niet toegewezen" }, { id: "all", label: "Alles" }];
+const COLUMN_ICONS: Record<Column, string> = { inbox: "○", todo: "◔", doing: "◑", done: "●" };
+const plural = (n: number) => `${n} taken`; // always "taken": the labelled contract is "<Kolom>, N taken"
+const OWNER_OPTIONS: Owner[] = ["Dan", "Partner", "Unassigned"];
 
-export function KanbanCard({ card, kids, me, actions }: { card: CardView; kids: Kid[]; me: Me; actions: TaskActions }) {
+interface DropAt { col: Column; after: string | null }
+
+function FilterPill({ name, value, open, options, onToggle, onPick }: {
+  name: string; value: string | null; open: boolean; options: { id: string; label: string }[]; onToggle(): void; onPick(id: string | null): void;
+}) {
   return (
-    <article class="kcard" draggable={true} onDragStart={(e) => e.dataTransfer?.setData("text/plain", card.id)}>
-      <p>{card.title}</p>
-      <div class="meta">
-        <KidTag kids={kids} id={card.kidId} />
-        {card.due ? <span class="mono muted">{formatDay(card.due)}</span> : null}
-        <Pill tone={card.owner === "Unassigned" ? "caution" : card.owner === me ? "beacon" : undefined}>{card.owner === me ? "Ik" : OWNER_LABELS[card.owner]}</Pill>
-      </div>
-      <div class="meta">
-        <label>
-          <span class="sr">Verplaats {card.title}</span>
-          <select value={card.column} onChange={(e) => actions.move(card.id, (e.currentTarget as HTMLSelectElement).value as Column)}>
-            {COLUMNS.map((c) => <option key={c} value={c}>{COLUMN_LABELS[c]}</option>)}
-          </select>
-        </label>
-        <label>
-          <span class="sr">Eigenaar van {card.title}</span>
-          <select value={card.owner} onChange={(e) => actions.assign(card.id, (e.currentTarget as HTMLSelectElement).value as Owner)}>
-            {(["Dan", "Partner", "Unassigned"] as const).map((o) => <option key={o} value={o}>{o === me ? "Ik" : OWNER_LABELS[o]}</option>)}
-          </select>
-        </label>
-      </div>
-    </article>
+    <span class="pillwrap">
+      <button type="button" class="chip" aria-pressed={value !== null} aria-haspopup="menu" aria-expanded={open} onClick={onToggle}>{value ? `${name}: ${value}` : name}</button>
+      {value ? <button type="button" class="chip clear-x" aria-label={`Filter ${name} wissen`} onClick={() => onPick(null)}>✕</button> : null}
+      {open ? (
+        <div class="menu pillmenu" role="menu" aria-label={`Filter ${name}`}>
+          {options.map((o) => <button type="button" role="menuitem" key={o.id} onClick={() => onPick(o.id)}>{o.label}</button>)}
+        </div>
+      ) : null}
+    </span>
   );
 }
 
-export function TasksView({ data, actions }: { data: TasksData; actions: TaskActions }) {
-  const [owner, setOwner] = useState<OwnerFilter>("all");
-  const [kidId, setKidId] = useState<string | null>(null);
-  const [over, setOver] = useState<Column | null>(null);
-  const groups = groupByColumn(filterCards(data.cards, { owner, kidId }, data.me));
-  const total = data.cards.length;
+export function TasksView({ data, actions, view = "bord", onView, openCardId = null }: {
+  data: TasksData; actions: TaskActions; view?: TasksViewMode; onView?: (v: TasksViewMode) => void; openCardId?: string | null;
+}) {
+  const [today] = useState(() => todayLocal(systemClock));
+  const [scope, setScope] = useState<Scope>("mine");
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [pill, setPill] = useState<string | null>(null);
+  const [showDone, setShowDone] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
+  const [open, setOpen] = useState<string | null>(openCardId);
+  const [menu, setMenu] = useState<MenuState | null>(null);
+  const [creating, setCreating] = useState<Column | null>(null);
+  const [drag, setDrag] = useState<string | null>(null);
+  const [drop, setDrop] = useState<DropAt | null>(null);
+  const { me, kids } = data;
+
+  useEffect(() => {
+    if (!open && !menu && !pill) return undefined;
+    const key = (e: KeyboardEvent) => { if (e.key !== "Escape") return; if (menu) setMenu(null); else if (pill) setPill(null); else setOpen(null); };
+    const down = (e: Event) => {
+      const t = e.target as Element | null;
+      if (menu && !t?.closest?.(".menu")) setMenu(null);
+      if (pill && !t?.closest?.(".pillwrap")) setPill(null);
+      if (open && !menu && !t?.closest?.(".drawer, .kcard, .menu")) setOpen(null);
+    };
+    document.addEventListener("keydown", key);
+    document.addEventListener("pointerdown", down);
+    return () => { document.removeEventListener("keydown", key); document.removeEventListener("pointerdown", down); };
+  }, [open, menu, pill]);
+
+  const shown = applyFilters(data.cards.filter((c) => inScope(c, scope, me)), filters, today).filter((c) => showDone || c.column !== "done");
+  const groups = groupByColumn(shown);
+  const columns = COLUMNS.filter((c) => showDone || c !== "done");
+  const openCard = open ? data.cards.find((c) => c.id === open) ?? null : null;
+  const menuCard = menu ? data.cards.find((c) => c.id === menu.id) ?? null : null;
+  const setFilter = (f: Partial<Filters>) => { setFilters({ ...filters, ...f }); setPill(null); };
+  const togglePill = (id: string) => setPill(pill === id ? null : id);
+
+  const lastOf = (col: Column) => { const l = groups[col].filter((c) => c.id !== drag); return l.length ? l[l.length - 1]!.id : null; };
+  const aim = (col: Column, after: string | null) => setDrop((p) => (p && p.col === col && p.after === after ? p : { col, after }));
+  const handlers: CardHandlers = {
+    onOpen: (id) => { setMenu(null); setOpen(id); },
+    onMenu: (id, x, y, mode) => setMenu({ id, x, y, mode }),
+    onDragStart: (id, e) => { e.dataTransfer?.setData("text/plain", id); if (e.dataTransfer) e.dataTransfer.effectAllowed = "move"; setDrag(id); },
+    onDragEnd: () => { setDrag(null); setDrop(null); },
+    onDragOverCard: (id, e) => {
+      if (!drag) return;
+      e.preventDefault(); e.stopPropagation();
+      const card = shown.find((c) => c.id === id);
+      if (!card || id === drag) return;
+      const list = groups[card.column].filter((c) => c.id !== drag);
+      const i = list.findIndex((c) => c.id === id);
+      const r = e.currentTarget?.getBoundingClientRect?.();
+      const upper = r && typeof e.clientY === "number" ? e.clientY < r.top + r.height / 2 : false;
+      aim(card.column, upper ? (list[i - 1]?.id ?? null) : id);
+    },
+  };
+  const dropOn = (col: Column, e: any) => {
+    e.preventDefault();
+    const id = e.dataTransfer?.getData("text/plain") || drag;
+    const after = drop && drop.col === col ? drop.after : lastOf(col);
+    setDrag(null); setDrop(null);
+    if (id) actions.patch(id, { column: col, placeAfter: after === id ? null : after });
+  };
+
+  const counts = Object.fromEntries(SCOPES.map((s) => [s.id, data.cards.filter((c) => inScope(c, s.id, me)).length])) as Record<Scope, number>;
+  const kidName = kids.find((k) => k.id === filters.kidId)?.name ?? null;
   const sub = (
     <>
+      <div class="filters" role="group" aria-label="Bereik">
+        {SCOPES.map((s) => <button type="button" key={s.id} class="chip" aria-pressed={scope === s.id} onClick={() => setScope(s.id)}>{s.label} <span class="mono">{counts[s.id]}</span></button>)}
+      </div>
+      <div class="seg" role="group" aria-label="Weergave">
+        <button type="button" aria-pressed={view === "bord"} onClick={() => onView?.("bord")}>Bord</button>
+        <button type="button" aria-pressed={view === "lijst"} onClick={() => onView?.("lijst")}>Lijst</button>
+      </div>
       <div class="filters" role="group" aria-label="Filters">
-        {OWNER_FILTERS.map((f) => <button type="button" key={f.id} class="chip" aria-pressed={owner === f.id} onClick={() => setOwner(f.id)}>{f.label}</button>)}
-        <button type="button" class="chip" aria-pressed={kidId === null} onClick={() => setKidId(null)}>Alle kinderen</button>
-        {data.kids.map((k) => <button type="button" key={k.id} class="chip" aria-pressed={kidId === k.id} onClick={() => setKidId(k.id)}>{k.name}</button>)}
+        <FilterPill name="Kind" value={kidName} open={pill === "kind"} options={kids.map((k) => ({ id: k.id, label: k.name }))} onToggle={() => togglePill("kind")} onPick={(id) => setFilter({ kidId: id })} />
+        <FilterPill name="Eigenaar" value={filters.owner ? OWNER_LABELS[filters.owner] ?? null : null} open={pill === "eigenaar"} options={OWNER_OPTIONS.map((o) => ({ id: o, label: OWNER_LABELS[o]! }))} onToggle={() => togglePill("eigenaar")} onPick={(id) => setFilter({ owner: id as Owner | null })} />
+        <FilterPill name="Deadline" value={filters.deadline ? DEADLINE_LABELS[filters.deadline] : null} open={pill === "deadline"} options={(Object.keys(DEADLINE_LABELS) as Deadline[]).map((d) => ({ id: d, label: DEADLINE_LABELS[d] }))} onToggle={() => togglePill("deadline")} onPick={(id) => setFilter({ deadline: id as Deadline | null })} />
+        <button type="button" class="chip" role="switch" aria-checked={showDone} onClick={() => setShowDone(!showDone)}>Klaar tonen</button>
       </div>
     </>
   );
+
+  const board = (
+    <div class="board" data-dragging={drag ? "true" : undefined}>
+      {columns.map((c) => {
+        const cards = groups[c];
+        const label = COLUMN_LABELS[c];
+        const isCollapsed = c === "done" && collapsed;
+        const ph = <div class="drop-ph" aria-hidden="true" />;
+        return (
+          <section
+            key={c} class={`col${isCollapsed ? " collapsed" : ""}${drag && drop?.col === c ? " over" : ""}`} aria-label={`${label}, ${plural(cards.length)}`}
+            onDragOver={(e) => { if (!drag) return; e.preventDefault(); aim(c, lastOf(c)); }}
+            onDragLeave={(e) => { if (drop?.col === c && !(e.currentTarget as HTMLElement).contains?.(e.relatedTarget as Node | null)) setDrop(null); }}
+            onDrop={(e) => dropOn(c, e)}
+          >
+            {isCollapsed ? (
+              <button type="button" class="strip" aria-label="Klaar uitklappen" aria-expanded={false} onClick={() => setCollapsed(false)}>
+                <span class="rot">{label} <span class="mono">{cards.length}</span></span>
+              </button>
+            ) : (
+              <>
+                <header class="col-head">
+                  <span class="ico" aria-hidden="true">{COLUMN_ICONS[c]}</span>
+                  <h3>{label}</h3>
+                  <span class="mono count">{cards.length}</span>
+                  <span class="spacer" />
+                  {c === "done" ? <button type="button" class="icon-btn" aria-label="Klaar inklappen" aria-expanded={true} onClick={() => setCollapsed(true)}>‹</button> : null}
+                  <button type="button" class="icon-btn" aria-label={`Taak toevoegen in ${label}`} onClick={() => { setCreating(c); setOpen(null); }}>+</button>
+                </header>
+                <div class="col-body">
+                  {creating === c ? <InlineCreate label={label} onCancel={() => setCreating(null)} onSave={(t) => { setCreating(null); actions.create(t, c, scope === "unassigned" ? "Unassigned" : me); }} /> : null}
+                  {drag && drop?.col === c && drop.after === null ? ph : null}
+                  {cards.length === 0 && !(drag && drop?.col === c) && creating !== c ? <p class="muted empty-col">Leeg</p> : null}
+                  {cards.map((card) => (
+                    <Fragment key={card.id}>
+                      <KanbanCard card={card} kids={kids} selected={open === card.id} dragging={drag === card.id} h={handlers} />
+                      {drag && drop?.col === c && drop.after === card.id ? ph : null}
+                    </Fragment>
+                  ))}
+                </div>
+              </>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+
+  const list = (
+    <div class="tasklist">
+      {columns.map((c) => groups[c].length ? (
+        <section key={c} aria-label={`${COLUMN_LABELS[c]} lijst`}>
+          <h3 class="list-h">{COLUMN_LABELS[c]} <span class="mono">{groups[c].length}</span></h3>
+          <ul class="rows">
+            {groups[c].map((card) => (
+              <TaskRow key={card.id} card={card} kids={kids} me={me}
+                onTick={(id, done) => actions.patch(id, { column: done ? "done" : "todo" })}
+                onAssign={(id, owner) => actions.patch(id, { owner })} />
+            ))}
+          </ul>
+        </section>
+      ) : null)}
+    </div>
+  );
+
   return (
     <TabFrame sub={sub}>
-      {total === 0 ? <Empty icon="✓">Nog geen taken. Taken uit schoolmail en je eigen plannen komen hier.</Empty> : (
-        <div class="board">
-          {COLUMNS.map((c) => (
-            <section
-              key={c} class={`col${over === c ? " over" : ""}`} aria-label={COLUMN_LABELS[c]}
-              onDragOver={(e) => { e.preventDefault(); setOver(c); }} onDragLeave={() => setOver(null)}
-              onDrop={(e) => { e.preventDefault(); setOver(null); const id = e.dataTransfer?.getData("text/plain"); if (id) actions.move(id, c); }}
-            >
-              <h3><span>{COLUMN_LABELS[c]}</span><span class="mono">{groups[c].length}</span></h3>
-              {groups[c].length ? groups[c].map((card) => <KanbanCard key={card.id} card={card} kids={data.kids} me={data.me} actions={actions} />) : <p class="muted" style={{ padding: "var(--space-2)" }}>Leeg</p>}
-            </section>
-          ))}
+      {data.cards.length === 0 ? <Empty icon="✓">Nog geen taken. Taken uit schoolmail en je eigen plannen komen hier.</Empty> : (
+        <div class="kanban">
+          {view === "lijst" ? list : board}
+          {openCard ? <Inspector key={openCard.id} card={openCard} kids={kids} onPatch={(p) => actions.patch(openCard.id, p)} onClose={() => setOpen(null)} /> : null}
         </div>
       )}
+      {menu && menuCard ? <CardMenu menu={menu} card={menuCard} onPatch={(p) => actions.patch(menu.id, p)} onClose={() => setMenu(null)} /> : null}
     </TabFrame>
   );
 }
 
-/** `openCardId`: card selected via quick-jump; a minimal read-only Taakdetails panel stands in until the HC-25 inspector. */
-export function TasksTab(p: SectionProps & { openCardId?: string | null }) {
+interface Op { opId: number; id: string; patch: CardPatch }
+
+/** `openCardId`: card selected via quick-jump; it opens in the inspector drawer. `view`/`onView`: Bord|Lijst lifted to the shell. */
+export function TasksTab(p: SectionProps & { openCardId?: string | null; view?: TasksViewMode; onView?: (v: TasksViewMode) => void }) {
   const { data, error, reload } = usePoll<TasksData>("/views/tasks", p.onUnauthorized);
   const [fail, setFail] = useState<string | null>(null);
-  const patch = async (id: string, body: object) => {
-    try { await api(`/views/cards/${id}`, { method: "PATCH", body }); setFail(null); } catch { setFail("Opslaan mislukt. Probeer het opnieuw."); }
+  const [ops, setOps] = useState<Op[]>([]);
+  const [localView, setLocalView] = useState<TasksViewMode>("bord");
+  const seq = useRef(0);
+
+  const patch = async (id: string, body: CardPatch) => {
+    const opId = ++seq.current;
+    setOps((o) => [...o, { opId, id, patch: body }]);
+    try { await api(`/views/cards/${id}`, { method: "PATCH", body }); setFail(null); }
+    catch { setFail("Opslaan mislukt. Probeer het opnieuw."); setOps((o) => o.filter((x) => x.opId !== opId)); }
+    await reload();
+    setOps((o) => o.filter((x) => x.opId !== opId));
+  };
+  const create = async (title: string, column: Column, owner: Owner) => {
+    try { await api("/views/cards", { method: "POST", body: { title, column, owner } }); setFail(null); } catch { setFail("Opslaan mislukt. Probeer het opnieuw."); }
     await reload();
   };
-  const actions: TaskActions = { move: (id, column) => void patch(id, { column }), assign: (id, owner) => void patch(id, { owner }) };
-  const open = data?.cards.find((c) => c.id === p.openCardId);
+  const actions: TaskActions = { patch: (id, b) => void patch(id, b), create: (t, c, o) => void create(t, c, o) };
+  const shown = data ? { ...data, cards: ops.reduce((cards, o) => applyPatch(cards, o.id, o.patch), data.cards) } : null;
   return (
     <div class="tab">
-      <ErrorNote message={error ?? fail} />
-      {data ? <TasksView data={data} actions={actions} /> : <p class="muted pad">Laden...</p>}
-      {open ? <aside class="inspector" role="complementary" aria-label="Taakdetails"><h3>{open.title}</h3>{open.notes ? <p class="muted">{open.notes}</p> : null}</aside> : null}
+      <ErrorNote message={error} />
+      {fail ? <p class="error" role="status">{fail}</p> : null}
+      {shown ? <TasksView data={shown} actions={actions} view={p.view ?? localView} onView={p.onView ?? setLocalView} openCardId={p.openCardId} /> : <p class="muted pad">Laden...</p>}
     </div>
   );
 }
