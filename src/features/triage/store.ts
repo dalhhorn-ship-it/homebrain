@@ -26,9 +26,9 @@ export function createProcessedStore(db: Db) {
       await db.prepare("DELETE FROM processed_mail WHERE message_id = ?").bind(id).run();
     },
     /** Returns false when another run marked it first. */
-    async mark(id: string, runId: string, outcome: string, at: string): Promise<boolean> {
-      const r = await db.prepare("INSERT OR IGNORE INTO processed_mail (message_id, run_id, outcome, processed_at) VALUES (?, ?, ?, ?)")
-        .bind(id, runId, outcome, at).run();
+    async mark(id: string, runId: string, outcome: string, at: string, sender: string | null = null): Promise<boolean> {
+      const r = await db.prepare("INSERT OR IGNORE INTO processed_mail (message_id, run_id, outcome, processed_at, sender) VALUES (?, ?, ?, ?, ?)")
+        .bind(id, runId, outcome, at, sender).run();
       return r.meta.changes === 1;
     },
   };

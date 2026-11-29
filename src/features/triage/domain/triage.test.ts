@@ -140,7 +140,10 @@ describe("Klassenbrief 4 processed on 2026-11-29", () => {
     expect(r).toMatchObject({ kind: "ok", body: { outcome: "already_processed", created: { dates: 0, cards: 0 } } });
     expect(await snap()).toEqual(before);
     expect(await deps.processed.processedIds(["kb4-fixture", "nope"])).toEqual(["kb4-fixture"]);
-    expect((await store.getRunReport(runId))!.counts).toMatchObject({ mails: 1, dates: 2, cards: 2, dropped: 8 });
+    expect((await store.getRunReport(runId))!.counts).toMatchObject({ mails: 1, dates: 2, cards: 2, dropped: 8, droppedPast: 8, droppedBoilerplate: 0 });
+    const row = await db.prepare("SELECT sender FROM processed_mail WHERE message_id = ?").bind("kb4-fixture").first<{ sender: string }>();
+    expect(row!.sender).toMatch(/^[^\s<>]+@[^\s<>]+$/);
+    expect(row!.sender).toBe(row!.sender.toLowerCase());
   });
   it("a different message with the same test creates one Date (de-dup), counted as duplicate", async () => {
     const { store, deps, runId } = await run();

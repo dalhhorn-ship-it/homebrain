@@ -46,13 +46,17 @@ export const mailSchema = z.object({
 export type MailInput = z.input<typeof mailSchema>;
 
 /** Allowlist entries are full addresses or "@domain". Fails closed when unset or empty. */
+export function parseSender(from: string): string | null {
+  const found = [...new Set((from.match(/[^\s<>"',;()]+@[^\s<>"',;()]+/g) ?? []).map((a) => a.toLowerCase()))];
+  return found.length === 1 ? found[0]! : null;
+}
+
 export function isAllowedSender(raw: string | undefined, from: string): boolean {
   const list = (raw ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
   if (!list.length) return false;
   // Strict: exactly one distinct address anywhere in the (model-supplied) header, else reject as ambiguous.
-  const found = [...new Set((from.match(/[^\s<>"',;()]+@[^\s<>"',;()]+/g) ?? []).map((a) => a.toLowerCase()))];
-  if (found.length !== 1) return false;
-  const addr = found[0]!;
+  const addr = parseSender(from);
+  if (!addr) return false;
   return list.some((e) => (e.startsWith("@") ? addr.endsWith(e) && addr.length > e.length : addr === e));
 }
 
@@ -76,7 +80,7 @@ const zero = (outcome: MailResult["outcome"]): MailResult => ({ outcome, created
 
 export async function startRun(store: Store, automation: "triage" | "backfill"): Promise<{ runId: string; limit: number }> {
   const run = await store.createRunReport({ automation });
-  await store.updateRunReport(run.id, { counts: { mails: 0, skipped: 0, dates: 0, cards: 0, review: 0, dropped: 0, duplicates: 0 } });
+  await store.updateRunReport(run.id, { counts: { mails: 0, skipped: 0, dates: 0, cards: 0, review: 0, dropped: 0, droppedPast: 0, droppedBoilerplate: 0, duplicates: 0 } });
   return { runId: run.id, limit: MAX_MAILS_PER_RUN };
 }
 
@@ -119,7 +123,7 @@ export async function submitMail(deps: TriageDeps, runId: string, input: unknown
   if ((run.counts.mails ?? 0) >= MAX_MAILS_PER_RUN) return { kind: "limit" };
 
   // Claim the message first (atomic insert-or-ignore): a concurrent run that lost the race creates nothing.
-  if (!(await processed.mark(mail.messageId, runId, "processed", clock.now().toISOString()))) {
+  if (!(await processed.mark(mail.messageId, runId, "processed", clock.now().toISOString(), parseSender(mail.from)))) {
     return { kind: "ok", body: zero("already_processed") };
   }
   let res: MailResult;
@@ -130,7 +134,7 @@ export async function submitMail(deps: TriageDeps, runId: string, input: unknown
     throw e;
   }
   await bumpCounts(deps.db, runId, {
-    mails: 1, dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped, duplicates: res.duplicates,
+    mails: 1, dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped, droppedPast: res.dropped, droppedBoilerplate: 0, duplicates: res.duplicates,
   });
   return { kind: "ok", body: res };
 }
