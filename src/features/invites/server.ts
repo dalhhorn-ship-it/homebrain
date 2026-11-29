@@ -1,12 +1,14 @@
 // HC-11: invite publisher job (single writer of calendar events) plus a small read API for Meer -> Automatisering.
 import { Hono } from "hono";
 import { createStore, type Store } from "../../core/store";
-import type { Env } from "../../env";
+import { paused, type Env } from "../../env";
 import type { Clock } from "../../platform/clock";
 import type { Db } from "../../platform/db";
-import type { AppEnv, Feature, JobContext } from "../../platform/feature";
-import { ConfigError, createAdapter, standinCalendar, type CalendarAdapter } from "./domain/adapter";
-import { BUDGETS, inviteStates, monthToDate, publish } from "./domain/publisher";
+import type { AppEnv, DeliveryItem, Feature, JobContext } from "../../platform/feature";
+import { createOutbox } from "../delivery/domain/outbox";
+import { sweepAndNotify } from "../delivery/hooks";
+import { ConfigError, standinCalendar } from "./domain/adapter";
+import { BUDGETS, applyDelivery, inviteStates, monthToDate, publish } from "./domain/publisher";
 import { familyTarget, workTargets, type CalendarTarget } from "./domain/targets";
 
 /** Targets from every feature that exports `calendarTargets` (HC-12 adds the work targets this way). */
@@ -17,15 +19,17 @@ async function registeredTargets(): Promise<CalendarTarget[]> {
   return all;
 }
 
-export interface RunOptions { env: Env; db: Db; clock: Clock; adapter?: CalendarAdapter; targets?: CalendarTarget[] }
+export interface RunOptions { env: Env; db: Db; clock: Clock; targets?: CalendarTarget[] }
 
-/** One publisher run. Writes a run report (automation "invites") only when something happened. */
+/** One publisher run: plans the calendars into the outbox (ADR 0007). Writes a run report (automation "invites") only when something happened. */
 export async function runPublisher(o: RunOptions, store: Store = createStore(o.db, o.clock)): Promise<{ reported: boolean }> {
+  if (paused(o.env, "invites")) return { reported: false }; // kill switch (PAUSED): stop enqueueing
   const startedAt = o.clock.now().toISOString();
   let res;
   try {
     const targets = o.targets ?? await registeredTargets();
-    res = await publish({ env: o.env, db: o.db, clock: o.clock, store, adapter: o.adapter ?? createAdapter(o.env), targets });
+    await sweepAndNotify({ env: o.env, db: o.db, clock: o.clock, log: { info() {}, error() {} } });
+    res = await publish({ env: o.env, db: o.db, clock: o.clock, store, outbox: createOutbox(o.db, o.clock), targets });
   } catch (e) {
     const config = e instanceof ConfigError; // refuses to run, with a clear error in the run report
     const why = e instanceof ConfigError ? e.code : "publisher_failed";
@@ -58,5 +62,6 @@ export const feature: Feature = {
   routes: { app },
   jobs: [{ name: "invites", run: (ctx: JobContext) => runPublisher(ctx).then(() => undefined) }],
   calendarTargets: [familyTarget, ...workTargets],
+  onDeliverySettled: (ctx: JobContext, item: DeliveryItem) => applyDelivery(ctx.db, ctx.clock, item),
   standins: { calendar: standinCalendar },
 };

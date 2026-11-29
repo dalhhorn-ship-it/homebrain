@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { standinInProduction, type Env } from "./env";
+import { standinAdaptersInProduction, standinInProduction, type Env } from "./env";
 import worker from "./worker";
 
 const base = { DB: {} as Env["DB"] } as Env;
@@ -14,6 +14,22 @@ describe("standinInProduction fails closed (TD-003)", () => {
     expect(standinInProduction({ ...base, ENVIRONMENT: "development", ADAPTERS: "standin" })).toBe(false);
     expect(standinInProduction({ ...base, ENVIRONMENT: "test" })).toBe(false);
     expect(standinInProduction({ ...base, ADAPTERS: "google", AUTH_PROVIDER: "google" })).toBe(false);
+  });
+});
+
+describe("T15 split between sign-in and adapters", () => {
+  it("access in production is fine for sign-in but stand-in adapters are still refused", () => {
+    const e = { ...base, ENVIRONMENT: "production", AUTH_PROVIDER: "access", ADAPTERS: "standin" } as Env;
+    expect(standinInProduction(e)).toBe(false);
+    expect(standinAdaptersInProduction(e)).toBe(true);
+    expect(standinAdaptersInProduction({ ...e, ADAPTERS: "google" })).toBe(false);
+  });
+  it("stand-in sign-in in production is refused", () => {
+    expect(standinInProduction({ ...base, ENVIRONMENT: "production", AUTH_PROVIDER: "standin", ADAPTERS: "google" } as Env)).toBe(true);
+  });
+  it("unset config is treated as production", () => {
+    expect(standinInProduction({ ...base })).toBe(true);
+    expect(standinAdaptersInProduction({ ...base })).toBe(true);
   });
 });
 

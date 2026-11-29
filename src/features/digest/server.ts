@@ -1,29 +1,41 @@
-// Sunday digest job (HC-13): every 15 min tick, sends at Sunday 19:xx Amsterdam, once per parent per week.
-import type { Env } from "../../env";
+// Sunday digest job (HC-13): every 15 min tick, queues the digest at Sunday 07:xx Amsterdam, once per parent per week.
+// Since ADR 0007 the job writes one mail item per parent to the outbox; the delivery run sends it, and the ack records digests_sent.
+import { paused, type Env } from "../../env";
 import type { SummaryRow } from "../../core/model";
 import { createStore } from "../../core/store";
 import { addDays, type Clock } from "../../platform/clock";
 import type { Db } from "../../platform/db";
-import type { Feature, Job } from "../../platform/feature";
+import type { DeliveryItem, Feature, Job } from "../../platform/feature";
+import { createOutbox, PayloadError } from "../delivery/domain/outbox";
+import { sweepAndNotify } from "../delivery/hooks";
 import { parseParents } from "../auth/allowlist";
 import { labelOf } from "../runs/domain/runs";
 import { weeklyRunSummary } from "../runs/summary";
 import { buildDigest, digestSlot, type RunLine } from "./domain/digest";
-import { selectSender, standinOutbox, type MailSender } from "./sender";
+import { standinOutbox } from "./sender";
 
 const DAY = 86_400_000;
 
-/** Returns the number of digests sent. Throws a clear error when the parent config is unusable. */
-export async function runDigest(ctx: { env: Env; db: Db; clock: Clock }, sender?: MailSender): Promise<number> {
+/** Returns the number of digests queued. Throws a clear error when the parent config is unusable. */
+export async function runDigest(ctx: { env: Env; db: Db; clock: Clock }): Promise<number> {
+  if (paused(ctx.env, "digest")) return 0; // kill switch (PAUSED): stop enqueueing
   const slot = digestSlot(ctx.clock.now());
   if (!slot) return 0;
   const parents = parseParents(ctx.env.PARENTS);
   if (parents.length === 0) throw new Error("digest: PARENTS config missing or invalid, refusing to send");
-  const mail = sender ?? selectSender(ctx.env);
+  await sweepAndNotify({ ...ctx, log: { info() {}, error() {} } });
+  const outbox = createOutbox(ctx.db, ctx.clock);
   const store = createStore(ctx.db, ctx.clock);
   const week = addDays(slot, 1);
   const sent = new Set((await ctx.db.prepare("SELECT recipient FROM digests_sent WHERE week_start = ?").bind(week).all<{ recipient: string }>()).results.map((r) => r.recipient));
-  const todo = parents.filter((p) => !sent.has(p.email));
+  const target = `digest:${week}`;
+  // At-most-once: anything but a failed item (pending, claimed, done, uncertain, expired) blocks another one for this parent and week.
+  const todo: typeof parents = [];
+  for (const p of parents) {
+    if (sent.has(p.email)) continue;
+    const last = await outbox.latest(target, p.email);
+    if (!last || last.state === "failed") todo.push(p);
+  }
   if (todo.length === 0) return 0;
 
   const report = await store.createRunReport({ automation: "digest" });
@@ -53,22 +65,27 @@ export async function runDigest(ctx: { env: Env; db: Db; clock: Clock }, sender?
   for (const p of todo) {
     const d = buildDigest({ me: p.owner, slotDate: slot, cards, dates, summaries: summaries.results, reviewOpen: review.length, runs, appUrl: ctx.env.APP_URL ?? "" });
     try {
-      await mail.send({ to: p.email, ...d });
-      await ctx.db.prepare("INSERT OR IGNORE INTO digests_sent (week_start, recipient, sent_at) VALUES (?, ?, ?)").bind(week, p.email, now.toISOString()).run();
-      n++;
-    } catch {
-      errors.push(`${p.owner}:send_failed`); // retried on the next tick within the hour
+      const q = await outbox.enqueue({ op: "mail.send", target, itemKey: p.email, payload: () => ({ to: p.email, subject: d.subject, text: d.text }) });
+      if (q.kind === "queued") n++;
+    } catch (e) {
+      errors.push(`${p.owner}:${e instanceof PayloadError ? "too_large" : "send_failed"}`); // retried on the next tick within the hour
     }
   }
   } catch (e) {
     errors.push("digest:build_failed");
     throw e;
   } finally {
-    await store.updateRunReport(report.id, { finishedAt: ctx.clock.now().toISOString(), status: errors.length ? "error" : "ok", counts: { sent: n }, errors });
+    await store.updateRunReport(report.id, { finishedAt: ctx.clock.now().toISOString(), status: errors.length ? "error" : "ok", counts: { queued: n }, errors });
   }
   return n;
 }
 
+/** The ack of a digest mail is what makes it "sent" (digests_sent); uncertain and expired items are never resent. */
+async function onSettled(ctx: { db: Db; clock: Clock }, item: DeliveryItem): Promise<void> {
+  if (item.op !== "mail.send" || !item.target.startsWith("digest:") || item.state !== "done") return;
+  await ctx.db.prepare("INSERT OR IGNORE INTO digests_sent (week_start, recipient, sent_at) VALUES (?, ?, ?)").bind(item.target.slice("digest:".length), item.itemKey, ctx.clock.now().toISOString()).run();
+}
+
 const job: Job = { name: "sunday-digest", run: async ({ env, db, clock }) => { await runDigest({ env, db, clock }); } };
 
-export const feature: Feature = { jobs: [job], standins: { outbox: standinOutbox } };
+export const feature: Feature = { jobs: [job], standins: { outbox: standinOutbox }, onDeliverySettled: onSettled };

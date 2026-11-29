@@ -1,7 +1,7 @@
 // Mail sender port (HC-13). The stand-in records to the shared outbox; the real Gmail adapter is parked until
 // credentials exist (ADR 0004). Recipients are restricted to the configured parents (ADR 0003).
 import type { Env } from "../../env";
-import { standinInProduction } from "../../env";
+import { standinAdaptersInProduction } from "../../env";
 import { parseParents } from "../auth/allowlist";
 
 export interface OutMail { to: string; subject: string; text: string; html: string }
@@ -37,6 +37,6 @@ export const standinOutbox: Outbox = { sent: [] };
 export function selectSender(env: Env, outbox: Outbox = standinOutbox): MailSender {
   const allowed = parseParents(env.PARENTS).map((p) => p.email);
   if (env.ADAPTERS === "google" && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.GOOGLE_ASSISTANT_REFRESH_TOKEN) return googleSender(env, allowed);
-  if (standinInProduction(env)) throw new Error("digest: stand-in sender refuses to run in production");
+  if (standinAdaptersInProduction(env)) throw new Error("digest: stand-in sender refuses to run in production");
   return standinSender(outbox, allowed);
 }

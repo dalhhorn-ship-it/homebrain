@@ -37,7 +37,7 @@ Voice and look: reuse the design system (docs/reference/copilothome/design-syste
 ## Non-goals
 - Payments, pricing, accounts, sign-up for the real product.
 - Multi-family or multi-tenant accounts: the product stays single-household. Any promise of access is "we will let you know".
-- The real per-parent calendar setting in the app (which event types go into my calendar, e.g. tests): backlog HC-22, own PRD.
+- The real per-parent calendar setting in the app (which event types go into my calendar, e.g. tests): backlog HC-23, own PRD.
 - Analytics beyond Cloudflare's own built-in metrics; no tracking cookies, no ad pixels.
 - A blog, SEO programme, or more than one page.
 - Changing the app itself.

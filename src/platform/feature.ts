@@ -19,13 +19,22 @@ export interface Standins {
   outbox: { sent: { to: string; subject: string }[] };
 }
 
+/** An outbox item as seen by features that react to its outcome (ADR 0007). */
+export interface DeliveryItem {
+  id: string; op: "event.create" | "event.update" | "event.cancel" | "mail.send"; target: string; itemKey: string; idemKey: string;
+  state: "done" | "gone" | "failed" | "uncertain" | "expired"; externalId: string | null; code: string | null; payload: unknown;
+}
+
 export interface Feature {
   routes?: {
     public?: Routes; // mounted at /auth
     app?: Routes; // mounted at /api/app (parent session)
     automation?: Routes; // mounted at /api/automation/v1 (bearer token)
     wall?: Routes; // mounted at /api/wall (wall token)
+    delivery?: Routes; // mounted at /api/delivery/v1 (DELIVERY_TOKEN, ADR 0007)
   };
+  /** Called when an outbox item settles (ack, lease expiry, expiry), so the owner of the plan can record the outcome. */
+  onDeliverySettled?: (ctx: JobContext, item: DeliveryItem) => Promise<void>;
   jobs?: Job[];
   /** Zone guards: HC-4 supplies `app`, HC-15 supplies `wall`. Until then those zones deny by default. */
   guards?: { app?: MiddlewareHandler<AppEnv>; wall?: MiddlewareHandler<AppEnv> };

@@ -3,6 +3,7 @@
 // Not locked (see manifest questions): c7 second half (failure of one invite), c9 'no address in repo or logs'.
 import { describe, expect, it } from "vitest";
 import { createTestApp } from "../../../src/platform/testing";
+import { drainOutbox } from "../hc-connectors-delivery/fakes";
 
 const WORK = "dan-work@example.test";
 const PARENTS = ["parent-a@example.test", "parent-b@example.test"];
@@ -19,6 +20,7 @@ async function setup() {
   const publish = async () => {
     if (pub.length === 0) throw new Error("no registered feature job whose name contains invite/publish/calendar");
     for (const j of pub) await j.run(ctx as any);
+    await drainOutbox(t); // delivery is asynchronous (ADR 0007)
   };
   const work = () => (t.standins.calendar.events as any[]).filter((e) => JSON.stringify(e).includes(WORK));
   return { t, store: createStore(t.db, t.clock), publish, work };

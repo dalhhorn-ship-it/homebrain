@@ -1,0 +1,15 @@
+{
+  "$comment": "Triage run (ADR 0007). Read-only mail tools plus the one script that talks to the app. No Calendar write, no Gmail send or draft. Drive: read-only tools, and only the folder `drive.folderId` (the dedicated Parent OS input folder; Dan replaces the placeholder at go-live, tool names confirmed in G2).",
+  "tools": [
+    "mcp__Gmail__search_threads",
+    "mcp__Gmail__get_thread",
+    "mcp__Gmail__list_labels",
+    "mcp__Google_Drive__search_files",
+    "mcp__Google_Drive__get_file_metadata",
+    "mcp__Google_Drive__read_file_content",
+    "Bash(node automation/triage/post-proposals.mjs:*)"
+  ],
+  "drive": {
+    "folderId": "REPLACE_WITH_DRIVE_FOLDER_ID"
+  }
+}
