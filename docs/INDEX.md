@@ -35,7 +35,7 @@
 | docs/DEPLOY-CHECKLIST.md | 89 | For Dan, first production deploy and every… — sections: 1. Accounts and…:5, 2. Config (names only):13, 3. Database:39, 4. Go / no-go (all…:43, 5. Smoke checks…:52, 6. Kill switches (no…:62, 7. Rollback plan:76 |
 | docs/GOAL.md | 62 | Parent OS (technical name `parent-os`, renamed… |
 | docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… — sections: Path and rigor:5, Agents and skills:11, Practices and habits:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations from path…:68 |
-| docs/TECH-DEBT.md | 30 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:27 |
+| docs/TECH-DEBT.md | 31 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:28 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting Claude Code projects.… — sections: Start a new project:5, Adopt an existing…:18, The flow:38, What's inside:69, Guard rails, in…:84, Autonomy pack:91, Commands:111, Maintaining the…:128, License:132 |
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the danfactory template |
@@ -46,7 +46,7 @@
 | docs/missions/_TEMPLATE.md | 23 | Copy to docs/missions/<slug>.md with `python3… |
 | docs/missions/hc-phase1-report.md | 79 | Mission report: hc-phase1 — sections: Shipped:9, Assumptions:27, Parked:43, Cost:47, Time:53, Gate verdicts:59, Not done (mission…:69, Notes for Dan:75 |
 | docs/missions/hc-phase1.md | 40 | Mission: Home Copilot Phase 1 |
-| docs/missions/hc-phase1b-report.md | 55 | Mission report: hc-phase1b |
+| docs/missions/hc-phase1b-report.md | 63 | Mission report: hc-phase1b |
 | docs/missions/hc-phase1b.md | 31 | Mission: Parent OS Phase 1 part 2 |
 | docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets involved when. The main agent… — sections: Principles:5, By moment:12, Verification ladder…:45, Tie-breakers…:56, Path rosters…:69, Parallel build:85, Changelog:93 |
 | docs/operating-model/DECISION-TREE.md | 78 | Picks the operating model for a goal. Version… |

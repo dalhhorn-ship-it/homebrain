@@ -53,3 +53,11 @@ Feature list (PM's choice, cap 5): `hc-phase1-foundation`, `hc-phase1-holidays`,
 ## Gate verdicts
 
 No gate runs recorded since the start (metrics/gate.local.jsonl is local to the machine).
+
+## For Dan: before go-live
+- Decide HC-20: Claude connectors (Calendar, Gmail, Drive) for invites, the digest and input files, plus parent sign-in without a Google OAuth client (e.g. Cloudflare Access). Needs a PRD + ADR and a new go. Until then, deploy with `PAUSED=invites,digest` (docs/DEPLOY-CHECKLIST.md).
+- Connect the Cloudflare Git integration at the first deploy (account exists).
+- Confirm the Gmail connector is attached to the scheduled triage task.
+- 2027-28 holiday dates are still unverified (2026-27 now matches Ter Cleeff's list).
+- Open questions: wall page title "Wandscherm" vs "Parent OS"; work-calendar holiday title "Vrij: schoolvakantie".
+- karen + jenny: claims hold; gaps logged as TD-021 (untested criteria) and TD-022 (dev server shows only demo data). "Busy" work events need a producer for the "Wie gaat er?" card (TD-008).

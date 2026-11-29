@@ -1,4 +1,4 @@
-# Handoff — 2026-11-29 ~14:00 — mission hc-phase1b ACTIVE: wave A LANDED, next: HC-19 land + acceptance admission, then HC-16 (branch mission/hc-phase1b → push to origin claude/confident-maxwell-mcc7n6)
+# Handoff — 2026-11-29 ~15:00 — mission hc-phase1b COMPLETE (all items closed; HC-20 parked), retro done (branch mission/hc-phase1b → origin claude/confident-maxwell-mcc7n6)
 
 ## Task
 Dan (PM, plain words, one recommendation) builds Parent OS in homebrain. Mission hc-phase1b runs autonomously (go: "go, with the school dates"; caps $150, 10 h until 22:37Z, 60 cont., features 5). Never ask Dan; assumptions → PRDs + docs/missions/hc-phase1b.md Decision log; park blocked [!].
@@ -13,9 +13,10 @@ Dan (PM, plain words, one recommendation) builds Parent OS in homebrain. Mission
 - Dashboard artifact: https://claude.ai/artifact/26kZii7ybp45ynQBB47X8D (stale; republish at end: `python3 scripts/dashboard.py`, read live version, publish dashboard/index.html to same url).
 
 ## Next steps
-1. Land acceptance-1b; review + land HC-19; admit rebrand tests + supersede digest c1; baseline; tick HC-19; push.
-2. HC-16: mark [~]; security-audit-run skill (static), fix high/medium, lows → TECH-DEBT; write docs/DEPLOY-CHECKLIST.md incl. rollback (per docs/specs/hc-phase1b-release.md); tick.
-3. karen + jenny; `python3 scripts/mission_report.py hc-phase1b`; republish dashboard; plain summary for Dan (shipped, parked, go-live: Google OAuth client; confirm Gmail connector on scheduled triage task; verify 2027-28 holidays; connect Cloudflare Git integration at first deploy).
+1. Mission hc-phase1b complete: report docs/missions/hc-phase1b-report.md (section "For Dan: before go-live"). Retro done (LEARNINGS + docs/policies/mission.md "Learned").
+2. Next brief to propose to Dan: HC-20 connector-based delivery (Claude run uses Calendar/Gmail/Drive connectors; parent sign-in via Cloudflare Access) — PRD + ADR, then a new mission go typed by Dan in that session.
+3. Republish dashboard to https://claude.ai/artifact/26kZii7ybp45ynQBB47X8D (read live version first; dashboard/index.html is regenerated).
+4. Open debt worth doing soon: TD-022 (dev server jobs/PAUSED), TD-021 (untested criteria), TD-008 (attend card producer).
 
 ## Watch out
 - Don't write PRD-exemption/waiver lines yourself. Never push/merge to main.
