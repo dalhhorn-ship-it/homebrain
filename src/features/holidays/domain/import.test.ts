@@ -122,6 +122,20 @@ describe("importSchoolCalendar", () => {
   });
 });
 
+describe("unknown group later becomes known", () => {
+  it("confirms the proposed Date and assigns the kid via store.updateDate", async () => {
+    const { store, db } = setup();
+    const rows = [{ id: "u", date: "2026-11-20", group: "Groep 9Z" }];
+    await importSchoolCalendar(store, db, fixtureSource("u", rows));
+    await db.prepare("INSERT INTO groups (name, kid_id) VALUES ('Groep 9Z', 'loui')").run();
+    const r = await importSchoolCalendar(store, db, fixtureSource("u", rows));
+    expect(r.updated).toBe(1);
+    expect(r.errors).toEqual([]);
+    const [d] = await store.listDates();
+    expect(d).toMatchObject({ status: "confirmed", kid_id: "loui" });
+  });
+});
+
 describe("holiday-import job", () => {
   it("imports and writes a Run report; carries no personal data", async () => {
     const { db, clock, store } = setup();

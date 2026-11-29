@@ -55,10 +55,9 @@ async function upsert(store: Store, db: Db, e: Entry, r: ImportResult, label: st
     const v = e.input;
     const key = dedupKey({ kind: v.kind, title: v.title, start: v.start, kidId: v.kidId });
     const same = prev.title === v.title && prev.start === v.start && prev.end === (v.end ?? null) && prev.kid_id === (v.kidId ?? null)
-      && prev.visibility === v.visibility && prev.dedup_key === key;
+      && prev.visibility === v.visibility && prev.status === v.status && prev.dedup_key === key;
     if (same) { r.skipped++; return prev.id; }
-    await db.prepare(`UPDATE dates SET title = ?, start = ?, "end" = ?, kid_id = ?, visibility = ?, dedup_key = ? WHERE id = ?`)
-      .bind(v.title, v.start, v.end ?? null, v.kidId ?? null, v.visibility, key, prev.id).run();
+    await store.updateDate(prev.id, { title: v.title, start: v.start, end: v.end ?? null, kidId: v.kidId ?? null, visibility: v.visibility, status: v.status });
     r.updated++;
     return prev.id;
   } catch (err) {
