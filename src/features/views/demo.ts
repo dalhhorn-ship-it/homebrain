@@ -4,6 +4,9 @@ import type { Clock } from "../../platform/clock";
 import { addDays, todayLocal } from "../../platform/clock";
 import type { Db } from "../../platform/db";
 import { standinAuth } from "../auth/provider";
+import { finishRun, startRun, submitMail } from "../triage/domain/triage";
+import fixtureMails from "../triage/fixtures/mail-import.fixture.json";
+import { createProcessedStore } from "../triage/store";
 
 /** Seeds once when the database has no Dates yet. */
 export async function seedDemo(db: Db, clock: Clock): Promise<boolean> {
@@ -38,7 +41,18 @@ export async function seedDemo(db: Db, clock: Clock): Promise<boolean> {
   await s.createSummary({ text: "Ouderavond groep 6B: de leerkracht bespreekt de eerste rapportcijfers.", groupName: "Groep 6B", kidId: "loui" });
   const d = (await s.listDates()).find((x) => x.title.startsWith("Inleveren"));
   if (d) await s.createReviewItem({ targetType: "date", targetId: d.id, reason: "low_confidence", confidence: 0.6 });
+  await seedFixtureMail(db, clock);
   return true;
+}
+
+/** HC-27: the anonymised mail-import fixture, run through the real triage submit (same rules as the import command).
+ * Mails are re-dated to "now" so their weekday/relative dates land in the coming days. */
+export async function seedFixtureMail(db: Db, clock: Clock): Promise<void> {
+  const s = createStore(db, clock);
+  const { runId } = await startRun(s, "triage");
+  const deps = { db, store: s, processed: createProcessedStore(db), clock, allowlist: "@school.example.test,@bso.example.test" };
+  for (const mail of fixtureMails) await submitMail(deps, runId, { ...mail, sentAt: clock.now().toISOString() });
+  await finishRun(s, clock, runId, { tokensIn: 0, tokensOut: 0, leftOver: 0 });
 }
 
 /** Local demo sign-in: seeds and arms the stand-in identity (parent A). */

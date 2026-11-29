@@ -1,0 +1,66 @@
+[
+  {
+    "messageId": "fx-import-001",
+    "from": "Juf Voorbeeld <juf@school.example.test>",
+    "subject": "Nieuws uit groep 6B",
+    "sentAt": "2026-09-21T07:30:00Z",
+    "proposal": {
+      "group": "Groep 6B",
+      "summary": [
+        "Volgende week woensdag is er een ouderavond over de rapporten.",
+        "Er is een toets rekenen over breuken volgende week donderdag.",
+        "De kinderen nemen maandag gymkleren mee.",
+        "Het inleveren van de excursiebrief is nog onduidelijk."
+      ],
+      "items": [
+        { "type": "date", "title": "Ouderavond groep 6B", "when": { "weekday": "wednesday", "relative": "next_week", "time": "18:30" }, "kind": "event", "attend": true, "confidence": 0.9 },
+        { "type": "test", "title": "Toets rekenen: breuken", "when": { "weekday": "thursday", "relative": "next_week" }, "confidence": 0.9 },
+        { "type": "bring", "title": "Gymkleren meenemen", "when": { "weekday": "monday", "relative": "next_week" }, "confidence": 0.9 },
+        { "type": "date", "title": "Inleveren excursiebrief", "when": { "weekday": "friday", "relative": "next_week" }, "kind": "deadline", "confidence": 0.5 }
+      ]
+    }
+  },
+  {
+    "messageId": "fx-import-002",
+    "from": "Kinderopvang Voorbeeld <planning@bso.example.test>",
+    "subject": "Schoolreisje en studiedag",
+    "sentAt": "2026-09-21T09:10:00Z",
+    "proposal": {
+      "group": "Groep 1/2B",
+      "summary": [
+        "Morgen gaat de groep op schoolreisje naar een voorbeeldpark.",
+        "Een studiedag zorgt voor een vrije vrijdag.",
+        "Geef een gevulde lunchtrommel mee. Meer info op https://www.voorbeeld.example.org/reis."
+      ],
+      "items": [
+        { "type": "date", "title": "Schoolreisje voorbeeldpark", "when": { "relative": "tomorrow" }, "kind": "event", "confidence": 0.9 },
+        { "type": "date", "title": "Studiedag", "when": { "weekday": "friday", "relative": "next_week" }, "kind": "study_day", "group": "Groep 1/2B", "confidence": 0.85 },
+        { "type": "card", "title": "Briefje schoolreisje tekenen", "when": {}, "confidence": 0.8 }
+      ]
+    }
+  },
+  {
+    "messageId": "fx-import-003",
+    "from": "Nieuwsbrief <nieuws@school.example.test>",
+    "subject": "Schoolnieuws",
+    "sentAt": "2026-09-21T11:00:00Z",
+    "proposal": {
+      "summary": [
+        "De schoolbibliotheek is weer open op dinsdag.",
+        "De Kinderboekenweek begint binnenkort.",
+        "Lees meer via www.voorbeeld.example.org/nieuws."
+      ],
+      "items": []
+    }
+  },
+  {
+    "messageId": "fx-import-004",
+    "from": "Onbekend <info@other.example.org>",
+    "subject": "Aanbieding",
+    "sentAt": "2026-09-21T12:00:00Z",
+    "proposal": {
+      "summary": ["Een mail van een afzender buiten de allowlist.", "Hier hoort niets van in de agenda.", "Wordt overgeslagen."],
+      "items": []
+    }
+  }
+]

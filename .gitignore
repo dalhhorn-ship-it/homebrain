@@ -34,6 +34,9 @@ metrics/gate.local.jsonl
 metrics/guard.local.jsonl
 metrics/LEARN.md
 
+# local mail-import payloads and generated SQL: real mail content, never in git (HC-27)
+.local/
+
 # node / build output
 src/generated/
 public/build/

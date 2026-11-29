@@ -46,7 +46,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [ ] HC-24 iPad layout: top bar + sub-bar, viewport-locked panes, Overview 60/40 split, School News drawer (L) (docs/specs/ipad-kanban-layout.md)
 - [ ] HC-25 Kanban board in Taken: columns, inspector drawer, drag, inline create (L) (after: HC-24) (docs/specs/ipad-kanban-board.md)
 - [ ] HC-26 Better agenda cards (S) (after: HC-24) (docs/specs/ipad-kanban-agenda-cards.md)
-- [ ] HC-27 First data from the school mail into the live database, add-only (M) (docs/specs/ipad-kanban-mail-data.md)
+- [ ] HC-27 First data from the school mail into the live database, add-only (M; slice 1 command built, slices 2-3 operator/agent-run pending) (docs/specs/ipad-kanban-mail-data.md)
 
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.
