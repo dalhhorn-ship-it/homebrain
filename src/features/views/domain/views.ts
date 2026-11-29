@@ -5,7 +5,7 @@ import type { CardRow, DateKind, DateRow, Kid, Owner, SummaryRow, Visibility } f
 export type Me = "Dan" | "Partner";
 export const COLUMNS = ["inbox", "todo", "doing", "done"] as const;
 export type Column = (typeof COLUMNS)[number];
-export const COLUMN_LABELS: Record<Column, string> = { inbox: "Inbox", todo: "To do", doing: "Doing", done: "Klaar" };
+export const COLUMN_LABELS: Record<Column, string> = { inbox: "Triage", todo: "Te doen", doing: "Bezig", done: "Klaar" };
 
 export interface DateView {
   id: string; title: string; day: string; endDay: string | null; time: string | null; allDay: boolean;
@@ -14,7 +14,11 @@ export interface DateView {
 export interface CardView {
   id: string; title: string; notes: string; due: string | null; owner: Owner; column: Column; done: boolean;
   type: CardRow["type"]; kidId: string | null; testDateId: string | null;
+  position: number; source: CardSource | null;
 }
+/** Where a card came from: a short label only, never a mail body. */
+export interface CardSource { kind: string; label: string }
+const SOURCE_LABELS: Record<string, string> = { mail: "Schoolmail", plan: "Plan", import: "Import" };
 export interface SummaryView { id: string; text: string; kidId: string | null; groupName: string | null; createdAt: string }
 
 /** Civil Amsterdam day of a Date row (all-day rows already are civil). */
@@ -36,10 +40,11 @@ export function columnOf(c: Pick<CardRow, "column" | "status">): Column {
   return (COLUMNS as readonly string[]).includes(c.column) && c.column !== "done" ? (c.column as Column) : "todo";
 }
 
-export function toCardView(r: CardRow): CardView {
+export function toCardView(r: CardRow, source: { kind: string } | null = null): CardView {
   return {
     id: r.id, title: r.title, notes: r.notes, due: r.due, owner: r.owner, column: columnOf(r), done: r.status === "done",
     type: r.type, kidId: r.kid_id, testDateId: r.test_date_id,
+    position: r.position, source: source ? { kind: source.kind, label: SOURCE_LABELS[source.kind] ?? source.kind } : null,
   };
 }
 
@@ -92,7 +97,10 @@ export function buildTests(dates: DateRow[], cards: CardRow[], today: string): T
     .filter((t) => t.test.day >= today || t.moments.some((c) => !c.done));
 }
 
-export const buildTasks = (cards: CardRow[]): CardView[] => cards.map(toCardView);
+/** Cards ordered by column (board order), then manual position. */
+export const buildTasks = (cards: CardRow[], sources: Map<string, { kind: string }> = new Map()): CardView[] =>
+  cards.map((c) => toCardView(c, sources.get(c.id) ?? null))
+    .sort((a, b) => COLUMNS.indexOf(a.column) - COLUMNS.indexOf(b.column) || a.position - b.position || a.id.localeCompare(b.id));
 
 // ---- UI filters (shared with the browser bundle) ----
 export type OwnerFilter = "all" | "mine" | "partner" | "unassigned";

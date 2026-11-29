@@ -23,7 +23,7 @@
 | docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every deploy. Names only, never… — sections: 1. One-time setup…:5, 2. Config (names only):24, 3. Database:52, 4. Go / no-go (all…:56, 5. Smoke test after…:65, 6. Kill switches (no…:75, 7. Rollback plan:90 |
 | docs/GOAL.md | 63 | Parent OS (`parent-os`, formerly Home… |
 | docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… — sections: Path and rigor:5, Agents and skills:11, Practices and habits:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations from path…:68 |
-| docs/TECH-DEBT.md | 41 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:38 |
+| docs/TECH-DEBT.md | 42 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:39 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting Claude Code projects.… — sections: Start a new project:5, Adopt an existing…:18, The flow:38, What's inside:69, Guard rails, in…:84, Autonomy pack:91, Commands:111, Maintaining the…:128, License:132 |
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the danfactory template |
@@ -33,6 +33,7 @@
 | docs/decisions/0005-kill-switches.md | 24 | 0005 — Kill switches via the PAUSED variable… |
 | docs/decisions/0006-gate-trailer-parsing.md | 17 | 0006 — Gate reads Review and Acceptance-Change… |
 | docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound delivery through Claude… — sections: Context:5, Options:8, Decision:17, Threat-model deltas…:60, Spikes and go-live…:72, Test strategy:81, Build order:89, Consequences:99 |
+| docs/decisions/0013-card-position.md | 17 | 0013 — Card position scheme for the kanban board |
 | docs/missions/_TEMPLATE.md | 23 | Copy to docs/missions/<slug>.md with `python3… |
 | docs/missions/hc-connectors-report.md | 56 | Mission report: hc-connectors |
 | docs/missions/hc-connectors.md | 30 | Mission: Real delivery via Claude connectors… — sections: Brief:17, Decision log:20 |
@@ -40,7 +41,7 @@
 | docs/missions/hc-phase1.md | 40 | Mission: Home Copilot Phase 1 |
 | docs/missions/hc-phase1b-report.md | 63 | Mission report: hc-phase1b |
 | docs/missions/hc-phase1b.md | 31 | Mission: Parent OS Phase 1 part 2 |
-| docs/missions/ipad-kanban.md | 41 | Mission: iPad layout, kanban Tasks, agenda… |
+| docs/missions/ipad-kanban.md | 42 | Mission: iPad layout, kanban Tasks, agenda… |
 | docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets involved when. The main agent… — sections: Principles:5, By moment:12, Verification ladder…:45, Tie-breakers…:56, Path rosters…:69, Parallel build:85, Changelog:93 |
 | docs/operating-model/DECISION-TREE.md | 78 | Picks the operating model for a goal. Version… |
 | docs/operating-model/LEARNINGS.md | 35 | Append-only log written by `retro`. Each entry… |
