@@ -19,13 +19,14 @@ export async function api<T>(path: string, init?: { method: string; body: unknow
 export interface Poll<T> { data: T | null; error: string | null; reload: () => Promise<void> }
 
 /** Loads `path` now and again every `ms` while the document is visible; reloads when the tab becomes visible. */
-export function usePoll<T>(path: string, onUnauthorized?: () => void, ms = POLL_MS): Poll<T> {
+export function usePoll<T>(path: string | null, onUnauthorized?: () => void, ms = POLL_MS): Poll<T> {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const unauth = useRef(onUnauthorized);
   unauth.current = onUnauthorized;
 
   const reload = useCallback(async () => {
+    if (path === null) return;
     try {
       setData(await api<T>(path));
       setError(null);

@@ -2,7 +2,7 @@ import { useState } from "preact/hooks";
 import type { Kid, Owner } from "../../core/model";
 import { COLUMN_LABELS, COLUMNS, filterCards, groupByColumn, type CardView, type Column, type Me, type OwnerFilter } from "../../features/views/domain/views";
 import { api, usePoll } from "../api";
-import { Empty, ErrorNote, KidTag, Pill } from "../components";
+import { Empty, ErrorNote, KidTag, Pill, TabFrame } from "../components";
 import { formatDay, OWNER_LABELS } from "../format";
 import type { SectionProps } from "../registry";
 
@@ -46,14 +46,18 @@ export function TasksView({ data, actions }: { data: TasksData; actions: TaskAct
   const [over, setOver] = useState<Column | null>(null);
   const groups = groupByColumn(filterCards(data.cards, { owner, kidId }, data.me));
   const total = data.cards.length;
-  return (
-    <div>
+  const sub = (
+    <>
       <div class="filters" role="group" aria-label="Filters">
         {OWNER_FILTERS.map((f) => <button type="button" key={f.id} class="chip" aria-pressed={owner === f.id} onClick={() => setOwner(f.id)}>{f.label}</button>)}
         <button type="button" class="chip" aria-pressed={kidId === null} onClick={() => setKidId(null)}>Alle kinderen</button>
         {data.kids.map((k) => <button type="button" key={k.id} class="chip" aria-pressed={kidId === k.id} onClick={() => setKidId(k.id)}>{k.name}</button>)}
       </div>
-      {total === 0 ? <Empty>Nog geen taken. Taken uit schoolmail en je eigen plannen komen hier.</Empty> : (
+    </>
+  );
+  return (
+    <TabFrame sub={sub}>
+      {total === 0 ? <Empty icon="✓">Nog geen taken. Taken uit schoolmail en je eigen plannen komen hier.</Empty> : (
         <div class="board">
           {COLUMNS.map((c) => (
             <section
@@ -67,11 +71,12 @@ export function TasksView({ data, actions }: { data: TasksData; actions: TaskAct
           ))}
         </div>
       )}
-    </div>
+    </TabFrame>
   );
 }
 
-export function TasksTab(p: SectionProps) {
+/** `openCardId`: card selected via quick-jump; the inspector that shows it arrives with HC-25. */
+export function TasksTab(p: SectionProps & { openCardId?: string | null }) {
   const { data, error, reload } = usePoll<TasksData>("/views/tasks", p.onUnauthorized);
   const [fail, setFail] = useState<string | null>(null);
   const patch = async (id: string, body: object) => {
@@ -79,5 +84,5 @@ export function TasksTab(p: SectionProps) {
     await reload();
   };
   const actions: TaskActions = { move: (id, column) => void patch(id, { column }), assign: (id, owner) => void patch(id, { owner }) };
-  return <div><ErrorNote message={error ?? fail} />{data ? <TasksView data={data} actions={actions} /> : <p class="muted">Laden...</p>}</div>;
+  return <div class="tab"><ErrorNote message={error ?? fail} />{data ? <TasksView data={data} actions={actions} /> : <p class="muted pad">Laden...</p>}</div>;
 }

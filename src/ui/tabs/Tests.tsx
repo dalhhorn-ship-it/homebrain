@@ -1,16 +1,16 @@
 import type { Kid } from "../../core/model";
 import type { TestView } from "../../features/views/domain/views";
 import { api, usePoll } from "../api";
-import { Empty, ErrorNote, KidTag, Tick } from "../components";
+import { Empty, ErrorNote, KidTag, TabFrame, Tick } from "../components";
 import { formatDay } from "../format";
 import type { SectionProps } from "../registry";
 
 export interface TestsData { kids: Kid[]; tests: TestView[] }
 
 export function TestsView({ data, onTick }: { data: TestsData; onTick: (cardId: string, done: boolean) => void }) {
-  if (!data.tests.length) return <Empty>Geen toetsen in zicht. Zodra school een toets meldt, staat hij hier met oefenmomenten.</Empty>;
+  if (!data.tests.length) return <TabFrame><Empty icon="✎">Geen toetsen in zicht. Zodra school een toets meldt, staat hij hier met oefenmomenten.</Empty></TabFrame>;
   return (
-    <div class="grid cols">
+    <TabFrame><div class="grid cols">
       {data.tests.map((t) => (
         <section key={t.test.id} class="card">
           <h3 style={{ display: "flex", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap" }}>
@@ -31,12 +31,12 @@ export function TestsView({ data, onTick }: { data: TestsData; onTick: (cardId: 
           ) : <Empty>Nog geen oefenmomenten.</Empty>}
         </section>
       ))}
-    </div>
+    </div></TabFrame>
   );
 }
 
 export function TestsTab(p: SectionProps) {
   const { data, error, reload } = usePoll<TestsData>("/views/tests", p.onUnauthorized);
   const tick = async (id: string, done: boolean) => { await api(`/views/cards/${id}/tick`, { method: "POST", body: { done } }).catch(() => undefined); await reload(); };
-  return <div><ErrorNote message={error} />{data ? <TestsView data={data} onTick={tick} /> : <p class="muted">Laden...</p>}</div>;
+  return <div class="tab"><ErrorNote message={error} />{data ? <TestsView data={data} onTick={tick} /> : <p class="muted pad">Laden...</p>}</div>;
 }
