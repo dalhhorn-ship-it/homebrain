@@ -77,3 +77,7 @@ Size: S for page and copy; M including waitlist storage, privacy notice, rate li
 3. Is a waitlist the right call to action, and is 25 sign-ups in 6 weeks the right bar?
 4. Is the public route `/` for the page fine, with the app moved under its own path, or do you want a separate domain?
 5. Which name and domain do you want on the page: "Parent OS" or something else?
+
+## Feedback from Dan (2026-11-29)
+- "for the landing page, choose what events to add to the calendar (so we need sliders in the future e.g. some parents may want tests also on the calendar)". Show on the landing page that parents choose which kinds of events reach their calendars, with toggles per kind (holidays, study days, school events, tests, ...). Today tests never go to a calendar (GOAL); per-parent calendar toggles would be a new app feature with its own PRD (backlog idea, not in any mission).
+- "Love the week view by the way!" Keep the week view prominent on the landing page.

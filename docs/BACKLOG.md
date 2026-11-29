@@ -37,6 +37,7 @@ Roadmap tab: item order here is the proposed sequence (numbered 1..N across both
 - [x] HC-21 Merge gate reads review and acceptance trailers from the whole commit message (S) #tooling (docs/specs/gate-trailer-parsing.md)
 
 ## Milestone: M2 — After Phase 1
+- [ ] HC-22 Per-parent calendar toggles: each parent chooses which event kinds reach their calendar (e.g. tests too); needs a PRD (M) (Dan, 2026-11-29)
 - [ ] HC-17 Push notifications: owner only, due within 24h, quiet hours, iPhone home-screen onboarding (M)
 - [ ] HC-18 Partner's work calendar invites, if wanted (S)
 
