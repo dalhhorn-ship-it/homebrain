@@ -1,24 +1,19 @@
-# Handoff — 2026-11-29 ~18:30Z — mission hc-connectors: all three items LANDED, wrap-up running
+# Handoff — 2026-11-29 ~20:30 — first production setup of the app (homebrain Worker)
 
 ## Task
-Dan (PM, plain words, one recommendation) builds Parent OS in homebrain. Mission hc-connectors (docs/missions/hc-connectors.md) runs autonomously: HC-20a/b/c real delivery via Claude connectors without a Google OAuth client. Caps $80, 8 h (until 2026-11-29T23:41Z), 50 continuations, feature cap 3. Never ask Dan; assumptions → PRDs + mission Decision log; park blocked [!]. Never push/merge to main.
+Dan is setting up the Parent OS app for the first live run. Claude guides click-by-click; Dan runs wrangler on his Mac (no Cloudflare creds here; this sandbox cannot reach *.workers.dev).
 
-## State
-- Local branch `mission/hc-connectors`, push with `git push origin mission/hc-connectors:claude/loving-cerf-6vyp4e` (only allowed remote branch).
-- Done + committed: PRDs docs/specs/hc-connectors-{delivery,access,drive}.md (approved by mission); ADR 0007 accepted (description marker `[parent-os:key=<idemKey>]` + stored connector event id; no client ids); ADR 0003 rows T5', T14', T17–T22; GOAL.md Drive line; BACKLOG HC-20a/b/c `[ ]`; live connector check done (decision log). check.sh green at 4b2bd33.
-- Acceptance tests WRITTEN, NOT ADMITTED (committed in the commit after this note): tests/acceptance/hc-connectors-{delivery (14, fakes.ts has drainOutbox), access (6), drive (4: c1,c2,c4,c5; c3 unlocked)}. Existing locked tests got `await drainOutbox(t)` (invites, work-invites, digest, noise-budget, rebrand) → commit carries `Acceptance-Change:` trailer. Ambiguities settled in decision log (config.json tool lists, POST /errors for Drive skips, drive: messageId without from).
-- Run: `bash tools/with-deps.sh npx vitest run --config vitest.acceptance.config.ts tests/acceptance/hc-connectors-delivery tests/acceptance/hc-connectors-access tests/acceptance/hc-connectors-drive`
-- Digest timing: HC-13's Sunday 19:00 stands (brief said "Sunday morning"; flag in report).
-- Docs index is at its 3000-token budget (factory.json pinned to template defaults by tests; trim curated block / PRDs, don't change factory.json).
+## Done (Dan, 2026-11-29)
+- D1 `homebrain` created (id in wrangler.jsonc via PR #7, merged 9167a40). Migrations: Dan told to run `npx wrangler d1 migrations apply homebrain --remote` from a clone; not confirmed.
+- Secrets on Worker `homebrain`: APP_URL (https://homebrain.dalhhorn.workers.dev), AUTOMATION_TOKEN, DELIVERY_TOKEN, PARENTS, SENDER_ALLOWLIST, ACCESS_TEAM_DOMAIN (noisy-block-7b63.cloudflareaccess.com), ACCESS_AUD. WORK_EMAIL_DAN comes later (optional in code). GOOGLE_CLIENT_* retired (ADR 0007/HC-20b) and should be deleted.
+- Cloudflare Access: app "homebrain - Cloudflare Workers" (policy Parents, Allow) + bypass app "homebrain" with 5 paths (health, wall, api/wall, api/automation/v1, api/delivery/v1).
+- Git build connected for homebrain (root dir empty, main, npm run build).
 
-## Next steps
-1. HC-20a/b/c all landed on mission/hc-connectors (HEAD 8ed065c, pushed): gate PASS, check.sh 644/644, acceptance 121/121, baseline 121. Worktrees removed.
-2. karen + jenny running (background). Fix anything blocking they find; log the rest as TECH-DEBT.
-3. `python3 scripts/mission.py report` → docs/missions/hc-connectors-report.md; add "For Dan: before go-live": G1 real Gmail send, G2 tool-restricted scheduled run + confirm connector tool names, G3 two dedicated calendars + share calendars with the assistant account + Access app + Drive folder id + DELIVERY_TOKEN; digest stays Sunday 19:00 (brief said "morning"); retired access c4/drive c2 (unit tests); drive c3 no locked test; exp strict; TD-023..028.
-4. Set mission status done (`python3 scripts/mission.py stop` or status line), retro if useful, republish dashboard https://claude.ai/artifact/26kZii7ybp45ynQBB47X8D (read live first).
+## Open
+- LIVE ERROR 1101 (Worker threw exception) on homebrain.dalhhorn.workers.dev. Locally `wrangler dev` with prod vars works (/health 200, / 200, /api/app/me 401), so suspect a live secret value or a stale first deploy. Asked Dan for `npx wrangler tail homebrain --format pretty` output and which URL failed.
+- copilothome (landing) Workers Build fails in <1s on PR branches: project settings, not code. Ask Dan for build log screenshot.
+- Remaining checklist (docs/DEPLOY-CHECKLIST.md s1): assistant calendars + Drive folder ids into automation/*/config.json, scheduled triage + delivery tasks, dry run.
 
 ## Watch out
-- Scope out: real sends, real calendar changes, creating scheduled task / Access app / cloud resources, HC-17, HC-18, landing page.
-- Code edits need a [~] backlog item linked to an approved hc-connectors-* PRD (write guard).
-- Waiting: foreground `timeout 570 bash -c 'until …; do sleep 15; done'`.
-- Before stopping: admit or retire pending acceptance tests.
+- Dan: plain words, one recommendation. Don't infer pronouns.
+- Dan asked Claude to merge PRs to main in this session (PR #7); gate needs a `Review: ship` trailer from the reviewer.
