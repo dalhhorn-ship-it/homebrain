@@ -35,7 +35,7 @@ export const appGuard: MiddlewareHandler<AppEnv> = async (c, next) => {
   let accessMode = false;
   if (env.AUTH_PROVIDER === "access") {
     email = await verifyAccessEmail(env, c.req.header("Cf-Access-Jwt-Assertion"), c.get("clock").now().getTime(),
-      (reason) => c.get("log").info("auth_access_denied", { reason })); // reason code only, no token or address
+      (reason) => c.get("log").info("auth_access_denied", { code: reason })); // "code": the safe logger drops unknown field names // reason code only, no token or address
     if (!email) return c.json({ error: "unauthorized" }, 401);
     accessMode = true;
   } else if (env.AUTH_PROVIDER === "standin" && (env.ENVIRONMENT === "development" || env.ENVIRONMENT === "test")) {
