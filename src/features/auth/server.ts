@@ -3,7 +3,7 @@ import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import type { AppEnv, Feature } from "../../platform/feature";
 import { findParent, type Parent } from "./allowlist";
-import { selectProvider } from "./provider";
+import { selectProvider, standinAuth } from "./provider";
 import { createSession, deleteSession, lookupSession, pkceChallenge, randomToken, SESSION_DAYS } from "./sessions";
 
 const SESSION_COOKIE = "__Host-hc_session";
@@ -91,4 +91,4 @@ pub.get("/denied", (c) => denied(c));
 const app = new Hono<AppEnv>();
 app.get("/me", (c) => c.json({ owner: currentParent(c)?.owner }));
 
-export const feature: Feature = { routes: { public: pub, app }, guards: { app: appGuard } };
+export const feature: Feature = { routes: { public: pub, app }, guards: { app: appGuard }, standins: { auth: standinAuth } };
