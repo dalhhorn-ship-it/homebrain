@@ -118,6 +118,8 @@
   {"from": "docs/decisions/0001-use-danfactory-template.md", "to": "docs/GOAL.md"},
   {"from": "docs/decisions/0001-use-danfactory-template.md", "to": "docs/OPERATING-MODEL.md"},
   {"from": "docs/decisions/0002-operating-model.md", "to": "docs/GOAL.md"},
+  {"from": "docs/decisions/0003-threat-model.md", "to": "automation/triage/PROMPT.md"},
+  {"from": "docs/decisions/0003-threat-model.md", "to": "automation/triage/RUNBOOK.md"},
   {"from": "docs/decisions/0003-threat-model.md", "to": "docs/GOAL.md"},
   {"from": "docs/decisions/0004-architecture.md", "to": "docs/OPERATING-MODEL.md"},
   {"from": "docs/missions/_TEMPLATE.md", "to": "docs/policies/mission.md"},
