@@ -112,4 +112,5 @@
 | docs/specs/hc-phase1b-rebrand.md | 43 | PRD: Rebrand product text to "Parent OS" |
 | docs/specs/hc-phase1b-release.md | 47 | PRD: Security audit, TD-003 fix and deploy… |
 | docs/specs/hc-phase1b-school-dates.md | 50 | PRD: Real school calendar (Ter Cleeff 2026-27) |
+| docs/specs/hc20-connector-delivery.md | 66 | PRD: Delivery and sign-in without a Google… — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:16, Non-goals:23, Acceptance criteria:30, Risks and assumptions:47, What Dan must do:55, Size:60, Open questions:63 |
 | docs/specs/landing-page.md | 79 | PRD: Landing page — sections: Problem:7, Goal and success…:10, Users and user stories:14, Scope:20, Non-goals:38, Acceptance criteria:45, UX / behaviour notes:57, Risks and assumptions:63, Effort and sequencing:71, Open questions:74 |

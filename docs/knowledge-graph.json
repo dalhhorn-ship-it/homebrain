@@ -82,6 +82,7 @@
   {"id": "docs/specs/hc-phase1b-rebrand.md", "title": "PRD: Rebrand product text to \"Parent OS\"", "lines": 43, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by mission hc-phase1b \u00b7 Owner: product-manager \u00b7\u2026"},
   {"id": "docs/specs/hc-phase1b-release.md", "title": "PRD: Security audit, TD-003 fix and deploy checklist", "lines": 47, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by mission hc-phase1b \u00b7 Owner: product-manager \u00b7\u2026"},
   {"id": "docs/specs/hc-phase1b-school-dates.md", "title": "PRD: Real school calendar (Ter Cleeff 2026-27)", "lines": 50, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by mission hc-phase1b \u00b7 Owner: product-manager \u00b7\u2026"},
+  {"id": "docs/specs/hc20-connector-delivery.md", "title": "PRD: Delivery and sign-in without a Google OAuth client (connectors)", "lines": 66, "summary": "Status: draft \u00b7 2026-11-29 \u00b7 Owner: product-manager \u00b7 Backlog: M1 HC-20"},
   {"id": "docs/specs/landing-page.md", "title": "PRD: Landing page", "lines": 79, "summary": "Status: draft \u00b7 2026-11-29 \u00b7 Owner: product-manager \u00b7 Backlog: M3 LP-1"}
  ],
  "edges": [
@@ -113,6 +114,7 @@
   {"from": "docs/BACKLOG.md", "to": "docs/specs/hc-phase1b-rebrand.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/hc-phase1b-release.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/hc-phase1b-school-dates.md"},
+  {"from": "docs/BACKLOG.md", "to": "docs/specs/hc20-connector-delivery.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/landing-page.md"},
   {"from": "docs/DEPLOY-CHECKLIST.md", "to": "docs/decisions/0003-threat-model.md"},
   {"from": "docs/DEPLOY-CHECKLIST.md", "to": "docs/decisions/0005-kill-switches.md"},
@@ -272,6 +274,7 @@
   {"from": "docs/specs/hc-phase1b-release.md", "to": "docs/TECH-DEBT.md"},
   {"from": "docs/specs/hc-phase1b-release.md", "to": "docs/decisions/0003-threat-model.md"},
   {"from": "docs/specs/hc-phase1b-school-dates.md", "to": "docs/specs/hc-phase1-holidays.md"},
+  {"from": "docs/specs/hc20-connector-delivery.md", "to": "docs/DEPLOY-CHECKLIST.md"},
   {"from": "docs/specs/landing-page.md", "to": "docs/GOAL.md"},
   {"from": "docs/specs/landing-page.md", "to": "docs/reference/copilothome/design-system/README.md"}
  ]
