@@ -77,6 +77,26 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       if (v.source) await addSourceLink("date", String(row.id), v.source);
       return { date: toDate(row), created: r.meta.changes === 1 };
     },
+    /** Patches a Date: validates the merged result, recomputes the de-dup key, refuses a clash with another row. */
+    async updateDate(
+      id: string,
+      patch: { title?: string; start?: string; end?: string | null; kidId?: string | null; visibility?: DateInput["visibility"]; status?: DateInput["status"] },
+    ): Promise<DateRow> {
+      const cur = await one<Raw>("SELECT * FROM dates WHERE id = ?", id);
+      if (!cur) throw new ValidationError("unknown date");
+      const clean = Object.fromEntries(Object.entries(patch).filter(([, x]) => x !== undefined));
+      const v = parse(dateInput, {
+        title: cur.title, start: cur.start, end: cur.end, allDay: !!cur.all_day, kind: cur.kind, kidId: cur.kid_id,
+        visibility: cur.visibility, confidence: cur.confidence, status: cur.status, attend: !!cur.attend, ...clean,
+      });
+      await assertKid(v.kidId);
+      const key = dedupKey({ kind: v.kind, title: v.title, start: v.start, kidId: v.kidId });
+      if (await one("SELECT id FROM dates WHERE dedup_key = ? AND id != ?", key, id)) throw new ValidationError("dedup clash");
+      await db.prepare(
+        `UPDATE dates SET title = ?, start = ?, "end" = ?, kid_id = ?, visibility = ?, status = ?, dedup_key = ? WHERE id = ?`,
+      ).bind(v.title, v.start, v.end ?? null, v.kidId ?? null, v.visibility, v.status, key, id).run();
+      return toDate((await one<Raw>("SELECT * FROM dates WHERE id = ?", id))!);
+    },
     async getDate(id: string): Promise<DateRow | null> {
       const r = await one<Raw>("SELECT * FROM dates WHERE id = ?", id);
       return r ? toDate(r) : null;

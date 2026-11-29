@@ -36,6 +36,23 @@ describe("cards", () => {
 
 describe("dates", () => {
   const base = { title: "Studiedag", start: "2026-12-04", allDay: true, kind: "study_day" } as const;
+  describe("updateDate", () => {
+    it("patches, recomputes the key, and validates", async () => {
+      const { date } = await store.createDate(base);
+      const u = await store.updateDate(date.id, { kidId: "loui", status: "confirmed", title: "Studiedag nieuw" });
+      expect(u.kid_id).toBe("loui");
+      expect(u.status).toBe("confirmed");
+      expect(u.dedup_key).toBe(dedupKey({ kind: "study_day", title: "Studiedag nieuw", start: "2026-12-04", kidId: "loui" }));
+      await expect(store.updateDate(date.id, { start: "2026-02-30" })).rejects.toBeInstanceOf(ValidationError);
+      await expect(store.updateDate(date.id, { title: "x".repeat(501) })).rejects.toBeInstanceOf(ValidationError);
+      await expect(store.updateDate("nope", { title: "a" })).rejects.toThrow("unknown date");
+    });
+    it("raises dedup clash", async () => {
+      const a = (await store.createDate(base)).date;
+      await store.createDate({ ...base, kidId: "loui" });
+      await expect(store.updateDate(a.id, { kidId: "loui" })).rejects.toThrow("dedup clash");
+    });
+  });
   it("defaults visibility to cockpit and rejects unknown levels", async () => {
     expect((await store.createDate(base)).date.visibility).toBe("cockpit");
     await expect(store.createDate({ ...base, visibility: "public" as never })).rejects.toBeInstanceOf(ValidationError);
