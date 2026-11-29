@@ -48,6 +48,110 @@
       "reference": "reference",
       "sha": "9f53227"
     },
+    "hc-phase1-app/plan.test::HC-10 + Plan > c10: a saved Date appears in Kalender and a saved Card with owner appears in Taken, column To do": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-app/plan.test::HC-10 + Plan > c10: the verjaardag template offers prefilled prep cards, and saving them creates cards": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-app/plan.test::HC-10 + Plan > c12: free text with no date or owner is stored as a draft, offered to the next triage run, and is not a Date": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c10: instructions inside a newsletter are shown only as inert text and add no recipient": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c1: Sunday 19:00 Amsterdam queues exactly one digest per parent; 18:59 and a weekday queue nothing": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c2: the digest fires once at 19:00 local on the DST change Sundays (spring 2027-03-28, autumn 2026-10-25)": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c3: a second run in the same Sunday sends nothing": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c4: each digest lists the recipient's own cards before the other parent's, with owner name and title": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c5: with nothing planned the week section is the single line 'Rustige week, niets bijzonders'": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c6: three newsletters since the last digest give one headline line each, not the full summary": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c7: 4 open review items say '4 items wachten op controle'; with 0 the line is omitted": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c8: one line per automation with status and cost; an errored automation is marked FOUT with its error summary": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c9: recipients are only the configured parents; with no configured parents the job refuses with an error and sends nothing": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
     "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c4: a Card without owner is Unassigned; owner Mum or two owners is rejected": {
       "before": "fail",
       "criterion": "4",
@@ -167,6 +271,62 @@
       "prd": "hc-phase1-holidays",
       "reference": "reference",
       "sha": "9f53227"
+    },
+    "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c10: with 9 family invites already sent a further invite is still delivered, a 'ruisbudget overschreden' review item is raised and counts are in Automatisering": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-invites",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c1: an approved family Date becomes one Family event with invites for exactly the two parent addresses": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-invites",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c2: running the publisher again creates no new event or invite": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-invites",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c3: a Date that is not approved (proposed) is not published; once confirmed it is": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-invites",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c8: moving a Date updates the same event (no duplicate); cancelling it cancels the event": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-invites",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c9: a test Date, a practise card and a to-do never become events": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-invites",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-review-runs/noise-budget.test::HC-8b noise budget > c5: an item over the Family noise budget is delivered anyway, one 'ruisbudget overschreden' review item is raised, and the run report counts it as over budget": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "21a6719"
     },
     "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c1: accepting 'Studiedag, jaar onduidelijk' creates a Date with the same visibility and routing as a normal triage Date; item leaves the queue": {
       "before": "fail",
@@ -536,6 +696,9 @@
           "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c4: accepting a 'Verplaatst?' item with a new date updates the linked Date and makes no second one",
           "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c4: discarding a 'Verplaatst?' item leaves the Date unchanged"
         ],
+        "5": [
+          "hc-phase1-review-runs/noise-budget.test::HC-8b noise budget > c5: an item over the Family noise budget is delivered anyway, one 'ruisbudget overschreden' review item is raised, and the run report counts it as over budget"
+        ],
         "6": [
           "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c6: Klassenbrief 4 run shows status success, 1 mail read, 2 test Dates (titles), 2 practise Cards, 0 invites, dropped, tokens"
         ],
@@ -603,7 +766,7 @@
       "c1 (viewports), c3 filters, c6 owner filter, c7 'zonder eigenaar' flag, c8, c10-c12, c13 and c14 are client-side/UI or +Plan (HC-10) behaviour: left to ui-comprehensive-tester; the views API is server-side only.",
       "c2 already holds from the HC-4 zone guard (passes-without-behaviour) and is not locked.",
       "c5 is tested without polling (server state visible immediately); the 5 s refresh is a client concern.",
-      "+ Plan (c10, c12): routes unspecified; tests assume POST /api/app/plan {type: date|card|note, title, date, kidId, owner, text, template, cards}, GET /api/app/plan/templates -> {templates:[{key, cards:[{title}]}]} (keys verjaardag, toets, uitje, studiedag), GET /api/automation/v1/drafts (ADR 0004) contains the note text, and the draft shows in views/tasks with the word 'concept'. c11 (tap empty day) is client-side, not locked. 'Included as input in the next triage run' is checked only via the drafts endpoint."
+      "+ Plan (c10, c12): PRD names no routes; tests use the HC-10 plan API: POST /api/app/plan {title, date, who, kidId?, type, cards:[{title, owner}]}, GET plan/options, GET plan/template?type=&date=&title=, POST|GET plan/drafts, GET /api/automation/v1/drafts (ADR 0004). A standalone Card (no Date) via + Plan has no route in this API: the PRD says 'a Card with owner is saved' but the card test saves it together with a Date. The 'concept' label in the Inbox (c12) is client-side and not locked. 'Included as input in the next triage run' is checked only via the automation drafts endpoint."
     ],
     "hc-phase1-digest": [
       "Job: assumed a registered feature job whose feature or job name contains 'digest'; evaluates local time on each run (called every 15 min) and records the Sunday in its own state.",
@@ -612,7 +775,9 @@
       "c6: a newsletter is a store summary; headline assumed to be its first line (text split on newlines); non-first lines must not appear.",
       "c8: automation lines are matched by automation name; error line carries 'FOUT' once and errors[0]; status/cost format not asserted.",
       "c9: 'missing config' is assumed to be PARENTS='[]' (the only recipient config in env), job rejects (throws).",
-      "c11 is not tested: no real fixtures exist to compare against."
+      "c11 is not tested: no real fixtures exist to compare against.",
+      "c8: the PRD says an errored line carries 'the error summary'; its content is not asserted (only the FOUT marking on the errored automation). Dates with visibility 'work' are not asserted either way in the week section (tests use family Dates).",
+      "The registry outbox stand-in object is shared between createTestApp instances in one process; the tests reset it per app. Fresh-per-app outbox is not asserted."
     ],
     "hc-phase1-foundation": [
       "Sign-in routes unspecified: tests assume GET /auth/login completes the stand-in sign-in (following redirects/cookies), POST /auth/logout (same-origin Origin header, JSON content type) signs out, GET /auth/denied is the Dutch 'Geen toegang' page.",
