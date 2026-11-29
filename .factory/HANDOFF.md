@@ -1,19 +1,18 @@
-# Handoff — 2026-11-29 ~20:30 — first production setup of the app (homebrain Worker)
+# Handoff — 2026-11-29 ~20:35 — mission ipad-kanban running (overnight, autonomous)
 
 ## Task
-Dan is setting up the Parent OS app for the first live run. Claude guides click-by-click; Dan runs wrangler on his Mac (no Cloudflare creds here; this sandbox cannot reach *.workers.dev).
+Mission `ipad-kanban` (docs/missions/ipad-kanban.md, go "go" by Dan, caps $50 / 10h / 40 cont., until 2026-11-30T06:25Z). Milestone M4 in docs/BACKLOG.md: HC-24 iPad layout, HC-25 kanban Taken, HC-26 agenda cards, HC-27 mail data into live D1 add-only. Dan's source specs: docs/reference/ipad/*.md. Never stop to ask; log assumptions; never push/merge main.
 
-## Done (Dan, 2026-11-29)
-- D1 `homebrain` created (id in wrangler.jsonc via PR #7, merged 9167a40). Migrations: Dan told to run `npx wrangler d1 migrations apply homebrain --remote` from a clone; not confirmed.
-- Secrets on Worker `homebrain`: APP_URL (https://homebrain.dalhhorn.workers.dev), AUTOMATION_TOKEN, DELIVERY_TOKEN, PARENTS, SENDER_ALLOWLIST, ACCESS_TEAM_DOMAIN (noisy-block-7b63.cloudflareaccess.com), ACCESS_AUD. WORK_EMAIL_DAN comes later (optional in code). GOOGLE_CLIENT_* retired (ADR 0007/HC-20b) and should be deleted.
-- Cloudflare Access: app "homebrain - Cloudflare Workers" (policy Parents, Allow) + bypass app "homebrain" with 5 paths (health, wall, api/wall, api/automation/v1, api/delivery/v1).
-- Git build connected for homebrain (root dir empty, main, npm run build).
+## State
+- Branch claude/dazzling-pasteur-5i1cby (session branch; mission header says so).
+- PRDs being written by product-manager (docs/specs/ipad-kanban-*.md), background.
+- Live D1 homebrain id 794a49a7-bd85-40d0-81a2-bb518a308aaa: reachable via Cloudflare MCP d1_database_query. All 11 migrations applied, 2 kids, 0 dates/cards/summaries/processed_mail.
 
-## Open
-- LIVE ERROR 1101 (Worker threw exception) on homebrain.dalhhorn.workers.dev. Locally `wrangler dev` with prod vars works (/health 200, / 200, /api/app/me 401), so suspect a live secret value or a stale first deploy. Asked Dan for `npx wrangler tail homebrain --format pretty` output and which URL failed.
-- copilothome (landing) Workers Build fails in <1s on PR branches: project settings, not code. Ask Dan for build log screenshot.
-- Remaining checklist (docs/DEPLOY-CHECKLIST.md s1): assistant calendars + Drive folder ids into automation/*/config.json, scheduled triage + delivery tasks, dry run.
+## Plan
+1. PRDs → test-writer acceptance tests → developers: slice A layout shell (HC-24) first, then B kanban (HC-25, needs column/position API + migration in code only) and C agenda cards (HC-26) in parallel.
+2. HC-27: agent reads ~40 mails via Gmail connector following automation/triage/PROMPT.md, writes proposals JSON to scratchpad (never git). Convert with the app's own ingest code run against local SQLite, export only inserted rows as INSERT SQL, apply to live D1 via MCP. Anonymised fixture for tests/demo.
+3. ui-comprehensive-tester screenshots (iPad landscape/portrait, phone), karen + jenny, morning report docs/missions/ipad-kanban-report.md.
 
 ## Watch out
-- Dan: plain words, one recommendation. Don't infer pronouns.
-- Dan asked Claude to merge PRs to main in this session (PR #7); gate needs a `Review: ship` trailer from the reviewer.
+- Live 1101 error unsolved (out of scope; note observations only).
+- Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.
