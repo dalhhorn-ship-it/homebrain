@@ -658,13 +658,27 @@
           "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c1: an approved family Date becomes one Family event with invites for exactly the two parent addresses"
         ],
         "10": [
-          "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c10: with 9 family invites already sent a further invite is still delivered, a 'ruisbudget overschreden' review item is raised and counts are in Automatisering"
+          "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c10: with 9 family invites already sent a further invite is still delivered, a 'ruisbudget overschreden' review item is raised and counts are in Automatisering",
+          "hc-phase1-invites/work-calendar.test::HC-12 work calendar (stand-in adapter) > c10: with 3 work invites already sent a fourth is still delivered and a work 'ruisbudget overschreden' review item is raised"
         ],
         "2": [
           "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c2: running the publisher again creates no new event or invite"
         ],
         "3": [
           "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c3: a Date that is not approved (proposed) is not published; once confirmed it is"
+        ],
+        "4": [
+          "hc-phase1-invites/work-calendar.test::HC-12 work calendar (stand-in adapter) > c4: a study day gives one free event for Dan's work address with a neutral title"
+        ],
+        "5": [
+          "hc-phase1-invites/work-calendar.test::HC-12 work calendar (stand-in adapter) > c5: a school holiday period gives one free all-day event for the period, not one per day"
+        ],
+        "6": [
+          "hc-phase1-invites/work-calendar.test::HC-12 work calendar (stand-in adapter) > c6: an attended weekday 10:00 event owned by Dan gives a busy neutral event for Dan's work address",
+          "hc-phase1-invites/work-calendar.test::HC-12 work calendar (stand-in adapter) > c6: when the Who's going card is owned by the partner, Dan's work address gets nothing"
+        ],
+        "7": [
+          "hc-phase1-invites/work-calendar.test::HC-12 work calendar (stand-in adapter) > c7: attended events at 19:00 on a weekday or on a weekend create no work invite"
         ],
         "8": [
           "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c8: moving a Date updates the same event (no duplicate); cancelling it cancels the event"
@@ -674,6 +688,47 @@
         ]
       },
       "prd": "docs/specs/hc-phase1-invites.md"
+    },
+    "hc-phase1-loui": {
+      "criteria": {
+        "1": [
+          "hc-phase1-loui/loui.test::HC-14 Loui's week (print view) > c1: lists Loui's 2 tests each with 2-3 empty checkboxes; no Edial test, no parent card, no owner names"
+        ],
+        "10": [
+          "hc-phase1-loui/loui.test::HC-15 wall mode > c10: the page requests a screen wake lock and guards for browsers without support"
+        ],
+        "11": [
+          "hc-phase1-loui/loui.test::HC-15 wall mode > c11: a revoked link and a wrong token are refused with no data"
+        ],
+        "12": [
+          "hc-phase1-loui/loui.test::HC-15 wall mode > c12: write requests with a link token are rejected and change nothing"
+        ],
+        "13": [
+          "hc-phase1-loui/loui.test::HC-15 wall mode > c13: the wall page source contains no email addresses, card owners or summary text"
+        ],
+        "2": [
+          "hc-phase1-loui/loui.test::HC-14 Loui's week (print view) > c2: a meenemen note on Thursday appears under Thursday"
+        ],
+        "3": [
+          "hc-phase1-loui/loui.test::HC-14 Loui's week (print view) > c3: a school event this week shows with date and time"
+        ],
+        "5": [
+          "hc-phase1-loui/loui.test::HC-14 Loui's week (print view) > c5: an empty week says 'Geen toetsen of afspraken deze week'"
+        ],
+        "6": [
+          "hc-phase1-loui/loui.test::HC-14 Loui's week (print view) > c6: a signed-in parent gets the print view; a visitor with no session gets no access and no data"
+        ],
+        "7": [
+          "hc-phase1-loui/loui.test::HC-15 wall mode > c7: the link created by a parent shows the next key dates sorted by date and nothing else, with no login"
+        ],
+        "8": [
+          "hc-phase1-loui/loui.test::HC-15 wall mode > c8: 'Alleen Loui' hides Edial items but keeps family-wide dates; 'Hele gezin' shows both"
+        ],
+        "9": [
+          "hc-phase1-loui/loui.test::HC-15 wall mode > c9: a Date added in the app shows on the wall page on its next load"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1-loui.md"
     },
     "hc-phase1-review-runs": {
       "criteria": {
@@ -796,7 +851,18 @@
       "Configured parent addresses are assumed to be the PARENTS env addresses (parent-a/parent-b@example.test); no separate invite config is named in the PRD.",
       "c8: a cancelled event is accepted as removed or as marked 'cancel' in its JSON; cancellation trigger assumed to be Date status 'rejected'.",
       "c10: only the family half (9 sent, then another) is tested, via 'ruisbudget overschreden' in GET /api/app/review and 'uitnodigingen'/'invite' in GET /api/app/runs; the work half belongs to HC-12.",
-      "c4-c7 are HC-12 and not tested. c11 (address search / missing config), c12 (recipient not in config rejected; scopes) and c13 (failure of one invite, retry only the failed one) are not tested: no way is specified to configure, break or inject failures into the stand-in adapter."
+      "c4-c7 are HC-12 and not tested. c11 (address search / missing config), c12 (recipient not in config rejected; scopes) and c13 (failure of one invite, retry only the failed one) are not tested: no way is specified to configure, break or inject failures into the stand-in adapter.",
+      "HC-12 (work-calendar.test.ts): work address assumed env WORK_EMAIL_DAN; work events recognised as stand-in events whose JSON contains that address; free/busy recognised by 'free'|'transparent' vs 'busy'|'opaque' in the event JSON; neutral title checked only by absence of Loui/Edial/6B/Regenboog.",
+      "HC-12: work-level Dates assumed to be visibility 'work'; the 'Who's going?' card assumed linked to the event via createCard testDateId (no other card-to-date link exists), owner Dan or Partner; office hours default 08:30-17:30 Amsterdam, Mon-Fri.",
+      "HC-12 c5: a holiday period is assumed to be one Date with start and end (allDay). c10 work half: review item assumed to mention 'work' or 'werk' plus 'ruisbudget overschreden'. c11-c13 still not tested (no way to configure or break the stand-in)."
+    ],
+    "hc-phase1-loui": [
+      "No routes named in the PRD. Assumed: GET /api/app/loui-week returns the printable HTML (parent session; anonymous must not get 200); POST /api/app/wall-links {mode:'family'|'loui'} (same-origin, JSON) returns {id, token, url?}; DELETE /api/app/wall-links/:id revokes; wall page is HTML at GET /api/wall/<token> (or the returned url).",
+      "The 'Hele gezin / Alleen Loui' setting is assumed to be chosen per link at creation (mode), default family; the PRD does not say whether it is per link or global.",
+      "c1: practise boxes assumed to come from oefenen cards linked via testDateId; checkboxes recognised as <input type=checkbox>, or the characters of a ballot box; 4-6 boxes in total for 2 tests; 'this week' is Mon-Sun around the injected clock (Wed 2026-12-02), next week not asserted.",
+      "c2: a 'meenemen' card with due date Thursday; day headings assumed 'Donderdag' and 'Vrijdag'. c3: date and time asserted loosely (08:30 and a recognisable 4 dec form), Amsterdam time.",
+      "c7: wall page assumed to list the 4 seeded Dates (3-5 shown) by title in date order; 'tests-this-week markers' not asserted. c9: tested as a re-load showing the new Date (no timer); the refresh interval is a client concern. c10: asserted as the string wakeLock plus a feature-detection guard in the page source.",
+      "c4 (A4 layout) and c14 (viewport font size, no scrolling) are browser behaviour: left to ui-comprehensive-tester. c12: any write method on the link path and a bearer-token write to /api/app must be 401/403/404/405 with no data change."
     ],
     "hc-phase1-review-runs": [
       "c5 (noise budget, held-back) is not in the locked suite: owned by HC-11 (invite publisher, mission log 2026-11-29). Draft kept unadmitted in tests/acceptance/hc-phase1-review-runs/noise-budget.deferred.ts.txt; admit with HC-11.",
