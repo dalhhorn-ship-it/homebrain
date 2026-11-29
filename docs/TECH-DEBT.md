@@ -7,6 +7,7 @@ Format: `- [ ] TD-NNN Title — impact: high|medium|low · effort: S|M|L · area
 ## Open
 - [ ] TD-003 HC-1 review notes: src/env.ts:30 stand-in check fails open when ENVIRONMENT is unset (make it fail closed); src/worker.ts:15-20 serves static assets before the stand-in-in-production check; src/dev/server.ts:33 startsWith path check (dev only). Fix by HC-16 — impact: medium · effort: S · area: security
 - [ ] TD-004 Template acceptance.py discovered only Python tests; JUnit discovery added locally — upstream to danfactory — impact: medium · effort: S · area: template
+- [ ] TD-005 Review nits wave 3: HC-5 unknown_group review item stays open after the group resolves; HC-6 30-mail cap check is read-then-write (can exceed by 1 with concurrent submits) and a partial write before a throw could duplicate on retry; HC-9 PATCH/tick use raw SQL inside the feature instead of the store — impact: low · effort: S · area: domain
 
 ## Resolved
 - [x] TD-001 Template self-test test_size criterion 5 expected template size alerts. Resolved: asserts alerts only when factory.json has no project name (template mode).
