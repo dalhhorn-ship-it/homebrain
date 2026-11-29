@@ -16,6 +16,7 @@ export const ERROR_REASONS: Record<string, string> = {
   timeout: "De verwerking duurde te lang.",
   too_long: "De mail was te lang om te verwerken.",
   rate_limited: "Er waren te veel verzoeken tegelijk.",
+  drive_skipped: "Het Drive-bestand kon niet worden gelezen.",
   token_cap: "De tokenlimiet van de run was bereikt.",
 };
 export const reasonOf = (code: string): string => ERROR_REASONS[code] ?? "Onbekende fout";
