@@ -1,11 +1,8 @@
 {
- "continuations": 25,
- "ended": {
-  "reason": "done",
-  "ts": "2026-11-29T13:47:49Z"
- },
+ "continuations": 2,
+ "ended": null,
  "sessions": {
-  "605f0491-3dea-5a6a-a9ae-24e0f8e72e08": 35.0903
+  "605f0491-3dea-5a6a-a9ae-24e0f8e72e08": 68.8213
  },
- "slug": "hc-phase1b"
+ "slug": "hc20"
 }

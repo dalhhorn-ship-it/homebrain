@@ -1,0 +1,239 @@
+From 32ce0b818927ec1369d9235de3d0f946ce9fa6d8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 15:24:22 +0000
+Subject: [PATCH] HC-20b: Drive input files endpoint for holidays and study
+ days (proposed, review item, idempotent)
+
+Refs: HC-20
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01JD4gegEUGiPG1TSEeN8deF
+---
+ src/features/holidays/domain/drive-input.ts | 55 ++++++++++++++++
+ src/features/holidays/domain/import.ts      |  9 +--
+ src/features/holidays/drive-input.test.ts   | 73 +++++++++++++++++++++
+ src/features/holidays/server.ts             | 25 ++++++-
+ 4 files changed, 157 insertions(+), 5 deletions(-)
+ create mode 100644 src/features/holidays/domain/drive-input.ts
+ create mode 100644 src/features/holidays/drive-input.test.ts
+
+diff --git a/src/features/holidays/domain/drive-input.ts b/src/features/holidays/domain/drive-input.ts
+new file mode 100644
+index 0000000..4de7046
+--- /dev/null
++++ b/src/features/holidays/domain/drive-input.ts
+@@ -0,0 +1,55 @@
++// Drive input files (HC-20b, ADR 0007): the scheduled Claude run reads files in the Drive folder and posts the
++// structured rows here. Rows arrive as `proposed` Dates plus a review item: never auto-confirmed.
++// Idempotent per file + row id (source link ref); a re-post changes nothing, even after a parent confirmed a row.
++import { z } from "zod";
++import type { Store } from "../../../core";
++import type { Db } from "../../../platform/db";
++import { civil, id, upsert, type ImportResult } from "./import";
++
++export const MAX_ROWS = 200;
++export const MAX_DRIVE_BODY_BYTES = 200_000;
++export const REVIEW_REASON = "drive_proposed";
++
++const text = (max: number) => z.string().trim().min(1).max(max);
++const file = z.object({
++  name: text(200), driveFileId: z.string().regex(/^[A-Za-z0-9_-]{5,100}$/), modifiedTime: z.string().datetime(),
++}).strict();
++const studyDay = z.object({ kind: z.literal("study_day"), id, date: civil, end: civil.optional(), title: text(200).optional(), group: text(100).optional() }).strict();
++const schoolHoliday = z.object({ kind: z.literal("school_holiday"), id, name: text(200), start: civil, end: civil.optional() }).strict();
++export const driveRow = z.discriminatedUnion("kind", [studyDay, schoolHoliday]);
++// Rows are validated one by one so a bad row is reported without dropping the others.
++export const driveInput = z.object({ file, rows: z.array(z.unknown()).max(MAX_ROWS) }).strict();
++export type DriveInput = z.infer<typeof driveInput>;
++
++export async function importDriveRows(store: Store, db: Db, input: DriveInput): Promise<ImportResult> {
++  const r: ImportResult = { read: 0, created: 0, updated: 0, skipped: 0, errors: [] };
++  const { file: f } = input;
++  for (const [i, raw] of input.rows.entries()) {
++    r.read++;
++    const rawId = typeof raw === "object" && raw !== null ? (raw as { id?: unknown }).id : undefined;
++    const label = `${f.name} ${typeof rawId === "string" && rawId.length <= 100 && rawId ? `row ${rawId}` : `row ${i + 1}`}`;
++    const p = driveRow.safeParse(raw);
++    if (!p.success) { r.errors.push(`${label}: ${p.error.issues.map((x) => `${x.path.join(".")} ${x.message}`).join("; ")}`.slice(0, 300)); continue; }
++    const row = p.data;
++    const start = row.kind === "study_day" ? row.date : row.start;
++    const end = row.end ?? null;
++    if (end && end < start) { r.errors.push(`${label}: end before start`); continue; }
++    try {
++      const kid = row.kind === "study_day" && row.group ? await store.resolveGroup(row.group) : null;
++      const unknown = row.kind === "study_day" && !!row.group && !kid;
++      const before = r.created;
++      const dateId = await upsert(store, db, {
++        ref: `drive:${f.driveFileId}:${row.kind}:${row.id}`,
++        input: row.kind === "study_day"
++          ? { title: row.title ?? "Studiedag", start, end, allDay: true, kind: "study_day", kidId: kid?.id ?? null, visibility: "work", status: "proposed" }
++          : { title: row.name, start, end, allDay: true, kind: "holiday", visibility: "work", status: "proposed" },
++      }, r, label, true);
++      if (dateId && r.created > before) {
++        await store.createReviewItem({ targetType: "date", targetId: dateId, reason: unknown ? "unknown_group" : REVIEW_REASON });
++      }
++    } catch (err) {
++      r.errors.push(`${label}: ${err instanceof Error ? err.message : "error"}`);
++    }
++  }
++  return r;
++}
+diff --git a/src/features/holidays/domain/import.ts b/src/features/holidays/domain/import.ts
+index 26a8060..c4b26ce 100644
+--- a/src/features/holidays/domain/import.ts
++++ b/src/features/holidays/domain/import.ts
+@@ -5,8 +5,8 @@ import { z } from "zod";
+ import { dedupKey, isRealCivil, type DateInput, type Store } from "../../../core";
+ import type { Db } from "../../../platform/db";
+ 
+-const civil = z.string().refine(isRealCivil, "not a real date");
+-const id = z.string().min(1).max(100);
++export const civil = z.string().refine(isRealCivil, "not a real date");
++export const id = z.string().min(1).max(100);
+ 
+ export const holidayFile = z.object({
+   verified: z.boolean(),
+@@ -40,13 +40,14 @@ export function validateHolidayFile(f: HolidayFile): string[] {
+ export interface ImportResult { read: number; created: number; updated: number; skipped: number; errors: string[] }
+ const emptyResult = (): ImportResult => ({ read: 0, created: 0, updated: 0, skipped: 0, errors: [] });
+ 
+-interface Entry { ref: string; input: DateInput }
++export interface Entry { ref: string; input: DateInput }
+ 
+ /** Creates the Date, or updates the one this ref created earlier; never duplicates. */
+-async function upsert(store: Store, db: Db, e: Entry, r: ImportResult, label: string): Promise<string | null> {
++export async function upsert(store: Store, db: Db, e: Entry, r: ImportResult, label: string, keepExisting = false): Promise<string | null> {
+   try {
+     const link = await db.prepare("SELECT item_id FROM source_links WHERE item_type = 'date' AND kind = 'import' AND ref = ?").bind(e.ref).first<{ item_id: string }>();
+     const prev = link ? await store.getDate(link.item_id) : null;
++    if (prev && keepExisting) { r.skipped++; return prev.id; } // a parent may have confirmed or edited it since
+     if (!prev) {
+       const { date, created } = await store.createDate({ ...e.input, source: { kind: "import", ref: e.ref } });
+       if (created) r.created++; else r.skipped++; // else: merged into an existing Date with the same de-dup key
+diff --git a/src/features/holidays/drive-input.test.ts b/src/features/holidays/drive-input.test.ts
+new file mode 100644
+index 0000000..e7ddc59
+--- /dev/null
++++ b/src/features/holidays/drive-input.test.ts
+@@ -0,0 +1,73 @@
++import { describe, expect, it } from "vitest";
++import { createStore } from "../../core/store";
++import { createTestApp, TEST_AUTOMATION_TOKEN } from "../../platform/testing";
++
++const auth = { Authorization: `Bearer ${TEST_AUTOMATION_TOKEN}`, "Content-Type": "application/json" };
++const file = { name: "praktische-informatie.md", driveFileId: "file_abc123", modifiedTime: "2026-11-20T09:00:00Z" };
++function setup() {
++  const t = createTestApp({ now: "2026-11-29T10:00:00Z" });
++  const post = (body: unknown, headers: Record<string, string> = auth) =>
++    t.request("/api/automation/v1/input-files/holidays", { method: "POST", headers, body: typeof body === "string" ? body : JSON.stringify(body) });
++  return { ...t, post, store: createStore(t.db, t.clock) };
++}
++const rows = [
++  { kind: "study_day", id: "sd1", date: "2027-01-04", title: "Studiedag" },
++  { kind: "school_holiday", id: "h1", name: "Kerstvakantie", start: "2026-12-19", end: "2027-01-03" },
++];
++
++describe("drive input holidays endpoint", () => {
++  it("needs the bearer token", async () => {
++    const { post } = setup();
++    expect((await post({ file, rows }, {})).status).toBe(401);
++  });
++
++  it("creates proposed Dates with review items and a run report", async () => {
++    const { post, store } = setup();
++    const res = await post({ file, rows });
++    expect(res.status).toBe(200);
++    expect(await res.json()).toMatchObject({ status: "ok", counts: { read: 2, created: 2 }, errors: [] });
++    expect((await store.listDates()).map((d) => d.status)).toEqual(["proposed", "proposed"]);
++    expect((await store.listReviewItems("open")).map((r) => r.reason)).toEqual(["drive_proposed", "drive_proposed"]);
++    expect((await store.listRunReports())[0]).toMatchObject({ automation: "holiday-import", status: "ok" });
++  });
++
++  it("re-posting the same file changes nothing, even after a parent confirmed a row", async () => {
++    const { post, store } = setup();
++    await post({ file, rows });
++    const d = (await store.listDates())[0]!;
++    await store.updateDate(d.id, { status: "confirmed" });
++    const res = await (await post({ file: { ...file, modifiedTime: "2026-11-25T09:00:00Z" }, rows })).json() as { counts: Record<string, number> };
++    expect(res.counts).toMatchObject({ created: 0, updated: 0, skipped: 2 });
++    expect((await store.listDates()).length).toBe(2);
++    expect((await store.getDate(d.id))!.status).toBe("confirmed");
++    expect((await store.listReviewItems("open")).length).toBe(2);
++  });
++
++  it("reports bad rows per row and keeps the good ones", async () => {
++    const { post, store } = setup();
++    const bad = [rows[0], { kind: "study_day", id: "bad", date: "2027-02-30" }, { kind: "school_holiday", id: "h2", name: "x", start: "2027-03-02", end: "2027-03-01" }, "junk"];
++    const res = await (await post({ file, rows: bad })).json() as { status: string; errors: string[]; counts: Record<string, number> };
++    expect(res.status).toBe("partial");
++    expect(res.counts.created).toBe(1);
++    expect(res.errors).toHaveLength(3);
++    expect(res.errors[0]).toContain("row bad");
++    expect(res.errors[1]).toContain("end before start");
++    expect((await store.listDates()).length).toBe(1);
++  });
++
++  it("flags an unknown group as unknown_group", async () => {
++    const { post, store } = setup();
++    await post({ file, rows: [{ kind: "study_day", id: "g", date: "2027-01-04", group: "Zzz9" }] });
++    expect((await store.listReviewItems("open")).map((r) => r.reason)).toEqual(["unknown_group"]);
++  });
++
++  it("rejects bad envelopes, too many rows and oversized bodies", async () => {
++    const { post } = setup();
++    expect((await post("nope")).status).toBe(400);
++    expect((await post({ file: { ...file, driveFileId: "../x" }, rows })).status).toBe(400);
++    expect((await post({ file: { ...file, modifiedTime: "yesterday" }, rows })).status).toBe(400);
++    expect((await post({ file, rows, extra: 1 })).status).toBe(400);
++    expect((await post({ file, rows: Array(201).fill(rows[0]) })).status).toBe(400);
++    expect((await post({ file, rows: [{ kind: "study_day", id: "a", date: "2027-01-04", title: "x".repeat(300_000) }] })).status).toBe(400);
++  });
++});
+diff --git a/src/features/holidays/server.ts b/src/features/holidays/server.ts
+index 1356002..12d29e2 100644
+--- a/src/features/holidays/server.ts
++++ b/src/features/holidays/server.ts
+@@ -1,8 +1,10 @@
++import { Hono, type Context } from "hono";
+ import data from "../../../data/holidays/holidays.json";
+ import schoolCalendar from "../../../data/holidays/school-calendar.json";
+ import { createStore, type Store } from "../../core";
+ import type { Db } from "../../platform/db";
+-import type { Feature } from "../../platform/feature";
++import type { AppEnv, Feature } from "../../platform/feature";
++import { driveInput, importDriveRows, MAX_DRIVE_BODY_BYTES } from "./domain/drive-input";
+ import { fixtureSource, holidayFile, importHolidays, importSchoolCalendar, validateHolidayFile, type ImportResult } from "./domain/import";
+ 
+ export interface CalendarData { schoolYear: string; rows: unknown[] }
+@@ -29,8 +31,29 @@ export async function runImport(store: Store, db: Db, holidays: unknown, calenda
+   return res;
+ }
+ 
++const auto = new Hono<AppEnv>();
++async function body(c: Context<AppEnv>): Promise<unknown> {
++  if (Number(c.req.header("Content-Length") ?? 0) > MAX_DRIVE_BODY_BYTES) return undefined;
++  const buf = await c.req.arrayBuffer();
++  if (buf.byteLength > MAX_DRIVE_BODY_BYTES) return undefined;
++  try { return JSON.parse(new TextDecoder().decode(buf)); } catch { return undefined; }
++}
++
++/** Drive input files: one call = one Run report. Responds with counts and per-row errors only (no family data). */
++auto.post("/input-files/holidays", async (c) => {
++  const p = driveInput.safeParse(await body(c));
++  if (!p.success) return c.json({ error: "invalid", message: p.error.issues.slice(0, 5).map((x) => `${x.path.join(".")} ${x.message}`).join("; ").slice(0, 300) }, 400);
++  const store = createStore(c.get("db"), c.get("clock"));
++  const report = await store.createRunReport({ automation: "holiday-import" });
++  const { errors, ...counts } = await importDriveRows(store, c.get("db"), p.data);
++  const status = errors.length ? (counts.created + counts.updated + counts.skipped ? "partial" : "error") : "ok";
++  await store.updateRunReport(report.id, { finishedAt: c.get("clock").now().toISOString(), status, counts, errors });
++  return c.json({ runId: report.id, status, counts, errors });
++});
++
+ /** Yearly import job: reference holidays, then the school year calendar (study days, data/holidays/school-calendar.json). One Run report, counts summed. */
+ export const feature: Feature = {
++  routes: { automation: auto },
+   jobs: [{
+     name: "holiday-import",
+     async run({ db, clock }) {
+-- 
+2.43.0
+

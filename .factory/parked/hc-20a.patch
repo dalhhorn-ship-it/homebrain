@@ -1,0 +1,1325 @@
+From 8f745c0c13243534d625a79fd765004dca44519c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 15:30:16 +0000
+Subject: [PATCH] HC-20a: invites through the outbox (plan, list, results API,
+ PAUSED), outboxSources hook
+
+The app plans family and work events as outbox items; the scheduled run executes
+them and reports per item. GET /outbox and POST /outbox/results on the automation
+API; Google adapter removed, stand-in calendar kept for dev and tests.
+
+Refs: HC-20
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01JD4gegEUGiPG1TSEeN8deF
+---
+ migrations/0017_outbox.sql                    |  22 +
+ src/features/invites/domain/adapter.ts        |  59 ++-
+ src/features/invites/domain/outbox.ts         | 127 ++++++
+ src/features/invites/domain/publisher.test.ts | 411 ++++++++++++------
+ src/features/invites/domain/publisher.ts      | 249 +++++++----
+ src/features/invites/domain/testkit.ts        |  24 +
+ .../invites/domain/work-targets.test.ts       |   8 +-
+ src/features/invites/server.ts                |  95 ++--
+ src/platform/feature.ts                       |  15 +
+ 9 files changed, 725 insertions(+), 285 deletions(-)
+ create mode 100644 migrations/0017_outbox.sql
+ create mode 100644 src/features/invites/domain/outbox.ts
+ create mode 100644 src/features/invites/domain/testkit.ts
+
+diff --git a/migrations/0017_outbox.sql b/migrations/0017_outbox.sql
+new file mode 100644
+index 0000000..d08b4ce
+--- /dev/null
++++ b/migrations/0017_outbox.sql
+@@ -0,0 +1,22 @@
++-- HC-20a connector delivery (ADR 0007): the app decides what goes out, the scheduled run executes it verbatim and
++-- reports back. One row per intended delivery; key is the idempotency key. calendar_events (0011) stays the
++-- record of delivered state. date_id and budget_key are additive to the ADR column list (needed on a reported create).
++CREATE TABLE outbox_items (
++  key TEXT PRIMARY KEY,
++  kind TEXT NOT NULL CHECK (kind IN ('event_upsert', 'event_cancel', 'digest_send')),
++  target TEXT NOT NULL,
++  item_key TEXT NOT NULL,
++  external_id TEXT,
++  payload TEXT NOT NULL,
++  date_id TEXT,
++  budget_key TEXT,
++  late INTEGER NOT NULL DEFAULT 0,
++  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'sent', 'failed', 'superseded')),
++  attempts INTEGER NOT NULL DEFAULT 0,
++  result_id TEXT,
++  last_error TEXT,
++  created_at TEXT NOT NULL,
++  updated_at TEXT NOT NULL
++);
++CREATE INDEX outbox_items_status ON outbox_items (status);
++CREATE INDEX outbox_items_item ON outbox_items (target, item_key);
+diff --git a/src/features/invites/domain/adapter.ts b/src/features/invites/domain/adapter.ts
+index 7363584..6649d73 100644
+--- a/src/features/invites/domain/adapter.ts
++++ b/src/features/invites/domain/adapter.ts
+@@ -1,5 +1,5 @@
+-// Calendar adapter interface, offline stand-in and the (parked) real Google adapter. ADR 0004 / 0003 T10, T15.
+-import { standinInProduction, type Env } from "../../../env";
++// Offline stand-in calendar for dev and tests (ADR 0007): the app no longer calls Google. The scheduled run executes
++// the outbox with the Calendar connector; `deliverToStandin` plays that run against `standinCalendar`.
+ import type { DesiredEvent } from "./targets";
+ 
+ export class ConfigError extends Error {
+@@ -52,36 +52,29 @@ export function standinAdapter(cal: StandinCalendar, owner: unknown): CalendarAd
+   };
+ }
+ 
+-/**
+- * Skeleton for the real adapter (scope calendar.events only). PARKED until the assistant account and its refresh
+- * token exist: every call fails loudly rather than pretending to publish.
+- */
+-export class GoogleCalendarAdapter implements CalendarAdapter {
+-  constructor(env: Env) {
+-    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.GOOGLE_ASSISTANT_REFRESH_TOKEN) throw new ConfigError("Google Calendar secrets ontbreken");
+-  }
+-  private parked(): never { throw new Error("google_calendar_adapter_parked"); }
+-  createEvent(): Promise<string> { return this.parked(); }
+-  updateEvent(): Promise<void> { return this.parked(); }
+-  cancelEvent(): Promise<void> { return this.parked(); }
+-  exists(): Promise<boolean> { return this.parked(); }
+-}
+-
+-export function createAdapter(env: Env): CalendarAdapter {
+-  if (standinInProduction(env)) throw new ConfigError("stand-in adapters zijn niet toegestaan in productie", "standin_in_production");
+-  if (env.ADAPTERS === "google") return new GoogleCalendarAdapter(env);
+-  return standinAdapter(standinCalendar, env.DB);
+-}
++/** What GET /outbox lists for events (parsed). */
++export interface OutboxEventItem { key: string; kind: string; target: string; externalId: string | null; payload: unknown }
++export interface StandinResult { key: string; status: "done" | "failed" | "not_found"; externalId?: string; error?: string }
+ 
+-/** T10: the only recipients are the configured addresses; anything else is rejected before it reaches the adapter. */
+-export function guardAdapter(inner: CalendarAdapter, allowed: ReadonlySet<string>): CalendarAdapter {
+-  const guard = (ev: DesiredEvent) => {
+-    for (const a of ev.attendees) if (!allowed.has(a.toLowerCase())) throw new RecipientRejected("recipient not configured");
+-  };
+-  return {
+-    createEvent: async (ev) => { guard(ev); return inner.createEvent(ev); },
+-    updateEvent: async (id, ev) => { guard(ev); return inner.updateEvent(id, ev); },
+-    cancelEvent: (id) => inner.cancelEvent(id),
+-    exists: (id) => inner.exists(id),
+-  };
++/** Plays the delivery run for event items against the stand-in calendar; digest items are left to their own runner. */
++export async function deliverToStandin(items: OutboxEventItem[], cal: StandinCalendar, owner: unknown): Promise<StandinResult[]> {
++  const adapter = standinAdapter(cal, owner);
++  const out: StandinResult[] = [];
++  {
++    for (const it of items) {
++      if (it.kind === "digest_send") continue;
++      try {
++        if (it.kind === "event_cancel") {
++          if (!(await adapter.exists(it.externalId!))) out.push({ key: it.key, status: "not_found" });
++          else { await adapter.cancelEvent(it.externalId!); out.push({ key: it.key, status: "done", externalId: it.externalId! }); }
++        } else if (it.externalId) {
++          if (!(await adapter.exists(it.externalId))) out.push({ key: it.key, status: "not_found" });
++          else { await adapter.updateEvent(it.externalId, it.payload as DesiredEvent); out.push({ key: it.key, status: "done", externalId: it.externalId }); }
++        } else {
++          out.push({ key: it.key, status: "done", externalId: await adapter.createEvent(it.payload as DesiredEvent) });
++        }
++      } catch { out.push({ key: it.key, status: "failed", error: "send_failed" }); }
++    }
++  }
++  return out;
+ }
+diff --git a/src/features/invites/domain/outbox.ts b/src/features/invites/domain/outbox.ts
+new file mode 100644
+index 0000000..9610cc4
+--- /dev/null
++++ b/src/features/invites/domain/outbox.ts
+@@ -0,0 +1,127 @@
++// Outbox core (ADR 0007): plans event items (and items from other features' outboxSources), lists what the run must
++// execute, applies reported results idempotently and writes the delivery run report. PAUSED stops production and serving.
++import { z } from "zod";
++import type { Store } from "../../../core/store";
++import { paused } from "../../../env";
++import type { JobContext, OutboxPlanItem, OutboxSource } from "../../../platform/feature";
++import { ConfigError } from "./adapter";
++import {
++  applyEventResult, BUDGETS, MAX_ATTEMPTS, monthToDate, parseParents, planEvents, type OutboxRow, type PlanResult, type ReportedResult, type ResultCounts,
++} from "./publisher";
++import type { CalendarTarget } from "./targets";
++
++export const MAX_LIST = 50;
++export const MAX_RESULTS = 50;
++export const MAX_RESULTS_BYTES = 64 * 1024;
++
++export interface OutboxCtx extends JobContext { store: Store; targets: CalendarTarget[]; sources: OutboxSource[] }
++const EVENT_KINDS = ["event_upsert", "event_cancel"];
++
++/** Produce outbox items. Returns plan errors (reported in an "invites" run report by the caller). Paused parts produce nothing. */
++export async function planOutbox(ctx: OutboxCtx): Promise<PlanResult> {
++  const out: PlanResult = { planned: 0, rejected: 0, errors: [] };
++  if (!paused(ctx.env, "invites")) {
++    try {
++      const r = await planEvents({ env: ctx.env, db: ctx.db, clock: ctx.clock, store: ctx.store, targets: ctx.targets });
++      out.planned += r.planned; out.rejected += r.rejected; out.errors.push(...r.errors);
++    } catch (e) {
++      if (!(e instanceof ConfigError)) throw e;
++      out.errors.push(`run:${e.code}`); // refuses to plan, with a clear error in the run report
++    }
++  }
++  const allowed = new Set<string>();
++  try { for (const p of parseParents(ctx.env)) allowed.add(p.email.toLowerCase()); } catch { /* digest items need valid PARENTS */ }
++  const now = ctx.clock.now().toISOString();
++  for (const s of ctx.sources) {
++    if (paused(ctx.env, s.pausedBy)) continue;
++    let items: OutboxPlanItem[];
++    try { items = await s.plan(ctx); } catch { out.errors.push(`source:${s.pausedBy}:plan_failed`); continue; }
++    for (const it of items) {
++      const to = typeof it.payload.to === "string" ? it.payload.to.toLowerCase() : "";
++      if (!allowed.has(to)) { out.rejected++; out.errors.push(`${it.key}:recipient_rejected`); continue; } // digests go to PARENTS only
++      await ctx.db.prepare(
++        `INSERT INTO outbox_items (key, kind, target, item_key, payload, late, status, attempts, created_at, updated_at)
++         VALUES (?, ?, ?, ?, ?, ?, 'pending', 0, ?, ?)
++         ON CONFLICT (key) DO UPDATE SET payload = excluded.payload, late = excluded.late, updated_at = excluded.updated_at
++         WHERE outbox_items.status IN ('pending', 'failed')`,
++      ).bind(it.key, it.kind, it.target, it.itemKey, JSON.stringify(it.payload), it.late ? 1 : 0, now, now).run();
++      out.planned++;
++    }
++  }
++  return out;
++}
++
++export interface ListedItem { key: string; kind: string; target: string; externalId: string | null; payload: unknown; attempts: number; late: boolean }
++
++/** Pending and failed (under MAX_ATTEMPTS) rows, oldest first, at most MAX_LIST. Paused kinds are not served. */
++export async function listOutbox(ctx: OutboxCtx): Promise<ListedItem[]> {
++  const kinds: string[] = [];
++  if (!paused(ctx.env, "invites")) kinds.push(...EVENT_KINDS);
++  if (!paused(ctx.env, "digest")) kinds.push("digest_send");
++  if (!kinds.length) return [];
++  const rows = (await ctx.db.prepare(
++    `SELECT * FROM outbox_items WHERE status IN ('pending', 'failed') AND attempts < ? AND kind IN (${kinds.map(() => "?").join(",")})
++     ORDER BY created_at, key LIMIT ?`,
++  ).bind(MAX_ATTEMPTS, ...kinds, MAX_LIST).all<OutboxRow>()).results;
++  return rows.map((r) => ({ key: r.key, kind: r.kind, target: r.target, externalId: r.external_id, payload: JSON.parse(r.payload), attempts: r.attempts, late: r.late === 1 }));
++}
++
++export const resultsSchema = z.object({
++  results: z.array(z.object({
++    key: z.string().min(1).max(300),
++    status: z.enum(["done", "failed", "not_found"]),
++    externalId: z.string().min(1).max(300).optional(),
++    messageId: z.string().min(1).max(300).optional(),
++    error: z.string().regex(/^[a-z0-9_]{1,40}$/).optional(),
++  }).strict()).max(MAX_RESULTS),
++}).strict();
++
++export interface ApplySummary { counts: Record<string, number>; errors: string[]; stale: number; duplicates: number }
++
++/** Apply reported results (idempotent) and write one "delivery" run report. */
++export async function applyResults(ctx: OutboxCtx, results: ({ key: string } & ReportedResult)[]): Promise<ApplySummary> {
++  const startedAt = ctx.clock.now().toISOString();
++  const prev = (await ctx.store.listRunReports()).filter((r) => r.automation === "delivery").at(-1);
++  const gapDays = prev ? Math.max(0, Math.floor((Date.parse(startedAt) - Date.parse(prev.started_at)) / 86_400_000)) : 0;
++  const counts: ResultCounts = { created: 0, updated: 0, cancelled: 0, hidden: 0, failed: 0, overBudget: 0, stale: 0 };
++  let digests = 0, late = 0, duplicates = 0;
++  const errors: string[] = [];
++  const seen = new Set<string>();
++
++  for (const r of results) {
++    if (seen.has(r.key)) { duplicates++; continue; }
++    seen.add(r.key);
++    const o = await ctx.db.prepare("SELECT * FROM outbox_items WHERE key = ?").bind(r.key).first<OutboxRow>();
++    if (!o || o.status === "superseded") { counts.stale++; continue; }
++    if (o.status === "sent") { duplicates++; continue; } // already reported done: no-op
++    if (o.kind === "digest_send") {
++      const now = startedAt;
++      const finish = (status: "sent" | "failed", resultId: string | null, error: string | null, attempts: number) =>
++        ctx.db.prepare("UPDATE outbox_items SET status = ?, result_id = ?, last_error = ?, attempts = ?, updated_at = ? WHERE key = ?").bind(status, resultId, error, attempts, now, o.key).run();
++      if (r.status === "done" && r.messageId) {
++        await finish("sent", r.messageId, null, o.attempts);
++        digests++; if (o.late) late++;
++        const src = ctx.sources.find((s) => s.pausedBy === "digest");
++        try { await src?.onDone?.(ctx, { key: o.key, target: o.target, itemKey: o.item_key, payload: JSON.parse(o.payload), late: o.late === 1 }, r); }
++        catch { errors.push(`${o.key}:record_failed`); }
++      } else {
++        const err = r.status === "failed" ? r.error ?? "send_failed" : "missing_id";
++        await finish("failed", null, err, o.attempts + 1);
++        counts.failed++; errors.push(`${o.key}:${err}`);
++      }
++      continue;
++    }
++    await applyEventResult(ctx, o, r, counts, errors);
++  }
++
++  const mtd = await monthToDate(ctx.db, ctx.clock);
++  const report = await ctx.store.createRunReport({ automation: "delivery", startedAt });
++  const reportCounts = {
++    ...counts, digests, late, gapDays, duplicates,
++    familyMonth: mtd.family.sent, familyBudget: BUDGETS.family, workMonth: mtd.work.sent, workBudget: BUDGETS.work,
++  };
++  await ctx.store.updateRunReport(report.id, {
++    finishedAt: ctx.clock.now().toISOString(), status: errors.length ? "partial" : "ok", counts: reportCounts, errors,
++  });
++  return { counts: reportCounts, errors, stale: counts.stale, duplicates };
++}
+diff --git a/src/features/invites/domain/publisher.test.ts b/src/features/invites/domain/publisher.test.ts
+index 19400f9..edbf2ad 100644
+--- a/src/features/invites/domain/publisher.test.ts
++++ b/src/features/invites/domain/publisher.test.ts
+@@ -1,48 +1,57 @@
+ import { beforeEach, describe, expect, it } from "vitest";
+-import { createStore } from "../../../core/store";
+-import { createTestApp } from "../../../platform/testing";
+-import { feature, runPublisher } from "../server";
+-import { ConfigError, GoogleCalendarAdapter, createAdapter, guardAdapter, newStandinCalendar, standinAdapter, standinCalendar } from "./adapter";
+-import { BUDGET_REASON, inviteStates, monthToDate, parseParents } from "./publisher";
+-import { familyTarget, type CalendarTarget } from "./targets";
++import { createTestApp, TEST_AUTOMATION_TOKEN } from "../../../platform/testing";
++import type { OutboxSource } from "../../../platform/feature";
++import { feature, outboxCtx, runPlanner } from "../server";
++import { newStandinCalendar, standinAdapter, standinCalendar } from "./adapter";
++import { applyResults, listOutbox, planOutbox } from "./outbox";
++import { BUDGET_REASON, FAILED_REASON, inviteStates, MAX_ATTEMPTS, monthToDate, parseParents } from "./publisher";
++import { harness } from "./testkit";
++import { familyTarget, type CalendarTarget, type DesiredEvent } from "./targets";
+ 
+ const A = "parent-a@example.test";
+ const B = "parent-b@example.test";
+ 
+-function setup(env: Record<string, string> = {}) {
+-  const t = createTestApp({ env });
+-  const store = createStore(t.db, t.clock);
+-  const run = () => runPublisher({ env: t.env, db: t.db, clock: t.clock, targets: [familyTarget] }, store);
+-  const cal = standinCalendar;
+-  return { t, store, run, cal };
+-}
++const setup = (env: Record<string, string> = {}, targets: CalendarTarget[] = [familyTarget]) => harness(env, targets);
+ const fam = (title: string, start = "2026-10-05", extra: Record<string, unknown> = {}) =>
+   ({ title, start, allDay: true, kind: "event" as const, visibility: "family" as const, status: "confirmed" as const, ...extra });
++const ev = (calendar: string, start: string, to: string): DesiredEvent => ({ calendar, title: "t", start, end: start, allDay: true, attendees: [to], busy: false });
+ 
+ describe("family master + personal invites", () => {
+   let s: ReturnType<typeof setup>;
+   beforeEach(() => { s = setup(); });
+ 
+-  it("c1/c2: one event with exactly the two parents, idempotent on re-run", async () => {
++  it("lists one create with exactly the two parents, stores the id, and is idempotent on re-run", async () => {
+     const { date } = await s.store.createDate(fam("Studiedag", "2026-10-05", { kind: "study_day", kidId: "loui" }));
+-    await s.run();
++    const first = await s.run();
++    expect(first.items).toHaveLength(1);
++    expect(first.items[0]).toMatchObject({ kind: "event_upsert", target: "family", externalId: null, attempts: 0, late: false });
++    expect(first.items[0]!.key).toMatch(/^ev:family:.+:[0-9a-f]{12}$/);
+     expect(s.cal.events).toHaveLength(1);
+     expect(s.cal.events[0]).toMatchObject({ calendar: "family", title: "Loui: Studiedag", allDay: true, start: "2026-10-05", end: "2026-10-06", attendees: [A, B] });
+     expect(s.cal.events[0]!.description).toContain("Parent OS");
+-    const rep = await s.run();
+-    expect(rep.reported).toBe(false);
++    const row = await s.t.db.prepare("SELECT external_id, state FROM calendar_events").first<{ external_id: string; state: string }>();
++    expect(row).toMatchObject({ external_id: s.cal.events[0]!.id, state: "sent" });
++    expect((await s.run()).items).toEqual([]); // reported done: absent
+     expect(s.cal.events).toHaveLength(1);
+     expect((await inviteStates(s.t.db, [date.id]))[date.id]).toBe("sent");
+   });
+ 
+-  it("uses Gezin without a child and skips proposed, cockpit, tests and deadlines", async () => {
++  it("uses Gezin without a child; skips proposed, cockpit, tests, deadlines and past Dates", async () => {
+     await s.store.createDate(fam("Schoolreisje"));
+     await s.store.createDate(fam("Onzeker", "2026-10-06", { status: "proposed" }));
+     await s.store.createDate(fam("Prive", "2026-10-07", { visibility: "cockpit" }));
+     await s.store.createDate(fam("Toets rekenen", "2026-10-08", { kind: "test" }));
+     await s.store.createDate(fam("Taak", "2026-10-09", { kind: "deadline" }));
+-    await s.run();
+-    expect(s.cal.events.map((e) => e.title)).toEqual(["Gezin: Schoolreisje"]);
++    await s.store.createDate(fam("Voorbij", "2026-09-01"));
++    const { items } = await s.run();
++    expect(items.map((i) => (i.payload as { title: string }).title)).toEqual(["Gezin: Schoolreisje"]);
++  });
++
++  it("outbox payload holds only the event fields: no mail text, no other addresses", async () => {
++    await s.store.createDate(fam("Schoolreisje"));
++    const items = await s.list();
++    expect(Object.keys(items[0]!.payload as object).sort()).toEqual(["allDay", "attendees", "busy", "calendar", "description", "end", "start", "title"]);
++    expect(JSON.stringify(items)).not.toMatch(/@(?!example\.test)/);
+   });
+ 
+   it("timed events get an end; multi-day all-day events end exclusively", async () => {
+@@ -53,207 +62,367 @@ describe("family master + personal invites", () => {
+     expect(s.cal.events.find((e) => e.title.includes("Kamp"))!.end).toBe("2026-10-15");
+   });
+ 
+-  it("c8: move updates the same event, cancel cancels it, no duplicates", async () => {
++  it("a move lists an update with the stored id (no duplicate create), a cancel lists a cancel", async () => {
+     const { date } = await s.store.createDate(fam("Ouderavond"));
+     await s.run();
+     const id = s.cal.events[0]!.id;
+     await s.store.updateDate(date.id, { start: "2026-10-07" });
+-    const r = await s.run();
+-    expect(r.reported).toBe(true);
++    const moved = await s.list();
++    expect(moved).toHaveLength(1);
++    expect(moved[0]).toMatchObject({ kind: "event_upsert", externalId: id });
++    await s.run();
+     expect(s.cal.events).toHaveLength(1);
+     expect(s.cal.events[0]).toMatchObject({ id, start: "2026-10-07", status: "confirmed" });
+     await s.store.updateDate(date.id, { status: "rejected" });
++    const cancel = await s.list();
++    expect(cancel).toHaveLength(1);
++    expect(cancel[0]).toMatchObject({ kind: "event_cancel", externalId: id });
++    expect(cancel[0]!.key).toMatch(/:cancel$/);
+     await s.run();
+     expect(s.cal.events).toHaveLength(1);
+     expect(s.cal.events[0]!.status).toBe("cancelled");
+-    await s.run();
+-    expect(s.cal.events).toHaveLength(1);
++    expect(await s.list()).toEqual([]);
+   });
+ 
+-  it("a deleted Date cancels its event; a restored one is recreated without a second budget hit", async () => {
++  it("a pending item that changes before delivery is superseded, not duplicated", async () => {
++    const { date } = await s.store.createDate(fam("Wijzig"));
++    const one = await s.list();
++    await s.store.updateDate(date.id, { start: "2026-10-08" });
++    const two = await s.list();
++    expect(two).toHaveLength(1);
++    expect(two[0]!.key).not.toBe(one[0]!.key);
++    await s.store.updateDate(date.id, { status: "rejected" });
++    expect(await s.list()).toEqual([]); // never reached the calendar: nothing to cancel
++    const st = (await s.t.db.prepare("SELECT status FROM outbox_items ORDER BY created_at, key").all<{ status: string }>()).results.map((r) => r.status);
++    expect(st).toEqual(["superseded", "superseded"]);
++  });
++
++  it("a deleted Date cancels its event; a Date created afterwards is a new item with its own create", async () => {
+     const { date } = await s.store.createDate(fam("Open dag"));
+     await s.run();
+     await s.t.db.prepare("DELETE FROM dates WHERE id = ?").bind(date.id).run();
+     await s.run();
+     expect(s.cal.events[0]!.status).toBe("cancelled");
+     await s.store.createDate(fam("Open dag"));
+-    await s.t.db.prepare("UPDATE calendar_events SET item_key = item_key").run();
+-    expect((await monthToDate(s.t.db, s.t.clock)).family.sent).toBe(1);
++    const again = await s.run();
++    expect(again.items.map((i) => i.kind)).toEqual(["event_upsert"]);
++    expect(s.cal.events).toHaveLength(2);
+   });
+ 
+-  it("hand-deleted entries are marked hidden and not recreated", async () => {
++  it("a restored item with identical content reuses its key and is listed again", async () => {
++    const { date } = await s.store.createDate(fam("Terug"));
++    await s.run();
++    await s.store.updateDate(date.id, { status: "rejected" });
++    await s.run();
++    await s.store.updateDate(date.id, { status: "confirmed" });
++    const r = await s.run();
++    expect(r.items).toHaveLength(1);
++    expect(r.items[0]).toMatchObject({ kind: "event_upsert", externalId: null });
++    expect(s.cal.events.filter((e) => e.status === "confirmed")).toHaveLength(1);
++  });
++
++  it("hand-deleted entries are reported not_found, marked hidden and not recreated", async () => {
+     const { date } = await s.store.createDate(fam("Vrije dag"));
+     await s.run();
+     s.cal.handDelete(s.cal.events[0]!.id);
+-    const r = await s.run();
+-    expect(r.reported).toBe(true);
+     await s.store.updateDate(date.id, { start: "2026-10-09" });
+-    await s.run();
++    const r = await s.run();
++    expect(r.results[0]).toMatchObject({ status: "not_found" });
++    expect(r.summary.counts.hidden).toBe(1);
++    await s.store.updateDate(date.id, { start: "2026-10-10" });
++    expect((await s.run()).items).toEqual([]);
+     expect(s.cal.events).toHaveLength(0);
+-    const row = await s.t.db.prepare("SELECT state FROM calendar_events").first<{ state: string }>();
+-    expect(row!.state).toBe("hidden");
++    expect((await s.t.db.prepare("SELECT state FROM calendar_events").first<{ state: string }>())!.state).toBe("hidden");
+   });
+ 
+-  it("c13: a failure on one Date does not stop the others and only the failed one is retried", async () => {
++  it("a failure on one item lists only that item again; the run report shows it; others are unaffected", async () => {
+     await s.store.createDate(fam("Goed"));
+     await s.store.createDate(fam("Kapot", "2026-10-06"));
+     s.cal.failWhen = (e) => e.title.includes("Kapot");
+-    const adapter = standinAdapter(s.cal, s.t.db);
+-    s.cal.failWhen = (e) => e.title.includes("Kapot");
+-    await runPublisher({ env: s.t.env, db: s.t.db, clock: s.t.clock, adapter, targets: [familyTarget] }, s.store);
++    const first = await s.run();
++    expect(first.items).toHaveLength(2);
+     expect(s.cal.events.map((e) => e.title)).toEqual(["Gezin: Goed"]);
+     const rep = (await s.store.listRunReports()).at(-1)!;
+-    expect(rep.status).toBe("partial");
+-    expect(rep.counts.failed).toBe(1);
++    expect(rep).toMatchObject({ automation: "delivery", status: "partial" });
++    expect(rep.counts).toMatchObject({ created: 1, failed: 1, gapDays: 0 });
+     expect(rep.errors).toEqual([expect.stringMatching(/:send_failed$/)]);
+     s.cal.failWhen = null;
+-    s.t.clock.set("2026-09-21T10:15:00Z");
+-    await runPublisher({ env: s.t.env, db: s.t.db, clock: s.t.clock, adapter, targets: [familyTarget] }, s.store);
++    s.t.clock.set("2026-09-21T10:15:00Z"); // reports sort by start time
++    const retry = await s.run();
++    expect(retry.items).toHaveLength(1);
++    expect(retry.items[0]).toMatchObject({ attempts: 1 });
+     expect(s.cal.events.map((e) => e.title).sort()).toEqual(["Gezin: Goed", "Gezin: Kapot"]);
+-    expect((await s.store.listRunReports()).at(-1)!.counts).toMatchObject({ sent: 1, failed: 0 });
++    expect((await s.store.listRunReports()).at(-1)!.counts).toMatchObject({ created: 1, failed: 0 });
+   });
+ 
+   it("a failing update keeps the old event and retries", async () => {
+     const { date } = await s.store.createDate(fam("Wisselend"));
+-    const adapter = standinAdapter(s.cal, s.t.db);
+-    const go = () => runPublisher({ env: s.t.env, db: s.t.db, clock: s.t.clock, adapter, targets: [familyTarget] }, s.store);
+-    await go();
++    await s.run();
+     await s.store.updateDate(date.id, { start: "2026-10-07" });
+     s.cal.failWhen = () => true;
+-    await go();
++    await s.run();
+     expect(s.cal.events[0]!.start).toBe("2026-10-05");
+     expect((await inviteStates(s.t.db, [date.id]))[date.id]).toBe("failed");
+     s.cal.failWhen = null;
+-    await go();
++    await s.run();
+     expect(s.cal.events[0]!.start).toBe("2026-10-07");
++    expect((await inviteStates(s.t.db, [date.id]))[date.id]).toBe("sent");
++  });
++
++  it("after MAX_ATTEMPTS failures the item is held, one review item is raised", async () => {
++    await s.store.createDate(fam("Hopeloos"));
++    s.cal.failWhen = () => true;
++    for (let i = 0; i < MAX_ATTEMPTS; i++) expect((await s.run()).items).toHaveLength(1);
++    expect(await s.list()).toEqual([]);
++    const items = (await s.store.listReviewItems("open")).filter((r) => r.reason.startsWith(FAILED_REASON));
++    expect(items).toHaveLength(1);
++  });
++
++  it("overdue items after a missed day are listed once, and the report shows the gap", async () => {
++    await s.store.createDate(fam("Eerste"));
++    await s.run();
++    s.t.clock.set("2026-09-24T10:00:00Z");
++    await s.store.createDate(fam("Tweede", "2026-10-06"));
++    s.t.clock.set("2026-09-25T10:00:00Z");
++    const a = await s.list();
++    const b = await s.list();
++    expect(a).toHaveLength(1);
++    expect(b.map((i) => i.key)).toEqual(a.map((i) => i.key));
++    await s.run();
++    expect((await s.store.listRunReports()).at(-1)!.counts.gapDays).toBe(4);
++  });
++});
++
++describe("results application", () => {
++  it("is idempotent: a repeated done result changes nothing; unknown and superseded keys are stale", async () => {
++    const s = setup();
++    await s.store.createDate(fam("Eenmalig"));
++    const items = await s.list();
++    const res = [{ key: items[0]!.key, status: "done" as const, externalId: "g-1" }];
++    const a = await applyResults(await s.ctx(), res);
++    const b = await applyResults(await s.ctx(), [...res, { key: "nope", status: "done" as const, externalId: "x" }]);
++    expect(a.counts.created).toBe(1);
++    expect(b.counts).toMatchObject({ created: 0, stale: 1 });
++    expect(b.duplicates).toBe(1);
++    expect((await s.t.db.prepare("SELECT external_id FROM calendar_events").first<{ external_id: string }>())!.external_id).toBe("g-1");
++    expect((await monthToDate(s.t.db, s.t.clock)).family.sent).toBe(1);
++  });
++
++  it("a create without an event id counts as failed; a repeated key in one batch is applied once", async () => {
++    const s = setup();
++    await s.store.createDate(fam("Zonder id"));
++    const [it] = await s.list();
++    const r = await applyResults(await s.ctx(), [{ key: it!.key, status: "done" }, { key: it!.key, status: "done", externalId: "late" }]);
++    expect(r.counts).toMatchObject({ created: 0, failed: 1 });
++    expect(r.duplicates).toBe(1);
++    expect(r.errors[0]).toMatch(/:missing_id$/);
+   });
+ });
+ 
+ describe("noise budget (monitor)", () => {
+-  it("delivers the 9th family item anyway, raises one review item per month, counts overBudget (heldBack stays 0)", async () => {
++  it("delivers the 9th family item anyway, raises one review item per month, counts overBudget", async () => {
+     const s = setup();
+     for (let i = 1; i <= 10; i++) await s.store.createDate(fam(`Gezinsdag ${i}`, `2026-12-${String(i + 10).padStart(2, "0")}`));
+     await s.run();
+     expect(s.cal.events).toHaveLength(10);
+     const rep = (await s.store.listRunReports()).at(-1)!;
+-    expect(rep.counts).toMatchObject({ sent: 10, overBudget: 2, heldBack: 0, familyMonth: 10, familyBudget: 8 });
++    expect(rep.counts).toMatchObject({ created: 10, overBudget: 2, familyMonth: 10, familyBudget: 8, workBudget: 3 });
+     await s.run();
+     const items = (await s.store.listReviewItems("open")).filter((r) => r.reason.startsWith(BUDGET_REASON));
+     expect(items).toHaveLength(1);
+-    expect(await s.store.listRunReports()).toHaveLength(1);
+   });
+ 
+   it("failed rows do not count towards the budget", async () => {
+     const s = setup();
+     for (let i = 1; i <= 8; i++) await s.store.createDate(fam(`G ${i}`, `2026-12-${String(i + 10).padStart(2, "0")}`));
+-    const adapter = standinAdapter(s.cal, s.t.db);
+     s.cal.failWhen = (e) => e.title.includes("G 1");
+-    await runPublisher({ env: s.t.env, db: s.t.db, clock: s.t.clock, adapter, targets: [familyTarget] }, s.store);
++    await s.run();
+     expect((await monthToDate(s.t.db, s.t.clock)).family.sent).toBe(7);
+-    expect((await s.store.listReviewItems("open"))).toHaveLength(0);
++    expect(await s.store.listReviewItems("open")).toHaveLength(0);
+   });
+ 
+-  it("work budget flags the 4th for a work target (HC-12 interface)", async () => {
+-    const s = setup({ WORK_EMAIL_DAN: "dan@work.test" });
++  it("work budget flags the 4th for a work target", async () => {
+     const work: CalendarTarget = {
+       id: "work", budgetKey: "work",
+-      desired: async (dates) => dates.map((d) => ({ key: d.id, dateId: d.id, event: { calendar: "work", title: "Afspraak", start: d.start, end: d.start, allDay: true, attendees: ["dan@work.test"], busy: true } })),
++      desired: async (dates) => dates.map((d) => ({ key: d.id, dateId: d.id, event: ev("work", d.start, "dan@work.test") })),
+     };
++    const s = setup({ WORK_EMAIL_DAN: "dan@work.test" }, [work]);
+     for (let i = 1; i <= 4; i++) await s.store.createDate(fam(`W ${i}`, `2026-11-${String(i + 10).padStart(2, "0")}`));
+-    await runPublisher({ env: s.t.env, db: s.t.db, clock: s.t.clock, targets: [work] }, s.store);
++    await s.run();
+     expect(s.cal.events).toHaveLength(4);
+-    expect((await s.store.listRunReports()).at(-1)!.counts).toMatchObject({ overBudget: 1, heldBack: 0 });
++    expect((await s.store.listRunReports()).at(-1)!.counts).toMatchObject({ overBudget: 1, workMonth: 4 });
++  });
++
++  it("a review-item failure does not undo the delivery record", async () => {
++    const s = setup();
++    for (let i = 1; i <= 9; i++) await s.store.createDate(fam(`R ${i}`, `2026-12-${String(i + 10).padStart(2, "0")}`));
++    const c = await s.ctx();
++    const items = await listAfterPlan(c);
++    const broken = { ...c, store: { ...s.store, createReviewItem: async () => { throw new Error("boom"); } } as typeof s.store };
++    const results = items.map((i, n) => ({ key: i.key, status: "done" as const, externalId: `e${n}` }));
++    const r = await applyResults(broken, results);
++    expect(r.errors.some((e) => e.endsWith(":review_failed"))).toBe(true);
++    expect((await s.t.db.prepare("SELECT COUNT(*) AS n FROM calendar_events WHERE state = 'sent'").first<{ n: number }>())!.n).toBe(9);
++    expect(await s.list()).toEqual([]);
+   });
+ });
+ 
++async function listAfterPlan(c: Awaited<ReturnType<ReturnType<typeof setup>["ctx"]>>) {
++  await planOutbox(c);
++  return listOutbox(c);
++}
++
+ describe("guards and config", () => {
+-  it("c11: missing or broken PARENTS refuses to run with a clear error", async () => {
++  it("missing or broken PARENTS plans nothing and writes an error run report", async () => {
+     for (const PARENTS of ["", "nope", JSON.stringify([{ email: A, owner: "Dan" }])]) {
+       const s = setup({ PARENTS });
+       await s.store.createDate(fam("X"));
+-      await s.run();
+-      expect(s.cal.events).toHaveLength(0);
+-      expect((await s.store.listRunReports()).at(-1)).toMatchObject({ status: "error", errors: ["run:config_missing"] });
++      const c = await s.ctx();
++      expect((await runPlanner(c)).reported).toBe(true);
++      expect(await listOutbox(c)).toEqual([]);
++      expect((await s.store.listRunReports()).at(-1)).toMatchObject({ automation: "invites", status: "error", errors: ["run:config_missing"] });
+     }
+     expect(() => parseParents({ PARENTS: "[]" } as never)).toThrow(/PARENTS/);
+   });
+ 
+-  it("c12: a recipient outside the configuration is rejected", async () => {
+-    const s = setup();
++  it("a recipient outside the configuration never reaches the outbox", async () => {
+     const evil: CalendarTarget = {
+       id: "evil", budgetKey: "family",
+-      desired: async (dates) => dates.map((d) => ({ key: d.id, event: { calendar: "x", title: "t", start: d.start, end: d.start, allDay: true, attendees: ["stranger@example.test"], busy: false } })),
++      desired: async (dates) => dates.map((d) => ({ key: d.id, event: ev("x", d.start, "stranger@example.test") })),
+     };
++    const s = setup({}, [evil]);
+     await s.store.createDate(fam("Y"));
+-    await runPublisher({ env: s.t.env, db: s.t.db, clock: s.t.clock, targets: [evil] }, s.store);
+-    expect(s.cal.events).toHaveLength(0);
++    const c = await s.ctx();
++    await runPlanner(c);
++    expect(await listOutbox(c)).toEqual([]);
+     expect((await s.store.listRunReports()).at(-1)!.errors[0]).toMatch(/recipient_rejected/);
+-    const g = guardAdapter(standinAdapter(newStandinCalendar(), 1), new Set([A]));
+-    await expect(g.updateEvent("x", { calendar: "c", title: "", start: "", end: "", allDay: true, attendees: ["z@example.test"], busy: false })).rejects.toThrow();
+-    await g.cancelEvent("none");
+-    expect(await g.exists("none")).toBe(false);
+   });
+ 
+-  it("stand-in refuses production; google adapter needs secrets and is parked", async () => {
+-    const base = { DB: {} as never };
+-    expect(() => createAdapter({ ...base, ENVIRONMENT: "production", ADAPTERS: "standin" })).toThrow(ConfigError);
+-    const s = setup({ ENVIRONMENT: "production" });
+-    await s.run();
+-    expect((await s.store.listRunReports()).at(-1)!.errors).toEqual(["run:standin_in_production"]);
+-    expect(() => createAdapter({ ...base, ADAPTERS: "google" })).toThrow(ConfigError);
+-    const g = new GoogleCalendarAdapter({ ...base, GOOGLE_CLIENT_ID: "a", GOOGLE_CLIENT_SECRET: "b", GOOGLE_ASSISTANT_REFRESH_TOKEN: "c" });
+-    expect(() => g.createEvent()).toThrow(/parked/);
+-    expect(() => g.updateEvent()).toThrow();
+-    expect(() => g.cancelEvent()).toThrow();
+-    expect(() => g.exists()).toThrow();
++  it("the stand-in calendar world resets per app and update of a missing event fails", async () => {
++    const cal = newStandinCalendar();
++    const a = standinAdapter(cal, 1);
++    await a.createEvent(ev("c", "2026-10-05", A));
++    standinAdapter(cal, 2);
++    expect(cal.events).toHaveLength(0);
++    await expect(standinAdapter(cal, 2).updateEvent("x", ev("c", "2026-10-05", A))).rejects.toThrow();
+   });
++});
+ 
+-  it("the app route exposes budget and invite states", async () => {
++describe("PAUSED", () => {
++  it("PAUSED=invites: nothing is produced or served; existing items are held back", async () => {
++    const s = setup({});
++    await s.store.createDate(fam("Pauze"));
++    expect(await s.list()).toHaveLength(1);
++    const p = setup({ PAUSED: "invites" });
++    await p.store.createDate(fam("Pauze"));
++    expect(await p.list()).toEqual([]);
++    expect((await p.t.db.prepare("SELECT COUNT(*) AS n FROM outbox_items").first<{ n: number }>())!.n).toBe(0);
++    s.t.env.PAUSED = "invites";
++    expect(await listOutbox(await s.ctx())).toEqual([]);
++  });
++});
++
++describe("outboxSources hook (digest)", () => {
++  const source = (calls: string[], to = A): OutboxSource => ({
++    pausedBy: "digest",
++    plan: async () => [{ key: `dg:2026-09-20:${to}`, kind: "digest_send", target: "digest", itemKey: to, payload: { to, subject: "Week", text: "t", html: "<p>t</p>" }, late: true }],
++    onDone: async (_c, item) => { calls.push(item.key); },
++  });
++  const withSource = async (s: ReturnType<typeof setup>, src: OutboxSource) => outboxCtx({ env: s.t.env, db: s.t.db, clock: s.t.clock, log: { info() {}, error() {} } }, s.store, { targets: [], sources: [src] });
++
++  it("lists planned items, records done once with onDone, counts digests and late", async () => {
+     const s = setup();
+-    await s.store.createDate(fam("Z"));
+-    await s.run();
+-    const r = await monthToDate(s.t.db, s.t.clock);
+-    expect(r.work).toEqual({ sent: 0, budget: 3 });
++    const calls: string[] = [];
++    const c = await withSource(s, source(calls));
++    await planOutbox(c); await planOutbox(c);
++    const items = await listOutbox(c);
++    expect(items).toHaveLength(1);
++    expect(items[0]).toMatchObject({ kind: "digest_send", late: true, payload: { to: A } });
++    const res = [{ key: items[0]!.key, status: "done" as const, messageId: "m-1" }];
++    const r = await applyResults(c, res);
++    await applyResults(c, res);
++    expect(calls).toEqual([items[0]!.key]);
++    expect(r.counts).toMatchObject({ digests: 1, late: 1 });
++    await planOutbox(c); // a sent item is not reset by planning
++    expect(await listOutbox(c)).toEqual([]);
++  });
++
++  it("a failed digest is retried alone; a digest to a non-parent is rejected; PAUSED=digest hides it", async () => {
++    const s = setup();
++    const c = await withSource(s, source([]));
++    await planOutbox(c);
++    const [it] = await listOutbox(c);
++    await applyResults(c, [{ key: it!.key, status: "failed", error: "send_failed" }]);
++    expect((await listOutbox(c))[0]).toMatchObject({ attempts: 1 });
++    s.t.env.PAUSED = "digest";
++    expect(await listOutbox(c)).toEqual([]);
++    const evil = await withSource(setup(), source([], "stranger@example.test"));
++    const plan = await planOutbox(evil);
++    expect(plan.rejected).toBe(1);
++    expect(await listOutbox(evil)).toEqual([]);
+   });
+ });
+ 
+-describe("registry wiring", () => {
+-  it("the job runs through the registry and publishes the family targets", async () => {
++describe("automation API", () => {
++  const auth = { Authorization: `Bearer ${TEST_AUTOMATION_TOKEN}`, "Content-Type": "application/json" };
++  const post = (t: ReturnType<typeof createTestApp>, body: unknown) => t.request("/api/automation/v1/outbox/results", { method: "POST", headers: auth, body: typeof body === "string" ? body : JSON.stringify(body) });
++
++  it("401 without or with a wrong token", async () => {
+     const t = createTestApp();
++    expect((await t.request("/api/automation/v1/outbox")).status).toBe(401);
++    expect((await t.request("/api/automation/v1/outbox", { headers: { Authorization: "Bearer nope" } })).status).toBe(401);
++    expect((await t.request("/api/automation/v1/outbox/results", { method: "POST", body: "{}" })).status).toBe(401);
++  });
++
++  it("GET lists, POST reports, and the item is gone afterwards", async () => {
++    const t = createTestApp({ env: { WORK_EMAIL_DAN: "dan@work.test" } });
++    const { createStore } = await import("../../../core/store");
+     const store = createStore(t.db, t.clock);
+-    await store.createDate(fam("Via job"));
+-    const job = feature.jobs!.find((j) => j.name === "invites")!;
+-    await job.run({ env: t.env, db: t.db, clock: t.clock, log: { info() {}, error() {} } });
+-    expect(standinCalendar.events.map((e) => e.title)).toEqual(["Gezin: Via job"]);
+-    expect(t.standins.calendar).toBe(standinCalendar);
++    await store.createDate(fam("Via API", "2026-10-05", { kind: "study_day", visibility: "work" }));
++    const list = (await (await t.request("/api/automation/v1/outbox", { headers: auth })).json()) as { items: { key: string; target: string; payload: { attendees: string[] } }[] };
++    expect(list.items.map((i) => i.target).sort()).toEqual(["family", "work-free"]);
++    expect(list.items.find((i) => i.target === "work-free")!.payload.attendees).toEqual(["dan@work.test"]);
++    const res = await post(t, { results: list.items.map((i, n) => ({ key: i.key, status: "done", externalId: `g-${n}` })) });
++    expect(res.status).toBe(200);
++    expect(await res.json()).toMatchObject({ ok: true, stale: 0 });
++    const again = (await (await t.request("/api/automation/v1/outbox", { headers: auth })).json()) as { items: unknown[] };
++    expect(again.items).toEqual([]);
++    const rep = (await store.listRunReports()).filter((r) => r.automation === "delivery");
++    expect(rep).toHaveLength(1);
++    expect(rep[0]!.counts).toMatchObject({ created: 2 });
++    expect(JSON.stringify(list)).not.toMatch(/geheim/);
+   });
+-});
+ 
+-describe("review-item failure", () => {
+-  it("does not duplicate the event and still records the delivery", async () => {
+-    const s = setup();
+-    for (let i = 1; i <= 9; i++) await s.store.createDate(fam(`R ${i}`, `2026-12-${String(i + 10).padStart(2, "0")}`));
+-    const broken = { ...s.store, createReviewItem: async () => { throw new Error("boom"); } } as typeof s.store;
+-    await runPublisher({ env: s.t.env, db: s.t.db, clock: s.t.clock, targets: [familyTarget] }, broken);
+-    expect(s.cal.events).toHaveLength(9);
+-    s.t.clock.set("2026-09-21T10:15:00Z");
+-    await s.run();
+-    expect(s.cal.events).toHaveLength(9);
+-    expect((await s.t.db.prepare("SELECT COUNT(*) AS n FROM calendar_events WHERE state = 'sent'").first<{ n: number }>())!.n).toBe(9);
++  it("validates strictly: unknown fields, free-text errors, too many, too large, bad JSON", async () => {
++    const t = createTestApp();
++    expect((await post(t, { results: [{ key: "k", status: "done", extra: 1 }] })).status).toBe(400);
++    expect((await post(t, { results: [{ key: "k", status: "failed", error: "Het ging mis!" }] })).status).toBe(400);
++    expect((await post(t, { results: [{ key: "k", status: "weird" }] })).status).toBe(400);
++    expect((await post(t, { results: Array.from({ length: 51 }, (_, i) => ({ key: `k${i}`, status: "done" })) })).status).toBe(400);
++    expect((await post(t, { results: [], extra: true })).status).toBe(400);
++    expect((await post(t, "x".repeat(70_000))).status).toBe(400);
++    expect((await post(t, "{nope")).status).toBe(400);
++    expect((await post(t, { results: [{ key: "unknown", status: "done" }] })).status).toBe(200);
+   });
+ 
+-  it("targets the Date when there is a dateId, else the item key", async () => {
+-    const s = setup();
+-    const ids: string[] = [];
+-    for (let i = 1; i <= 9; i++) ids.push((await s.store.createDate(fam(`T ${i}`, `2026-12-${String(i + 10).padStart(2, "0")}`))).date.id);
+-    await s.run();
+-    expect((await s.store.listReviewItems("open"))[0]).toMatchObject({ target_type: "date", target_id: ids[8] });
+-    const s2 = setup({ WORK_EMAIL_DAN: "dan@work.test" });
+-    const period: CalendarTarget = {
+-      id: "work", budgetKey: "work",
+-      desired: async () => [1, 2, 3, 4].map((n) => ({ key: `period:${n}`, event: { calendar: "work", title: "Vrij", start: "2026-12-2" + n, end: "2026-12-2" + n, allDay: true, attendees: ["dan@work.test"], busy: false } })),
+-    };
+-    await runPublisher({ env: s2.t.env, db: s2.t.db, clock: s2.t.clock, targets: [period] }, s2.store);
+-    expect((await s2.store.listReviewItems("open"))[0]!.target_id).toBe("period:4");
++  it("PAUSED=invites: GET answers an empty list; PAUSED=ingest answers 503", async () => {
++    const t = createTestApp({ env: { PAUSED: "invites" } });
++    const { createStore } = await import("../../../core/store");
++    await createStore(t.db, t.clock).createDate(fam("Pauze"));
++    expect(await (await t.request("/api/automation/v1/outbox", { headers: auth })).json()).toEqual({ items: [] });
++    const u = createTestApp({ env: { PAUSED: "ingest" } });
++    expect((await u.request("/api/automation/v1/outbox", { headers: auth })).status).toBe(503);
++  });
++});
++
++describe("registry wiring", () => {
++  it("the invites job plans (no delivery) and the stand-in is the shared object", async () => {
++    const t = createTestApp();
++    const { createStore } = await import("../../../core/store");
++    await createStore(t.db, t.clock).createDate(fam("Via job"));
++    const job = feature.jobs!.find((j) => j.name === "invites")!;
++    await job.run({ env: t.env, db: t.db, clock: t.clock, log: { info() {}, error() {} } });
++    expect((await t.db.prepare("SELECT COUNT(*) AS n FROM outbox_items WHERE status = 'pending'").first<{ n: number }>())!.n).toBe(1);
++    expect(t.standins.calendar).toBe(standinCalendar);
+   });
+ });
+diff --git a/src/features/invites/domain/publisher.ts b/src/features/invites/domain/publisher.ts
+index 178dec4..0cbdb53 100644
+--- a/src/features/invites/domain/publisher.ts
++++ b/src/features/invites/domain/publisher.ts
+@@ -1,25 +1,34 @@
+-// Invite publisher: turns confirmed Dates into calendar events (idempotent via stored external ids), keeps
+-// moves/cancels in sync and monitors the monthly noise budget. Pure of Worker concerns: db, clock, env in.
++// Invite planner (ADR 0007): turns approved, future Dates into outbox items (create/update/cancel, idempotent keys)
++// and applies the run's per-item results to calendar_events (the delivered state) with the monthly noise budget.
++// The app never calls Google. Pure of Worker concerns: db, clock, env in.
+ import type { DateRow } from "../../../core/model";
+ import type { Store } from "../../../core/store";
+-import { localParts, type Clock } from "../../../platform/clock";
++import { localParts, todayLocal, type Clock } from "../../../platform/clock";
+ import type { Db } from "../../../platform/db";
+ import type { Env } from "../../../env";
+-import { ConfigError, guardAdapter, RecipientRejected, type CalendarAdapter } from "./adapter";
+-import type { CalendarTarget, DesiredItem, Parent } from "./targets";
++import { ConfigError } from "./adapter";
++import type { CalendarTarget, DesiredEvent, DesiredItem, Parent } from "./targets";
+ 
+ export const BUDGET_REASON = "ruisbudget overschreden";
+ export const BUDGETS: Record<"family" | "work", number> = { family: 8, work: 3 };
++export const MAX_ATTEMPTS = 5;
++export const FAILED_REASON = "levering mislukt";
+ 
+-export interface PublishCounts { sent: number; updated: number; cancelled: number; failed: number; hidden: number; heldBack: number; overBudget: number; [k: string]: number }
+-export interface PublishResult { counts: PublishCounts; errors: string[]; newlyHeld: number }
++export interface PlanResult { planned: number; rejected: number; errors: string[] }
++export interface ResultCounts { created: number; updated: number; cancelled: number; hidden: number; failed: number; overBudget: number; stale: number; [k: string]: number }
++export type ReportedStatus = "done" | "failed" | "not_found";
++export interface ReportedResult { status: ReportedStatus; externalId?: string; messageId?: string; error?: string }
+ 
+ interface Row {
+   target: string; item_key: string; date_id: string | null; external_id: string | null; state: string; hash: string;
+   budget_key: string; sent_month: string | null; attendees: string; last_error: string | null;
+ }
++export interface OutboxRow {
++  key: string; kind: string; target: string; item_key: string; external_id: string | null; payload: string; date_id: string | null;
++  budget_key: string | null; late: number; status: string; attempts: number; result_id: string | null; last_error: string | null;
++}
+ 
+-/** PARENTS must list both parents; a missing or broken config stops the publisher with a clear error. */
++/** PARENTS must list both parents; a missing or broken config stops the planner with a clear error. */
+ export function parseParents(env: Env): Parent[] {
+   let list: unknown;
+   try { list = JSON.parse(env.PARENTS ?? ""); } catch { list = null; }
+@@ -45,34 +54,51 @@ export async function monthToDate(db: Db, clock: Clock): Promise<Record<"family"
+ }
+ 
+ const firstName = (n: string) => n.trim().split(/\s+/)[0] ?? n;
+-const code = (e: unknown) => (e instanceof RecipientRejected ? "recipient_rejected" : "send_failed");
+ 
+-export interface PublishDeps { env: Env; db: Db; clock: Clock; store: Store; adapter: CalendarAdapter; targets: CalendarTarget[] }
++export async function hash12(s: string): Promise<string> {
++  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
++  return Array.from(d.slice(0, 6), (b) => b.toString(16).padStart(2, "0")).join("");
++}
++
++export interface PlanDeps { env: Env; db: Db; clock: Clock; store: Store; targets: CalendarTarget[] }
++
++/** An event that is over is never newly created (updates and cancels of delivered events still go out). */
++function isPast(ev: DesiredEvent, clock: Clock): boolean {
++  return ev.allDay ? ev.end <= todayLocal(clock) : Date.parse(ev.end) < clock.now().getTime();
++}
+ 
+-export async function publish(deps: PublishDeps): Promise<PublishResult> {
++/**
++ * Diff the wanted events against what was delivered and queue the difference as outbox items. Idempotent: the same
++ * wanted state yields the same keys. Free text comes only from the fixed titles and approved Date fields.
++ */
++export async function planEvents(deps: PlanDeps): Promise<PlanResult> {
+   const { env, db, clock, store, targets } = deps;
+   const parents = parseParents(env);
+-  const adapter = guardAdapter(deps.adapter, allowedRecipients(env, parents));
+-  const month = monthOf(clock);
++  const allowed = allowedRecipients(env, parents);
+   const now = clock.now().toISOString();
+-  const counts: PublishCounts = { sent: 0, updated: 0, cancelled: 0, failed: 0, hidden: 0, heldBack: 0, overBudget: 0 };
+-  const errors: string[] = [];
+-  let newlyFlagged = 0;
++  const res: PlanResult = { planned: 0, rejected: 0, errors: [] };
+ 
+   const kids = new Map((await store.kids()).map((k) => [k.id, firstName(k.name)]));
+   const dates: DateRow[] = await store.listDates();
+   const ctx = { env, db, parents, kidName: (id: string | null) => (id ? kids.get(id) ?? null : null), appUrl: env.APP_URL ?? "" };
+ 
+-  const save = (t: CalendarTarget, key: string, f: { dateId?: string | null; externalId?: string | null; state: string; hash?: string; sentMonth?: string | null; attendees?: string[]; error?: string | null }) =>
+-    db.prepare(
+-      `INSERT INTO calendar_events (target, item_key, date_id, external_id, state, hash, budget_key, sent_month, attendees, last_error, updated_at)
+-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+-       ON CONFLICT (target, item_key) DO UPDATE SET date_id = excluded.date_id, external_id = excluded.external_id, state = excluded.state,
+-         hash = excluded.hash, sent_month = excluded.sent_month, attendees = excluded.attendees, last_error = excluded.last_error, updated_at = excluded.updated_at`,
+-    ).bind(t.id, key, f.dateId ?? null, f.externalId ?? null, f.state, f.hash ?? "", t.budgetKey, f.sentMonth ?? null, JSON.stringify(f.attendees ?? []), f.error ?? null, now).run();
+-  const drop = (t: CalendarTarget, key: string) => db.prepare("DELETE FROM calendar_events WHERE target = ? AND item_key = ?").bind(t.id, key).run();
+-  const sentCount = async (t: CalendarTarget) =>
+-    (await db.prepare("SELECT COUNT(*) AS n FROM calendar_events WHERE budget_key = ? AND sent_month = ? AND state != 'failed'").bind(t.budgetKey, month).first<{ n: number }>())?.n ?? 0;
++  /** Supersede every live row of the item except `keep` (use "" to drop them all). */
++  const supersede = (t: CalendarTarget, itemKey: string, keep: string) =>
++    db.prepare("UPDATE outbox_items SET status = 'superseded', updated_at = ? WHERE target = ? AND item_key = ? AND key != ? AND kind != 'digest_send' AND status IN ('pending', 'failed')")
++      .bind(now, t.id, itemKey, keep).run();
++  /** Queue `key` (a finished row with the same key is reset to pending) and supersede the item's other live rows. */
++  const queue = async (t: CalendarTarget, itemKey: string, key: string, kind: "event_upsert" | "event_cancel", externalId: string | null, payload: string, dateId: string | null) => {
++    await db.prepare(
++      `INSERT INTO outbox_items (key, kind, target, item_key, external_id, payload, date_id, budget_key, status, attempts, created_at, updated_at)
++       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, ?, ?)
++       ON CONFLICT (key) DO UPDATE SET external_id = excluded.external_id, payload = excluded.payload, date_id = excluded.date_id, updated_at = excluded.updated_at,
++         status = CASE WHEN outbox_items.status IN ('sent', 'superseded') THEN 'pending' ELSE outbox_items.status END,
++         attempts = CASE WHEN outbox_items.status IN ('sent', 'superseded') THEN 0 ELSE outbox_items.attempts END,
++         last_error = CASE WHEN outbox_items.status IN ('sent', 'superseded') THEN NULL ELSE outbox_items.last_error END`,
++    ).bind(key, kind, t.id, itemKey, externalId, payload, dateId, t.budgetKey, now, now).run();
++    await supersede(t, itemKey, key);
++    res.planned++;
++  };
+ 
+   for (const t of targets) {
+     const rows = new Map((await db.prepare("SELECT * FROM calendar_events WHERE target = ?").bind(t.id).all<Row>()).results.map((r) => [r.item_key, r]));
+@@ -81,73 +107,128 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
+ 
+     for (const it of items) {
+       const row = rows.get(it.key);
+-      const hash = JSON.stringify(it.event);
+-      const f = { dateId: it.dateId ?? null, attendees: it.event.attendees };
+-      if (row?.state === "hidden") continue;
+-      try {
+-        if (row?.external_id && row.state !== "cancelled") {
+-          if (!(await adapter.exists(row.external_id))) { // deleted by hand: mark hidden, never recreate
+-            await save(t, it.key, { ...f, externalId: row.external_id, state: "hidden", hash: row.hash, sentMonth: row.sent_month });
+-            counts.hidden++;
+-          } else if (row.state === "sent" && row.hash === hash) {
+-            // up to date: nothing to do (idempotent)
+-          } else {
+-            try {
+-              await adapter.updateEvent(row.external_id, it.event);
+-              await save(t, it.key, { ...f, externalId: row.external_id, state: "sent", hash, sentMonth: row.sent_month });
+-              counts.updated++;
+-            } catch (e) {
+-              await save(t, it.key, { ...f, externalId: row.external_id, state: "failed", hash: row.hash, sentMonth: row.sent_month, error: code(e) });
+-              counts.failed++; errors.push(`${it.key}:${code(e)}`);
+-            }
+-          }
+-          continue;
+-        }
+-        // create path (new, previously failed, cancelled then restored, or held back)
+-        const counted = row?.sent_month != null; // a restored item was already counted this month
+-        const over = !counted && (await sentCount(t)) >= BUDGETS[t.budgetKey]; // monitor only: still delivered
+-        let delivered = false;
+-        try {
+-          const id = await adapter.createEvent(it.event);
+-          await save(t, it.key, { ...f, externalId: id, state: "sent", hash, sentMonth: row?.sent_month ?? month });
+-          counts.sent++;
+-          delivered = true;
+-        } catch (e) {
+-          await save(t, it.key, { ...f, state: "failed", hash: "", sentMonth: row?.sent_month ?? null, error: code(e) });
+-          counts.failed++; errors.push(`${it.key}:${code(e)}`);
+-        }
+-        if (delivered && over) { // monitor step: its failure must never undo or repeat the delivery
+-          counts.overBudget++;
+-          try {
+-            const reason = `${BUDGET_REASON} (${t.budgetKey} ${month})`; // one review item per budget and month
+-            if (!(await db.prepare("SELECT id FROM review_items WHERE reason = ?").bind(reason).first())) {
+-              // review_items only know date/card/summary targets: period keys (no dateId) are stored as the key under "date".
+-              await store.createReviewItem({ targetType: "date", targetId: it.dateId ?? it.key, reason, confidence: null });
+-              newlyFlagged++;
+-            }
+-          } catch { errors.push(`${it.key}:review_failed`); }
+-        }
+-      } catch (e) {
+-        counts.failed++; errors.push(`${it.key}:${code(e)}`);
++      if (row?.state === "hidden") { await supersede(t, it.key, ""); continue; }
++      if (it.event.attendees.some((a) => !allowed.has(a.toLowerCase()))) { // T10: only configured recipients, checked at plan time
++        res.rejected++; res.errors.push(`${it.key}:recipient_rejected`);
++        await supersede(t, it.key, "");
++        continue;
++      }
++      const payload = JSON.stringify(it.event);
++      const key = `ev:${t.id}:${it.key}:${await hash12(payload)}`;
++      if (row?.external_id && row.state !== "cancelled") {
++        if (row.state === "sent" && row.hash === payload) await supersede(t, it.key, ""); // up to date
++        else await queue(t, it.key, key, "event_upsert", row.external_id, payload, it.dateId ?? null);
++      } else if (!row && isPast(it.event, clock)) {
++        await supersede(t, it.key, "");
++      } else { // create path (new, previously failed, or restored after a cancel)
++        await queue(t, it.key, key, "event_upsert", null, payload, it.dateId ?? null);
+       }
+     }
+ 
+-    // Moved out of scope (cancelled, rejected, deleted, no longer family/work): cancel what was sent.
++    // Moved out of scope (cancelled, rejected, deleted, no longer family/work): cancel what was delivered.
+     for (const [key, row] of rows) {
+       if (wanted.has(key)) continue;
+-      if (row.state === "hidden" || row.state === "held_back" || (row.state === "failed" && !row.external_id)) { await drop(t, key); continue; }
+-      if (row.state === "cancelled" || !row.external_id) continue;
+-      try {
+-        if (await adapter.exists(row.external_id)) await adapter.cancelEvent(row.external_id);
+-        await save(t, key, { dateId: row.date_id, externalId: row.external_id, state: "cancelled", hash: row.hash, sentMonth: row.sent_month, attendees: JSON.parse(row.attendees) });
+-        counts.cancelled++;
+-      } catch (e) {
+-        counts.failed++; errors.push(`${key}:${code(e)}`);
++      if (row.state === "hidden" || row.state === "held_back" || (row.state === "failed" && !row.external_id)) {
++        await db.prepare("DELETE FROM calendar_events WHERE target = ? AND item_key = ?").bind(t.id, key).run();
++        await supersede(t, key, "");
++      } else if (row.state === "cancelled" || !row.external_id) {
++        await supersede(t, key, "");
++      } else {
++        await queue(t, key, `ev:${t.id}:${key}:cancel`, "event_cancel", row.external_id, row.hash || "{}", row.date_id);
+       }
+     }
++    // Pending creates of items that are no longer wanted and never reached the calendar.
++    const live = (await db.prepare("SELECT DISTINCT item_key FROM outbox_items WHERE target = ? AND kind = 'event_upsert' AND status IN ('pending', 'failed')").bind(t.id).all<{ item_key: string }>()).results;
++    for (const { item_key } of live) if (!wanted.has(item_key) && !rows.get(item_key)?.external_id) await supersede(t, item_key, "");
+   }
++  return res;
++}
+ 
+-  return { counts, errors, newlyHeld: newlyFlagged };
++const attendeesOf = (o: OutboxRow, row: Row | null): string => {
++  try { const p = JSON.parse(o.payload) as { attendees?: string[] }; if (Array.isArray(p.attendees)) return JSON.stringify(p.attendees); } catch { /* fall through */ }
++  return row?.attendees ?? "[]";
++};
++const sentCount = async (db: Db, budgetKey: string, month: string) =>
++  (await db.prepare("SELECT COUNT(*) AS n FROM calendar_events WHERE budget_key = ? AND sent_month = ? AND state != 'failed'").bind(budgetKey, month).first<{ n: number }>())?.n ?? 0;
++
++export interface ApplyDeps { db: Db; clock: Clock; store: Store }
++
++/**
++ * Apply one reported result to an event item: create -> sent with sent_month, update -> sent, cancel -> cancelled,
++ * not_found -> hidden (deleted by hand, never recreated), failure -> failed (retried alone, held after MAX_ATTEMPTS).
++ * The budget check (8 family, 3 work) only monitors: it never blocks and runs after the delivery is recorded.
++ */
++export async function applyEventResult(deps: ApplyDeps, o: OutboxRow, r: ReportedResult, counts: ResultCounts, errors: string[]): Promise<void> {
++  const { db, clock, store } = deps;
++  const now = clock.now().toISOString();
++  const month = monthOf(clock);
++  const budgetKey = (o.budget_key === "work" ? "work" : "family") as "family" | "work";
++  const row = await db.prepare("SELECT * FROM calendar_events WHERE target = ? AND item_key = ?").bind(o.target, o.item_key).first<Row>();
++  const save = (f: { externalId?: string | null; state: string; hash?: string; sentMonth?: string | null; error?: string | null }) =>
++    db.prepare(
++      `INSERT INTO calendar_events (target, item_key, date_id, external_id, state, hash, budget_key, sent_month, attendees, last_error, updated_at)
++       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++       ON CONFLICT (target, item_key) DO UPDATE SET date_id = excluded.date_id, external_id = excluded.external_id, state = excluded.state,
++         hash = excluded.hash, sent_month = excluded.sent_month, attendees = excluded.attendees, last_error = excluded.last_error, updated_at = excluded.updated_at`,
++    ).bind(o.target, o.item_key, o.date_id ?? row?.date_id ?? null, f.externalId ?? null, f.state, f.hash ?? "", budgetKey, f.sentMonth ?? null, attendeesOf(o, row), f.error ?? null, now).run();
++  const setOutbox = (status: "sent" | "failed", f: { resultId?: string | null; error?: string | null; attempts?: number }) =>
++    db.prepare("UPDATE outbox_items SET status = ?, result_id = ?, last_error = ?, attempts = ?, updated_at = ? WHERE key = ?")
++      .bind(status, f.resultId ?? null, f.error ?? null, f.attempts ?? o.attempts, now, o.key).run();
++
++  const isCancel = o.kind === "event_cancel";
++  const isUpdate = !isCancel && !!o.external_id;
++  let status = r.status;
++  if (status === "done" && !isCancel && !isUpdate && !r.externalId) status = "failed"; // a create must report its event id
++  if (status === "not_found" && !isCancel && !isUpdate) status = "failed";
++  const err = r.status === "failed" ? r.error ?? "send_failed" : "missing_id";
++
++  if (status === "failed") {
++    const attempts = o.attempts + 1;
++    await setOutbox("failed", { error: err, attempts });
++    // The delivered state stays as it was; "failed" marks a Date's invite for display. A failed cancel leaves the row as is.
++    if (isCancel) await save({ externalId: row?.external_id ?? null, state: row?.state ?? "sent", hash: row?.hash ?? "", sentMonth: row?.sent_month ?? null, error: err });
++    else await save({ externalId: row?.external_id ?? null, state: "failed", hash: isUpdate ? row?.hash ?? "" : "", sentMonth: row?.sent_month ?? null, error: err });
++    counts.failed++; errors.push(`${o.key}:${err}`);
++    if (attempts >= MAX_ATTEMPTS) {
++      try {
++        const reason = `${FAILED_REASON} (${o.target} ${o.item_key})`.slice(0, 200);
++        if (!(await db.prepare("SELECT id FROM review_items WHERE reason = ?").bind(reason).first())) {
++          await store.createReviewItem({ targetType: "date", targetId: (o.date_id ?? o.item_key).slice(0, 100), reason, confidence: null });
++        }
++      } catch { errors.push(`${o.key}:review_failed`); }
++    }
++    return;
++  }
++
++  if (isCancel) {
++    await setOutbox("sent", { resultId: o.external_id });
++    await save({ externalId: o.external_id, state: "cancelled", hash: row?.hash ?? "", sentMonth: row?.sent_month ?? null });
++    counts.cancelled++;
++  } else if (status === "not_found") { // deleted by hand: mark hidden, never recreate
++    await setOutbox("sent", { resultId: o.external_id });
++    await save({ externalId: o.external_id, state: "hidden", hash: row?.hash ?? "", sentMonth: row?.sent_month ?? null });
++    counts.hidden++;
++  } else if (isUpdate) {
++    await setOutbox("sent", { resultId: o.external_id });
++    await save({ externalId: o.external_id, state: "sent", hash: o.payload, sentMonth: row?.sent_month ?? null });
++    counts.updated++;
++  } else { // create
++    const counted = row?.sent_month != null; // a restored item was already counted this month
++    const over = !counted && (await sentCount(db, budgetKey, month)) >= BUDGETS[budgetKey];
++    await setOutbox("sent", { resultId: r.externalId });
++    await save({ externalId: r.externalId!, state: "sent", hash: o.payload, sentMonth: row?.sent_month ?? month });
++    counts.created++;
++    if (over) { // monitor step: its failure must never undo or repeat the delivery
++      counts.overBudget++;
++      try {
++        const reason = `${BUDGET_REASON} (${budgetKey} ${month})`; // one review item per budget and month
++        if (!(await db.prepare("SELECT id FROM review_items WHERE reason = ?").bind(reason).first())) {
++          // review_items only know date/card/summary targets: period keys (no dateId) are stored as the key under "date".
++          await store.createReviewItem({ targetType: "date", targetId: o.date_id ?? o.item_key, reason, confidence: null });
++        }
++      } catch { errors.push(`${o.key}:review_failed`); }
++    }
++  }
+ }
+ 
+ /** State of each Date's invite for display: pending, sent, failed, held back. */
+diff --git a/src/features/invites/domain/testkit.ts b/src/features/invites/domain/testkit.ts
+new file mode 100644
+index 0000000..f213374
+--- /dev/null
++++ b/src/features/invites/domain/testkit.ts
+@@ -0,0 +1,24 @@
++// Test helper (not shipped logic): plays the scheduled delivery run against the stand-in calendar, in-process.
++import { createStore } from "../../../core/store";
++import { createTestApp } from "../../../platform/testing";
++import { outboxCtx } from "../server";
++import { deliverToStandin, standinAdapter, standinCalendar } from "./adapter";
++import { applyResults, listOutbox, planOutbox, type ListedItem } from "./outbox";
++import type { CalendarTarget } from "./targets";
++
++export function harness(env: Record<string, string>, targets: CalendarTarget[]) {
++  const t = createTestApp({ env });
++  const store = createStore(t.db, t.clock);
++  standinAdapter(standinCalendar, t.db); // claim the shared stand-in world for this app (resets it) before tests set failWhen
++  const ctx = () => outboxCtx({ env: t.env, db: t.db, clock: t.clock, log: { info() {}, error() {} } }, store, { targets, sources: [] });
++  /** Plan then list (what GET /outbox does). */
++  const list = async (): Promise<ListedItem[]> => { const c = await ctx(); await planOutbox(c); return listOutbox(c); };
++  /** One full run: GET, execute against the stand-in (verbatim), POST results. */
++  const run = async () => {
++    const items = await list();
++    const results = await deliverToStandin(items, standinCalendar, t.db);
++    const summary = await applyResults(await ctx(), results);
++    return { items, results, summary };
++  };
++  return { t, store, ctx, list, run, cal: standinCalendar };
++}
+diff --git a/src/features/invites/domain/work-targets.test.ts b/src/features/invites/domain/work-targets.test.ts
+index cf52297..35f7697 100644
+--- a/src/features/invites/domain/work-targets.test.ts
++++ b/src/features/invites/domain/work-targets.test.ts
+@@ -1,15 +1,11 @@
+ import { describe, expect, it } from "vitest";
+-import { createStore } from "../../../core/store";
+-import { createTestApp } from "../../../platform/testing";
+-import { runPublisher } from "../server";
+ import { standinCalendar } from "./adapter";
++import { harness } from "./testkit";
+ import { inOfficeHours, parseOfficeHours, workTargets } from "./targets";
+ 
+ const WORK = "dan-work@example.test";
+ function setup(env: Record<string, string> = { WORK_EMAIL_DAN: WORK }) {
+-  const t = createTestApp({ env });
+-  const store = createStore(t.db, t.clock);
+-  const run = () => runPublisher({ env: t.env, db: t.db, clock: t.clock, targets: workTargets }, store);
++  const { t, store, run } = harness(env, workTargets);
+   const work = () => standinCalendar.events.filter((e) => e.attendees.includes(WORK));
+   return { t, store, run, work };
+ }
+diff --git a/src/features/invites/server.ts b/src/features/invites/server.ts
+index afe50c6..ab1c355 100644
+--- a/src/features/invites/server.ts
++++ b/src/features/invites/server.ts
+@@ -1,51 +1,44 @@
+-// HC-11: invite publisher job (single writer of calendar events) plus a small read API for Meer -> Automatisering.
+-import { Hono } from "hono";
++// HC-20a (ADR 0007): invites through the outbox. The app plans events (family + work targets) as outbox items; the
++// scheduled run executes them with the Calendar connector and reports back. Plus the Meer -> Automatisering read API.
++import { Hono, type Context } from "hono";
+ import { createStore, type Store } from "../../core/store";
+-import type { Env } from "../../env";
+-import type { Clock } from "../../platform/clock";
+-import type { Db } from "../../platform/db";
+-import type { AppEnv, Feature, JobContext } from "../../platform/feature";
+-import { ConfigError, createAdapter, standinCalendar, type CalendarAdapter } from "./domain/adapter";
+-import { BUDGETS, inviteStates, monthToDate, publish } from "./domain/publisher";
++import type { AppEnv, Feature, JobContext, OutboxSource } from "../../platform/feature";
++import { standinCalendar } from "./domain/adapter";
++import { applyResults, listOutbox, planOutbox, resultsSchema, MAX_RESULTS_BYTES, type OutboxCtx } from "./domain/outbox";
++import { inviteStates, monthToDate } from "./domain/publisher";
+ import { familyTarget, workTargets, type CalendarTarget } from "./domain/targets";
+ 
+-/** Targets from every feature that exports `calendarTargets` (HC-12 adds the work targets this way). */
+-async function registeredTargets(): Promise<CalendarTarget[]> {
++async function registry() {
+   const { features } = await import("../../generated/features.server");
+-  const all: CalendarTarget[] = [];
+-  for (const f of Object.values(features)) if (Array.isArray(f.calendarTargets)) all.push(...(f.calendarTargets as CalendarTarget[]));
+-  return all;
++  const targets: CalendarTarget[] = [];
++  const sources: OutboxSource[] = [];
++  for (const f of Object.values(features)) {
++    if (Array.isArray(f.calendarTargets)) targets.push(...(f.calendarTargets as CalendarTarget[]));
++    if (Array.isArray(f.outboxSources)) sources.push(...f.outboxSources);
++  }
++  return { targets, sources };
+ }
+ 
+-export interface RunOptions { env: Env; db: Db; clock: Clock; adapter?: CalendarAdapter; targets?: CalendarTarget[] }
+-
+-/** One publisher run. Writes a run report (automation "invites") only when something happened. */
+-export async function runPublisher(o: RunOptions, store: Store = createStore(o.db, o.clock)): Promise<{ reported: boolean }> {
+-  const startedAt = o.clock.now().toISOString();
+-  let res;
+-  try {
+-    const targets = o.targets ?? await registeredTargets();
+-    res = await publish({ env: o.env, db: o.db, clock: o.clock, store, adapter: o.adapter ?? createAdapter(o.env), targets });
+-  } catch (e) {
+-    const config = e instanceof ConfigError; // refuses to run, with a clear error in the run report
+-    const why = e instanceof ConfigError ? e.code : "publisher_failed";
+-    const r = await store.createRunReport({ automation: "invites", startedAt });
+-    await store.updateRunReport(r.id, { finishedAt: startedAt, status: "error", counts: {}, errors: [`run:${why}`] });
+-    if (!config) throw e;
+-    return { reported: true };
+-  }
+-  const c = res.counts;
+-  const active = c.sent + c.updated + c.cancelled + c.failed + c.hidden + res.newlyHeld > 0;
+-  if (!active) return { reported: false };
+-  const r = await store.createRunReport({ automation: "invites", startedAt });
+-  const mtd = await monthToDate(o.db, o.clock);
+-  await store.updateRunReport(r.id, {
+-    finishedAt: o.clock.now().toISOString(), status: res.errors.length ? "partial" : "ok",
+-    counts: { ...c, familyMonth: mtd.family.sent, familyBudget: BUDGETS.family, workMonth: mtd.work.sent, workBudget: BUDGETS.work }, errors: res.errors,
+-  });
++export async function outboxCtx(ctx: JobContext, store: Store = createStore(ctx.db, ctx.clock), over: Partial<Pick<OutboxCtx, "targets" | "sources">> = {}): Promise<OutboxCtx> {
++  const reg = over.targets && over.sources ? { targets: over.targets, sources: over.sources } : await registry();
++  return { ...ctx, store, targets: over.targets ?? reg.targets, sources: over.sources ?? reg.sources };
++}
++
++/** One planning pass. Writes an "invites" run report only when planning failed or rejected something. */
++export async function runPlanner(ctx: OutboxCtx): Promise<{ reported: boolean }> {
++  const startedAt = ctx.clock.now().toISOString();
++  const plan = await planOutbox(ctx);
++  if (!plan.errors.length) return { reported: false };
++  const r = await ctx.store.createRunReport({ automation: "invites", startedAt });
++  const config = plan.errors.some((e) => e.startsWith("run:"));
++  await ctx.store.updateRunReport(r.id, { finishedAt: startedAt, status: config ? "error" : "partial", counts: { planned: plan.planned, rejected: plan.rejected }, errors: plan.errors });
+   return { reported: true };
+ }
+ 
++async function jobCtx(c: Context<AppEnv>): Promise<OutboxCtx> {
++  return outboxCtx({ env: c.get("env"), db: c.get("db"), clock: c.get("clock"), log: c.get("log") });
++}
++
+ const app = new Hono<AppEnv>();
+ /** Month-to-date budget and per-Date invite state, for the Automatisering page and Date detail. */
+ app.get("/invites", async (c) => {
+@@ -54,9 +47,29 @@ app.get("/invites", async (c) => {
+   return c.json({ budget: await monthToDate(db, c.get("clock")), states: await inviteStates(db, dates.map((d) => d.id)) });
+ });
+ 
++const auto = new Hono<AppEnv>();
++/** The run's work list: plans first (idempotent), then lists pending and failed items. */
++auto.get("/outbox", async (c) => {
++  const ctx = await jobCtx(c);
++  await runPlanner(ctx);
++  return c.json({ items: await listOutbox(ctx) });
++});
++
++auto.post("/outbox/results", async (c) => {
++  const buf = await c.req.arrayBuffer();
++  if (buf.byteLength > MAX_RESULTS_BYTES) return c.json({ error: "invalid", message: "too large" }, 400);
++  let json: unknown;
++  try { json = JSON.parse(new TextDecoder().decode(buf)); } catch { return c.json({ error: "invalid" }, 400); }
++  const p = resultsSchema.safeParse(json);
++  if (!p.success) return c.json({ error: "invalid" }, 400);
++  const s = await applyResults(await jobCtx(c), p.data.results);
++  return c.json({ ok: true, counts: s.counts, stale: s.stale, duplicates: s.duplicates });
++});
++
+ export const feature: Feature = {
+-  routes: { app },
+-  jobs: [{ name: "invites", run: (ctx: JobContext) => runPublisher(ctx).then(() => undefined) }],
++  routes: { app, automation: auto },
++  // Planning only (no delivery): keeps the outbox fresh between runs. Skipped by the PAUSED=invites kill switch (worker).
++  jobs: [{ name: "invites", run: async (ctx: JobContext) => { await runPlanner(await outboxCtx(ctx)); } }],
+   calendarTargets: [familyTarget, ...workTargets],
+   standins: { calendar: standinCalendar },
+ };
+diff --git a/src/platform/feature.ts b/src/platform/feature.ts
+index ee89203..7391ab8 100644
+--- a/src/platform/feature.ts
++++ b/src/platform/feature.ts
+@@ -19,6 +19,19 @@ export interface Standins {
+   outbox: { sent: { to: string; subject: string }[] };
+ }
+ 
++/** One outbox entry a feature wants delivered by the scheduled run (ADR 0007). `key` is the idempotency key. */
++export interface OutboxPlanItem { key: string; kind: "digest_send"; target: string; itemKey: string; payload: Record<string, unknown>; late?: boolean }
++export interface OutboxResult { status: "done" | "failed" | "not_found"; externalId?: string; messageId?: string; error?: string }
++/** Hook for features that deliver through the outbox (the digest). The invites feature owns the table, API and retries. */
++export interface OutboxSource {
++  /** Kill switch (PAUSED) that stops planning and serving this source's items. */
++  pausedBy: "invites" | "digest";
++  /** Idempotent: returns everything that should be delivered now (the core inserts missing items only). */
++  plan(ctx: JobContext): Promise<OutboxPlanItem[]>;
++  /** Called once when the run reports `done` for one of this source's items. */
++  onDone?(ctx: JobContext, item: { key: string; target: string; itemKey: string; payload: Record<string, unknown>; late: boolean }, result: OutboxResult): Promise<void>;
++}
++
+ export interface Feature {
+   routes?: {
+     public?: Routes; // mounted at /auth
+@@ -30,6 +43,8 @@ export interface Feature {
+   /** Zone guards: HC-4 supplies `app`, HC-15 supplies `wall`. Until then those zones deny by default. */
+   guards?: { app?: MiddlewareHandler<AppEnv>; wall?: MiddlewareHandler<AppEnv> };
+   calendarTargets?: unknown;
++  /** Outbox producers other than the invites planner (HC-20c digest). */
++  outboxSources?: OutboxSource[];
+   /** Stand-in objects createTestApp uses as defaults, so tests drive the same object the feature's adapter reads. */
+   standins?: Partial<Standins>;
+ }
+-- 
+2.43.0
+
