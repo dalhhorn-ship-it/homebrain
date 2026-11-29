@@ -256,21 +256,13 @@
       "reference": "reference",
       "sha": "21a6719"
     },
-    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c1: Sunday 19:00 Amsterdam queues exactly one digest per parent; 18:59 and a weekday queue nothing": {
-      "before": "fail",
-      "criterion": "1",
-      "date": "2026-11-29",
-      "prd": "hc-phase1-digest",
-      "reference": "reference",
-      "sha": "5909be2"
-    },
-    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c2: the digest fires once at 19:00 local on the DST change Sundays (spring 2027-03-28, autumn 2026-10-25)": {
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c2: the digest fires once at 07:00 local on the DST change Sundays (spring 2027-03-28, autumn 2026-10-25)": {
       "before": "fail",
       "criterion": "2",
       "date": "2026-11-29",
       "prd": "hc-phase1-digest",
-      "reference": "reference",
-      "sha": "21a6719"
+      "reference": null,
+      "sha": "d94e455"
     },
     "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c3: a second run in the same Sunday sends nothing": {
       "before": "fail",
@@ -975,6 +967,22 @@
       "prd": "hc-phase1b-school-dates",
       "reference": "reference",
       "sha": "9a170d3"
+    },
+    "morning-schedule/schedule.test::morning-schedule > c3: triage RUNBOOK states 06:30 daily and delivery RUNBOOK 07:15 daily, Europe/Amsterdam": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "morning-schedule",
+      "reference": null,
+      "sha": "d94e455"
+    },
+    "morning-schedule/schedule.test::morning-schedule > c4: hc-phase1-digest, hc-connectors-delivery Scope 3 and DEPLOY-CHECKLIST no longer mention 19:00 or a post-19:00 delivery run": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "morning-schedule",
+      "reference": null,
+      "sha": "d94e455"
     }
   },
   "prds": {
@@ -1093,13 +1101,13 @@
     "hc-phase1-digest": {
       "criteria": {
         "1": [
-          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c1: Sunday 19:00 Amsterdam queues exactly one digest per parent; 18:59 and a weekday queue nothing"
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c1: Sunday 07:00 Amsterdam queues exactly one digest per parent; 06:59, 19:00 and a weekday queue nothing"
         ],
         "10": [
           "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c10: instructions inside a newsletter are shown only as inert text and add no recipient"
         ],
         "2": [
-          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c2: the digest fires once at 19:00 local on the DST change Sundays (spring 2027-03-28, autumn 2026-10-25)"
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c2: the digest fires once at 07:00 local on the DST change Sundays (spring 2027-03-28, autumn 2026-10-25)"
         ],
         "3": [
           "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c3: a second run in the same Sunday sends nothing"
@@ -1412,6 +1420,17 @@
         ]
       },
       "prd": "docs/specs/hc-phase1b-school-dates.md"
+    },
+    "morning-schedule": {
+      "criteria": {
+        "3": [
+          "morning-schedule/schedule.test::morning-schedule > c3: triage RUNBOOK states 06:30 daily and delivery RUNBOOK 07:15 daily, Europe/Amsterdam"
+        ],
+        "4": [
+          "morning-schedule/schedule.test::morning-schedule > c4: hc-phase1-digest, hc-connectors-delivery Scope 3 and DEPLOY-CHECKLIST no longer mention 19:00 or a post-19:00 delivery run"
+        ]
+      },
+      "prd": "docs/specs/morning-schedule.md"
     }
   },
   "questions": {
@@ -1523,6 +1542,11 @@
       "c7 not tested: no way to inject a bad row into school-calendar.json from a test.",
       "school-calendar.json: the rows array key is not named (test takes the first array property); holiday end inclusive or exclusive accepted; run-report count keys read/created/updated assumed, 'error' key not asserted; c8 'verified' read per row or from the file top level.",
       "c2 not tested: Kerst and Mei dates were already imported before 1b, so any test of them passes without the 1b change (no 'before' fail possible); covered by existing holiday tests."
+    ],
+    "morning-schedule": [
+      "c5 and the digest c3-c11 setups: the locked tests ran at Sunday 19:00; they now run at 07:00 (clock constant and c3 re-run times only). Recommend this reading of 'unchanged'.",
+      "c4: hc-connectors-delivery lines 50 and 55 (outside Scope 3) also say 19:00; only Scope 3 is tested. Recommend updating them too.",
+      "Open question (week ahead from Sunday morning) is not tested; recommend yes, Mon-Sun of the coming week."
     ]
   }
 }
