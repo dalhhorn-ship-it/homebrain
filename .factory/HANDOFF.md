@@ -1,19 +1,21 @@
-# Handoff — 2026-11-29 ~20:30 — first production setup of the app (homebrain Worker)
+# Handoff — 2026-11-29 ~21:15 — first production setup (homebrain Worker)
 
 ## Task
-Dan is setting up the Parent OS app for the first live run. Claude guides click-by-click; Dan runs wrangler on his Mac (no Cloudflare creds here; this sandbox cannot reach *.workers.dev).
+Dan sets up Parent OS live. Claude guides click-by-click in plain Dutch; Dan runs wrangler on his Mac. Give every terminal command with its folder (`cd ~ && ... --name homebrain` works anywhere; Dan's clone path unknown).
 
-## Done (Dan, 2026-11-29)
-- D1 `homebrain` created (id in wrangler.jsonc via PR #7, merged 9167a40). Migrations: Dan told to run `npx wrangler d1 migrations apply homebrain --remote` from a clone; not confirmed.
-- Secrets on Worker `homebrain`: APP_URL (https://homebrain.dalhhorn.workers.dev), AUTOMATION_TOKEN, DELIVERY_TOKEN, PARENTS, SENDER_ALLOWLIST, ACCESS_TEAM_DOMAIN (noisy-block-7b63.cloudflareaccess.com), ACCESS_AUD. WORK_EMAIL_DAN comes later (optional in code). GOOGLE_CLIENT_* retired (ADR 0007/HC-20b) and should be deleted.
-- Cloudflare Access: app "homebrain - Cloudflare Workers" (policy Parents, Allow) + bypass app "homebrain" with 5 paths (health, wall, api/wall, api/automation/v1, api/delivery/v1).
-- Git build connected for homebrain (root dir empty, main, npm run build).
+## Done today
+- 1101 gone. Sign-in debugged: Access works; re-setting ACCESS_TEAM_DOMAIN fixed JWT verification (/api/app/me went 401 -> 403). 403 = email not in PARENTS. Dan was given the exact PARENTS JSON (owner must be exactly "Dan"/"Partner"); not yet confirmed working.
+- Diagnostic log `auth_access_denied {code}` in appGuard (merged to main f6e8380, TD-031: remove/narrow later). Safe logger drops unknown field names: use `code`.
+- docs/automations-setup.md: Dutch guide + copy-paste prompts for scheduled tasks (backfill once, triage 06:30, delivery 07:15).
+- Workers Builds deploys main automatically (~1 min). Cloudflare MCP `workers_get_worker_code` can confirm live code.
 
 ## Open
-- LIVE ERROR 1101 (Worker threw exception) on homebrain.dalhhorn.workers.dev. Locally `wrangler dev` with prod vars works (/health 200, / 200, /api/app/me 401), so suspect a live secret value or a stale first deploy. Asked Dan for `npx wrangler tail homebrain --format pretty` output and which URL failed.
-- copilothome (landing) Workers Build fails in <1s on PR branches: project settings, not code. Ask Dan for build log screenshot.
-- Remaining checklist (docs/DEPLOY-CHECKLIST.md s1): assistant calendars + Drive folder ids into automation/*/config.json, scheduled triage + delivery tasks, dry run.
+- Confirm login works after PARENTS. Then UI: on 403 show "Geen toegang" instead of the login screen (needs PRD; button looked broken because of this).
+- Automations: config.json placeholders (Drive folder id, calendar ids, addresses), cloud env network + APP_URL/AUTOMATION_TOKEN/DELIVERY_TOKEN vars (two bearer tokens on one host, so env vars, not a per-host network secret), delivery DRY-RUN + G1–G3.
+- Migrations `npx wrangler d1 migrations apply homebrain --remote` not confirmed.
+- Branch claude/laughing-cerf-dh4b59 has docs commits (index, this note, setup guide) not on main.
+- copilothome landing build failing on PR branches (settings), unchanged.
 
 ## Watch out
 - Dan: plain words, one recommendation. Don't infer pronouns.
-- Dan asked Claude to merge PRs to main in this session (PR #7); gate needs a `Review: ship` trailer from the reviewer.
+- Pushing to main: Dan asked for it this session; gate wants a `Review: ship` trailer (reviewer agent) on the merge commit.
