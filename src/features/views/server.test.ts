@@ -39,7 +39,7 @@ describe("views API", () => {
     expect(a.myCards.length).toBeGreaterThan(0);
     expect(a.myCards.every((c) => c.owner === "Dan")).toBe(true);
     expect(b.myCards.every((c) => c.owner === "Partner")).toBe(true);
-    expect(a.reviewCount).toBe(1);
+    expect(a.reviewCount).toBe(2); // hand-seeded one + the fixture mail's low-confidence date
     expect(a.dates.length).toBeGreaterThan(0);
   });
 
@@ -51,10 +51,10 @@ describe("views API", () => {
     expect(cal.dates.length).toBeGreaterThan(5);
     expect(cal.kids).toHaveLength(2);
     const tests = await (await get(t, c, "tests")).json() as { tests: { moments: unknown[] }[] };
-    expect(tests.tests).toHaveLength(2);
+    expect(tests.tests).toHaveLength(3); // two hand-seeded + the fixture mail's test
     expect(tests.tests[0]!.moments.length).toBeGreaterThanOrEqual(2);
     expect(((await (await get(t, c, "tasks")).json()) as { cards: unknown[] }).cards.length).toBeGreaterThan(5);
-    expect(((await (await get(t, c, "news")).json()) as { news: unknown[] }).news).toHaveLength(2);
+    expect(((await (await get(t, c, "news")).json()) as { news: unknown[] }).news).toHaveLength(5); // two hand-seeded + three imported fixture summaries
   });
 
   it("moves and reassigns a card, visible to the other parent on the next read", async () => {
