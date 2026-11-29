@@ -3,21 +3,21 @@
 > Status: approved · 2026-11-29 · by mission hc-connectors · Owner: product-manager · Backlog: M1 / HC-20a · ADR: docs/decisions/0007-connector-delivery.md
 
 ## Problem
-The app only has stand-in adapters for calendar invites and the digest send, so nothing real leaves the app and go-live has to run with `PAUSED=invites,digest`. ADR 0003 T14 planned a Google OAuth client with a refresh token. Dan does not want to create one, and Claude is already connected to the assistant's calendar and Gmail.
+The app only has stand-in adapters for calendar invites and the digest send, so nothing real leaves the app and go-live has to run with `PAUSED=invites,digest`. Dan does not want the Google OAuth client ADR 0003 T14 planned; Claude already has the assistant's Calendar and Gmail connectors.
 
 ## Goal and success measure
 Invites and the Sunday digest really arrive without a Google OAuth client (GOAL outcomes: calendar invites, Sunday digest; acceptance criterion 2).
 Done when, on the first live week: approved invites show on the right calendars exactly once and the digest reaches both parents.
 
 ## Users and user stories
-- As Dan, I want approved dates to show up on the Family calendar, both personal calendars and my work calendar without creating a Google OAuth client.
+- As Dan, I want approved dates on the Family, personal and work calendars without a Google OAuth client.
 - As a parent, I want the Sunday digest in my inbox.
-- As Dan, I want injected text in a school email to never be able to send mail or write to a calendar.
+- As Dan, I want school-mail text never to send mail or write a calendar.
 
 ## Scope
 1. **Outbox.** The app stays the single source of truth (validation, review, budgets, idempotency, fixed recipients). It offers a narrow authenticated outbox API: approved invites (create, update, cancel) and the weekly digest, plus a report-back endpoint.
 2. **Delivery run.** A separate scheduled Claude run, distinct from the triage run, holds only Calendar and Gmail-send tools plus the outbox API. It pulls the outbox, writes to the fixed calendars (Family, both personal, Dan's work), sends the digest to the two fixed parent addresses, and reports event ids and message id back. The app marks items delivered. It never reads mail bodies.
-3. **Timing.** Once a day after the triage run, plus Sunday morning for the digest.
+3. **Timing.** Once a day after the triage run, plus a run just after the Sunday 19:00 digest job (HC-13).
 4. **Safety.** Kill switches (ADR 0005) and `PAUSED=invites,digest` apply through the outbox. Allowlists for calendars and addresses are enforced by the app.
 5. **Run report.** The delivery run appears in run reports (HC-8b).
 6. **Dry-run slice (first, riskiest).** One test event on the assistant calendar (created, found by key, deleted) and one unsent Gmail draft, before the rest is built.
@@ -26,7 +26,7 @@ Done when, on the first live week: approved invites show on the right calendars 
 - No Google OAuth client and no refresh token in the app.
 - No push notifications (HC-17) and no partner work calendar (HC-18).
 - The triage run gets no send or write tools; the delivery run gets no mail-reading or Drive tools.
-- No two-way calendar sync, no replies to school, no recipients beyond the fixed ones.
+- No two-way sync, no replies to school, no extra recipients.
 - Sign-in (hc-connectors-access) and Drive input (hc-connectors-drive) are separate PRDs.
 
 ## Acceptance criteria
@@ -46,19 +46,15 @@ Done when, on the first live week: approved invites show on the right calendars 
 13. Given the dry-run slice with fake connectors, when one test event and one draft are processed, then the event is created, found again by its key and deleted, the draft is created and not sent, and the result is in the run report.
 
 ## UX / behaviour notes
-- Parents see only delivered/pending state on invites. Failed deliveries show in Meer → Automatisering.
-- Invites arrive at the next daily delivery run, not instantly; the digest at the Sunday morning run.
-- A missed run only delays; nothing is lost.
+- Parents see delivered/pending on invites; failures show in Meer → Automatisering.
+- Invites arrive at the next daily run; the digest at the run just after Sunday 19:00.
+- A missed run only delays.
 
 ## Risks and assumptions
-- Riskiest: the scheduled Claude run can reliably call Calendar and Gmail-send connector tools and the outbox API unattended. Test cheapest first with the dry-run slice (criterion 13).
-- Assumption (Dan's go, 2026-11-29): delivery runs once a day after triage plus Sunday morning for the digest; invites are under 8 per month so next-day is fine.
-- Assumption (Dan's go, 2026-11-29): if an event cannot carry our item key, the run matches by title + date and then updates. Preferred is storing the item id in the event (private property or description marker).
-- The delivery run is an LLM and could misroute. Mitigation: outbox holds only allowed items, the app refuses unknown targets in report-back, and the model copies content, never composes it.
-- Cloudflare bypass or service-token rules for the outbox path live outside git; document in docs/DEPLOY-CHECKLIST.md.
+- Riskiest: an unattended scheduled run calling the connectors and the outbox API; dry run first (criterion 13).
+- Assumption: delivery runs daily after triage (Dan's go) plus just after the Sunday 19:00 digest; the brief said "Sunday morning", but HC-13 fixes 19:00, so 19:00 stands (mission decision log).
+- Assumption (Dan's go): item key in a description marker (live check: no extendedProperties); fallback match by title + date.
+- The run is an LLM and could misroute: the outbox holds only allowed items, the app refuses unknown targets on ack, and the run copies content, never composes it.
 
 ## Effort and sequencing
-**L** (technical foundation plus user value). First slice (M): dry run, then outbox + delivery run. Unblocks go-live without `PAUSED`. Depends on ADR 0007.
-
-## Open questions
-None. Resolved by Dan's go (see assumptions).
+**L**. Dry run first, then outbox + delivery run. Unblocks go-live without `PAUSED`. Design: ADR 0007.
