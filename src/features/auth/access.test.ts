@@ -85,6 +85,17 @@ describe("verifyAccessEmail fails closed", () => {
     };
     for (const [n, t] of Object.entries(bad)) expect(await verifyAccessEmail(env(), t, NOW), n).toBeNull();
   });
+  it("reports why a token was refused, without the token or email", async () => {
+    stub(keys("k1"));
+    const why = async (e: Env, t: string | undefined) => { let r = ""; await verifyAccessEmail(e, t, NOW, (x) => { r = x; }); return r; };
+    expect(await why(env(), undefined)).toBe("no_token");
+    expect(await why(env({ ACCESS_AUD: "" }), tok())).toBe("no_config");
+    expect(await why(env(), tok("k1", { aud: ["x"] }))).toBe("bad_aud");
+    expect(await why(env(), tok("k1", { iss: "https://evil.test" }))).toBe("bad_iss");
+    expect(await why(env(), tok("k1", { exp: sec - 120 }))).toBe("expired");
+    expect(await why(env(), tok("k1", {}, "HS256"))).toBe("bad_alg");
+    expect(await why(env(), tok("nope"))).toBe("no_key");
+  });
   it("allows 60s of clock skew on nbf (exp stays strict), not more", async () => {
     stub(keys("k1"));
     expect(await verifyAccessEmail(env(), tok("k1", { exp: sec - 10 }), NOW)).toBeNull();
