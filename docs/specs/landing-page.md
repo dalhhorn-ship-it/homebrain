@@ -1,6 +1,6 @@
 # PRD: Landing page
 
-> Status: draft · 2026-11-29 · Owner: product-manager · Backlog: M3 LP-1
+> Status: approved · 2026-11-29 · by user in chat · Owner: product-manager · Backlog: M3 LP-1
 
 Not part of mission hc-phase1. Needs the user's approval in chat before any build. Revised 2026-11-29 after Dan's input: separate deploy, fast track, calendar-choice demo.
 
