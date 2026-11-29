@@ -5,7 +5,7 @@
 Not part of mission hc-phase1. Needs the user's approval in chat before any build.
 
 ## Problem
-Dan wants a public page that sells Home Copilot as "a second brain that runs the household", so busy dads can be present with their family instead of managing school and BSO logistics. Today the product is a private single-household tool for two parents (GOAL.md). There is no public page, no way to say what it is, and no way to gauge whether other dads want it. Whether to offer it to others is a goal change (see Risks).
+Dan wants a public page that sells Parent OS as "a second brain that runs the household", so busy dads can be present with their family instead of managing school and BSO logistics. Today the product is a private single-household tool for two parents (GOAL.md). There is no public page, no way to say what it is, and no way to gauge whether other dads want it. Whether to offer it to others is a goal change (see Risks).
 
 ## Goal and success measure
 Outcome: a visitor understands in under 30 seconds what the system does and leaves an email to hear more. This traces to the GOAL.md outcome (quiet assistant, Sunday digest, owned tasks, few calendar dates), but selling it to others is NOT in GOAL.md today. Approval of this PRD is also a request to add a goal line: "Validate interest from other parents (waitlist only)."
@@ -58,7 +58,7 @@ Content examples are invented: fictional child names (e.g. "Sam", "Noor"), ficti
 - Language: Dutch only at launch (assumption, matching the app and Dan's audience). An English toggle is a later slice; keep copy in one place so it can be added.
 - "Ai-present" is interpreted as "present for your family because AI handles the admin". Copy avoids hype words such as "revolutionary" and says what it does concretely.
 - Empty/error states: network error says "That did not work. Try again in a minute."
-- Honest status line near the form: "Home Copilot is a private project that runs in our own home today. Join the list to hear if it opens up." This protects against implying a product that exists for sale.
+- Honest status line near the form: "Parent OS is a private project that runs in our own home today. Join the list to hear if it opens up." This protects against implying a product that exists for sale.
 
 ## Risks and assumptions
 1. Riskiest: selling a single-household tool to others is a goal change. Waitlist-only keeps it a cheap interest test and promises nothing. If interest is real, a separate goal and PRD would cover multi-household, data processing for other families' children, support and cost. Until then no one else's data enters the system.
@@ -76,4 +76,4 @@ Size: S for page and copy; M including waitlist storage, privacy notice, rate li
 2. Dutch only, or Dutch and English at launch?
 3. Is a waitlist the right call to action, and is 25 sign-ups in 6 weeks the right bar?
 4. Is the public route `/` for the page fine, with the app moved under its own path, or do you want a separate domain?
-5. Which name and domain do you want on the page: "Home Copilot" or something else?
+5. Which name and domain do you want on the page: "Parent OS" or something else?

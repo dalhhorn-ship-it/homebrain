@@ -3,7 +3,7 @@
 > Status: accepted · Date: 2026-11-29 · Mission: hc-phase1 · Inputs: docs/GOAL.md (Risk profile), ADR 0002, docs/specs/hc-phase1-*.md · Architecture: ADR 0004
 
 ## Context
-Home Copilot holds children's school information, is internet-facing, and is fed by email that anyone can write. A scheduled Claude run reads that email. The design must make sure that hostile or odd email text cannot cause outbound actions, data leaks or calendar noise. It must also make sure that only the two parents see the data. This ADR is the L3 threat model that `security-audit-run` (HC-16) checks against.
+Parent OS holds children's school information, is internet-facing, and is fed by email that anyone can write. A scheduled Claude run reads that email. The design must make sure that hostile or odd email text cannot cause outbound actions, data leaks or calendar noise. It must also make sure that only the two parents see the data. This ADR is the L3 threat model that `security-audit-run` (HC-16) checks against.
 
 ## Assets
 | Asset | Why it matters |

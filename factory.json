@@ -11,7 +11,7 @@
   },
   "project": {
     "name": "homebrain",
-    "one_liner": "Home Copilot: a quiet family assistant that keeps school dates and family tasks in view without flooding calendars or phones"
+    "one_liner": "Parent OS: the operating system for family life: a quiet second brain that keeps school dates and family tasks in view without flooding calendars or phones"
   },
   "phase": "build",
   "paths": {

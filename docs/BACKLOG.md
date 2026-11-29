@@ -37,4 +37,4 @@ Roadmap tab: item order here is the proposed sequence (numbered 1..N across both
 - [ ] HC-18 Partner's work calendar invites, if wanted (S)
 
 ## Milestone: M3 — Landing page
-- [ ] LP-1 Landing page: Home Copilot as a second brain that runs the household so busy dads can be present (docs/specs/landing-page.md) (S)
+- [ ] LP-1 Landing page: Parent OS as a second brain that runs the household so busy dads can be present (docs/specs/landing-page.md) (S)

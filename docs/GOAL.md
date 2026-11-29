@@ -1,6 +1,6 @@
 # Goal
 
-> Home Copilot: a quiet family assistant that keeps school dates and family tasks in view without flooding calendars or phones. Agreed with Dan 2026-11-29. Inspiration (not a spec): docs/reference/copilothome/.
+> Parent OS (technical name `parent-os`, renamed from Home Copilot on 2026-11-29): a quiet family assistant that keeps school dates and family tasks in view without flooding calendars or phones. Agreed with Dan 2026-11-29. Inspiration (not a spec): docs/reference/copilothome/.
 
 ## Outcome
 - A daily Claude run reads school and BSO email (full newsletter text arrives in the assistant Gmail inbox), plus the school year calendar, school holidays (region **north**) and national holidays, and sorts them into **Dates**, **Cards** (tasks with one owner), a short Dutch **summary** per email, and a **review queue** for anything uncertain.

@@ -39,7 +39,7 @@ Traces to GOAL outcome "Sunday digest replaces reading newsletters" and criterio
 11. Given the digest body, when searched, then it contains no real fixtures' personal data beyond the seeded anonymised names.
 
 ## UX / behaviour notes
-- Subject: "Home Copilot: week van <datum>". Plain, short; max about one phone screen when quiet.
+- Subject: "Parent OS: week van <datum>". Plain, short; max about one phone screen when quiet.
 - If sending fails, the failure is stored in the run report and retried once within the hour.
 
 ## Risks and assumptions

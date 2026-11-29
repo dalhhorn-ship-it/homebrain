@@ -1,4 +1,4 @@
-# PRD: Home Copilot responsive app and + Plan
+# PRD: Parent OS responsive app and + Plan
 
 > Status: approved · 2026-11-29 · by mission hc-phase1 · Owner: product-manager · Backlog: M1 HC-9, HC-10
 

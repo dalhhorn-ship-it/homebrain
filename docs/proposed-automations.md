@@ -9,7 +9,7 @@ Ground rules for every automation that reads email (PRD §11):
 - Each run is bounded: only new, allowlisted, unlabelled mail (`copilot/processed`), with a hard item cap per run.
 - When unsure, it adds a review item, never a calendar entry.
 
-## A. In the product (Home Copilot itself)
+## A. In the product (Parent OS itself)
 
 | # | Automation | When | What it does | Needs | Priority |
 |---|---|---|---|---|---|

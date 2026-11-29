@@ -37,3 +37,4 @@ Reply go to start.
 - 2026-11-29 Assumption: the calendar noise budget and held-back count (review-runs AC5) are owned by the HC-11 invite publisher; HC-8/HC-8b only display them.
 - 2026-11-29 Decision: noise budget over the limit DELIVERS the invite anyway and raises one review item ("ruisbudget overschreden"); counted as overBudget, not held back. Reason: GOAL acceptance 1 (no missed study days) outranks 2 (quiet calendars). invites PRD AC10 stands; review-runs c5 revised to match.
 - 2026-11-29 Assumption: HC-10 drafts show in a "Concepten" section in Taken (PRD said Inbox as concept); projects tables are extra scope inside HC-10 paths, logged TD-007.
+- 2026-11-29 Note (after stop): Dan renamed the product to Parent OS (parent-os); docs renamed; UI strings in code follow in mission hc-phase1b.
