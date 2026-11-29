@@ -30,7 +30,7 @@ export interface DateRow {
 export interface CardRow {
   id: string; system_key: string | null; title: string; notes: string; due: string | null; owner: Owner;
   status: "open" | "done"; column: string; type: CardType; test_date_id: string | null; kid_id: string | null;
-  created_at: string;
+  created_at: string; position: number;
 }
 export interface SummaryRow { id: string; text: string; kid_id: string | null; group_name: string | null; created_at: string }
 export interface ReviewItemRow {
@@ -97,7 +97,7 @@ export const cardInput = z.object({
   source: source.optional(),
 }).strict();
 export type CardInput = z.input<typeof cardInput>;
-export const cardPatch = cardInput.pick({ title: true, due: true, kidId: true, owner: true, column: true }).partial().strict();
+export const cardPatch = cardInput.pick({ title: true, notes: true, due: true, kidId: true, owner: true, column: true }).partial().strict();
 export type CardPatch = z.input<typeof cardPatch>;
 
 export function parse<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {

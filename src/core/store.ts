@@ -6,7 +6,7 @@ import { normaliseGroup } from "./groups";
 import {
   cardInput, cardPatch, dateInput, parse, ValidationError,
   type CardInput, type CardPatch, type CardRow, type DateInput, type DateRow, type ItemType, type Kid,
-  type ReviewItemRow, type ReviewState, type RunReportRow, type SourceLink, type SummaryRow,
+  type ReviewItemRow, type ReviewState, type SourceKind, type RunReportRow, type SourceLink, type SummaryRow,
 } from "./model";
 
 type Raw = Record<string, unknown>;
@@ -16,6 +16,14 @@ const toRun = (r: Raw): RunReportRow => ({
   counts: JSON.parse(String(r.counts)),
   errors: JSON.parse(String(r.errors)),
 });
+
+/** A position strictly between `lo` and `hi` (either may be missing = open end), or null when the gap is too small to split. */
+export function slotBetween(lo: number | undefined, hi: number | undefined): number | null {
+  if (lo === undefined && hi === undefined) return 1024;
+  if (lo === undefined) return hi! - 1024;
+  if (hi === undefined) return lo + 1024;
+  return hi - lo < 1e-6 ? null : (lo + hi) / 2;
+}
 
 export function createStore(db: Db, clock: Clock, newId: () => string = () => crypto.randomUUID()) {
   const nowIso = () => clock.now().toISOString();
@@ -111,10 +119,11 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       await assertKid(v.kidId);
       if (v.testDateId && !(await one("SELECT id FROM dates WHERE id = ?", v.testDateId))) throw new ValidationError("unknown test date");
       const id = newId();
+      const top = (await one<{ p: number | null }>('SELECT MIN(position) AS p FROM cards WHERE "column" = ?', v.column))?.p;
       const r = await db.prepare(
-        `INSERT OR IGNORE INTO cards (id, system_key, title, notes, due, owner, status, "column", type, test_date_id, kid_id, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).bind(id, v.systemKey, v.title, v.notes, v.due, v.owner, v.status, v.column, v.type, v.testDateId, v.kidId, nowIso()).run();
+        `INSERT OR IGNORE INTO cards (id, system_key, title, notes, due, owner, status, "column", type, test_date_id, kid_id, created_at, position)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(id, v.systemKey, v.title, v.notes, v.due, v.owner, v.status, v.column, v.type, v.testDateId, v.kidId, nowIso(), (top ?? 1024) - 1024).run();
       const created = r.meta.changes === 1;
       const card = (await (created ? one<CardRow>("SELECT * FROM cards WHERE id = ?", id) : one<CardRow>("SELECT * FROM cards WHERE system_key = ?", v.systemKey)))!;
       if (v.source) await addSourceLink("card", card.id, v.source);
@@ -126,6 +135,7 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       if (v.kidId !== undefined) await assertKid(v.kidId);
       const cols: [string, unknown][] = [];
       if (v.title !== undefined) cols.push(["title", v.title]);
+      if (v.notes !== undefined) cols.push(["notes", v.notes]);
       if (v.due !== undefined) cols.push(["due", v.due]);
       if (v.kidId !== undefined) cols.push(["kid_id", v.kidId ?? null]);
       if (v.owner !== undefined) cols.push(["owner", v.owner]);
@@ -135,8 +145,33 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       }
       return (await one<CardRow>("SELECT * FROM cards WHERE id = ?", id))!;
     },
+    /** Put a card in a column (status follows: done column = done, else open) after another card, or on top when `placeAfter` is null. */
+    async placeCard(id: string, column: string, placeAfter: string | null): Promise<CardRow> {
+      if (!(await one("SELECT id FROM cards WHERE id = ?", id))) throw new ValidationError("unknown card");
+      const sibs = await many<{ id: string; position: number }>('SELECT id, position FROM cards WHERE "column" = ? AND id != ? ORDER BY position, id', column, id);
+      let idx = -1;
+      if (placeAfter !== null) {
+        idx = sibs.findIndex((s) => s.id === placeAfter);
+        if (idx < 0) throw new ValidationError("placeAfter is not a card in the target column");
+      }
+      let pos = slotBetween(sibs[idx]?.position, sibs[idx + 1]?.position);
+      if (pos === null) { // gap too small: renumber the column, then place
+        for (const [i, s] of sibs.entries()) {
+          s.position = (i + 1) * 1024;
+          await db.prepare("UPDATE cards SET position = ? WHERE id = ?").bind(s.position, s.id).run();
+        }
+        pos = slotBetween(sibs[idx]?.position, sibs[idx + 1]?.position)!;
+      }
+      await db.prepare('UPDATE cards SET "column" = ?, status = ?, position = ? WHERE id = ?').bind(column, column === "done" ? "done" : "open", pos, id).run();
+      return (await one<CardRow>("SELECT * FROM cards WHERE id = ?", id))!;
+    },
     getCard: (id: string) => one<CardRow>("SELECT * FROM cards WHERE id = ?", id),
     listCards: () => many<CardRow>("SELECT * FROM cards ORDER BY created_at, id"),
+    /** Source of each card (first link wins) for the kanban inspector: no mail body, only a short label. */
+    async cardSources(): Promise<Map<string, { kind: SourceKind; ref: string }>> {
+      const rows = await many<{ item_id: string; kind: SourceKind; ref: string }>("SELECT item_id, kind, ref FROM source_links WHERE item_type = 'card' ORDER BY id DESC");
+      return new Map(rows.map((r) => [r.item_id, { kind: r.kind, ref: r.ref }]));
+    },
     getCardByKey: (key: string) => one<CardRow>("SELECT * FROM cards WHERE system_key = ?", key),
 
     // Summaries

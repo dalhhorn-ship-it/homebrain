@@ -2,7 +2,7 @@
 // Every route sits behind the parent session guard; `me` always comes from the session, never from the request.
 import { Hono, type Context } from "hono";
 import { z } from "zod";
-import { OWNERS, type SummaryRow } from "../../core/model";
+import { cardInput, OWNERS, ValidationError, type SummaryRow } from "../../core/model";
 import { createStore } from "../../core/store";
 import { todayLocal } from "../../platform/clock";
 import type { AppEnv, Feature } from "../../platform/feature";
@@ -34,8 +34,8 @@ app.get("/views/tests", async (c) => {
 
 app.get("/views/tasks", async (c) => {
   const s = store(c);
-  const [cards, kids] = await Promise.all([s.listCards(), s.kids()]);
-  return c.json({ me: me(c), kids, cards: buildTasks(cards) });
+  const [cards, kids, sources] = await Promise.all([s.listCards(), s.kids(), s.cardSources()]);
+  return c.json({ me: me(c), kids, cards: buildTasks(cards, sources) });
 });
 
 app.get("/views/news", async (c) => {
@@ -48,26 +48,48 @@ async function listSummaries(c: Context<AppEnv>) {
   return rows.results;
 }
 
-const patch = z.object({ column: z.enum(COLUMNS).optional(), owner: z.enum(OWNERS).optional() }).strict()
-  .refine((v) => v.column !== undefined || v.owner !== undefined, "nothing to change");
+const patch = z.object({
+  column: z.enum(COLUMNS), owner: z.enum(OWNERS), title: cardInput.shape.title, notes: z.string().max(4000),
+  due: cardInput.shape.due, kidId: cardInput.shape.kidId, placeAfter: z.string().min(1).max(100).nullable(),
+}).partial().strict().refine((v) => Object.values(v).some((x) => x !== undefined), "nothing to change");
+const create = z.object({ title: cardInput.shape.title, column: z.enum(COLUMNS).optional(), owner: z.enum(OWNERS).optional() }).strict();
 const tick = z.object({ done: z.boolean() }).strict();
 
 async function readJson(c: Context<AppEnv>): Promise<unknown> {
   try { return await c.req.json(); } catch { return null; }
 }
 
-/** Move and/or reassign a card. Moving to Klaar marks it done; moving elsewhere reopens it. */
+/** Edit, move and/or reassign a card. Moving to Klaar marks it done; moving elsewhere reopens it. `placeAfter` (card id in the target column, null = top) sets the order; the server computes the position. */
 app.patch("/views/cards/:id", async (c) => {
   const v = patch.safeParse(await readJson(c));
   if (!v.success) return c.json({ error: "invalid" }, 400);
-  const db = c.get("db");
+  const s = store(c);
   const id = c.req.param("id");
-  const cur = await store(c).getCard(id);
+  const cur = await s.getCard(id);
   if (!cur) return c.json({ error: "not_found" }, 404);
-  const column = v.data.column ?? columnOf(cur);
-  const owner = v.data.owner ?? cur.owner;
-  await db.prepare('UPDATE cards SET "column" = ?, status = ?, owner = ? WHERE id = ?').bind(column, statusFor(column), owner, id).run();
-  return c.json({ card: toCardView((await store(c).getCard(id))!) });
+  const { column, placeAfter, ...fields } = v.data;
+  try {
+    if (placeAfter === id) throw new ValidationError("cannot place a card after itself");
+    // Validate the placement before any write so a bad request changes nothing.
+    if (placeAfter && !(await s.listCards()).some((x) => x.id === placeAfter && columnOf(x) === (column ?? columnOf(cur)))) throw new ValidationError("placeAfter is not a card in the target column");
+    await s.updateCard(id, fields);
+    const target = column ?? columnOf(cur);
+    if (placeAfter !== undefined || target !== columnOf(cur)) await s.placeCard(id, target, placeAfter ?? null);
+  } catch (e) {
+    if (e instanceof ValidationError) return c.json({ error: "invalid" }, 400);
+    throw e;
+  }
+  return c.json({ card: toCardView((await s.getCard(id))!) });
+});
+
+/** Create a card at the top of a column (default Te doen). */
+app.post("/views/cards", async (c) => {
+  const v = create.safeParse(await readJson(c));
+  if (!v.success) return c.json({ error: "invalid" }, 400);
+  const column = v.data.column ?? "todo";
+  const s = store(c);
+  const { card } = await s.createCard({ title: v.data.title, column, owner: v.data.owner, status: statusFor(column) });
+  return c.json({ card: toCardView(card) }, 201);
 });
 
 /** Tick or untick a card (a practise moment). */

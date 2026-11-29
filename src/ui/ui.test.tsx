@@ -101,7 +101,7 @@ describe("components", () => {
   it("renders the kanban with four columns and move/owner controls", () => {
     const cards = [cardRow({ id: "1", column: "inbox" }), cardRow({ id: "2", title: "Klus", column: "doing", owner: "Dan" })].map(toCardView);
     const s = squash(text(<TasksView data={{ me: "Dan", kids, cards }} actions={{ move() {}, assign() {} }} />));
-    for (const c of ["Inbox", "To do", "Doing", "Klaar", "Zwemspullen", "Klus", "Verplaats Klus", "Eigenaar van Klus"]) expect(s).toContain(c);
+    for (const c of ["Triage", "Te doen", "Bezig", "Klaar", "Zwemspullen", "Klus", "Verplaats Klus", "Eigenaar van Klus"]) expect(s).toContain(c);
   });
 
   it("renders tests with tickable practise moments", () => {
