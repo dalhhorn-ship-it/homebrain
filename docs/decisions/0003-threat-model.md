@@ -1,6 +1,6 @@
 # 0003 — Threat model (HC-2, rigor L3)
 
-> Status: accepted · Date: 2026-11-29 · Mission: hc-phase1 · Inputs: docs/GOAL.md (Risk profile), ADR 0002, docs/specs/hc-phase1-*.md · Architecture: ADR 0004
+> Status: accepted, superseded in part by ADR 0007 (B5, T5, T14, option 3) · Date: 2026-11-29 · Mission: hc-phase1 · Inputs: docs/GOAL.md (Risk profile), ADR 0002, docs/specs/hc-phase1-*.md · Architecture: ADR 0004
 
 ## Context
 Parent OS holds children's school information, is internet-facing, and is fed by email that anyone can write. A scheduled Claude run reads that email. The design must make sure that hostile or odd email text cannot cause outbound actions, data leaks or calendar noise. It must also make sure that only the two parents see the data. This ADR is the L3 threat model that `security-audit-run` (HC-16) checks against.
@@ -49,9 +49,17 @@ flowchart LR
 | T11 | Secrets in git or logs | Cloudflare secrets only (`wrangler secret`, dashboard). Local `.dev.vars` is gitignored and hook-blocked. `scripts/check.sh` secret scan, and a repo-hygiene unit test fails on non-`example.test` addresses, phone numbers and postcodes in `tests/` and `src/`. |
 | T12 | Email bodies in logs, run reports or the DB | The API schema has no body field. The logger accepts ids, counts and error codes only, and request bodies are never logged. Run reports hold counts, titles and source links. Review-runs AC 10, triage AC 13. |
 | T13 | Real mail in fixtures | Fixtures are anonymised by hand ("Kind A", `parent-a@example.test`), live under `tests/acceptance/fixtures/` and are reviewed before commit. Raw mail is read only to build them and is never written to disk in the repo. |
-| T14 | Over-broad Google scopes | The app uses `openid email` for sign-in, `calendar.events` and `gmail.send` for the assistant account (refresh token secret), and nothing else. The run's Gmail access is read-only and lives in the Claude connector, not in the app. |
+| T14 | Over-broad Google scopes (**superseded in part by ADR 0007**: no app Google scopes any more; see T14') | The app uses `openid email` for sign-in, `calendar.events` and `gmail.send` for the assistant account (refresh token secret), and nothing else. The run's Gmail access is read-only and lives in the Claude connector, not in the app. |
 | T15 | The stand-in sign-in left on in production | `AUTH_PROVIDER=standin` only works when `ENVIRONMENT` is not `production`. The Worker refuses to start requests otherwise (foundation unit test). |
 | T16 | Denial of wallet / noise | Mail cap per run, budgeted cron jobs (idempotent; DST-safe by local-time check), polling ≤ 5 s only while visible, D1 free tier. |
+| T5' | (ADR 0007) Stranger signs in / Cloudflare Access misconfigured (path not covered, policy too broad, preview URL open) | The Worker verifies `Cf-Access-Jwt-Assertion` (JWKS, `aud`, `iss`, `exp`) and re-checks `PARENTS` on every `/api/app` request; missing config or a bad token gives 401 (fail closed). Access on workers.dev and preview URLs too. Unit tests with a local key. |
+| T14' | (ADR 0007) Connector scopes are broader than the old app scopes (full Gmail, Calendar, Drive) | Per-run tool allowlist: triage has Gmail and Drive read only; delivery has Calendar on two calendars by id, Gmail send and the delivery API only. The Worker holds no Google secrets. Restricting tools is go-live check G2. |
+| T17 | (ADR 0007) `DELIVERY_TOKEN` leaks | Separate token, valid only on `/api/delivery/v1/*`, can claim app-rendered payloads but not write Dates. Rotated like T4; `PAUSED=delivery` stops it. |
+| T18 | (ADR 0007) Injection reaches the delivery run through outbox content | Only app-rendered fields: titles scrubbed, ≤ 80 chars, no control characters, `[parent-os:` stripped. Descriptions use a fixed template plus the marker. Recipients and calendars come from config. Prompt copies fields as they are. Injection eval. Residual: the run-side allowlist is prompt-level. |
+| T19 | (ADR 0007) The delivery run sends elsewhere or reads mail | Tool allowlist (G2), the run-side allowlist, and the ack echo check, which trips a D1 halt flag and a High review item. This detects after the fact; it does not prevent. |
+| T20 | (ADR 0007) Retries duplicate invites or digests | Description marker plus a dated `list_events` lookup before create (title+date fallback), the stored connector id for update/cancel, a unique `idem_key`, one open item per target, and mail at-most-once (`uncertain`, never auto-resent). |
+| T21 | (ADR 0007) Hostile Drive files or write access to the input folder | Same validation, limits and review as mail. Read-only access to one shared folder, shared with the parents only. |
+| T22 | (ADR 0007) Anyone can send a calendar invite (with text) to the assistant address | The delivery run touches only the two dedicated calendars, by stored id or a dated window, and treats event text as data. It never searches or lists the primary calendar. |
 
 ## Options considered
 1. **The Claude run writes calendars and sends the digest itself (Calendar and Gmail tools in the run).** Fewer moving parts. But injected text sits one tool call away from outbound actions, and duplicates are likely. Rejected.

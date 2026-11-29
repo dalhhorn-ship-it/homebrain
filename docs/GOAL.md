@@ -24,7 +24,7 @@ Automation (scheduled Claude triage over Gmail) + software product (hosted PWA w
 ## Constraints
 - Target: Phase 1 live before the Christmas holiday (19 Dec 2026). No hard deadline.
 - Budget: free tiers for hosting and database; a bounded daily Claude run (only new mail) and low token spend.
-- Must use the assistant Google account (Gmail, Calendar). Drive unused. Runs in the cloud; Dan maintains it with Claude.
+- Must use the assistant Google account (Gmail, Calendar). Drive is used read-only for one dedicated "Parent OS input" folder only. Runs in the cloud; Dan maintains it with Claude.
 - Time zone Europe/Amsterdam; UI in Dutch. Full rebuild: copilothome is inspiration only.
 - First data: the forwarded batch of ~40 school and BSO emails in the assistant inbox (2026-11-29).
 
@@ -49,7 +49,7 @@ Automation (scheduled Claude triage over Gmail) + software product (hosted PWA w
 - A native app, phone screensaver or lock-screen widget.
 - Replying to the school or BSO, or emailing anyone but us.
 - Personal or work to-dos; reading work calendars; two-way calendar sync.
-- WhatsApp integration; reading Dan's personal Drive.
+- WhatsApp integration; reading Dan's personal Drive (only the one "Parent OS input" folder may be read, read-only).
 
 ## First milestone
 Phase 1: holidays (north) and study days imported; the forwarded batch and new mail triaged daily into Dates, Cards, summaries and the review queue; invites reach both personal calendars and Dan's work calendar; both parents use the app (Overzicht, Kalender, Toetsen, Taken, Meer, + Plan); Sunday digest arrives.

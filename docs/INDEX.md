@@ -31,22 +31,23 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded instructions. Keep short and… |
-| docs/BACKLOG.md | 44 | Milestones and work items; the dashboard reads… |
+| docs/BACKLOG.md | 46 | Milestones and work items; the dashboard reads… |
 | docs/DEPLOY-CHECKLIST.md | 89 | For Dan, first production deploy and every… — sections: 1. Accounts and…:5, 2. Config (names only):13, 3. Database:39, 4. Go / no-go (all…:43, 5. Smoke checks…:52, 6. Kill switches (no…:62, 7. Rollback plan:76 |
 | docs/GOAL.md | 62 | Parent OS (technical name `parent-os`, renamed… |
-| docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… — sections: Path and rigor:5, Agents and skills:11, Practices and habits:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations from path…:68 |
-| docs/TECH-DEBT.md | 31 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:28 |
+| docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… |
+| docs/TECH-DEBT.md | 31 | Known shortcuts and their cost; the dashboard… |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting Claude Code projects.… — sections: Start a new project:5, Adopt an existing…:18, The flow:38, What's inside:69, Guard rails, in…:84, Autonomy pack:91, Commands:111, Maintaining the…:128, License:132 |
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the danfactory template |
 | docs/decisions/0002-operating-model.md | 17 | 0002 — Operating model: software-product +… |
-| docs/decisions/0003-threat-model.md | 75 | 0003 — Threat model (HC-2, rigor L3) — sections: Context:5, Assets:8, Trust boundaries:18, Threats and…:36, Options considered:56, Decision:61, Assumptions (mission…:64, Residual risks:70, Consequences:74 |
+| docs/decisions/0003-threat-model.md | 83 | 0003 — Threat model (HC-2, rigor L3) — sections: Context:5, Assets:8, Trust boundaries:18, Threats and…:36, Options considered:64, Decision:69, Assumptions (mission…:72, Residual risks:78, Consequences:82 |
 | docs/decisions/0004-architecture.md | 114 | 0004 — Architecture: one TypeScript Worker +… — sections: Context:5, Options:8, Decision:14, Components and…:17, Data model (D1;…:36, Triage runner…:39, Test strategy:60, Commands…:66, Folder layout:79, Secrets and bindings…:82, Risks and spikes:85, Assumptions:89, Build order (slices;…:92, Consequences:113 |
 | docs/decisions/0005-kill-switches.md | 24 | 0005 — Kill switches via the PAUSED variable… |
 | docs/decisions/0006-gate-trailer-parsing.md | 17 | 0006 — Gate reads Review and Acceptance-Change… |
-| docs/decisions/0007-connector-delivery.md | 107 | 0007 — Outbound delivery through Claude… — sections: Context:5, Options:8, Decision:17, Threat-model deltas…:60, Risks and spikes…:72, Test strategy:81, Build order:89, Consequences:100 |
+| docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound delivery through Claude… — sections: Context:5, Options:8, Decision:17, Threat-model deltas…:60, Spikes and go-live…:72, Test strategy:81, Build order:89, Consequences:99 |
 | docs/missions/_TEMPLATE.md | 23 | Copy to docs/missions/<slug>.md with `python3… |
-| docs/missions/hc-phase1-report.md | 79 | Mission report: hc-phase1 — sections: Shipped:9, Assumptions:27, Parked:43, Cost:47, Time:53, Gate verdicts:59, Not done (mission…:69, Notes for Dan:75 |
+| docs/missions/hc-connectors.md | 27 | Mission: Real delivery via Claude connectors… |
+| docs/missions/hc-phase1-report.md | 79 | Mission report: hc-phase1 |
 | docs/missions/hc-phase1.md | 40 | Mission: Home Copilot Phase 1 |
 | docs/missions/hc-phase1b-report.md | 63 | Mission report: hc-phase1b |
 | docs/missions/hc-phase1b.md | 31 | Mission: Parent OS Phase 1 part 2 |
@@ -69,7 +70,7 @@
 | docs/policies/issue-ledger.md | 24 | Failing admitted acceptance tests become… |
 | docs/policies/merge-gate.md | 68 | One command, one verdict with reason codes,… — sections: Use:5, Checks, in order:11, Reading a verdict:30, Acceptance suite…:33, Trailers:42, Config (factory.json…:47, Security scan notes:56, Issue ledger:61, Honest limits:64 |
 | docs/policies/mission.md | 43 | One approved brief lets the agent build… |
-| docs/policies/prd-approval.md | 31 | No feature work starts until the… — sections: When it applies:5, Flow:14, Enforcement:22 |
+| docs/policies/prd-approval.md | 31 | No feature work starts until the… |
 | docs/policies/runner-release.md | 20 | Part of the autonomy pack (ADR 0011). How you… |
 | docs/policies/runner-safety.md | 19 | Part of the autonomy pack (ADR 0011). The… |
 | docs/policies/runner.md | 42 | Part of the autonomy pack (ADR 0011). A new… — sections: Start a run:7, What a run does:15, Parallel fixers and…:26, Caps:39 |
@@ -77,10 +78,10 @@
 | docs/policies/template-maintenance.md | 11 | How a checkout is recognised as the template… |
 | docs/policies/testing-and-metrics.md | 28 | Fast feedback is a feature. Measure test time,… |
 | docs/policies/token-economy.md | 35 | Spend tokens on decisions, not on moving… |
-| docs/proposed-automations.md | 60 | Proposed Claude automations — sections: A. In the product…:12, Run results (every…:29, B. For building…:45, Setup this needs…:56 |
+| docs/proposed-automations.md | 60 | Proposed Claude automations |
 | docs/reference/copilothome/GOAL.md | 71 | Goal |
 | docs/reference/copilothome/README.md | 8 | Reference: copilothome (inspiration only) |
-| docs/reference/copilothome/design-system/README.md | 76 | docs/reference/copilothome/design-system/README… — sections: Principles:3, Content fundamentals:10, Color:21, Typography:32, Spacing and layout:42, Shape and depth:49, Motion:55, Iconography:61, Using the components:69 |
+| docs/reference/copilothome/design-system/README.md | 76 | docs/reference/copilothome/design-system/README… |
 | docs/reference/copilothome/design-system/components/BrowserShell/README.md | 8 | BrowserShell |
 | docs/reference/copilothome/design-system/components/Button/README.md | 10 | Button |
 | docs/reference/copilothome/design-system/components/CopilotPanel/README.md | 11 | CopilotPanel |
@@ -97,18 +98,20 @@
 | docs/reference/copilothome/design-system/components/TabletShell/README.md | 8 | TabletShell |
 | docs/reference/copilothome/design-system/components/TextField/README.md | 9 | TextField |
 | docs/reference/copilothome/design-system/platforms.md | 37 | Platforms |
-| docs/security/audit-2026-11-29.md | 60 | Skill: `security-audit-run` -> Cloudflare… — sections: Summary for Dan:5, Method and limits:11, Coverage:14, Findings:32, Accepted by design…:57 |
+| docs/security/audit-2026-11-29.md | 60 | Skill: `security-audit-run` -> Cloudflare… |
 | docs/specs/_TEMPLATE.md | 33 | PRD: <feature name> |
 | docs/specs/gate-trailer-parsing.md | 45 | PRD: Merge gate reads trailers from the whole… |
-| docs/specs/hc-connectors-delivery.md | 74 | PRD: Real delivery via Claude connectors, plus… — sections: Problem:5, Goal and success…:8, Users and user stories:12, Scope:19, Non-goals:26, Acceptance criteria:33, UX / behaviour notes:52, Risks and assumptions:57, Effort and sequencing:64, Open questions:71 |
-| docs/specs/hc-phase1-app.md | 63 | PRD: Parent OS responsive app and + Plan — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:18, Non-goals:24, Acceptance criteria:29, UX / behaviour notes:46, Risks and assumptions:52, Effort and sequencing:59, Open questions:62 |
+| docs/specs/hc-connectors-access.md | 47 | PRD: Parent sign-in via Cloudflare Access |
+| docs/specs/hc-connectors-delivery.md | 64 | PRD: Real delivery via Claude connectors (app… |
+| docs/specs/hc-connectors-drive.md | 44 | PRD: Drive input folder in the import path |
+| docs/specs/hc-phase1-app.md | 63 | PRD: Parent OS responsive app and + Plan |
 | docs/specs/hc-phase1-digest.md | 55 | PRD: Sunday digest email |
 | docs/specs/hc-phase1-foundation.md | 78 | PRD: Phase 1 foundation (walking skeleton,… — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:17, Non-goals:37, Acceptance criteria:44, UX / behaviour notes:60, Risks and assumptions:65, Effort and sequencing:74, Open questions:77 |
-| docs/specs/hc-phase1-holidays.md | 62 | PRD: Yearly import of holidays and school… — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:16, Non-goals:25, Acceptance criteria:31, UX / behaviour notes:45, Risks and assumptions:50, Effort and sequencing:58, Open questions:61 |
+| docs/specs/hc-phase1-holidays.md | 62 | PRD: Yearly import of holidays and school… |
 | docs/specs/hc-phase1-invites.md | 62 | PRD: Calendar invites (Family master, personal… |
 | docs/specs/hc-phase1-loui.md | 57 | PRD: Loui's week (print) and wall mode |
 | docs/specs/hc-phase1-review-runs.md | 61 | PRD: Review queue and run reports |
-| docs/specs/hc-phase1-triage.md | 72 | PRD: Daily triage and forwarded-batch backfill — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:17, Non-goals:32, Acceptance criteria:38, UX / behaviour notes:53, Risks and assumptions:59, Effort and sequencing:68, Open questions:71 |
+| docs/specs/hc-phase1-triage.md | 72 | PRD: Daily triage and forwarded-batch backfill |
 | docs/specs/hc-phase1b-invites.md | 48 | PRD: Invites to Dan's work calendar |
 | docs/specs/hc-phase1b-loui.md | 50 | PRD: Loui's week (print) and wall mode |
 | docs/specs/hc-phase1b-rebrand.md | 43 | PRD: Rebrand product text to "Parent OS" |
