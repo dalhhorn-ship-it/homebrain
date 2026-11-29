@@ -1,8 +1,11 @@
 {
  "continuations": 1,
- "ended": null,
+ "ended": {
+  "reason": "done",
+  "ts": "2026-11-29T21:21:06Z"
+ },
  "sessions": {
-  "67dbd4dd-beff-514c-afe5-24a1009d8e2a": 14.7113
+  "67dbd4dd-beff-514c-afe5-24a1009d8e2a": 24.8103
  },
  "slug": "ipad-kanban"
 }

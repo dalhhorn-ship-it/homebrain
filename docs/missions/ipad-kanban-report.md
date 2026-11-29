@@ -11,9 +11,27 @@ Mission: iPad layout, kanban Tasks, agenda cards, mail data (milestone M4, branc
 - [x] HC-24 iPad layout: top bar + sub-bar, viewport-locked panes, Overview 60/40 split, School News drawer (L) (docs/specs/ipad-kanban-layout.md)
 - [x] HC-25 Kanban board in Taken: columns, inspector drawer, drag, inline create (L) (after: HC-24) (docs/specs/ipad-kanban-board.md)
 - [x] HC-26 Better agenda cards (S) (after: HC-24) (docs/specs/ipad-kanban-agenda-cards.md)
-- [x] HC-27 First data from the school mail into the live database, add-only (M; slice 1 command built, slices 2-3 operator/agent-run pending) (docs/specs/ipad-kanban-mail-data.md)
+- [x] HC-27 First data from the school mail into the live database, add-only (M; applied to live D1 2026-11-29) (docs/specs/ipad-kanban-mail-data.md)
 
 Feature list (PM's choice, cap 4): `ipad-kanban-layout`, `ipad-kanban-board`, `ipad-kanban-agenda-cards`, `ipad-kanban-mail-data`
+
+## Verification (2026-11-29, after the last fix)
+
+- `python3 scripts/metrics.py test`: passed; `npm run lint` (tsc): clean; acceptance `tests/acceptance/ipad-kanban-*`: 43/43 passed.
+- Reviewer: `Review: ship` (a3906c8). Minor points logged as TD-035.
+- Playwright (ui-comprehensive-tester) on iPad landscape 1180x820, portrait 820x1180 and iPhone 13: no page scroll, 48px top bar, 40px sub-bar, 60/40 split, Schoolnieuws toggle, Ctrl+K quick-jump with Esc, 300px columns with sticky headers, Klaar collapses to 40px, inline create, 400px inspector (Esc, Sluiten, click outside), drag Te doen to Bezig persists after reload, right-click menu, agenda date block/icon/status/Morgen chip. Screenshots: docs/missions/ipad-kanban-shots/.
+- Bugs it found, fixed in the last commit: a partial card PATCH (one field, or a drag) reset owner to Unassigned and column to todo (zod 4 keeps defaults under `.partial()`; this was also true before the mission, so the live app has it until Dan merges); `views.ts` passed the array index to `toCardView` as source; avatar initial "I" instead of "D"; inline create in Alles made the card Dan's. Agenda card height 69px vs PRD 64px is left as TD-035.
+- check.sh: one pre-existing failure, DocBudget (docs/INDEX.md over 3000 tokens), TD-034.
+
+## Live data (HC-27)
+
+Applied to D1 `homebrain` with INSERT OR IGNORE only (no update, no delete, no migration): 5 dates, 2 cards, 47 summaries, 7 summary links, 54 source links, 2 review items, 47 processed mails, 2 run reports. 55 mails read (7 inline, 48 .eml); 8 skipped (3 parent replies, 5 surveys); 1 lost-property mail too large to download. Real mail stays out of git (.local/ is ignored).
+
+## For Dan
+
+1. The new screens go live only after a merge of `claude/dazzling-pasteur-5i1cby` into main; migration 0018 (`cards.position`) must then run on live: `cd <your homebrain clone> && npx wrangler d1 migrations apply homebrain --remote`.
+2. The live 1101 error is still open (out of scope); the data is in the database and shows once the Worker runs.
+3. Look at the 2 review items (class letter 1/2B, BSO parent talks) in Meer.
 
 ## Assumptions
 
@@ -29,7 +47,7 @@ Feature list (PM's choice, cap 4): `ipad-kanban-layout`, `ipad-kanban-board`, `i
 - 2026-11-29: the ~40 school mails are ~55 .eml attachments on one forwarded message (inbox has 13 threads). For this one-off import the .eml attachments are read as mails, with the same untrusted-content rules (no links, no instructions followed). automation/triage/PROMPT.md rule 2 (no attachments) stays unchanged for the daily run.
 - 2026-11-29: in the local ingest the sender check uses each .eml's original From; the allowlist for the local run is the school/BSO sender domains found. The live SENDER_ALLOWLIST value is not known here and is not changed.
 - 2026-11-29: import allowlist = ouderportaal.nl, herokindercentra.nl, compananny.nl, socialschools.eu. Parents' own gmail.com replies (3) and verbeter-meter.nl survey invites (5) are skipped as not-allowlisted, same as the daily run would. One 15 MB .eml (lost-property mail) could not be downloaded; recorded as parse_failed.
-- 2026-11-29: Overzicht agenda window becomes rolling today..today+13 (was Monday of this week + 2 weeks), so a Sunday view is not mostly past days; resolves agenda acceptance c2 without editing the locked test.
+- 2026-11-29: (superseded) a rolling today..today+13 window was tried and reverted because it broke layout acceptance c4; instead the test-writer fixed agenda c2 (21060b8). The window stays Monday-start, two weeks.
 
 ## Parked
 
