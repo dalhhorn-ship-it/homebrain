@@ -1,0 +1,63 @@
+{
+  "prds": {
+    "hc-phase1-foundation": {
+      "prd": "docs/specs/hc-phase1-foundation.md",
+      "criteria": {
+        "1": [
+          "hc-phase1-foundation/foundation.test::c1: the documented test command exits 0 and prints one summary line"
+        ],
+        "2": [
+          "hc-phase1-foundation/foundation.test::c2: GET /health without session is 200 with status ok, a version and no data"
+        ],
+        "3": [
+          "hc-phase1-foundation/foundation.test::c3: CI runs on push and executes lint and tests"
+        ],
+        "4": [
+          "hc-phase1-foundation/foundation.test::c4: a Card without owner is Unassigned; owner Mum is rejected"
+        ],
+        "5": [
+          "hc-phase1-foundation/foundation.test::c5: a Date with an invalid visibility is rejected; default is cockpit"
+        ],
+        "6": [
+          "hc-phase1-foundation/foundation.test::c6: the de-dup key is unique per Date row (a second row with the same key cannot be inserted)"
+        ],
+        "7": [
+          "hc-phase1-foundation/foundation.test::c7: the group mapping holds Groep 6B -> Loui and Groep 1/2B -> Edial"
+        ],
+        "8": [
+          "hc-phase1-foundation/foundation.test::c8: the 1 Aug rollover job creates exactly one open 'Bevestig nieuwe groepen' card, once per year"
+        ],
+        "9": [
+          "hc-phase1-foundation/foundation.test::c9: Summary, Review item and Run report round-trip, error list is kept"
+        ],
+        "10": [
+          "hc-phase1-foundation/foundation.test::c10: an allowlisted parent signs in and protected routes return 200",
+          "hc-phase1-foundation/foundation.test::c10: sign-in is case-insensitive and trims whitespace on the address",
+          "hc-phase1-foundation/foundation.test::c10: sign-out ends the session"
+        ],
+        "11": [
+          "hc-phase1-foundation/foundation.test::c11: an address outside the allowlist gets no session and a generic denied page"
+        ],
+        "12": [
+          "hc-phase1-foundation/foundation.test::c12: empty or missing allowlist denies everyone (fail closed)"
+        ],
+        "13": [
+          "hc-phase1-foundation/foundation.test::c13: no real email address, secret or child data in tracked files"
+        ],
+        "14": [
+          "hc-phase1-foundation/foundation.test::c14: protected API routes without a session return 401 and no data"
+        ]
+      }
+    }
+  },
+  "admitted": {},
+  "questions": {
+    "hc-phase1-foundation": [
+      "Storage/service function names are unspecified: c4-c9 test the ADR 0004 SQL schema (columns title/owner/visibility/dedup_key/state/errors, tables kids/groups/cards/dates/review_items/run_reports) instead of functions; merge-of-source-links (c6) and group-tag resolution plus review item for unknown group (c7) are NOT tested.",
+      "Sign-in routes unspecified: tests assume GET /auth/login completes the stand-in sign-in (following redirects/cookies), POST /auth/logout signs out, GET /auth/denied is the Dutch 'Geen toegang' page.",
+      "Rollover job is found by running every registered feature job at 2026-08-01 Amsterdam time; the job name and the hour it fires are unspecified.",
+      "c3: 'a failing test makes the run fail' is checked only by CI config/gate wiring, not by executing CI.",
+      "c13: 'check script' is unnamed; tests scan tracked files for non-reserved email domains and secret patterns."
+    ]
+  }
+}
