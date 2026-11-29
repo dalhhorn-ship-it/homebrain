@@ -8,31 +8,11 @@ Mission: Real delivery via Claude connectors (HC-20) (milestone M1, branch `miss
 
 ## Shipped
 
-- [x] HC-1 Walking skeleton: empty app on preview URL, CI green, test command (S) #foundation (maps to SET-3) (docs/specs/hc-phase1-foundation.md)
-- [x] HC-2 Threat model, L3: mail ingest, prompt injection, OAuth scopes, kids' data (S) #security (after: HC-1) (docs/decisions/0003-threat-model.md)
-- [x] HC-3 Data foundation: Dates, Cards, summaries, review queue schema, kids and group mapping (M) #foundation (after: HC-1) (docs/specs/hc-phase1-foundation.md)
-- [x] HC-4 Google sign-in for the two parents, allowlist (S) (after: HC-1) (docs/specs/hc-phase1-foundation.md)
-- [x] HC-5 Yearly import: school holidays (north), national holidays, school year calendar (M) (after: HC-3) (docs/specs/hc-phase1-holidays.md)
-- [x]  HC-5b Real school calendar: Ter Cleeff 2026-27 holidays and study days from Dan's file (S) (after: HC-5) (docs/specs/hc-phase1b-school-dates.md)
-- [x] HC-6 Daily triage on Klassenbrief 4: anonymised fixtures, injection fixture, Dates/Cards/summaries out (L) (after: HC-3, HC-2) (docs/specs/hc-phase1-triage.md)
-- [x] HC-7 Forwarded batch of ~40 emails triaged as first data (M) (after: HC-6) (docs/specs/hc-phase1-triage.md)
-- [x] HC-8 Review queue: approve, edit, reject low-confidence items (M) (after: HC-6) (docs/specs/hc-phase1-review-runs.md)
-- [x]  HC-8b Run reports: every automation run writes what it read, made, skipped, sent on, cost and errors; shown under Meer → Automatisering and in the digest (S) (after: HC-6) (docs/specs/hc-phase1-review-runs.md)
-- [x] HC-9 Responsive app shell (phone, tablet, laptop): Overzicht, Kalender, Toetsen, Taken, Meer (L) (after: HC-4, HC-3) (docs/specs/hc-phase1-app.md)
-- [x] HC-10 + Plan: add a date, task or note by hand (S) (after: HC-9) (docs/specs/hc-phase1-app.md)
-- [x] HC-11 Invites to Family calendar (master) and both personal Gmail calendars (M) (after: HC-8) (docs/specs/hc-phase1-invites.md)
-- [x] HC-12 Invites to Dan's work calendar (S) (after: HC-11) (docs/specs/hc-phase1b-invites.md)
-- [x] HC-13 Sunday digest email (S) (after: HC-9) (docs/specs/hc-phase1-digest.md)
-- [x] HC-14 Loui's printable week (S) (after: HC-9) (docs/specs/hc-phase1b-loui.md)
-- [x] HC-15 Wall mode (S) (after: HC-9) (docs/specs/hc-phase1b-loui.md)
-- [x] HC-19 Rebrand product text in app, digest and invites to Parent OS (S) (docs/specs/hc-phase1b-rebrand.md)
-- [x] HC-16 Security audit and deploy checklist before release (M) #security (after: HC-12, HC-15) (docs/specs/hc-phase1b-release.md)
-- [x]  HC-20a Real delivery via Claude connectors: app outbox + separate delivery run for calendar invites and digest, dry-run first (L) (docs/specs/hc-connectors-delivery.md)
-- [x]  HC-20b Parent sign-in via Cloudflare Access, fail closed (S) (after: HC-20a) (docs/specs/hc-connectors-access.md)
-- [x]  HC-20c Drive "Parent OS input" folder read-only into the review queue (S) (after: HC-20a) (docs/specs/hc-connectors-drive.md)
-- [x] HC-21 Merge gate reads review and acceptance trailers from the whole commit message (S) #tooling (docs/specs/gate-trailer-parsing.md)
+- [x] HC-20a Delivery via Claude connectors: app outbox + separate delivery run (docs/specs/hc-connectors-delivery.md)
+- [x] HC-20b Parent sign-in via Cloudflare Access, fail closed (docs/specs/hc-connectors-access.md)
+- [x] HC-20c Drive "Parent OS input" folder into the review queue (docs/specs/hc-connectors-drive.md)
 
-Feature list (PM's choice, cap 3): `hc-phase1-foundation`, `hc-phase1-holidays`, `hc-phase1b-school-dates`, `hc-phase1-triage`, `hc-phase1-review-runs`, `hc-phase1-app`, `hc-phase1-invites`, `hc-phase1b-invites`, `hc-phase1-digest`, `hc-phase1b-loui`, `hc-phase1b-rebrand`, `hc-phase1b-release`, `hc-connectors-delivery`, `hc-connectors-access`, `hc-connectors-drive`, `gate-trailer-parsing`
+Feature list (cap 3): `hc-connectors-delivery`, `hc-connectors-access`, `hc-connectors-drive`. Older M1 items were shipped by missions hc-phase1 and hc-phase1b.
 
 ## Assumptions
 

@@ -9,9 +9,8 @@
 |---|---|
 | Goal / how we work / path | docs/GOAL.md, docs/OPERATING-MODEL.md, docs/operating-model/DECISION-TREE.md |
 | Saving tokens, budgets | docs/policies/token-economy.md, factory.json budgets |
-| Status / plan / debt | `python3 scripts/dashboard.py --print`, docs/BACKLOG.md, docs/TECH-DEBT.md |
-| May I build this? | approved PRD only: docs/policies/prd-approval.md |
-| Overnight on one approval | docs/policies/mission.md |
+| Status / plan / debt | `scripts/dashboard.py --print`, docs/BACKLOG.md, docs/TECH-DEBT.md |
+| May I build? (PRD, mission) | docs/policies/prd-approval.md, docs/policies/mission.md |
 | Deploys, rollback, audits | docs/policies/async-delivery.md, docs/DEPLOY-CHECKLIST.md, docs/security/ |
 <!-- curated:end -->
 
@@ -35,6 +34,7 @@
 | docs/decisions/0006-gate-trailer-parsing.md | 17 | 0006 — Gate reads Review and Acceptance-Change… |
 | docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound delivery through Claude… — sections: Context:5, Options:8, Decision:17, Threat-model deltas…:60, Spikes and go-live…:72, Test strategy:81, Build order:89, Consequences:99 |
 | docs/missions/_TEMPLATE.md | 23 | Copy to docs/missions/<slug>.md with `python3… |
+| docs/missions/hc-connectors-report.md | 56 | Mission report: hc-connectors |
 | docs/missions/hc-connectors.md | 30 | Mission: Real delivery via Claude connectors… — sections: Brief:17, Decision log:20 |
 | docs/missions/hc-phase1-report.md | 79 | Mission report: hc-phase1 — sections: Shipped:9, Assumptions:27, Parked:43, Cost:47, Time:53, Gate verdicts:59, Not done (mission…:69, Notes for Dan:75 |
 | docs/missions/hc-phase1.md | 40 | Mission: Home Copilot Phase 1 |
