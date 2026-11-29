@@ -228,3 +228,32 @@ describe("registry wiring", () => {
     expect(t.standins.calendar).toBe(standinCalendar);
   });
 });
+
+describe("review-item failure", () => {
+  it("does not duplicate the event and still records the delivery", async () => {
+    const s = setup();
+    for (let i = 1; i <= 9; i++) await s.store.createDate(fam(`R ${i}`, `2026-12-${String(i + 10).padStart(2, "0")}`));
+    const broken = { ...s.store, createReviewItem: async () => { throw new Error("boom"); } } as typeof s.store;
+    await runPublisher({ env: s.t.env, db: s.t.db, clock: s.t.clock, targets: [familyTarget] }, broken);
+    expect(s.cal.events).toHaveLength(9);
+    s.t.clock.set("2026-09-21T10:15:00Z");
+    await s.run();
+    expect(s.cal.events).toHaveLength(9);
+    expect((await s.t.db.prepare("SELECT COUNT(*) AS n FROM calendar_events WHERE state = 'sent'").first<{ n: number }>())!.n).toBe(9);
+  });
+
+  it("targets the Date when there is a dateId, else the item key", async () => {
+    const s = setup();
+    const ids: string[] = [];
+    for (let i = 1; i <= 9; i++) ids.push((await s.store.createDate(fam(`T ${i}`, `2026-12-${String(i + 10).padStart(2, "0")}`))).date.id);
+    await s.run();
+    expect((await s.store.listReviewItems("open"))[0]).toMatchObject({ target_type: "date", target_id: ids[8] });
+    const s2 = setup({ WORK_EMAIL_DAN: "dan@work.test" });
+    const period: CalendarTarget = {
+      id: "work", budgetKey: "work",
+      desired: async () => [1, 2, 3, 4].map((n) => ({ key: `period:${n}`, event: { calendar: "work", title: "Vrij", start: "2026-12-2" + n, end: "2026-12-2" + n, allDay: true, attendees: ["dan@work.test"], busy: false } })),
+    };
+    await runPublisher({ env: s2.t.env, db: s2.t.db, clock: s2.t.clock, targets: [period] }, s2.store);
+    expect((await s2.store.listReviewItems("open"))[0]!.target_id).toBe("period:4");
+  });
+});

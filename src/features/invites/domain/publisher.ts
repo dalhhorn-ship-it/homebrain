@@ -106,21 +106,26 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
         // create path (new, previously failed, cancelled then restored, or held back)
         const counted = row?.sent_month != null; // a restored item was already counted this month
         const over = !counted && (await sentCount(t)) >= BUDGETS[t.budgetKey]; // monitor only: still delivered
+        let delivered = false;
         try {
           const id = await adapter.createEvent(it.event);
           await save(t, it.key, { ...f, externalId: id, state: "sent", hash, sentMonth: row?.sent_month ?? month });
           counts.sent++;
-          if (over) {
-            counts.overBudget++;
-            const reason = `${BUDGET_REASON} (${t.budgetKey} ${month})`; // one review item per budget and month
-            if (!(await db.prepare("SELECT id FROM review_items WHERE reason = ?").bind(reason).first())) {
-              await store.createReviewItem({ targetType: "date", targetId: it.key, reason, confidence: null });
-              newlyFlagged++;
-            }
-          }
+          delivered = true;
         } catch (e) {
           await save(t, it.key, { ...f, state: "failed", hash: "", sentMonth: row?.sent_month ?? null, error: code(e) });
           counts.failed++; errors.push(`${it.key}:${code(e)}`);
+        }
+        if (delivered && over) { // monitor step: its failure must never undo or repeat the delivery
+          counts.overBudget++;
+          try {
+            const reason = `${BUDGET_REASON} (${t.budgetKey} ${month})`; // one review item per budget and month
+            if (!(await db.prepare("SELECT id FROM review_items WHERE reason = ?").bind(reason).first())) {
+              // review_items only know date/card/summary targets: period keys (no dateId) are stored as the key under "date".
+              await store.createReviewItem({ targetType: "date", targetId: it.dateId ?? it.key, reason, confidence: null });
+              newlyFlagged++;
+            }
+          } catch { errors.push(`${it.key}:review_failed`); }
         }
       } catch (e) {
         counts.failed++; errors.push(`${it.key}:${code(e)}`);
