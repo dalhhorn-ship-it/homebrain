@@ -1,79 +1,90 @@
 # PRD: Landing page
 
-> Status: draft · 2026-11-29 · Owner: product-manager · Backlog: M3 LP-1
+> Status: approved · 2026-11-29 · by user in chat (scope revisions 2026-11-29, Dan in chat: English by browser preference; inputs → outcomes story) · Owner: product-manager · Backlog: M3 LP-1
 
-Not part of mission hc-phase1. Needs the user's approval in chat before any build.
+Not part of mission hc-phase1. Needs the user's approval in chat before any build. Revised 2026-11-29 after Dan's input: separate deploy, fast track, calendar-choice demo.
 
 ## Problem
-Dan wants a public page that sells Parent OS as "a second brain that runs the household", so busy dads can be present with their family instead of managing school and BSO logistics. Today the product is a private single-household tool for two parents (GOAL.md). There is no public page, no way to say what it is, and no way to gauge whether other dads want it. Whether to offer it to others is a goal change (see Risks).
+Dan wants a public page that sells Parent OS as "a second brain that runs the household", so busy dads can be present with their family instead of managing school and BSO logistics. Today the product is a private single-household tool for two parents (GOAL.md). There is no public page, no way to say what it is, and no way to gauge whether other dads want it. Offering it to others is a goal change (see Risks).
 
 ## Goal and success measure
-Outcome: a visitor understands in under 30 seconds what the system does and leaves an email to hear more. This traces to the GOAL.md outcome (quiet assistant, Sunday digest, owned tasks, few calendar dates), but selling it to others is NOT in GOAL.md today. Approval of this PRD is also a request to add a goal line: "Validate interest from other parents (waitlist only)."
-Success measure: waitlist sign-ups. Proposed bar: 25 valid sign-ups within 6 weeks of going public from Dan's own network, with at least 10% of unique visitors signing up. Dan to confirm the numbers.
+Outcome: a visitor understands in under 30 seconds what the system does and leaves an email to hear more. Purpose: gauge interest only. Waitlist only, promises nothing. Selling to others is NOT in GOAL.md today, so approval of this PRD also adds the GOAL.md line "Validate interest from other parents (waitlist only)."
+Success measure: 25 valid waitlist sign-ups within 6 weeks of going public, from Dan's own network.
 
-## Users and user stories
+## Users
 - As a busy dad (visitor), I want to see quickly what it takes off my plate so that I can decide whether it is for me.
+- As a visitor, I want to choose what lands in my calendar so that it fits how my family works.
 - As a visitor, I want to see that my kids' data is treated carefully so that I trust it.
 - As a visitor, I want to join the waitlist with one field so that I hear when it opens.
 - As Dan, I want to see how many people signed up so that I know if there is real interest.
 
 ## Scope
-Single public page, one slice (size S for copy + page, M with the waitlist and privacy notice).
+Single public page. Name on the page: "Parent OS". Proposed headline (NL): "Wees er voor je gezin. Je tweede brein regelt de rest."
 
-Proposed headline (NL): "Wees er voor je gezin. Je tweede brein regelt de rest."
-EN alternative: "Be there for your family. A second brain runs the rest."
-
-Sections:
+Sections, in order:
 1. Hero: headline, one-line promise, email field with button "Zet me op de wachtlijst".
 2. The problem: school and BSO mail, study days, tests, who does what, found out too late.
-3. How it works in 3 steps: (1) Forward school and BSO mail to your assistant. (2) It reads everything and sorts: the few dates that matter go into your calendar, tasks get one owner. (3) You get a short Sunday digest instead of reading newsletters.
-4. What stays quiet and privacy: only fixed dates in calendars, no spam, push only to the owner and only when due, never emails the school, never acts on instructions inside emails, private database, login only for the parents.
-5. For the kids: a printable "week of" page and a wall screen with the next few dates, no device or login for the child.
-6. Call to action: repeated waitlist form plus a link to the privacy notice.
+3. How it works, as one story: what it listens to → what you get (revision 2026-11-29, Dan in chat). **Listens to (three groups):** (a) BSO, sports, school and clubs; (b) holidays, study days and birthdays; (c) things to do: ideas based on upcoming events and the weather, and local events to plan with the family. **Gives you oversight through (four outcomes):** AI calendar planning (the few dates that matter, in your calendar); the must-know information pulled out of the clutter and noise (short summaries, Sunday digest); a family kanban that helps you prepare and share the load evenly (every task one owner); a kid week overview (links to section 6). Honesty: items Parent OS does not do today (group c: weather-based ideas and local events; clubs and sports only where they mail you) carry a small "Later" / "Binnenkort" tag. Same wording and order in Dutch and English; the hero promise and the problem section use the same words for the inputs and outcomes.
+4. You choose what lands in your calendar (new): see below.
+5. What stays quiet and privacy: only fixed dates in calendars, no spam, push only to the owner and only when due, never emails the school, never acts on instructions inside emails, private database, login only for the parents.
+6. For the kids: a printable "week of" page and a wall screen with the next few dates, no device or login for the child.
+7. Call to action: repeated waitlist form plus a link to the privacy notice.
 
-Voice and look: reuse the design system (docs/reference/copilothome/design-system/README.md): calm, neutral greys, one accent colour, short plain sentences, no exclamation marks, no emoji, sentence case, buttons are verbs naming the result. Copy speaks to "you".
+**Calendar-choice demo (section 4).** Copy idea: "Jij kiest wat in je agenda komt. De rest blijft in je zondagoverzicht." A row of on/off switches, one per event type, above a small drawn week view (Mon-Sun, invented dates, children Sam and Noor, Basisschool De Voorbeeld). The week view updates live as switches flip. It echoes the look of the app's printable week (HC-14). Defaults: on = vrije dagen/studiedagen, vakanties, ouderavonden/gesprekken, uitjes en excursies; off = toetsen, sportdag, inleverdeadlines. Demo only: nothing stored, no account. It previews the future per-parent setting (HC-22) and promises nothing.
 
-Content examples are invented: fictional child names (e.g. "Sam", "Noor"), fictional school ("Basisschool De Voorbeeld"), made-up dates. Visuals are drawn mock-ups, not screenshots.
+Voice and look: reuse the design system (docs/reference/copilothome/design-system/README.md): calm, neutral greys, one accent colour, short plain sentences, no exclamation marks, no emoji, sentence case, buttons are verbs naming the result. Copy speaks to "you". Examples are invented: fictional child names, fictional school, made-up dates. Visuals are drawn mock-ups, not screenshots.
 
 ## Non-goals
 - Payments, pricing, accounts, sign-up for the real product.
-- Multi-family or multi-tenant accounts: the product stays single-household. Any promise of access is "we will let you know", not a commitment.
-- Analytics beyond a simple privacy-friendly visit count; no tracking cookies, no ad pixels.
+- Multi-family or multi-tenant accounts: the product stays single-household. Any promise of access is "we will let you know".
+- The real per-parent calendar setting in the app (which event types go into my calendar, e.g. tests): backlog HC-22, own PRD.
+- Analytics beyond Cloudflare's own built-in metrics; no tracking cookies, no ad pixels.
 - A blog, SEO programme, or more than one page.
 - Changing the app itself.
 
+## Hosting and delivery
+- Own deploy, separate from the app: folder `landing/` in this repo, own Cloudflare Workers project (static assets plus a tiny Worker for the waitlist endpoint), on its workers.dev URL at first, custom domain later.
+- The app Worker (wrangler.jsonc at repo root), its routes and the PWA are untouched.
+- Waitlist storage: a Workers KV namespace owned by the landing project only. Dan creates it once in the Cloudflare dashboard.
+- Cloudflare builds it from git with root directory `landing/` and build watch path `landing/**`, so app changes never redeploy it and vice versa.
+- Going live = a small PR to main containing only the landing work, which Dan merges (agents never push to main).
+
+**Delivery (fast track, Dan's call).** Rigor L1 for this item: no locked acceptance-test suite, no second reading. Instead: a few unit tests for the waitlist endpoint (valid, invalid, duplicate, honeypot) plus a quick manual check at 360 px.
+
 ## Acceptance criteria
-1. Given a visitor opens `/` on a phone, when the page loads, then they see the headline, promise and email field without scrolling, and the page is readable at 360 px wide with no horizontal scroll.
-2. Given the page, when read top to bottom, then it contains the six sections above in order.
-3. Given a visitor enters a valid email and presses the button, when the request succeeds, then they see a short confirmation and the address is stored once (duplicates ignored) with a timestamp and the consent text shown.
+1. Given a visitor opens the page on a phone, when it loads, then they see the headline, promise and email field without scrolling, and it is readable at 360 px with no horizontal scroll.
+2. Given the page, when read top to bottom, then it contains the seven sections above in order.
+3. Given a valid email and a press of the button, when the request succeeds, then they see a short confirmation and the address is stored once (duplicates ignored) with a timestamp and the consent text shown.
 4. Given an invalid or empty email, when they submit, then they see "Enter an email address, like naam@voorbeeld.nl." and nothing is stored.
-5. Given the form, when it is shown, then a link to a privacy notice sits next to it, stating what is stored (email, timestamp), why, who can see it, and how to be removed; removal on request is possible by Dan.
-6. Given the repository and the deployed page, when searched for real child names, real school names or real screenshots, then none are found; every example is invented.
-7. Given a visitor who is not logged in, when they open `/`, then they see the landing page; when they open any app route, then they still reach the login and see no family data.
-8. Given the waitlist data, when Dan checks, then he can see the count and the list without exposing it publicly.
-9. Given the form is spammed by a bot, when many requests arrive, then they are rate limited or filtered by a basic honeypot, with no effect on the app.
+5. Given the form, when shown, then a link to a privacy notice sits next to it, stating what is stored (email, timestamp), why, who can see it, and how to be removed; removal on request by Dan.
+6. Given the repository and the deployed page, when searched for real child names, real school names or real screenshots, then none are found.
+7. Given this work is merged, then the app is not changed by it, and the landing project has no access to family data or the app's database.
+8. Given the waitlist data, when Dan checks, then he can see the count and the list in Cloudflare without exposing it publicly.
+9. Given a bot spams the form, when requests arrive, then a honeypot field filters them and nothing is stored for them.
 10. Given the page is checked for accessibility, then headings are in order, contrast meets AA and the form is usable by keyboard.
+11. Given the calendar-choice demo, when a visitor flips a switch, then events of that type show or hide in the week view at once; every switch and the week view work by keyboard; and with JavaScript off the default week is shown. Nothing is stored or sent.
+12. Given a visitor opens `/`, when their browser prefers Dutch, then they get the Dutch page; otherwise the English page (`/en/`). Both pages carry a visible NL/EN switch, the English page has the same seven sections, demo, privacy notice and form, and form messages and the thank-you page come in the page's language. English error text: "Enter an email address, like name@example.com."
 
-## UX / behaviour notes
-- Language: Dutch only at launch (assumption, matching the app and Dan's audience). An English toggle is a later slice; keep copy in one place so it can be added.
-- "Ai-present" is interpreted as "present for your family because AI handles the admin". Copy avoids hype words such as "revolutionary" and says what it does concretely.
-- Empty/error states: network error says "That did not work. Try again in a minute."
-- Honest status line near the form: "Parent OS is a private project that runs in our own home today. Join the list to hear if it opens up." This protects against implying a product that exists for sale.
+## UX notes
+- Dutch and English at launch (Dan in chat, 2026-11-29: "also have an english version based on browser preferences"). `/` picks the language from the browser (Dutch if preferred, else English); `/nl/`-style links are not needed: Dutch stays at `/`, English at `/en/`, with a manual switch. No cookie.
+- "Ai-present" means "present for your family because AI handles the admin". No hype words; say concretely what it does.
+- Network error: "That did not work. Try again in a minute."
+- Status line near the form: "Parent OS is a private project that runs in our own home today. Join the list to hear if it opens up."
 
-## Risks and assumptions
-1. Riskiest: selling a single-household tool to others is a goal change. Waitlist-only keeps it a cheap interest test and promises nothing. If interest is real, a separate goal and PRD would cover multi-household, data processing for other families' children, support and cost. Until then no one else's data enters the system.
-2. Assumption: Dutch only, waitlist email form, success measured by sign-ups.
-3. Assumption: storing emails makes Dan a data controller; a privacy notice and removal route are needed (GDPR), not optional. Collect email only, with an explicit consent line.
-4. Assumption: hosting on the same Cloudflare Worker, with public route `/` for the landing page and the app behind login under its own path, using the same free-tier database for the list. Recommended over a separate static page because it is one deploy, one domain and no extra service. Trade-off: the public page shares the app's deployment, so a landing page change redeploys the app; mitigated by keeping routes separate and the list in its own table. Architect to confirm, and to confirm that moving the app off `/` does not break the installed PWA or the phone home-screen icons.
-5. Privacy: no real child names, school names or screenshots with real data, anywhere.
-6. Cost: free tier only; an email-sending service is not needed (no confirmation email at launch).
+## Risks
+1. Riskiest: selling a single-household tool to others is a goal change. Waitlist-only keeps it a cheap interest test. If interest is real, a separate goal and PRD covers multi-household, other families' children's data, support and cost. Until then no one else's data enters the system.
+2. Storing emails makes Dan a data controller (GDPR): privacy notice, consent line and removal route are required. Email only.
+3. Fast track means weaker test coverage; mitigated by the small surface (one page, one endpoint, no family data) and the separate deploy.
+4. The demo could read as a promise of the feature; the copy says it is a preview and the status line stays near the form.
+5. Cost: Cloudflare free tier only; no confirmation email at launch.
 
-## Effort and sequencing
-Size: S for page and copy; M including waitlist storage, privacy notice, rate limiting and the route change. Value lane, after Phase 1 is live (target 19 Dec 2026); not required for it. Slices: (1) static page with copy and privacy notice; (2) waitlist form and storage; (3) optional English toggle.
+## Effort
+Slice 1 (fast track, live), size M: page, calendar-choice demo, privacy notice, waitlist form, endpoint, KV, honeypot. English version by browser preference added to slice 1 at Dan's request (2026-11-29). Value lane; not required for Phase 1.
 
-## Open questions
-1. Do you want to offer this to other families at all, or is the page for sharing the idea with friends? (This decides whether GOAL.md gets a new line.)
-2. Dutch only, or Dutch and English at launch?
-3. Is a waitlist the right call to action, and is 25 sign-ups in 6 weeks the right bar?
-4. Is the public route `/` for the page fine, with the app moved under its own path, or do you want a separate domain?
-5. Which name and domain do you want on the page: "Parent OS" or something else?
+## Open questions (defaults apply if you say go)
+1. Dutch and English at launch, chosen by browser language (decided by Dan).
+2. Bar: 25 sign-ups in 6 weeks.
+3. Name: "Parent OS".
+4. Start on the workers.dev URL; custom domain later.
+5. Purpose: gauge interest, waitlist only, promises nothing; GOAL.md gets the line "Validate interest from other parents (waitlist only)" on approval.
+6. Demo defaults as listed above (tests, sportdag and deadlines off).

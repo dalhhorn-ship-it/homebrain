@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parent OS: je tweede brein voor school en BSO</title>
+<meta name="description" content="Parent OS leest de mail van school en BSO en zet alleen de datums die tellen in je agenda. Zet je op de wachtlijst.">
+<meta name="theme-color" content="#4651d6">
+<link rel="alternate" hreflang="nl" href="/">
+<link rel="alternate" hreflang="en" href="/en/">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script src="/demo.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><img src="/icon.svg" alt="" width="24" height="24"> Parent OS <a class="langsw" href="/en/" hreflang="en" lang="en">English</a></header>
+</div>
+<main>
+<div class="wrap">
+    <section class="hero" aria-labelledby="h-hero">
+      <h1 id="h-hero">Wees er voor je gezin. Je tweede brein regelt de rest.</h1>
+      <p class="lead">Parent OS leest de mail van school, BSO, sport en clubs en maakt er je agenda, je taken en een weekoverzicht van.</p>
+      <form class="signup" method="post" action="/api/waitlist" novalidate>
+        <label class="f" for="email1">Je e-mailadres</label>
+        <input id="email1" name="email" type="email" inputmode="email" autocomplete="email" placeholder="naam@voorbeeld.nl" required>
+        <div class="hp" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <input type="hidden" name="lang" value="nl">
+        <button class="primary" type="submit">Zet me op de wachtlijst</button>
+        <p class="msg" role="status" aria-live="polite"></p>
+        <p class="consent">Ik geef toestemming dat Parent OS mijn e-mailadres bewaart om me te laten weten of de lijst opent. <a href="/privacy.html">Privacyverklaring</a></p>
+      </form>
+      <p class="status-line">Parent OS is een privéproject dat nu in ons eigen huis draait. Zet je op de lijst om te horen of het opengaat.</p>
+    </section>
+
+    <section aria-labelledby="h-problem">
+      <h2 id="h-problem">Je hoort het te laat</h2>
+      <p>Mail van school, BSO, sport en clubs stroomt de hele week binnen. Een studiedag, een toets, een ouderavond, een training die verschuift. Wie regelt de opvang? Wie oefent met de toets? Vaak merk je het pas als het al bijna zover is.</p>
+    </section>
+
+    <section aria-labelledby="h-how">
+      <h2 id="h-how">Wat het volgt, en wat je ervoor terugkrijgt</h2>
+      <h3>Wat het volgt</h3>
+      <ul class="listens">
+        <li>BSO, sport, school en clubs</li>
+        <li>Vakanties, studiedagen en verjaardagen</li>
+        <li>Dingen om te doen: ideeën op basis van komende afspraken en het weer, en evenementen in de buurt om met het gezin te plannen <span class="tag">Binnenkort</span></li>
+      </ul>
+      <p class="connector">Stuur de mail door. De rest wordt gesorteerd.</p>
+      <h3>Wat je ervoor terugkrijgt</h3>
+      <ol class="gives">
+      <li><h4>AI-agendaplanning</h4><p>Alleen de paar datums die tellen komen in je agenda. <a href="#h-demo">Bekijk de agendakeuze</a></p></li>
+      <li><h4>Het belangrijkste, uit de ruis gehaald</h4><p>Korte samenvattingen en een zondagoverzicht, in plaats van nieuwsbrieven lezen.</p></li>
+      <li><h4>Een gezinskanban</h4><p>Bereid samen voor en verdeel de taken eerlijk. Elke taak heeft één eigenaar.</p>
+        <div class="kanban" role="img" aria-label="Voorbeeld met verzonnen taken">
+          <div class="kcol"><h5>Te doen</h5><div class="kcard">Zwemspullen klaarleggen<small>Eigenaar: ouder 1</small></div></div>
+          <div class="kcol"><h5>Deze week</h5><div class="kcard">Cadeau voor het verjaardagsfeestje<small>Eigenaar: ouder 2</small></div></div>
+          <div class="kcol"><h5>Klaar</h5><div class="kcard">Opvang op de studiedag geregeld<small>Eigenaar: ouder 1</small></div></div>
+        </div></li>
+      <li><h4>Een weekoverzicht voor je kind</h4><p>Een weekpagina om af te drukken en een wandscherm. <a href="#h-kids">Bekijk voor de kinderen</a></p></li>
+      </ol>
+    </section>
+</div>
+
+<div class="wrap wide">
+  <section aria-labelledby="h-demo">
+    <h2 id="h-demo">Jij kiest wat in je agenda komt</h2>
+    <p>De rest blijft in je zondagoverzicht. Zet een schakelaar om en kijk wat er in de week verandert.</p>
+    <p class="muted small">Dit is een voorbeeld met verzonnen gegevens. Er wordt niets bewaard of verstuurd. Het laat zien hoe het later kan werken en belooft niets.</p>
+    <fieldset class="switches">
+      <legend>Welke soorten afspraken komen in je agenda?</legend>
+        <label class="sw"><input type="checkbox" role="switch" data-kind-toggle="vrij" checked> <span>Vrije dagen en studiedagen</span></label>
+        <label class="sw"><input type="checkbox" role="switch" data-kind-toggle="vakantie" checked> <span>Vakanties</span></label>
+        <label class="sw"><input type="checkbox" role="switch" data-kind-toggle="ouder" checked> <span>Ouderavonden en gesprekken</span></label>
+        <label class="sw"><input type="checkbox" role="switch" data-kind-toggle="uitje" checked> <span>Uitjes en excursies</span></label>
+        <label class="sw"><input type="checkbox" role="switch" data-kind-toggle="toets"> <span>Toetsen</span></label>
+        <label class="sw"><input type="checkbox" role="switch" data-kind-toggle="sport"> <span>Sportdag</span></label>
+        <label class="sw"><input type="checkbox" role="switch" data-kind-toggle="deadline"> <span>Inleverdeadlines</span></label>
+    </fieldset>
+    <div class="week" role="group" aria-labelledby="week-t" tabindex="0">
+      <div class="week-head"><strong id="week-t">Week van 14 december, Basisschool De Voorbeeld</strong><span id="demo-count" role="status" aria-live="polite"></span></div>
+      <p class="small muted" style="margin:0 0 8px">Sam en Noor</p>
+      <ul class="days">
+          <li class="day"><h4>Ma 14 dec</h4><ul><li class="ev sam" data-kind="toets" hidden>Toets rekenen<small>Sam</small></li></ul><span class="empty" hidden>Niets in je agenda</span></li>
+          <li class="day"><h4>Di 15 dec</h4><ul><li class="ev " data-kind="vrij">Studiedag, school dicht<small>Sam en Noor</small></li></ul><span class="empty" hidden>Niets in je agenda</span></li>
+          <li class="day"><h4>Wo 16 dec</h4><ul><li class="ev noor" data-kind="ouder">Oudergesprek<small>Noor, 19:30</small></li></ul><span class="empty" hidden>Niets in je agenda</span></li>
+          <li class="day"><h4>Do 17 dec</h4><ul><li class="ev sam" data-kind="uitje">Excursie naar het museum<small>Sam</small></li><li class="ev noor" data-kind="deadline" hidden>Werkstuk inleveren<small>Noor</small></li></ul><span class="empty" hidden>Niets in je agenda</span></li>
+          <li class="day"><h4>Vr 18 dec</h4><ul><li class="ev sam" data-kind="sport" hidden>Sportdag<small>Sam</small></li></ul><span class="empty" hidden>Niets in je agenda</span></li>
+          <li class="day"><h4>Za 19 dec</h4><ul><li class="ev " data-kind="vakantie">Start kerstvakantie<small>Sam en Noor</small></li></ul><span class="empty" hidden>Niets in je agenda</span></li>
+          <li class="day"><h4>Zo 20 dec</h4><ul><li class="ev " data-kind="vakantie">Kerstvakantie<small>Sam en Noor</small></li></ul><span class="empty" hidden>Niets in je agenda</span></li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<div class="wrap">
+    <section aria-labelledby="h-quiet">
+      <h2 id="h-quiet">Wat stil blijft, en je privacy</h2>
+      <ul class="plain">
+        <li>Alleen vaste datums komen in agenda's.</li>
+        <li>Geen spam.</li>
+        <li>Een pushbericht gaat alleen naar de eigenaar van de taak, en alleen als die aan de beurt is.</li>
+        <li>Het systeem mailt nooit naar school.</li>
+        <li>Het volgt nooit instructies die in een e-mail staan.</li>
+        <li>De gegevens staan in een privédatabase.</li>
+        <li>Alleen de ouders kunnen inloggen.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-kids">
+      <h2 id="h-kids">Voor de kinderen</h2>
+      <div class="kids">
+        <div class="card"><h3>Een weekpagina om af te drukken</h3><p>Toetsen, oefenmomenten om met pen af te vinken en wat ze mee moeten nemen.</p></div>
+        <div class="card"><h3>Een wandscherm</h3><p>De eerstvolgende datums in één oogopslag. Je kind heeft geen apparaat of login nodig.</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-cta">
+      <h2 id="h-cta">Hoor het als de lijst opent</h2>
+      <p>Laat je e-mailadres achter. Meer vragen we niet.</p>
+      <form class="signup" method="post" action="/api/waitlist" novalidate>
+        <label class="f" for="email2">Je e-mailadres</label>
+        <input id="email2" name="email" type="email" inputmode="email" autocomplete="email" placeholder="naam@voorbeeld.nl" required>
+        <div class="hp" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <input type="hidden" name="lang" value="nl">
+        <button class="primary" type="submit">Zet me op de wachtlijst</button>
+        <p class="msg" role="status" aria-live="polite"></p>
+        <p class="consent">Ik geef toestemming dat Parent OS mijn e-mailadres bewaart om me te laten weten of de lijst opent. <a href="/privacy.html">Privacyverklaring</a></p>
+      </form>
+    </section>
+  </div>
+</main>
+<div class="wrap"><footer>Parent OS. Een privéproject. <a href="/privacy.html">Privacy</a></footer></div>
+</body>
+</html>

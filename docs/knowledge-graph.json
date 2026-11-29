@@ -1,11 +1,11 @@
 {"generated_by": "scripts/docs_index.py", "code_graph": "codegraph (docs/CODEMAP.md)",
  "nodes": [
   {"id": "CLAUDE.md", "title": "CLAUDE.md", "lines": 42, "summary": "Always-loaded instructions. Keep short and stable (it is paid every turn). Details live\u2026"},
-  {"id": "docs/BACKLOG.md", "title": "Backlog", "lines": 44, "summary": "Milestones and work items; the dashboard reads this file. Seeded by `choose-path`,\u2026"},
+  {"id": "docs/BACKLOG.md", "title": "Backlog", "lines": 47, "summary": "Milestones and work items; the dashboard reads this file. Seeded by `choose-path`,\u2026"},
   {"id": "docs/DEPLOY-CHECKLIST.md", "title": "Deploy checklist and rollback plan", "lines": 89, "summary": "For Dan, first production deploy and every later one. Names only, never values. Sources:\u2026"},
-  {"id": "docs/GOAL.md", "title": "Goal", "lines": 62, "summary": "Parent OS (technical name `parent-os`, renamed from Home Copilot on 2026-11-29): a quiet\u2026"},
+  {"id": "docs/GOAL.md", "title": "Goal", "lines": 63, "summary": "Parent OS (technical name `parent-os`, renamed from Home Copilot on 2026-11-29): a quiet\u2026"},
   {"id": "docs/OPERATING-MODEL.md", "title": "Operating model", "lines": 71, "summary": "How this project is built: chosen path(s), rigor, agents, practices, gates, budgets.\u2026"},
-  {"id": "docs/TECH-DEBT.md", "title": "Tech debt register", "lines": 31, "summary": "Known shortcuts and their cost; the dashboard reads this file plus automated signals\u2026"},
+  {"id": "docs/TECH-DEBT.md", "title": "Tech debt register", "lines": 32, "summary": "Known shortcuts and their cost; the dashboard reads this file plus automated signals\u2026"},
   {"id": "docs/TEMPLATE-GUIDE.md", "title": "danfactory", "lines": 134, "summary": "A template for starting Claude Code projects. It gives you a guided start (brainstorm \u2192\u2026"},
   {"id": "docs/decisions/0000-template.md", "title": "NNNN \u2014 Title", "lines": 15, "summary": "Status: proposed \\| accepted \\| superseded by NNNN \u00b7 Date: YYYY-MM-DD (add ` \u00b7 Supersedes:\u2026"},
   {"id": "docs/decisions/0001-use-danfactory-template.md", "title": "0001 \u2014 Start from the danfactory template", "lines": 12, "summary": "Status: accepted \u00b7 Date: 2026-11-06"},
@@ -82,7 +82,7 @@
   {"id": "docs/specs/hc-phase1b-rebrand.md", "title": "PRD: Rebrand product text to \"Parent OS\"", "lines": 43, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by mission hc-phase1b \u00b7 Owner: product-manager \u00b7\u2026"},
   {"id": "docs/specs/hc-phase1b-release.md", "title": "PRD: Security audit, TD-003 fix and deploy checklist", "lines": 47, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by mission hc-phase1b \u00b7 Owner: product-manager \u00b7\u2026"},
   {"id": "docs/specs/hc-phase1b-school-dates.md", "title": "PRD: Real school calendar (Ter Cleeff 2026-27)", "lines": 50, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by mission hc-phase1b \u00b7 Owner: product-manager \u00b7\u2026"},
-  {"id": "docs/specs/landing-page.md", "title": "PRD: Landing page", "lines": 79, "summary": "Status: draft \u00b7 2026-11-29 \u00b7 Owner: product-manager \u00b7 Backlog: M3 LP-1"}
+  {"id": "docs/specs/landing-page.md", "title": "PRD: Landing page", "lines": 90, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by user in chat (scope revisions 2026-11-29, Dan in\u2026"}
  ],
  "edges": [
   {"from": "CLAUDE.md", "to": "docs/BACKLOG.md"},
@@ -117,6 +117,7 @@
   {"from": "docs/DEPLOY-CHECKLIST.md", "to": "docs/decisions/0003-threat-model.md"},
   {"from": "docs/DEPLOY-CHECKLIST.md", "to": "docs/decisions/0005-kill-switches.md"},
   {"from": "docs/DEPLOY-CHECKLIST.md", "to": "docs/security/audit-2026-11-29.md"},
+  {"from": "docs/GOAL.md", "to": "docs/specs/landing-page.md"},
   {"from": "docs/OPERATING-MODEL.md", "to": "docs/BACKLOG.md"},
   {"from": "docs/OPERATING-MODEL.md", "to": "docs/decisions/0002-operating-model.md"},
   {"from": "docs/OPERATING-MODEL.md", "to": "docs/policies/mission.md"},
