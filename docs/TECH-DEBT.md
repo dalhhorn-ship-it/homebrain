@@ -23,3 +23,5 @@ Format: `- [ ] TD-NNN Title — impact: high|medium|low · effort: S|M|L · area
 ## Resolved
 - [x] TD-001 Template self-test test_size criterion 5 expected template size alerts. Resolved: asserts alerts only when factory.json has no project name (template mode).
 - [x] TD-002 Template self-tests ran guards against this repo's active mission and the pack snapshot ran this project's toolchain. Resolved: guard tests use an empty temp project dir; test_pack snapshot blanks factory.json commands.
+- [ ] TD-017 HC-16 review: scrubLinks (src/features/triage/domain/triage.ts) uses a fixed TLD list: goo.gl/x, evil.test/pay survive; "info (at) evil.nl" / "info[at]evil.nl" only partly scrubbed. Use a generic label.tld/path pattern. — impact: low · effort: S · area: security
+- [ ] TD-018 HC-16 review: scrub false positives when a period lacks a following space (".Me", ".Nl" scrubbed), and "[link verwijderd]" can push a title slightly past its length cap. — impact: low · effort: S · area: quality
