@@ -1,6 +1,6 @@
 # PRD: Landing page
 
-> Status: approved · 2026-11-29 · by user in chat (scope revision 2026-11-29: English by browser preference, Dan in chat) · Owner: product-manager · Backlog: M3 LP-1
+> Status: approved · 2026-11-29 · by user in chat (scope revisions 2026-11-29, Dan in chat: English by browser preference; inputs → outcomes story) · Owner: product-manager · Backlog: M3 LP-1
 
 Not part of mission hc-phase1. Needs the user's approval in chat before any build. Revised 2026-11-29 after Dan's input: separate deploy, fast track, calendar-choice demo.
 
@@ -24,7 +24,7 @@ Single public page. Name on the page: "Parent OS". Proposed headline (NL): "Wees
 Sections, in order:
 1. Hero: headline, one-line promise, email field with button "Zet me op de wachtlijst".
 2. The problem: school and BSO mail, study days, tests, who does what, found out too late.
-3. How it works in 3 steps: (1) Forward school and BSO mail to your assistant. (2) It reads everything and sorts: the few dates that matter go into your calendar, tasks get one owner. (3) You get a short Sunday digest instead of reading newsletters.
+3. How it works, as one story: what it listens to → what you get (revision 2026-11-29, Dan in chat). **Listens to (three groups):** (a) BSO, sports, school and clubs; (b) holidays, study days and birthdays; (c) things to do: ideas based on upcoming events and the weather, and local events to plan with the family. **Gives you oversight through (four outcomes):** AI calendar planning (the few dates that matter, in your calendar); the must-know information pulled out of the clutter and noise (short summaries, Sunday digest); a family kanban that helps you prepare and share the load evenly (every task one owner); a kid week overview (links to section 6). Honesty: items Parent OS does not do today (group c: weather-based ideas and local events; clubs and sports only where they mail you) carry a small "Later" / "Binnenkort" tag. Same wording and order in Dutch and English; the hero promise and the problem section use the same words for the inputs and outcomes.
 4. You choose what lands in your calendar (new): see below.
 5. What stays quiet and privacy: only fixed dates in calendars, no spam, push only to the owner and only when due, never emails the school, never acts on instructions inside emails, private database, login only for the parents.
 6. For the kids: a printable "week of" page and a wall screen with the next few dates, no device or login for the child.
