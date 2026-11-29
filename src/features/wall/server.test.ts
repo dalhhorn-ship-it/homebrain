@@ -22,8 +22,8 @@ async function setup() {
     const res = await t.request("/api/app/wall/link", { method: "POST", headers: hdr, body: JSON.stringify(mode ? { mode } : {}) });
     return { res, body: (await res.json()) as any };
   };
-  const dates = (token?: string, init: RequestInit = {}) =>
-    t.request("/api/wall/dates", { ...init, headers: token ? { authorization: `Bearer ${token}` } : {} });
+  const dates = (token?: string, init: RequestInit = {}, ip?: string) =>
+    t.request("/api/wall/dates", { ...init, headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...(ip ? { "cf-connecting-ip": ip } : {}) } });
   return { t, store, hdr, link, dates };
 }
 
@@ -86,10 +86,18 @@ describe("wall link and dates", () => {
     expect((await s.link("everyone")).res.status).toBe(400);
     const { body } = await s.link();
     let last = 0;
-    for (let i = 0; i < 25; i++) last = (await s.dates("x".repeat(32))).status;
+    for (let i = 0; i < 25; i++) last = (await s.dates("x".repeat(32), {}, "1.2.3.4")).status;
     expect(last).toBe(429);
-    expect((await s.dates(body.token)).status).toBe(429);
+    expect((await s.dates(body.token, {}, "1.2.3.4")).status).toBe(429);
+    expect((await s.dates(body.token, {}, "5.6.7.8")).status).toBe(200);
     s.t.clock.set("2026-12-02T10:05:00+01:00");
+    expect((await s.dates(body.token, {}, "1.2.3.4")).status).toBe(200);
+  });
+
+  it("without CF-Connecting-IP, failures never lock out a valid token at the per-IP cap", async () => {
+    const s = await setup();
+    const { body } = await s.link();
+    for (let i = 0; i < 30; i++) await s.dates("x".repeat(32));
     expect((await s.dates(body.token)).status).toBe(200);
   });
 

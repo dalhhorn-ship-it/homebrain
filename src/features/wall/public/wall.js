@@ -1,6 +1,6 @@
 // Wall page (HC-15). No app code. Token comes from the URL fragment (#t=...) and is sent as a header only.
 (function () {
-  var REFRESH_MS = Number(new URLSearchParams(location.search).get("refresh")) || 5 * 60 * 1000;
+  var REFRESH_MS = Math.max(30000, Number(new URLSearchParams(location.search).get("refresh")) || 5 * 60 * 1000);
   var m = /(?:^#|&)t=([A-Za-z0-9_-]+)/.exec(location.hash);
   var token = m && m[1];
   var list = document.getElementById("dates");

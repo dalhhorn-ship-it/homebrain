@@ -13,12 +13,14 @@ import { selectWallDates, type WallMode } from "./domain/wall";
 interface TokenRow { id: string; token_hash: string; mode: WallMode }
 
 const FAIL_LIMIT = 20;
+const NO_IP_LIMIT = 200; // shared bucket when CF-Connecting-IP is absent: high cap so it cannot lock out the tablet
 const WINDOW_MS = 60_000;
 const fails = new Map<string, { n: number; reset: number }>();
 
+const NO_IP = "\0no-ip";
 function limited(key: string, now: number): boolean {
   const f = fails.get(key);
-  return !!f && f.reset > now && f.n >= FAIL_LIMIT;
+  return !!f && f.reset > now && f.n >= (key === NO_IP ? NO_IP_LIMIT : FAIL_LIMIT);
 }
 function noteFail(key: string, now: number): void {
   if (fails.size > 1000) for (const [k, v] of fails) if (v.reset <= now) fails.delete(k);
@@ -32,7 +34,7 @@ const modeOf = new WeakMap<Request, WallMode>();
 const wallGuard: MiddlewareHandler<AppEnv> = async (c, next) => {
   if (c.req.method !== "GET") return c.json({ error: "forbidden" }, 403);
   const now = c.get("clock").now().getTime();
-  const key = c.req.header("CF-Connecting-IP") ?? "unknown";
+  const key = c.req.header("CF-Connecting-IP") || NO_IP;
   if (limited(key, now)) return c.json({ error: "rate_limited" }, 429);
   const m = /^Bearer ([A-Za-z0-9_-]{16,128})$/.exec(c.req.header("Authorization") ?? "");
   const row = await c.get("db").prepare("SELECT id, token_hash, mode FROM wall_tokens WHERE revoked_at IS NULL ORDER BY created_at DESC LIMIT 1").first<TokenRow>();
@@ -57,8 +59,10 @@ app.post("/wall/link", async (c) => {
   const now = c.get("clock").now().toISOString();
   const id = crypto.randomUUID();
   const token = randomToken(24);
-  await db.prepare("UPDATE wall_tokens SET revoked_at = ? WHERE revoked_at IS NULL").bind(now).run();
-  await db.prepare("INSERT INTO wall_tokens (id, token_hash, mode, created_at) VALUES (?, ?, ?, ?)").bind(id, await sha256Hex(token), parsed.data.mode, now).run();
+  await db.batch([
+    db.prepare("UPDATE wall_tokens SET revoked_at = ? WHERE revoked_at IS NULL").bind(now),
+    db.prepare("INSERT INTO wall_tokens (id, token_hash, mode, created_at) VALUES (?, ?, ?, ?)").bind(id, await sha256Hex(token), parsed.data.mode, now),
+  ]);
   return c.json({ id, mode: parsed.data.mode, token, url: `/wall#t=${token}` }, 201);
 });
 
