@@ -34,7 +34,7 @@ In:
 2. Given an item for a kid-less mail, when I edit the kid then accept, then the Date carries the chosen kid.
 3. Given a review item, when I discard it, then nothing is created, the item leaves the queue and is recorded as discarded.
 4. Given a "Verplaatst?" item linked to a Date, when I accept with a new date, then that Date is updated and no second Date is made. When I discard, the Date stays unchanged.
-5. Given an accepted item that would exceed the noise budget for the Family calendar, then it is created but held back from calendar invites and shown as held back in the run/report data.
+5. Given an accepted item that would exceed the noise budget for the Family calendar, then it is created and still delivered (no missed dates), one review item "ruisbudget overschreden" is raised, and the run report shows it as over budget. (Revised 2026-11-29 by mission hc-phase1, see Decision log.)
 6. Given the Klassenbrief 4 triage run, when I open Meer → Automatisering, then the newest run shows: status success, 1 mail read, 2 Dates in Toetsen (titles), 2 practise Cards, 0 invites, dropped count, token usage.
 7. Given a run where one mail failed to parse, then status is "gedeeltelijk mislukt" with a plain Dutch reason, and the other mails' results are shown.
 8. Given a week with 6 triage runs, then the digest data contains exactly one triage line with correct totals.
