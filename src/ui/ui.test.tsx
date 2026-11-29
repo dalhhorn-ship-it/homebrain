@@ -31,6 +31,14 @@ function text(n: Node): string {
   if (typeof n.type === "function") return text((n.type as (p: unknown) => Node)(props));
   return text(props.children as Node);
 }
+function findAll(n: Node, pred: (p: Record<string, unknown>) => boolean, out: Record<string, unknown>[] = []): Record<string, unknown>[] {
+  if (n == null || typeof n !== "object") return out;
+  if (Array.isArray(n)) { n.forEach((c) => findAll(c, pred, out)); return out; }
+  const props = (n.props ?? {}) as Record<string, unknown>;
+  if (pred(props)) out.push(props);
+  if (typeof n.type === "function") return findAll((n.type as (p: unknown) => Node)(props), pred, out);
+  return findAll(props.children as Node, pred, out);
+}
 const squash = (s: string) => s.replace(/\s+/g, " ").trim();
 
 const kids = [{ id: "loui", name: "Loui" }, { id: "edial", name: "Edial" }];
@@ -103,6 +111,25 @@ describe("components", () => {
     expect(s).toContain("Toets breuken");
     expect(s).toContain("1/2 geoefend");
     expect(s).toContain("✓");
+  });
+
+  it("tapping an empty calendar day asks to plan on that date, a busy day does not", () => {
+    const onPlanDay = vi.fn();
+    const busy = toDateView(dateRow({ start: "2026-09-23" }));
+    const tree = <CalendarView data={{ today: "2026-09-21", kids, dates: [busy] }} onPlanDay={onPlanDay} />;
+    const days = findAll(tree, (p) => typeof p["aria-label"] === "string" && /afspraken$/.test(p["aria-label"] as string));
+    const empty = days.find((p) => (p["aria-label"] as string).endsWith(", 0 afspraken"))!;
+    (empty.onClick as () => void)();
+    expect(onPlanDay).toHaveBeenCalledTimes(1);
+    expect(onPlanDay.mock.calls[0]![0]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const full = days.find((p) => (p["aria-label"] as string).endsWith(", 1 afspraken"))!;
+    (full.onClick as () => void)();
+    expect(onPlanDay).toHaveBeenCalledTimes(1);
+  });
+
+  it("passes the prefilled date to the plan component", () => {
+    const custom = buildRegistry({ plan: { plan: ({ date }: { date?: string }) => <p>Plan {date}</p> } as never });
+    expect(squash(text(<PlanSheet registry={custom} date="2026-10-05" onClose={() => undefined} />))).toContain("Plan 2026-10-05");
   });
 
   it("shows the login screen with the demo link only on localhost", () => {

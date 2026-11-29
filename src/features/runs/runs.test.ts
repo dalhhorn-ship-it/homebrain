@@ -160,3 +160,11 @@ describe("missed-run-watch job", () => {
     expect(logs).toEqual([]);
   });
 });
+
+import { labelOf as labelOfAutomation } from "./domain/runs";
+describe("automation labels", () => {
+  it("labels invites and digest in Dutch", () => {
+    expect(labelOfAutomation("invites")).toBe("Uitnodigingen");
+    expect(labelOfAutomation("digest")).toBe("Weekoverzicht");
+  });
+});

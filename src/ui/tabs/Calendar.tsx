@@ -10,7 +10,7 @@ import type { SectionProps } from "../registry";
 export interface CalendarData { today: string; kids: Kid[]; dates: DateView[] }
 type Mode = "maand" | "week";
 
-export function CalendarView({ data }: { data: CalendarData }) {
+export function CalendarView({ data, onPlanDay }: { data: CalendarData; onPlanDay?: (day: string) => void }) {
   const [mode, setMode] = useState<Mode>("maand");
   const [anchor, setAnchor] = useState(data.today);
   const [selected, setSelected] = useState<string>(data.today);
@@ -45,7 +45,7 @@ export function CalendarView({ data }: { data: CalendarData }) {
           {monthGrid(year, month).map((day) => {
             const on = datesOnDay(dates, day);
             return (
-              <button type="button" key={day} class={`day${Number(day.slice(5, 7)) !== month ? " out" : ""}${day === data.today ? " today" : ""}`} aria-pressed={day === selected} aria-label={`${formatLongDay(day)}, ${on.length} afspraken`} onClick={() => setSelected(day)}>
+              <button type="button" key={day} class={`day${Number(day.slice(5, 7)) !== month ? " out" : ""}${day === data.today ? " today" : ""}`} aria-pressed={day === selected} aria-label={`${formatLongDay(day)}, ${on.length} afspraken`} onClick={() => { setSelected(day); if (!on.length) onPlanDay?.(day); }}>
                 <span class="num mono">{dayNumber(day)}</span>
                 {on.length ? <span class="pill beacon n">{on.length}</span> : null}
                 {on.slice(0, 3).map((d) => <span key={d.id} class="ev">{d.title}</span>)}
@@ -76,7 +76,7 @@ export function CalendarView({ data }: { data: CalendarData }) {
   );
 }
 
-export function CalendarTab(p: SectionProps) {
+export function CalendarTab(p: SectionProps & { onPlanDay?: (day: string) => void }) {
   const { data, error } = usePoll<CalendarData>("/views/calendar", p.onUnauthorized);
-  return <div><ErrorNote message={error} />{data ? <CalendarView data={data} /> : <p class="muted">Laden...</p>}</div>;
+  return <div><ErrorNote message={error} />{data ? <CalendarView data={data} onPlanDay={p.onPlanDay} /> : <p class="muted">Laden...</p>}</div>;
 }

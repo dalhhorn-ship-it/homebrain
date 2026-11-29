@@ -32,12 +32,12 @@ export function LoginScreen() {
   );
 }
 
-export function PlanSheet({ registry, onClose }: { registry: UiRegistry; onClose: () => void }) {
+export function PlanSheet({ registry, onClose, date }: { registry: UiRegistry; onClose: () => void; date?: string }) {
   const Custom = registry.plan;
   return (
     <div class="sheet-back" onClick={onClose}>
       <div class="sheet" role="dialog" aria-modal="true" aria-label="Plan" onClick={(e) => e.stopPropagation()}>
-        {Custom ? <Custom onClose={onClose} /> : <Empty>Plannen komt eraan: hier kun je straks iets inplannen of laten voorbereiden.</Empty>}
+        {Custom ? <Custom date={date} onClose={onClose} /> : <Empty>Plannen komt eraan: hier kun je straks iets inplannen of laten voorbereiden.</Empty>}
         <button type="button" class="btn" style={{ marginTop: "var(--space-3)" }} onClick={onClose}>Sluiten</button>
       </div>
     </div>
@@ -47,6 +47,7 @@ export function PlanSheet({ registry, onClose }: { registry: UiRegistry; onClose
 export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: string; registry: UiRegistry; onUnauthorized: () => void; onLogout: () => void; layout: Layout }) {
   const [tab, setTab] = useState<TabId>("overzicht");
   const [planOpen, setPlanOpen] = useState(false);
+  const [planDate, setPlanDate] = useState<string | undefined>(undefined);
   const [meerStart, setMeerStart] = useState<string | null>(null);
   const label = TABS.find((t) => t.id === tab)!.label;
   const extra = registry.tabSections(tab);
@@ -61,17 +62,17 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
         <div class="content">
           <div class="topbar">
             <h1 class="title">{label}</h1>
-            <button type="button" class="plan" onClick={() => setPlanOpen(true)}>+ Plan</button>
+            <button type="button" class="plan" onClick={() => { setPlanDate(undefined); setPlanOpen(true); }}>+ Plan</button>
           </div>
           {tab === "overzicht" ? <OverviewTab onUnauthorized={onUnauthorized} onOpenReview={() => { setMeerStart("review"); setTab("meer"); }} /> : null}
-          {tab === "kalender" ? <CalendarTab onUnauthorized={onUnauthorized} /> : null}
+          {tab === "kalender" ? <CalendarTab onUnauthorized={onUnauthorized} onPlanDay={(d) => { setPlanDate(d); setPlanOpen(true); }} /> : null}
           {tab === "toetsen" ? <TestsTab onUnauthorized={onUnauthorized} /> : null}
           {tab === "taken" ? <TasksTab onUnauthorized={onUnauthorized} /> : null}
           {tab === "meer" ? <MoreView key={meerStart ?? "root"} sections={registry.meerSections} me={me} onLogout={onLogout} onUnauthorized={onUnauthorized} initial={meerStart} /> : null}
           {extra.map((s) => { const C = s.component; return <C key={s.id} onUnauthorized={onUnauthorized} />; })}
         </div>
       </main>
-      {planOpen ? <PlanSheet registry={registry} onClose={() => setPlanOpen(false)} /> : null}
+      {planOpen ? <PlanSheet registry={registry} date={planDate} onClose={() => setPlanOpen(false)} /> : null}
     </div>
   );
 }

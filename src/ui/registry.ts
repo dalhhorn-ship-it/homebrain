@@ -27,7 +27,7 @@ export interface UiContribution {
 export interface UiRegistry {
   tabSections(tab: TabId): { id: string; component: ComponentType<SectionProps> }[];
   meerSections: MeerSection[];
-  plan: ComponentType<{ onClose: () => void }> | null;
+  plan: ComponentType<{ onClose: () => void; date?: string }> | null;
 }
 
 export function buildRegistry(uis: Record<string, FeatureUi>): UiRegistry {
