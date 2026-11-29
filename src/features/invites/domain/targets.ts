@@ -3,9 +3,9 @@
 // the wanted events; the publisher owns ids, idempotency, budgets and recipient guarding.
 import type { DateRow } from "../../../core/model";
 import { startDateOf } from "../../../core/dedup";
-import { addDays } from "../../../platform/clock";
+import { addDays, localParts } from "../../../platform/clock";
 import type { Db } from "../../../platform/db";
-import type { Env } from "../../../env";
+import { DEFAULT_OFFICE_HOURS, type Env } from "../../../env";
 import { canReachWorkCalendar } from "../../../core/model";
 
 export interface Parent { email: string; owner: "Dan" | "Partner" }
@@ -59,8 +59,6 @@ export const familyTarget: CalendarTarget = {
 };
 
 // ---- Work calendar (HC-12): Dan's work address only, neutral titles, no child detail (ADR 0004, PRD hc-phase1b-invites).
-import { localParts } from "../../../platform/clock";
-import { DEFAULT_OFFICE_HOURS } from "../../../env";
 
 export const WORK_FREE_TARGET = "work-free";
 export const WORK_BUSY_TARGET = "work-busy";
@@ -111,9 +109,8 @@ export const workBusyTarget: CalendarTarget = {
     const out: DesiredItem[] = [];
     for (const d of dates) {
       if (!(d.status === "confirmed" && d.kind === "event" && d.attend && canReachWorkCalendar(d.visibility) && inOfficeHours(d, ctx.env.OFFICE_HOURS))) continue;
-      // Card is found by its system key; a card linked through test_date_id counts too (cards made before the key existed).
-      const card = await ctx.db.prepare("SELECT owner FROM cards WHERE system_key = ? OR test_date_id = ? ORDER BY system_key = ? DESC LIMIT 1")
-        .bind(`attend|${d.id}`, d.id, `attend|${d.id}`).first<{ owner: string }>();
+      // Only the "Wie gaat er?" card counts; test_date_id links practise cards to tests and must not make an event busy.
+      const card = await ctx.db.prepare("SELECT owner FROM cards WHERE system_key = ?").bind(`attend|${d.id}`).first<{ owner: string }>();
       if (card?.owner !== "Dan") continue;
       out.push({ key: d.id, dateId: d.id, event: { calendar: "work", title: "Afspraak", ...eventTimes(d), attendees: to, busy: true } });
     }

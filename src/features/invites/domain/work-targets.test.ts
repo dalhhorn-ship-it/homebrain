@@ -71,6 +71,13 @@ describe("work targets", () => {
     await s.run();
     expect(s.work()[0]!.status).toBe("cancelled");
   });
+  it("a Dan-owned card linked only via test_date_id gives no busy event", async () => {
+    const s = setup();
+    const a = (await s.store.createDate(attend("2026-12-09T09:00:00Z"))).date;
+    await s.store.createCard({ title: "Oefenen", owner: "Dan", testDateId: a.id });
+    await s.run();
+    expect(s.work()).toHaveLength(0);
+  });
   it("no work address configured: nothing", async () => {
     const s = setup({});
     await s.store.createDate(day("Studiedag", "2026-12-04"));
