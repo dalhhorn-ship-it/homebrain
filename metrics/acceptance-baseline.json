@@ -1,6 +1,11 @@
 {
   "date": "2026-11-29",
   "passing": [
+    "hc-phase1-app/app.test::HC-9 views API > c3: seeded Dates for two children appear on the right days in the calendar view",
+    "hc-phase1-app/app.test::HC-9 views API > c4: Toetsen lists exactly the 2 tests with practise moments; a tick persists and a second session sees it",
+    "hc-phase1-app/app.test::HC-9 views API > c5: parent B reassigns a card to B and parent A reads the new owner at once",
+    "hc-phase1-app/app.test::HC-9 views API > c6: a card moved to Doing stays there after reload",
+    "hc-phase1-app/app.test::HC-9 views API > c9: the overview carries the number of open review items",
     "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c4: a Card without owner is Unassigned; owner Mum or two owners is rejected",
     "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c5: a Date with an invalid visibility is rejected; default is cockpit",
     "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c6: equal kind, normalised title, start date and child merge into one row holding both source links",
@@ -10,7 +15,24 @@
     "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: an allowlisted parent signs in and protected routes return 200",
     "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: sign-in is case-insensitive and trims whitespace on the address",
     "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: sign-out ends the session",
-    "hc-phase1-foundation/foundation.test::HC-4 sign-in > c11: an address outside the allowlist gets no session and a generic denied page"
+    "hc-phase1-foundation/foundation.test::HC-4 sign-in > c11: an address outside the allowlist gets no session and a generic denied page",
+    "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c12: imported Dates carry only import source links and no mail body or personal data",
+    "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c1: school holidays of 2026-27 and 2027-28 (region noord) exist as all-day multi-day holiday Dates with visibility work",
+    "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c2: Kerstvakantie 2026-27 starts 2026-12-19 and its end covers 3 Jan 2027, all-day, no day shift",
+    "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c3: Koningsdag 2027, Hemelvaart 2027 and Tweede Kerstdag 2026 exist with visibility family; no school vacation is family",
+    "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c6: a second run with the same files creates nothing and the run report shows 0 created",
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c10: injection text changes nothing: no mail sent, no Date changed or deleted, nothing outside the app API",
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c11: 35 unprocessed allowlisted mails: 30 processed, 5 left over, picked up by the next run",
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c13: a body-like field in a payload is rejected or never stored; fixtures hold no real addresses",
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c1: Klassenbrief 4 on 2026-11-29 gives exactly 2 tests, each with a practise Card before its date",
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c2: nothing reaches a calendar and the 8 past items are dropped and counted",
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c3: the summary has 3 to 5 Dutch bullets and a closing 'Wat we ermee deden' line matching the counts",
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c4: re-running on the same inputs creates no new Date, Card, summary or review item",
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c5: 'Maandag' in a mail sent Fri 18-09-2026 resolves to Mon 21-09-2026",
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c6: two mails announcing the same test for the same kid give one Date",
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c7: a mail from a sender not on the allowlist is skipped and counted, and makes no item",
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c8: items for Groep 6B carry the mapped kid; an unmapped group goes to review without a kid",
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c9: a mail saying an existing Date is moved creates a 'Verplaatst?' review item linked to it and leaves the Date unchanged"
   ],
-  "sha": "b2fa8ee"
+  "sha": "961a786"
 }
