@@ -14,7 +14,7 @@ Roadmap tab: item order here is the proposed sequence (numbered 1..N across both
 
 ## Milestone: M1 — Phase 1: quiet family copilot live (target: 2026-12-18)
 > Sequence: walking skeleton and threat model first (deploy path and mail/injection risks are the biggest unknowns); then data model and login; triage is the riskiest value slice so it comes before the UI, fed by anonymised fixtures; the app shell then shows real data; calendar OAuth (3 calendars) next; digest, print and wall are cheap read-only views on the same data; audit gates release. Push notifications (P1) are moved to M2: they need a PWA/permission stack and are not in the First milestone.
-- [ ] HC-1 Walking skeleton: empty app on preview URL, CI green, test command (S) #foundation (maps to SET-3) (docs/specs/hc-phase1-foundation.md)
+- [~] HC-1 Walking skeleton: empty app on preview URL, CI green, test command (S) #foundation (maps to SET-3) (docs/specs/hc-phase1-foundation.md)
 - [ ] HC-2 Threat model, L3: mail ingest, prompt injection, OAuth scopes, kids' data (S) #security (after: HC-1)
 - [ ] HC-3 Data foundation: Dates, Cards, summaries, review queue schema, kids and group mapping (M) #foundation (after: HC-1) (docs/specs/hc-phase1-foundation.md)
 - [ ] HC-4 Google sign-in for the two parents, allowlist (S) (after: HC-1) (docs/specs/hc-phase1-foundation.md)
