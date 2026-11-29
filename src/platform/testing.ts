@@ -19,6 +19,8 @@ export interface TestAppOptions {
   now?: string;
   features?: Record<string, Feature>;
   migrate?: boolean;
+  /** Registry-provided stand-ins (e.g. HC-4's standinAuth) so tests and adapters share one object. */
+  standins?: Partial<Standins>;
 }
 
 export const TEST_AUTOMATION_TOKEN = "test-automation-token";
@@ -38,7 +40,8 @@ export function createTestApp(opts: TestAppOptions = {}) {
     OFFICE_HOURS: "08:30-17:30",
     ...opts.env,
   };
-  const standins: Standins = { auth: { signedInAs: null }, calendar: { events: [] }, outbox: { sent: [] } };
+  // TODO(HC-4): default auth to `standinAuth` from src/features/auth/provider.ts once it lands, so standins.auth is that same object.
+  const standins: Standins = { auth: { signedInAs: null }, calendar: { events: [] }, outbox: { sent: [] }, ...opts.standins };
   const app = createApp({ env, db, clock, features: opts.features ?? registered, log: { info() {}, error() {} } });
   const request = (path: string, init?: RequestInit) => app.request(path, init, env);
   return { app, request, db, clock, env, standins };
