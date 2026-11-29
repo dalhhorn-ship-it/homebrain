@@ -21,7 +21,7 @@ export function mondayOf(date: string): string {
 export const dayLabel = (date: string) => `${Number(date.slice(8))} ${MONTHS[Number(date.slice(5, 7)) - 1]}`;
 
 export function louiKid(kids: Kid[]): Kid | undefined {
-  return kids.find((k) => k.name.toLowerCase() === "loui") ?? kids[0];
+  return kids.find((k) => k.name.toLowerCase() === "loui"); // no fallback: never guess a child
 }
 
 const dateOf = (d: DateRow) => (d.all_day ? d.start.slice(0, 10) : localParts(new Date(d.start)).date);
@@ -50,7 +50,7 @@ export function buildLouiWeek(input: { monday: string; dates: DateRow[]; cards: 
     }
   }
   for (const c of cards) {
-    if (c.type !== "meenemen" || c.status === "done" || !c.due || !loui || !mine(c.kid_id)) continue;
+    if (c.type !== "meenemen" || c.status === "done" || !c.due || !loui || c.kid_id !== loui) continue; // bring items must be Loui's own: kid-less meenemen cards may be parent-only (coordinator decision)
     at(c.due)?.bring.push(c.title);
   }
   for (const d of days) d.events.sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""));
