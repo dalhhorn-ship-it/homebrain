@@ -30,3 +30,12 @@ Reply go to start.
 ## Decision log
 - 2026-11-29 Assumption: work branch is the session branch claude/dazzling-pasteur-5i1cby (the only branch this cloud session may push to), not mission/ipad-kanban.
 - 2026-11-29 Assumption: live D1 checked read-only before start: all 11 migrations applied, 2 kids, 0 dates/cards/summaries/processed mails.
+- 2026-11-29 Assumption: phone layout uses a fixed bottom tab bar; phone breakpoint stays the existing layoutFor threshold (744px), not 768px.
+- 2026-11-29 Assumption: ⌘K is a client-side quick-jump over already-fetched dates and tasks (no new API); selecting a task opens its inspector, a date opens Kalender.
+- 2026-11-29 Assumption: kanban columns map to the existing card.column values inbox/todo/doing/done as Triage/Te doen/Bezig/Klaar; status stays derived from column; owner independent of column; unknown column shows in Te doen.
+- 2026-11-29 Assumption: the model has no subtasks, so the card counter and inspector checklist are non-goals.
+- 2026-11-29 Assumption: card order is a new `cards.position` field (migration 0018 in code, live only when Dan merges); PATCH /views/cards/:id is extended with placeAfter/title/notes/due/kidId, plus POST /views/cards; server computes positions.
+- 2026-11-29 Assumption: DateRow has no owner, so agenda owner avatars apply to card items only; dates show kid, status and an "Ga ik" chip when attend.
+- 2026-11-29 Assumption: mail import reuses triage planning (not the UPDATE-based bumpCounts), writes one run_reports row per batch of at most 30 mails, deterministic ids make reruns no-ops, allowlist comes from env/flag, payloads stay in a gitignored local folder.
+- 2026-11-29 Assumption: the ~40 school mails are ~55 .eml attachments on one forwarded message (inbox has 13 threads). For this one-off import the .eml attachments are read as mails, with the same untrusted-content rules (no links, no instructions followed). automation/triage/PROMPT.md rule 2 (no attachments) stays unchanged for the daily run.
+- 2026-11-29 Assumption: in the local ingest the sender check uses each .eml's original From; the allowlist for the local run is the school/BSO sender domains found. The live SENDER_ALLOWLIST value is not known here and is not changed.
