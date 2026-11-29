@@ -19,7 +19,7 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded instructions. Keep short and… |
-| docs/BACKLOG.md | 48 | Milestones and work items; the dashboard reads… |
+| docs/BACKLOG.md | 55 | Milestones and work items; the dashboard reads… — sections: Milestone: M0 —…:7, Milestone: M1 —…:12, Milestone: M2 —…:39, Milestone: M4 — iPad…:44, Milestone: M3 —…:51 |
 | docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every deploy. Names only, never… — sections: 1. One-time setup…:5, 2. Config (names only):24, 3. Database:52, 4. Go / no-go (all…:56, 5. Smoke test after…:65, 6. Kill switches (no…:75, 7. Rollback plan:90 |
 | docs/GOAL.md | 63 | Parent OS (`parent-os`, formerly Home… |
 | docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… — sections: Path and rigor:5, Agents and skills:11, Practices and habits:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations from path…:68 |
@@ -40,6 +40,7 @@
 | docs/missions/hc-phase1.md | 40 | Mission: Home Copilot Phase 1 |
 | docs/missions/hc-phase1b-report.md | 63 | Mission report: hc-phase1b |
 | docs/missions/hc-phase1b.md | 31 | Mission: Parent OS Phase 1 part 2 |
+| docs/missions/ipad-kanban.md | 41 | Mission: iPad layout, kanban Tasks, agenda… |
 | docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets involved when. The main agent… — sections: Principles:5, By moment:12, Verification ladder…:45, Tie-breakers…:56, Path rosters…:69, Parallel build:85, Changelog:93 |
 | docs/operating-model/DECISION-TREE.md | 78 | Picks the operating model for a goal. Version… |
 | docs/operating-model/LEARNINGS.md | 35 | Append-only log written by `retro`. Each entry… |
@@ -87,6 +88,8 @@
 | docs/reference/copilothome/design-system/components/TabletShell/README.md | 8 | TabletShell |
 | docs/reference/copilothome/design-system/components/TextField/README.md | 9 | TextField |
 | docs/reference/copilothome/design-system/platforms.md | 37 | Platforms |
+| docs/reference/ipad/layout-feedback.md | 32 | Layout Feedback: iPad App Redesign (Obsidian &… |
+| docs/reference/ipad/tasks-kanban-layout.md | 43 | Layout Spec: Tasks Kanban Board (iPad App) |
 | docs/security/audit-2026-11-29.md | 60 | Skill: `security-audit-run` -> Cloudflare… — sections: Summary for Dan:5, Method and limits:11, Coverage:14, Findings:32, Accepted by design…:57 |
 | docs/specs/_TEMPLATE.md | 33 | PRD: <feature name> |
 | docs/specs/gate-trailer-parsing.md | 45 | PRD: Merge gate reads trailers from the whole… |
@@ -106,6 +109,10 @@
 | docs/specs/hc-phase1b-rebrand.md | 43 | PRD: Rebrand product text to "Parent OS" |
 | docs/specs/hc-phase1b-release.md | 47 | PRD: Security audit, TD-003 fix and deploy… |
 | docs/specs/hc-phase1b-school-dates.md | 50 | PRD: Real school calendar (Ter Cleeff 2026-27) |
+| docs/specs/ipad-kanban-agenda-cards.md | 55 | PRD: Better agenda cards |
+| docs/specs/ipad-kanban-board.md | 72 | PRD: Kanban board in Taken — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:17, Non-goals:29, Acceptance criteria:32, UX / behaviour notes:54, Risks and assumptions:60, Effort and sequencing:68, Open questions:71 |
+| docs/specs/ipad-kanban-layout.md | 61 | PRD: iPad layout shell (top bar, sub-bar,… — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:17, Non-goals:27, Acceptance criteria:30, UX / behaviour notes:45, Risks and assumptions:51, Effort and sequencing:57, Open questions:60 |
+| docs/specs/ipad-kanban-mail-data.md | 58 | PRD: First data from the school mail (add-only… — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:16, Non-goals:25, Acceptance criteria:28, UX / behaviour notes:44, Risks and assumptions:47, Effort and sequencing:54, Open questions:57 |
 | docs/specs/landing-hero-visual.md | 77 | PRD: Landing hero visual ("Noise in, calm out") — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:16, Non-goals:30, Acceptance criteria:38, UX / behaviour notes:61, Risks and assumptions:66, Effort and sequencing:72, Open questions:75 |
 | docs/specs/landing-page.md | 90 | PRD: Landing page — sections: Problem:7, Goal and success…:10, Users:14, Scope:21, Non-goals:37, Hosting and delivery:45, Acceptance criteria:54, UX notes:68, Risks:74, Effort:81, Open questions…:84 |
 | docs/specs/morning-schedule.md | 42 | PRD: Morning schedule (digest 07:00, triage… |
