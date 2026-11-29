@@ -18,3 +18,10 @@ scope_out: push/merge to main or production deploy; sending real invites or emai
 Dan replied 'go, with the school dates' (2026-11-29) to: start part 2 with caps $150, 10 h, 60 continuations; build HC-12 work-calendar invites, HC-14 Loui's printable week, HC-15 wall mode, HC-19 Parent OS text, HC-16 security audit + deploy checklist + rollback; plus fix the three wrong 2026-27 holidays (herfst 10-18 Oct, voorjaar 19-28 Feb, zomer 10 Jul-22 Aug) and load the 7 Ter Cleeff study days. Never main, production, real invites/email, Gmail/calendars or child data.
 
 ## Decision log
+- 2026-11-29 Feature cap set to 5 (not 3 as in the old handoff): the part-1 PRDs (hc-phase1-invites, hc-phase1-loui) were approved by the ended mission hc-phase1 and the guard only accepts `hc-phase1b-*` PRDs, so the approved scope needs 5 carry-over/new PRDs (school-dates, invites, loui, rebrand, release). Dan's go covered all five items plus the school dates.
+- 2026-11-29 PRD assumptions (product-manager), detailed in each PRD under "Risks and assumptions":
+  - School dates: the school's list overrides region-noord dates; study-day ids `2026-27:studiedag:<date>`; a moved study day = new id + review item (stale one not auto-deleted); 2027-28 stays unverified.
+  - Invites: office hours 08:30-17:30 Mon-Fri; missing/unowned attend card = not Dan (no busy invite); only approved, future Dates.
+  - Loui/wall: one active wall link (new one revokes old); week starts Monday; token only in URL fragment, sent as bearer, stored hashed, shown once; whole-family default; wall endpoint rate-limited, no cookies.
+  - Rebrand: display "Parent OS", id `parent-os`; display strings only; grep test with a reasoned allowlist.
+  - Release: static/offline audit only; checklist + rollback in docs/DEPLOY-CHECKLIST.md; rollback = Cloudflare previous deployment + feature switches; audit after HC-12/14/15/19 land; unfixable high/medium findings park HC-16; lows to TECH-DEBT; Dan runs the deploy and connects Git integration.

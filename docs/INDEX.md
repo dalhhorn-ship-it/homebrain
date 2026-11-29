@@ -29,7 +29,7 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded instructions. Keep short and… |
-| docs/BACKLOG.md | 40 | Milestones and work items; the dashboard reads… |
+| docs/BACKLOG.md | 42 | Milestones and work items; the dashboard reads… |
 | docs/GOAL.md | 62 | Parent OS (technical name `parent-os`, renamed… |
 | docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… — sections: Path and rigor:5, Agents and skills:11, Practices and habits:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations from path…:68 |
 | docs/TECH-DEBT.md | 16 | Known shortcuts and their cost; the dashboard… |
@@ -42,6 +42,7 @@
 | docs/missions/_TEMPLATE.md | 23 | Copy to docs/missions/<slug>.md with `python3… |
 | docs/missions/hc-phase1-report.md | 79 | Mission report: hc-phase1 — sections: Shipped:9, Assumptions:27, Parked:43, Cost:47, Time:53, Gate verdicts:59, Not done (mission…:69, Notes for Dan:75 |
 | docs/missions/hc-phase1.md | 40 | Mission: Home Copilot Phase 1 |
+| docs/missions/hc-phase1b.md | 20 | Mission: Parent OS Phase 1 part 2 |
 | docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets involved when. The main agent… — sections: Principles:5, By moment:12, Verification ladder…:45, Tie-breakers…:56, Path rosters…:69, Parallel build:85, Changelog:93 |
 | docs/operating-model/DECISION-TREE.md | 78 | Picks the operating model for a goal. Version… |
 | docs/operating-model/LEARNINGS.md | 20 | Append-only log written by `retro`. Each entry… |
@@ -98,4 +99,9 @@
 | docs/specs/hc-phase1-loui.md | 57 | PRD: Loui's week (print) and wall mode |
 | docs/specs/hc-phase1-review-runs.md | 61 | PRD: Review queue and run reports |
 | docs/specs/hc-phase1-triage.md | 72 | PRD: Daily triage and forwarded-batch backfill — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:17, Non-goals:32, Acceptance criteria:38, UX / behaviour notes:53, Risks and assumptions:59, Effort and sequencing:68, Open questions:71 |
+| docs/specs/hc-phase1b-invites.md | 48 | PRD: Invites to Dan's work calendar |
+| docs/specs/hc-phase1b-loui.md | 50 | PRD: Loui's week (print) and wall mode |
+| docs/specs/hc-phase1b-rebrand.md | 43 | PRD: Rebrand product text to "Parent OS" |
+| docs/specs/hc-phase1b-release.md | 47 | PRD: Security audit, TD-003 fix and deploy… |
+| docs/specs/hc-phase1b-school-dates.md | 50 | PRD: Real school calendar (Ter Cleeff 2026-27) |
 | docs/specs/landing-page.md | 79 | PRD: Landing page — sections: Problem:7, Goal and success…:10, Users and user stories:14, Scope:20, Non-goals:38, Acceptance criteria:45, UX / behaviour notes:57, Risks and assumptions:63, Effort and sequencing:71, Open questions:74 |
