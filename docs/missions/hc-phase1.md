@@ -22,3 +22,9 @@ Reply go to start.
 
 ## Decision log
 - 2026-11-29 Assumption: the session may only push to claude/confident-maxwell-mcc7n6, so mission/hc-phase1 is pushed there (git push origin mission/hc-phase1:claude/confident-maxwell-mcc7n6); main is never touched.
+- 2026-11-29 Assumption: 8 PRDs approved by mission (foundation, holidays, triage, review-runs, app, invites, digest, loui); HC-2 threat model and HC-16 audit are design/security work under those PRDs, not separate features.
+- 2026-11-29 Assumption: real Google (OAuth, Calendar, Gmail send) and Cloudflare preview are built behind stand-in adapters; real wiring parked until Dan provides accounts.
+- 2026-11-29 Assumption: processed mail is tracked in the app store, not as a Gmail label (Gmail changes out of scope).
+- 2026-11-29 Assumption: holiday dates come from a reviewed in-repo data file with source and retrieval date; region noord.
+- 2026-11-29 Assumption: Klassenbrief 4 "Maandag" resolves against sent date 18-09-2026 (dropped as past); one practise card per test, 2 days before.
+- 2026-11-29 Assumption: cross-device refresh by polling ≤5 s; wall mode via revocable read-only link, default "Hele gezin"; office hours 08:30–17:30.
