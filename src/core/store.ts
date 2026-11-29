@@ -1,0 +1,158 @@
+// Storage layer over the D1-shaped Db (node:sqlite stand-in in tests). All writes validate first.
+import type { Clock } from "../platform/clock";
+import type { Db } from "../platform/db";
+import { dedupKey } from "./dedup";
+import { normaliseGroup } from "./groups";
+import {
+  cardInput, dateInput, parse, ValidationError,
+  type CardInput, type CardRow, type DateInput, type DateRow, type ItemType, type Kid,
+  type ReviewItemRow, type ReviewState, type RunReportRow, type SourceLink, type SummaryRow,
+} from "./model";
+
+type Raw = Record<string, unknown>;
+const toDate = (r: Raw): DateRow => ({ ...(r as unknown as DateRow), all_day: !!r.all_day, attend: !!r.attend });
+const toRun = (r: Raw): RunReportRow => ({
+  ...(r as unknown as RunReportRow),
+  counts: JSON.parse(String(r.counts)),
+  errors: JSON.parse(String(r.errors)),
+});
+
+export function createStore(db: Db, clock: Clock, newId: () => string = () => crypto.randomUUID()) {
+  const nowIso = () => clock.now().toISOString();
+  const one = <T>(sql: string, ...v: unknown[]) => db.prepare(sql).bind(...v).first<T>();
+  const many = async <T>(sql: string, ...v: unknown[]) => (await db.prepare(sql).bind(...v).all<T>()).results;
+
+  async function addSourceLink(itemType: ItemType, itemId: string, link: SourceLink): Promise<void> {
+    if (!link.ref || link.ref.length > 300) throw new ValidationError("source ref required (max 300)");
+    await db.prepare("INSERT OR IGNORE INTO source_links (item_type, item_id, kind, ref) VALUES (?, ?, ?, ?)")
+      .bind(itemType, itemId, link.kind, link.ref).run();
+  }
+  async function assertKid(kidId: string | null | undefined): Promise<void> {
+    if (kidId && !(await one("SELECT id FROM kids WHERE id = ?", kidId))) throw new ValidationError("unknown kid");
+  }
+  async function createReviewItem(input: { targetType: ItemType; targetId: string; reason: string; confidence?: number | null }): Promise<ReviewItemRow> {
+    if (!input.reason.trim() || input.reason.length > 200) throw new ValidationError("reason required (max 200)");
+    if (input.targetId.length > 100) throw new ValidationError("target id too long");
+    const id = newId();
+    await db.prepare("INSERT INTO review_items (id, target_type, target_id, reason, confidence, state, created_at) VALUES (?, ?, ?, ?, ?, 'open', ?)")
+      .bind(id, input.targetType, input.targetId, input.reason, input.confidence, nowIso()).run();
+    return (await one<ReviewItemRow>("SELECT * FROM review_items WHERE id = ?", id))!;
+  }
+  async function getRunReport(id: string): Promise<RunReportRow | null> {
+    const r = await one<Raw>("SELECT * FROM run_reports WHERE id = ?", id);
+    return r ? toRun(r) : null;
+  }
+
+  return {
+    addSourceLink,
+    createReviewItem,
+    getRunReport,
+    sourceLinks: (itemType: ItemType, itemId: string) =>
+      many<SourceLink>("SELECT kind, ref FROM source_links WHERE item_type = ? AND item_id = ? ORDER BY id", itemType, itemId),
+
+    // Kids and groups
+    kids: () => many<Kid>("SELECT id, name FROM kids ORDER BY name"),
+    groups: () => many<{ name: string; kid_id: string }>("SELECT name, kid_id FROM groups ORDER BY name"),
+    /** Maps a group tag to a kid; an unknown group resolves to null and, when `target` is given, raises a review item. */
+    async resolveGroup(tag: string, target?: { type: ItemType; id: string }): Promise<Kid | null> {
+      const key = normaliseGroup(tag);
+      for (const g of await many<{ name: string; kid_id: string }>("SELECT name, kid_id FROM groups")) {
+        if (normaliseGroup(g.name) === key) return one<Kid>("SELECT id, name FROM kids WHERE id = ?", g.kid_id);
+      }
+      if (target) await createReviewItem({ targetType: target.type, targetId: target.id, reason: "unknown_group" });
+      return null;
+    },
+
+    // Dates
+    /** Creates a Date, or merges the source link into the existing row with the same de-dup key. */
+    async createDate(input: DateInput): Promise<{ date: DateRow; created: boolean }> {
+      const v = parse(dateInput, input);
+      await assertKid(v.kidId);
+      const key = dedupKey({ kind: v.kind, title: v.title, start: v.start, kidId: v.kidId });
+      const r = await db.prepare(
+        `INSERT OR IGNORE INTO dates (id, title, start, "end", all_day, kind, kid_id, visibility, dedup_key, confidence, status, attend, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(newId(), v.title, v.start, v.end, v.allDay, v.kind, v.kidId, v.visibility, key, v.confidence, v.status, v.attend, nowIso()).run();
+      const row = (await one<Raw>("SELECT * FROM dates WHERE dedup_key = ?", key))!;
+      if (v.source) await addSourceLink("date", String(row.id), v.source);
+      return { date: toDate(row), created: r.meta.changes === 1 };
+    },
+    async getDate(id: string): Promise<DateRow | null> {
+      const r = await one<Raw>("SELECT * FROM dates WHERE id = ?", id);
+      return r ? toDate(r) : null;
+    },
+    async listDates(): Promise<DateRow[]> {
+      return (await many<Raw>("SELECT * FROM dates ORDER BY start, title")).map(toDate);
+    },
+
+    // Cards
+    async createCard(input: CardInput): Promise<{ card: CardRow; created: boolean }> {
+      const v = parse(cardInput, input);
+      await assertKid(v.kidId);
+      if (v.testDateId && !(await one("SELECT id FROM dates WHERE id = ?", v.testDateId))) throw new ValidationError("unknown test date");
+      const id = newId();
+      const r = await db.prepare(
+        `INSERT OR IGNORE INTO cards (id, system_key, title, notes, due, owner, status, "column", type, test_date_id, kid_id, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(id, v.systemKey, v.title, v.notes, v.due, v.owner, v.status, v.column, v.type, v.testDateId, v.kidId, nowIso()).run();
+      const created = r.meta.changes === 1;
+      const card = (await (created ? one<CardRow>("SELECT * FROM cards WHERE id = ?", id) : one<CardRow>("SELECT * FROM cards WHERE system_key = ?", v.systemKey)))!;
+      if (v.source) await addSourceLink("card", card.id, v.source);
+      return { card, created };
+    },
+    getCard: (id: string) => one<CardRow>("SELECT * FROM cards WHERE id = ?", id),
+    listCards: () => many<CardRow>("SELECT * FROM cards ORDER BY created_at, id"),
+    getCardByKey: (key: string) => one<CardRow>("SELECT * FROM cards WHERE system_key = ?", key),
+
+    // Summaries
+    async createSummary(input: { text: string; kidId?: string | null; groupName?: string | null; source?: SourceLink; links?: { type: "date" | "card"; id: string }[] }): Promise<SummaryRow> {
+      const text = input.text.trim();
+      if (!text || text.length > 4000) throw new ValidationError("summary text required (max 4000)");
+      if ((input.groupName?.length ?? 0) > 100) throw new ValidationError("group name too long");
+      await assertKid(input.kidId);
+      const id = newId();
+      await db.prepare("INSERT INTO summaries (id, text, kid_id, group_name, created_at) VALUES (?, ?, ?, ?, ?)")
+        .bind(id, text, input.kidId, input.groupName, nowIso()).run();
+      if (input.source) await addSourceLink("summary", id, input.source);
+      for (const l of input.links ?? []) {
+        await db.prepare("INSERT OR IGNORE INTO summary_links (summary_id, item_type, item_id) VALUES (?, ?, ?)").bind(id, l.type, l.id).run();
+      }
+      return (await one<SummaryRow>("SELECT * FROM summaries WHERE id = ?", id))!;
+    },
+    getSummary: (id: string) => one<SummaryRow>("SELECT * FROM summaries WHERE id = ?", id),
+    summaryLinks: (id: string) =>
+      many<{ item_type: "date" | "card"; item_id: string }>("SELECT item_type, item_id FROM summary_links WHERE summary_id = ? ORDER BY item_type, item_id", id),
+
+    // Review items
+    getReviewItem: (id: string) => one<ReviewItemRow>("SELECT * FROM review_items WHERE id = ?", id),
+    listReviewItems: (state?: ReviewState) =>
+      state
+        ? many<ReviewItemRow>("SELECT * FROM review_items WHERE state = ? ORDER BY created_at, id", state)
+        : many<ReviewItemRow>("SELECT * FROM review_items ORDER BY created_at, id"),
+    async setReviewState(id: string, state: ReviewState): Promise<boolean> {
+      const r = await db.prepare("UPDATE review_items SET state = ? WHERE id = ?").bind(state, id).run();
+      return r.meta.changes === 1;
+    },
+
+    // Run reports (storage only; display is HC-8b)
+    async createRunReport(input: { automation: string; startedAt?: string }): Promise<RunReportRow> {
+      const id = newId();
+      await db.prepare("INSERT INTO run_reports (id, automation, started_at) VALUES (?, ?, ?)").bind(id, input.automation, input.startedAt ?? nowIso()).run();
+      return (await getRunReport(id))!;
+    },
+    async updateRunReport(id: string, patch: { finishedAt?: string; status?: string; counts?: Record<string, number>; errors?: string[]; tokensIn?: number; tokensOut?: number }): Promise<RunReportRow | null> {
+      const cur = await getRunReport(id);
+      if (!cur) return null;
+      await db.prepare("UPDATE run_reports SET finished_at = ?, status = ?, counts = ?, errors = ?, tokens_in = ?, tokens_out = ? WHERE id = ?").bind(
+        patch.finishedAt ?? cur.finished_at, patch.status ?? cur.status, JSON.stringify(patch.counts ?? cur.counts),
+        JSON.stringify(patch.errors ?? cur.errors), patch.tokensIn ?? cur.tokens_in, patch.tokensOut ?? cur.tokens_out, id,
+      ).run();
+      return getRunReport(id);
+    },
+    async listRunReports(): Promise<RunReportRow[]> {
+      return (await many<Raw>("SELECT * FROM run_reports ORDER BY started_at, id")).map(toRun);
+    },
+  };
+}
+
+export type Store = ReturnType<typeof createStore>;

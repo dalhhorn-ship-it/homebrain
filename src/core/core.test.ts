@@ -1,0 +1,155 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { fixedClock } from "../platform/clock";
+import { applyMigrations } from "../platform/migrate";
+import { NodeSqliteDb } from "../platform/node-sqlite";
+import {
+  canReachFamilyCalendar, canReachWorkCalendar, createStore, dedupKey, normaliseGroup, normaliseTitle,
+  startDateOf, ValidationError, type Store,
+} from "./index";
+
+let db: NodeSqliteDb;
+let store: Store;
+beforeEach(() => {
+  db = new NodeSqliteDb();
+  applyMigrations(db);
+  store = createStore(db, fixedClock("2026-11-29T10:00:00Z"));
+});
+
+describe("cards", () => {
+  it("defaults owner to Unassigned and rejects bad owners", async () => {
+    expect((await store.createCard({ title: "Zwemspullen" })).card.owner).toBe("Unassigned");
+    await expect(store.createCard({ title: "x", owner: "Mum" as never })).rejects.toBeInstanceOf(ValidationError);
+    await expect(store.createCard({ title: "x", owner: ["Dan", "Partner"] as never })).rejects.toBeInstanceOf(ValidationError);
+    await expect(store.createCard({ title: "x", kidId: "nobody" })).rejects.toThrow("unknown kid");
+  });
+  it("the database itself rejects a bad owner", async () => {
+    await expect(db.prepare("INSERT INTO cards (id, title, owner, created_at) VALUES ('1','t','Mum','x')").run()).rejects.toThrow();
+  });
+  it("stores source links and system keys", async () => {
+    const { card } = await store.createCard({ title: "Oefenen", type: "oefenen", kidId: "loui", systemKey: "k", source: { kind: "mail", ref: "m1" } });
+    expect(await store.sourceLinks("card", card.id)).toEqual([{ kind: "mail", ref: "m1" }]);
+    expect((await store.getCardByKey("k"))?.id).toBe(card.id);
+    expect((await store.getCard(card.id))?.type).toBe("oefenen");
+    expect(await store.listCards()).toHaveLength(1);
+  });
+});
+
+describe("dates", () => {
+  const base = { title: "Studiedag", start: "2026-12-04", allDay: true, kind: "study_day" } as const;
+  it("defaults visibility to cockpit and rejects unknown levels", async () => {
+    expect((await store.createDate(base)).date.visibility).toBe("cockpit");
+    await expect(store.createDate({ ...base, visibility: "public" as never })).rejects.toBeInstanceOf(ValidationError);
+  });
+  it("validates all-day vs datetime shape", async () => {
+    await expect(store.createDate({ ...base, start: "2026-12-04T10:00:00Z" })).rejects.toBeInstanceOf(ValidationError);
+    await expect(store.createDate({ ...base, allDay: false })).rejects.toBeInstanceOf(ValidationError);
+    const r = await store.createDate({ title: "Oudergesprek", start: "2026-12-04T13:30:00Z", end: "2026-12-04T14:00:00Z", kind: "event", attend: true, confidence: 0.9 });
+    expect(r.date).toMatchObject({ all_day: false, attend: true, confidence: 0.9 });
+  });
+  it("merges a duplicate from another source into one row with both links", async () => {
+    const a = await store.createDate({ ...base, source: { kind: "mail", ref: "m1" } });
+    const b = await store.createDate({ ...base, title: "  STUDIE-dag! ", source: { kind: "import", ref: "ics1" } });
+    expect(a.created).toBe(true);
+    expect(b.created).toBe(false);
+    expect(b.date.id).toBe(a.date.id);
+    expect(await store.listDates()).toHaveLength(1);
+    expect(await store.sourceLinks("date", a.date.id)).toEqual([{ kind: "mail", ref: "m1" }, { kind: "import", ref: "ics1" }]);
+    await store.createDate({ ...base, source: { kind: "mail", ref: "m1" } });
+    expect(await store.sourceLinks("date", a.date.id)).toHaveLength(2);
+  });
+  it("keeps dates apart by child and by kind", async () => {
+    await store.createDate({ ...base, kidId: "loui" });
+    await store.createDate({ ...base, kidId: "edial" });
+    await store.createDate({ ...base, kind: "holiday" });
+    expect(await store.listDates()).toHaveLength(3);
+    expect(await store.getDate("nope")).toBeNull();
+  });
+});
+
+describe("dedup key and visibility", () => {
+  it("normalises titles and uses Amsterdam start date", () => {
+    expect(normaliseTitle("  Café-Dag!!  Ünî ")).toBe("cafedaguni");
+    expect(startDateOf("2026-12-04T23:30:00Z")).toBe("2026-12-05");
+    expect(dedupKey({ kind: "event", title: "A b", start: "2026-12-04" })).toBe("event|ab|2026-12-04|");
+  });
+  it("cockpit never reaches a calendar; only work reaches work", () => {
+    expect(canReachFamilyCalendar("cockpit")).toBe(false);
+    expect(canReachFamilyCalendar("family")).toBe(true);
+    expect(canReachWorkCalendar("family")).toBe(false);
+    expect(canReachWorkCalendar("work")).toBe(true);
+  });
+});
+
+describe("kids and groups", () => {
+  it("maps group tags to kids", async () => {
+    expect(normaliseGroup(" Groep 1/2B ")).toBe("1/2b");
+    expect((await store.resolveGroup("6B"))?.name).toBe("Loui");
+    expect((await store.resolveGroup("groep 1/2B"))?.name).toBe("Edial");
+    expect((await store.resolveGroup("Groep 6B"))?.id).toBe("loui");
+    expect((await store.kids()).map((k) => k.name)).toEqual(["Edial", "Loui"]);
+    expect(await store.groups()).toHaveLength(2);
+  });
+  it("unknown group resolves to null and raises a review item", async () => {
+    expect(await store.resolveGroup("7C")).toBeNull();
+    expect(await store.listReviewItems()).toHaveLength(0);
+    expect(await store.resolveGroup("7C", { type: "summary", id: "s1" })).toBeNull();
+    const items = await store.listReviewItems("open");
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ reason: "unknown_group", target_id: "s1", state: "open" });
+  });
+});
+
+describe("summaries, review items, run reports round-trip", () => {
+  it("summary with tags and links", async () => {
+    const d = (await store.createDate({ title: "Schoolreis", start: "2026-12-10", allDay: true, kind: "event" })).date;
+    const s = await store.createSummary({ text: "Nieuwsbrief: schoolreis op 10 dec.", kidId: "loui", groupName: "Groep 6B", source: { kind: "mail", ref: "m9" }, links: [{ type: "date", id: d.id }] });
+    expect(await store.getSummary(s.id)).toMatchObject({ text: "Nieuwsbrief: schoolreis op 10 dec.", kid_id: "loui", group_name: "Groep 6B" });
+    expect(await store.sourceLinks("summary", s.id)).toEqual([{ kind: "mail", ref: "m9" }]);
+    expect(await store.summaryLinks(s.id)).toEqual([{ item_type: "date", item_id: d.id }]);
+    await expect(store.createSummary({ text: "  " })).rejects.toBeInstanceOf(ValidationError);
+  });
+  it("review item state changes", async () => {
+    const r = await store.createReviewItem({ targetType: "date", targetId: "d1", reason: "low_confidence", confidence: 0.4 });
+    expect(await store.getReviewItem(r.id)).toMatchObject({ reason: "low_confidence", confidence: 0.4, state: "open" });
+    expect(await store.setReviewState(r.id, "approved")).toBe(true);
+    expect(await store.setReviewState("zzz", "approved")).toBe(false);
+    expect((await store.getReviewItem(r.id))?.state).toBe("approved");
+    expect(await store.listReviewItems("open")).toHaveLength(0);
+    await expect(store.createReviewItem({ targetType: "date", targetId: "d", reason: " " })).rejects.toBeInstanceOf(ValidationError);
+  });
+  it("run report keeps counts and the error list", async () => {
+    const r = await store.createRunReport({ automation: "triage" });
+    expect(r).toMatchObject({ status: "running", counts: {}, errors: [], finished_at: null });
+    const u = await store.updateRunReport(r.id, { finishedAt: "2026-11-29T10:05:00.000Z", status: "partial", counts: { read: 5, made: 3, skipped: 1, sent: 0 }, errors: ["m3:parse"], tokensIn: 100, tokensOut: 20 });
+    expect(u).toMatchObject({ status: "partial", counts: { read: 5, made: 3, skipped: 1, sent: 0 }, errors: ["m3:parse"], tokens_in: 100, tokens_out: 20 });
+    expect(await store.updateRunReport("nope", {})).toBeNull();
+    expect(await store.listRunReports()).toHaveLength(1);
+  });
+});
+
+describe("hardening", () => {
+  const base = { title: "T", kind: "event" } as const;
+  it("rejects impossible calendar values and end before start", async () => {
+    await expect(store.createDate({ ...base, start: "2026-12-04T25:00:00Z" })).rejects.toBeInstanceOf(ValidationError);
+    await expect(store.createDate({ ...base, start: "2026-13-45", allDay: true })).rejects.toBeInstanceOf(ValidationError);
+    await expect(store.createDate({ ...base, start: "2026-02-30", allDay: true })).rejects.toBeInstanceOf(ValidationError);
+    await expect(store.createDate({ ...base, start: "2026-12-04T10:00:00Z", end: "2026-12-04T09:00:00Z" })).rejects.toBeInstanceOf(ValidationError);
+    await expect(store.createDate({ ...base, start: "2026-12-04", end: "2026-12-03", allDay: true })).rejects.toBeInstanceOf(ValidationError);
+    await expect(store.createCard({ title: "x", due: "2026-02-31" })).rejects.toBeInstanceOf(ValidationError);
+    expect((await store.createDate({ ...base, start: "2026-12-04", end: "2026-12-04", allDay: true })).created).toBe(true);
+  });
+  it("enforces max lengths", async () => {
+    const long = "x".repeat(5000);
+    await expect(store.createSummary({ text: long })).rejects.toBeInstanceOf(ValidationError);
+    await expect(store.createSummary({ text: "ok", groupName: "g".repeat(101) })).rejects.toBeInstanceOf(ValidationError);
+    await expect(store.createReviewItem({ targetType: "date", targetId: "d", reason: long })).rejects.toBeInstanceOf(ValidationError);
+    await expect(store.createCard({ title: "x" }).then((r) => store.addSourceLink("card", r.card.id, { kind: "mail", ref: long }))).rejects.toBeInstanceOf(ValidationError);
+  });
+  it("bad test date id is a ValidationError; punctuation-only titles do not collide", async () => {
+    await expect(store.createCard({ title: "x", testDateId: "nope" })).rejects.toThrow("unknown test date");
+    const a = await store.createDate({ ...base, title: "!!!", start: "2026-12-04", allDay: true });
+    const b = await store.createDate({ ...base, title: "???", start: "2026-12-04", allDay: true });
+    expect(b.created).toBe(true);
+    expect(a.date.id).not.toBe(b.date.id);
+  });
+});
