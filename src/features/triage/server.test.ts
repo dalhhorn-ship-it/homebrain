@@ -36,10 +36,11 @@ describe("triage automation API", () => {
     expect((await (await post(`/runs/${runId}/mails`, fx("klassenbrief-4.proposal.json"))).json() as { outcome: string }).outcome).toBe("already_processed");
 
     expect((await post(`/runs/${runId}/errors`, { messageId: "m9", code: "parse_failed" })).status).toBe(200);
+    expect((await post(`/runs/${runId}/errors`, { messageId: "drive:f1@2026-11-28T09:00:00Z", code: "drive_skipped" })).status).toBe(200);
     const fin = await post(`/runs/${runId}/finish`, { tokensIn: 100, tokensOut: 20, leftOver: 0 });
     expect(await fin.json()).toMatchObject({ status: "partial", counts: { mails: 1, dates: 2, cards: 2, dropped: 8, leftOver: 0 } });
     const report = await store.getRunReport(runId);
-    expect(report).toMatchObject({ automation: "triage", tokens_in: 100, tokens_out: 20, errors: ["m9:parse_failed"] });
+    expect(report).toMatchObject({ automation: "triage", tokens_in: 100, tokens_out: 20, errors: ["m9:parse_failed", "drive:f1@2026-11-28T09:00:00Z:drive_skipped"] });
     expect((await store.listDates())).toHaveLength(2);
   });
 

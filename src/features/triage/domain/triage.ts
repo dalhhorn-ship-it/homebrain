@@ -125,7 +125,9 @@ export function whatWeDid(c: { dates: number; cards: number; review: number; dro
 }
 
 /** Drive files (ADR 0007) arrive as `drive:<fileId>@<modifiedTime>`: no sender allowlist, source kind import, always reviewed. */
-export const isDriveId = (id: string): boolean => id.startsWith("drive:");
+export const isDriveId = (id: string): boolean => /^drive:[A-Za-z0-9_-]+@\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(id);
+/** Only a well-formed Drive id sent with from "drive" skips the allowlist; anything else is a normal mail. */
+export const skipsAllowlist = (id: string, from: string): boolean => from === "drive" && isDriveId(id);
 
 export async function submitMail(deps: TriageDeps, runId: string, input: unknown): Promise<SubmitResult> {
   const { store, processed, clock } = deps;
@@ -136,7 +138,7 @@ export async function submitMail(deps: TriageDeps, runId: string, input: unknown
   if (!run || run.status !== "running") return { kind: "no_run" };
 
   if (await processed.isProcessed(mail.messageId)) return { kind: "ok", body: zero("already_processed") };
-  if (!isDriveId(mail.messageId) && !isAllowedSender(deps.allowlist, mail.from)) {
+  if (!skipsAllowlist(mail.messageId, mail.from) && !isAllowedSender(deps.allowlist, mail.from)) {
     await bumpCounts(deps.db, runId, { skipped: 1 });
     return { kind: "ok", body: zero("skipped") };
   }
@@ -211,8 +213,8 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
     link("date", date.id);
     if (created) {
       res.created.dates++;
-      if (lowConf) { flag("date", date.id, "low_confidence", item.confidence); }
-      else if (drive) flag("date", date.id, "drive_source", item.confidence);
+      if (lowConf) flag("date", date.id, "low_confidence", item.confidence);
+      if (drive) flag("date", date.id, "drive_source", item.confidence);
       if (r.status === "ambiguous") flag("date", date.id, "ambiguous_date", item.confidence);
       if (group && !kid) flag("date", date.id, "unknown_group", item.confidence);
     } else res.duplicates++;
@@ -236,7 +238,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
     if (!created) { res.duplicates++; return; }
     res.created.cards++;
     if (lowConf) flag("card", card.id, "low_confidence", item.confidence);
-    else if (drive) flag("card", card.id, "drive_source", item.confidence);
+    if (drive) flag("card", card.id, "drive_source", item.confidence);
     if (ambiguous) flag("card", card.id, "ambiguous_date", item.confidence);
     if (group && !kidId) flag("card", card.id, "unknown_group", item.confidence);
   }
@@ -247,6 +249,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
   const bullets = mail.proposal.summary.length ? mail.proposal.summary.map((b) => `- ${b}`).join("\n") : "Niets voor ons.";
   const text = `${bullets}\n${whatWeDid({ dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped })}`;
   const summary = await store.createSummary({ text, kidId: summaryKid?.id ?? null, groupName: mail.proposal.group ?? null, source, links });
+  if (drive && links.length === 0 && pendingReview.length === 0) { pendingReview.push({ reason: "drive_source", confidence: null }); res.review++; }
   for (const p of pendingReview) await store.createReviewItem({ targetType: "summary", targetId: summary.id, reason: p.reason, confidence: p.confidence });
   res.summary = summary.text;
   return res;
