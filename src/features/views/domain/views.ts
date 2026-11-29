@@ -69,7 +69,7 @@ export const NEWS_DAYS = 14;
 
 export function buildOverview(a: { me: Me; today: string; dates: DateRow[]; cards: CardRow[]; summaries: SummaryRow[]; reviewOpen: number }): Overview {
   const range = twoWeekRange(a.today);
-  const open = a.cards.map(toCardView).filter((c) => !c.done);
+  const open = a.cards.map((r) => toCardView(r)).filter((c) => !c.done);
   const since = addDays(a.today, -NEWS_DAYS);
   return {
     me: a.me, today: a.today, range,
@@ -86,7 +86,7 @@ export const buildCalendar = (dates: DateRow[]): DateView[] => dates.map(toDateV
 export interface TestView { test: DateView; moments: CardView[]; doneCount: number }
 
 export function buildTests(dates: DateRow[], cards: CardRow[], today: string): TestView[] {
-  const moments = cards.map(toCardView).filter((c) => c.testDateId);
+  const moments = cards.map((r) => toCardView(r)).filter((c) => c.testDateId);
   return dates.map(toDateView).filter((d) => d.kind === "test" && visible(d))
     .sort((a, b) => a.day.localeCompare(b.day) || a.title.localeCompare(b.title))
     .map((test) => {

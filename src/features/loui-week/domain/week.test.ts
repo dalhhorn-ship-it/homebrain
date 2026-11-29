@@ -3,7 +3,7 @@ import type { CardRow, DateRow } from "../../../core/model";
 import { buildLouiWeek, mondayOf, renderPrint } from "./week";
 
 const d = (o: Partial<DateRow>): DateRow => ({ id: "d", title: "t", start: "2026-12-03", end: null, all_day: true, kind: "event", kid_id: null, visibility: "family", dedup_key: "", confidence: null, status: "confirmed", attend: true, created_at: "", ...o });
-const c = (o: Partial<CardRow>): CardRow => ({ id: "c", system_key: null, title: "x", notes: "", due: "2026-12-03", owner: "Dan", status: "open", column: "", type: "taak", test_date_id: null, kid_id: null, created_at: "", ...o });
+const c = (o: Partial<CardRow>): CardRow => ({ position: 0, id: "c", system_key: null, title: "x", notes: "", due: "2026-12-03", owner: "Dan", status: "open", column: "", type: "taak", test_date_id: null, kid_id: null, created_at: "", ...o });
 
 describe("loui week", () => {
   it("snaps to Monday", () => { expect(mondayOf("2026-12-06")).toBe("2026-11-30"); expect(mondayOf("2026-11-30")).toBe("2026-11-30"); });

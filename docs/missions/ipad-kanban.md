@@ -2,7 +2,7 @@
 
 <!-- mission:start -->
 slug: ipad-kanban
-status: active
+status: done
 go: "go"
 date: 2026-11-29
 started_at: 2026-11-29T20:25:44Z

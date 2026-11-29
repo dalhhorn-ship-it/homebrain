@@ -2,7 +2,7 @@
 import type { ComponentChildren } from "preact";
 import type { Kid } from "../core/model";
 import { kidName, type CardView, type DateView, type Me } from "../features/views/domain/views";
-import { formatDay, KIND_LABELS, OWNER_LABELS, whenLabel } from "./format";
+import { formatDay, KIND_LABELS, OWNER_LABELS } from "./format";
 
 export const Section = (p: { title: string; children: ComponentChildren }) => (
   <section class="section"><h2>{p.title}</h2>{p.children}</section>
@@ -95,7 +95,7 @@ export const TaskRow = (p: { card: CardView; kids: Kid[]; me: Me; onTick?: (id: 
   const { card, me } = p;
   const partner: Me = me === "Dan" ? "Partner" : "Dan";
   const next = card.owner === "Unassigned" ? me : partner;
-  const initial = card.owner === "Unassigned" ? "?" : (card.owner === me ? "Ik" : OWNER_LABELS[card.owner] ?? "?").slice(0, 1);
+  const initial = card.owner === "Unassigned" ? "?" : (OWNER_LABELS[card.owner] ?? "?").slice(0, 1);
   const action = card.owner === "Unassigned" ? "Neem over" : `Geef aan ${OWNER_LABELS[next]}`;
   return (
     <li class="task-row">

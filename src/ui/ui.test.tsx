@@ -57,7 +57,7 @@ const dateRow = (o: Partial<DateRow>): DateRow => ({
   id: "d", title: "Studiedag", start: "2026-09-23", end: null, all_day: true, kind: "study_day", kid_id: null, visibility: "family",
   dedup_key: "k", confidence: null, status: "confirmed", attend: false, created_at: "2026-09-01T00:00:00Z", ...o,
 });
-const cardRow = (o: Partial<CardRow>): CardRow => ({
+const cardRow = (o: Partial<CardRow>): CardRow => ({ position: 0,
   id: "c", system_key: null, title: "Zwemspullen", notes: "", due: "2026-09-22", owner: "Partner", status: "open", column: "todo",
   type: "taak", test_date_id: null, kid_id: "edial", created_at: "2026-09-01T00:00:00Z", ...o,
 });
@@ -113,14 +113,14 @@ describe("components", () => {
   });
 
   it("renders the kanban with sub-bar, four columns and add buttons", () => {
-    const cards = [cardRow({ id: "1", column: "inbox" }), cardRow({ id: "2", title: "Klus", column: "doing", owner: "Dan" })].map(toCardView);
+    const cards = [cardRow({ id: "1", column: "inbox" }), cardRow({ id: "2", title: "Klus", column: "doing", owner: "Dan" })].map((r) => toCardView(r));
     const s = squash(text(<TasksView data={{ me: "Dan", kids, cards }} actions={{ patch() {}, create() {} }} />));
     for (const c of ["Triage", "Te doen", "Bezig", "Klaar", "Mijn taken 1", "Bord", "Lijst", "Klaar tonen", "Klus"]) expect(s).toContain(c);
   });
 
   it("renders tests with tickable practise moments", () => {
     const test = toDateView(dateRow({ id: "t", title: "Toets breuken", kind: "test", kid_id: "loui" }));
-    const moments = [cardRow({ id: "m1", title: "Blad 1", status: "done", column: "done" }), cardRow({ id: "m2", title: "Blad 2" })].map(toCardView);
+    const moments = [cardRow({ id: "m1", title: "Blad 1", status: "done", column: "done" }), cardRow({ id: "m2", title: "Blad 2" })].map((r) => toCardView(r));
     const s = squash(text(<TestsView data={{ kids, tests: [{ test, moments, doneCount: 1 }] }} onTick={() => undefined} />));
     expect(s).toContain("Toets breuken");
     expect(s).toContain("1/2 geoefend");

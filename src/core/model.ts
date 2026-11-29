@@ -97,7 +97,16 @@ export const cardInput = z.object({
   source: source.optional(),
 }).strict();
 export type CardInput = z.input<typeof cardInput>;
-export const cardPatch = cardInput.pick({ title: true, notes: true, due: true, kidId: true, owner: true, column: true }).partial().strict();
+// Explicit optional fields, no defaults: in zod 4 `.partial()` keeps `.default()`, so an
+// absent key would be filled in and overwrite the stored value (owner, notes, column).
+export const cardPatch = z.object({
+  title: text.optional(),
+  notes: z.string().max(4000).optional(),
+  due: civil.refine(isRealCivil, "not a real date").nullish(),
+  kidId: z.string().nullish(),
+  owner: z.enum(OWNERS).optional(),
+  column: z.string().min(1).max(40).optional(),
+}).strict();
 export type CardPatch = z.input<typeof cardPatch>;
 
 export function parse<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {

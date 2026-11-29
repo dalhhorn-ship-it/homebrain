@@ -1,2 +1,3 @@
 2026-11-14 bugfix: docs_index counted git-ignored generated files as link targets, so the index differed between local and CI (lpdan main CI failure)
 2026-11-29 bugfix: CI workflow YAML invalid (unquoted ": " in a step name), so no GitHub Actions run ever started; quote the name. Dan approved ("ok") in chat.
+2026-11-29 cardPatch defaults overwrote owner/notes/column on partial PATCH; toCardView received array index as source (views.ts); avatar initial and create owner per board PRD; test type fixes (bug fix restoring approved behaviour)

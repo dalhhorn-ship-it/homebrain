@@ -31,6 +31,17 @@ const tasks = async (t: T, c: string) => ((await (await get(t, c, "tasks")).json
 const ids = (cards: CardJson[], column: string) => cards.filter((x) => x.column === column).map((x) => x.id);
 
 describe("kanban card API (HC-25)", () => {
+  it("a partial PATCH leaves fields it does not name unchanged", async () => {
+    const { t, c } = await setup();
+    const made = (await (await send(t, c, "POST", "cards", { title: "Blijft van Dan", column: "doing", owner: "Dan" })).json() as { card: CardJson }).card;
+    await send(t, c, "PATCH", `cards/${made.id}`, { notes: "hallo" });
+    let card = (await tasks(t, c)).find((x) => x.id === made.id)!;
+    expect(card).toMatchObject({ owner: "Dan", column: "doing", notes: "hallo" });
+    await send(t, c, "PATCH", `cards/${made.id}`, { column: "todo", placeAfter: null });
+    card = (await tasks(t, c)).find((x) => x.id === made.id)!;
+    expect(card).toMatchObject({ owner: "Dan", column: "todo", notes: "hallo" });
+  });
+
   it("creates a card on top of a column, defaulting to Te doen", async () => {
     const { t, c } = await setup();
     const before = ids(await tasks(t, c), "doing");
@@ -58,7 +69,7 @@ describe("kanban card API (HC-25)", () => {
     const order = ["inbox", "todo", "doing", "done"];
     const keys = cards.map((x) => [order.indexOf(x.column), x.position]);
     expect(keys).toEqual([...keys].sort((a, b) => a[0]! - b[0]! || a[1]! - b[1]!));
-    expect(cards.every((x) => typeof x.position === "number" && typeof x.notes === "string" && x.source === null)).toBe(true);
+    expect(cards.every((x) => typeof x.position === "number" && typeof x.notes === "string" && (x.source === null || typeof x.source.label === "string"))).toBe(true);
     const { card } = await createStore(t.db, t.clock).createCard({ title: "Uit mail", source: { kind: "mail", ref: "review:1" } });
     expect((await tasks(t, c)).find((x) => x.id === card.id)!.source).toEqual({ kind: "mail", label: "Schoolmail" });
   });

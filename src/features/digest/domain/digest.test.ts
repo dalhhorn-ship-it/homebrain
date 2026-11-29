@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CardRow, DateRow, SummaryRow } from "../../../core/model";
 import { buildDigest, digestSlot, dutchDate, headline, QUIET_WEEK, type DigestInput } from "./digest";
 
-const card = (o: Partial<CardRow>): CardRow => ({
+const card = (o: Partial<CardRow>): CardRow => ({ position: 0,
   id: "c", system_key: null, title: "T", notes: "", due: null, owner: "Unassigned", status: "open", column: "todo", type: "taak",
   test_date_id: null, kid_id: null, created_at: "2026-12-01T00:00:00Z", ...o,
 });

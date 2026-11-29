@@ -9,7 +9,7 @@ const date = (o: Partial<DateRow>): DateRow => ({
   id: "d", title: "Titel", start: "2026-09-21", end: null, all_day: true, kind: "event", kid_id: null, visibility: "cockpit",
   dedup_key: "k", confidence: null, status: "confirmed", attend: false, created_at: "2026-09-01T00:00:00Z", ...o,
 });
-const card = (o: Partial<CardRow>): CardRow => ({
+const card = (o: Partial<CardRow>): CardRow => ({ position: 0,
   id: "c", system_key: null, title: "Kaart", notes: "", due: null, owner: "Unassigned", status: "open", column: "todo",
   type: "taak", test_date_id: null, kid_id: null, created_at: "2026-09-01T00:00:00Z", ...o,
 });

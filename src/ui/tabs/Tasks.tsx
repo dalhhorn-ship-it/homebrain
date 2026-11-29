@@ -151,7 +151,7 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
                   <button type="button" class="icon-btn" aria-label={`Taak toevoegen in ${label}`} onClick={() => { setCreating(c); setOpen(null); }}>+</button>
                 </header>
                 <div class="col-body">
-                  {creating === c ? <InlineCreate label={label} onCancel={() => setCreating(null)} onSave={(t) => { setCreating(null); actions.create(t, c, scope === "unassigned" ? "Unassigned" : me); }} /> : null}
+                  {creating === c ? <InlineCreate label={label} onCancel={() => setCreating(null)} onSave={(t) => { setCreating(null); actions.create(t, c, scope === "mine" ? me : "Unassigned"); }} /> : null}
                   {drag && drop?.col === c && drop.after === null ? ph : null}
                   {cards.length === 0 && !(drag && drop?.col === c) && creating !== c ? <p class="muted empty-col">Leeg</p> : null}
                   {cards.map((card) => (
