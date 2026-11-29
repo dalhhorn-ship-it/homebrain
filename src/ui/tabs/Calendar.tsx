@@ -1,44 +1,56 @@
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import type { Kid, Visibility } from "../../core/model";
 import { datesOnDay, filterDates, LAYERS, monthGrid, weekDays, type DateView } from "../../features/views/domain/views";
-import { addDays } from "../../platform/clock";
-import { DateItem, Empty, ErrorNote, Section } from "../components";
+import { DateItem, Empty, ErrorNote, Section, TabFrame } from "../components";
 import { dayNumber, formatDay, formatLongDay, formatMonth, LAYER_LABELS, WEEKDAY_HEADS } from "../format";
 import { usePoll } from "../api";
+import type { CalMode } from "../range";
 import type { SectionProps } from "../registry";
 
 export interface CalendarData { today: string; kids: Kid[]; dates: DateView[] }
-type Mode = "maand" | "week";
 
-export function CalendarView({ data, onPlanDay }: { data: CalendarData; onPlanDay?: (day: string) => void }) {
-  const [mode, setMode] = useState<Mode>("maand");
-  const [anchor, setAnchor] = useState(data.today);
+export interface CalendarProps {
+  data: CalendarData;
+  onPlanDay?: (day: string) => void;
+  /** Controlled by the top-bar switcher; falls back to local state (tests, standalone use). */
+  anchor?: string;
+  mode?: CalMode;
+  onMode?: (m: CalMode) => void;
+  /** A day to select (set by quick-jump). */
+  focusDay?: string | null;
+}
+
+export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modeProp, onMode, focusDay }: CalendarProps) {
+  const [localMode, setLocalMode] = useState<CalMode>("maand");
   const [selected, setSelected] = useState<string>(data.today);
   const [kidId, setKidId] = useState<string | null>(null);
   const [layers, setLayers] = useState<Visibility[]>([...LAYERS]);
+  useEffect(() => { if (focusDay) setSelected(focusDay); }, [focusDay]);
+  const mode = modeProp ?? localMode;
+  const setMode = onMode ?? setLocalMode;
+  const anchor = anchorProp ?? data.today;
   const dates = filterDates(data.dates, { kidId, layers });
   const year = Number(anchor.slice(0, 4));
   const month = Number(anchor.slice(5, 7));
-  const step = (n: number) => setAnchor(mode === "week" ? addDays(anchor, 7 * n) : addDays(`${year}-${String(month).padStart(2, "0")}-15`, 30 * n));
   const toggleLayer = (l: Visibility) => setLayers(layers.includes(l) ? layers.filter((x) => x !== l) : [...layers, l]);
   const shown = datesOnDay(dates, selected);
 
-  return (
-    <div>
+  const sub = (
+    <>
       <div class="filters" role="group" aria-label="Filters">
         <button type="button" class="chip" aria-pressed={kidId === null} onClick={() => setKidId(null)}>Alle kinderen</button>
         {data.kids.map((k) => <button type="button" key={k.id} class="chip" aria-pressed={kidId === k.id} onClick={() => setKidId(k.id)}>{k.name}</button>)}
         {LAYERS.map((l) => <button type="button" key={l} class="chip" aria-pressed={layers.includes(l)} onClick={() => toggleLayer(l)}>{LAYER_LABELS[l]}</button>)}
       </div>
-      <div class="toolbar">
-        <button type="button" class="btn" aria-label="Vorige" onClick={() => step(-1)}>{"‹"}</button>
-        <h2>{mode === "maand" ? formatMonth(year, month) : `Week van ${formatDay(weekDays(anchor)[0]!)}`}</h2>
-        <button type="button" class="btn" onClick={() => { setAnchor(data.today); setSelected(data.today); }}>Vandaag</button>
-        <button type="button" class="btn" aria-label="Volgende" onClick={() => step(1)}>{"›"}</button>
-        <button type="button" class="btn" aria-pressed={mode === "maand"} onClick={() => setMode("maand")}>Maand</button>
-        <button type="button" class="btn" aria-pressed={mode === "week"} onClick={() => setMode("week")}>Week</button>
+      <div class="filters end" role="group" aria-label="Weergave">
+        <button type="button" class="chip" aria-pressed={mode === "maand"} onClick={() => setMode("maand")}>Maand</button>
+        <button type="button" class="chip" aria-pressed={mode === "week"} onClick={() => setMode("week")}>Week</button>
       </div>
+    </>
+  );
 
+  return (
+    <TabFrame sub={sub}>
       {mode === "maand" ? (
         <div class="cal" role="grid" aria-label={formatMonth(year, month)}>
           {WEEKDAY_HEADS.map((w) => <div key={w} class="dow">{w}</div>)}
@@ -60,7 +72,7 @@ export function CalendarView({ data, onPlanDay }: { data: CalendarData; onPlanDa
             const on = datesOnDay(dates, day);
             return (
               <Section key={day} title={formatDay(day)}>
-                {on.length ? <ul class="rows card">{on.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} />)}</ul> : <Empty>Niets gepland.</Empty>}
+                {on.length ? <ul class="rows card">{on.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} />)}</ul> : <p class="muted">Niets gepland.</p>}
               </Section>
             );
           })}
@@ -72,11 +84,11 @@ export function CalendarView({ data, onPlanDay }: { data: CalendarData; onPlanDa
           {shown.length ? <ul class="rows card">{shown.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} />)}</ul> : <Empty>Geen afspraken op deze dag.</Empty>}
         </Section>
       ) : null}
-    </div>
+    </TabFrame>
   );
 }
 
-export function CalendarTab(p: SectionProps & { onPlanDay?: (day: string) => void }) {
+export function CalendarTab(p: SectionProps & Omit<CalendarProps, "data">) {
   const { data, error } = usePoll<CalendarData>("/views/calendar", p.onUnauthorized);
-  return <div><ErrorNote message={error} />{data ? <CalendarView data={data} onPlanDay={p.onPlanDay} /> : <p class="muted">Laden...</p>}</div>;
+  return <div class="tab"><ErrorNote message={error} />{data ? <CalendarView data={data} onPlanDay={p.onPlanDay} anchor={p.anchor} mode={p.mode} onMode={p.onMode} focusDay={p.focusDay} /> : <p class="muted pad">Laden...</p>}</div>;
 }

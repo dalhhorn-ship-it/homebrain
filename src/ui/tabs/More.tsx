@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Empty } from "../components";
+import { Empty, TabFrame } from "../components";
 import type { MeerSection, SectionProps } from "../registry";
 
 export function SettingsSection({ me, onLogout }: { me: string; onLogout: () => void }) {
@@ -21,19 +21,18 @@ export function MoreView({ sections, me, onLogout, onUnauthorized, initial }: { 
   if (current) {
     const C = current.component as (p: SectionProps) => JSX.Element;
     return (
-      <div>
-        <button type="button" class="btn" style={{ marginBottom: "var(--space-3)" }} onClick={() => setOpen(null)}>{"‹"} Meer</button>
+      <TabFrame sub={<button type="button" class="btn slim" onClick={() => setOpen(null)}>{"‹"} Meer</button>}>
         <h2 class="headline" style={{ marginBottom: "var(--space-3)" }}>{current.title}</h2>
         <C onUnauthorized={onUnauthorized} />
-      </div>
+      </TabFrame>
     );
   }
   return (
-    <div>
+    <TabFrame>
       {sections.length === 0 ? <Empty>Review, Schoolnieuws en Automatisering verschijnen hier zodra ze klaar zijn.</Empty> : null}
       <ul class="rows card" style={{ marginTop: "var(--space-3)" }}>
         {all.map((s) => <li key={s.id}><button type="button" class="btn grow" style={{ textAlign: "left" }} onClick={() => setOpen(s.id)}>{s.title}</button></li>)}
       </ul>
-    </div>
+    </TabFrame>
   );
 }

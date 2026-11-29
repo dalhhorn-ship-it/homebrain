@@ -1,6 +1,7 @@
 // Component smoke tests without a DOM: hooks are stubbed to their initial values and the vnode tree is walked to text.
 import { describe, expect, it, vi } from "vitest";
 import type { VNode } from "preact";
+import { readFileSync } from "node:fs";
 
 vi.mock("preact/hooks", () => ({
   useState: (init: unknown) => [typeof init === "function" ? (init as () => unknown)() : init, () => undefined],
@@ -14,8 +15,11 @@ import { buildOverview, toCardView, toDateView, type Overview } from "../feature
 import type { CardRow, DateRow } from "../core/model";
 import { buildRegistry, TABS } from "./registry";
 import { formatDay, formatLongDay, formatMonth } from "./format";
-import { LoginScreen, PlanSheet } from "./App";
-import { CardItem, DateItem, KidTag } from "./components";
+import { LoginScreen, PlanSheet, Shell } from "./App";
+import { SearchResults } from "./chrome";
+import { searchItems } from "./search";
+import { calendarLabel, overviewRange, rangeLabel, stepAnchor } from "./range";
+import { CardItem, DateItem, Empty, KidTag, TaskRow } from "./components";
 import { CalendarView } from "./tabs/Calendar";
 import { MoreView } from "./tabs/More";
 import { OverviewView } from "./tabs/Overview";
@@ -38,6 +42,13 @@ function findAll(n: Node, pred: (p: Record<string, unknown>) => boolean, out: Re
   if (pred(props)) out.push(props);
   if (typeof n.type === "function") return findAll((n.type as (p: unknown) => Node)(props), pred, out);
   return findAll(props.children as Node, pred, out);
+}
+function tagNames(n: Node, out: string[] = []): string[] {
+  if (n == null || typeof n !== "object") return out;
+  if (Array.isArray(n)) { n.forEach((c) => tagNames(c, out)); return out; }
+  const props = (n.props ?? {}) as Record<string, unknown>;
+  if (typeof n.type === "string") out.push(n.type);
+  return tagNames(typeof n.type === "function" ? (n.type as (p: unknown) => Node)(props) : (props.children as Node), out);
 }
 const squash = (s: string) => s.replace(/\s+/g, " ").trim();
 
@@ -69,7 +80,7 @@ describe("registry and formats", () => {
 
 describe("components", () => {
   it("shows Dutch empty states on every tab", () => {
-    expect(squash(text(<OverviewView data={overview()} />))).toContain("Geen afspraken deze twee weken");
+    expect(squash(text(<OverviewView data={overview()} />))).toContain("Geen afspraken in deze periode");
     expect(squash(text(<OverviewView data={overview()} />))).toContain("Je hebt niets open staan");
     expect(squash(text(<CalendarView data={{ today: "2026-09-21", kids, dates: [] }} />))).toContain("Geen afspraken op deze dag");
     expect(squash(text(<TestsView data={{ kids, tests: [] }} onTick={() => undefined} />))).toContain("Geen toetsen in zicht");
@@ -86,8 +97,11 @@ describe("components", () => {
     const s = squash(text(<OverviewView data={{ ...o, kids }} />));
     expect(s).toContain("Studiedag");
     expect(s).toContain("Zwemspullen");
-    expect(s).toContain("Lunchgeld");
-    expect(s).toContain("Er is een studiedag.");
+    expect(s).not.toContain("Lunchgeld"); // the unassigned list is behind the toggle; never shown together
+    expect(s).toMatch(/Mijn taken \(1\)/);
+    expect(s).toMatch(/Niet toegewezen \(1\)/);
+    expect(squash(text(<OverviewView data={{ ...o, kids }} list="unassigned" />))).toContain("Lunchgeld");
+    expect(s).toContain("Er is een studiedag."); // news expanded by default when n > 0
     expect(s).toContain("2 voorstellen wachten");
   });
 
@@ -142,5 +156,102 @@ describe("components", () => {
     expect(squash(text(<PlanSheet registry={reg} onClose={() => undefined} />))).toContain("Plannen komt eraan");
     const custom = buildRegistry({ plan: { plan: () => <p>Eigen plan</p> } as never });
     expect(squash(text(<PlanSheet registry={custom} onClose={() => undefined} />))).toContain("Eigen plan");
+  });
+});
+
+// HC-24: iPad shell. Hooks are stubbed, so these check structure and the pure helpers.
+describe("iPad shell (HC-24)", () => {
+  const reg = buildRegistry({});
+  const shell = (layout: "phone" | "tablet" | "laptop") => <Shell me="Dan" registry={reg} layout={layout} onUnauthorized={() => undefined} onLogout={() => undefined} />;
+  const labels = (n: Node) => findAll(n, (p) => p["aria-label"] !== undefined).map((p) => p["aria-label"]);
+
+  it("has one top bar with tabs, search and + Plan last; no sidebar, no h1", () => {
+    const tree = shell("laptop");
+    const s = squash(text(tree));
+    expect(s).toContain("Overzicht Kalender Toetsen Taken Meer");
+    expect(findAll(tree, (p) => p["aria-label"] === "Hoofdmenu" && p["data-tabbar"] === "top")).toHaveLength(1);
+    expect(findAll(tree, (p) => p["aria-current"] === "page")).toHaveLength(1);
+    expect(findAll(tree, (p) => p["data-locked"] !== undefined)).toHaveLength(1);
+    const actions = findAll(tree, (p) => p["data-action"] !== undefined).map((p) => p["data-action"]);
+    expect(actions).toEqual(["search", "plan"]);
+    expect(squash(text(tree))).toContain("Zoeken");
+    expect(tagNames(tree)).not.toContain("h1");
+    expect(tagNames(tree)).toContain("header");
+  });
+
+  it("shows the range switcher on Overzicht, with the 14-day label", () => {
+    const tree = shell("laptop");
+    expect(labels(tree)).toEqual(expect.arrayContaining(["Vorige", "Volgende"]));
+    const { from, to } = overviewRange("2026-11-25", 0);
+    expect([from, to]).toEqual(["2026-11-23", "2026-12-06"]);
+    expect(rangeLabel(from, to)).toBe("ma 23 nov - zo 6 dec");
+    expect(overviewRange("2026-11-25", 1)).toEqual({ from: "2026-12-07", to: "2026-12-20" });
+  });
+
+  it("phone: bottom tab bar, top bar keeps only search and + Plan", () => {
+    const tree = shell("phone");
+    expect(findAll(tree, (p) => p["data-tabbar"] === "bottom")).toHaveLength(1);
+    expect(findAll(tree, (p) => p["data-tabbar"] === "top")).toHaveLength(0);
+    expect(findAll(tree, (p) => p["data-layout"] === "phone")).toHaveLength(1);
+  });
+
+  it("steps the calendar range by its own unit", () => {
+    expect(stepAnchor("2026-11-25", "week", 1)).toBe("2026-12-02");
+    expect(calendarLabel("2026-11-25", "week")).toBe("ma 23 nov - zo 29 nov");
+    expect(calendarLabel("2026-11-25", "maand")).toBe("november 2026");
+    expect(stepAnchor("2026-11-25", "maand", 1).slice(0, 7)).toBe("2026-12");
+  });
+
+  it("agenda precedes the tasks pane; panes are separate scroll containers", () => {
+    const panes = findAll(<OverviewView data={overview()} />, (p) => p["data-pane"] !== undefined).map((p) => p["data-pane"]);
+    expect(panes).toEqual(["agenda", "tasks"]);
+  });
+
+  it("news strip is collapsed at n = 0 and open at n > 0, and toggles", () => {
+    const closed = findAll(<OverviewView data={overview()} />, (p) => p["aria-expanded"] !== undefined);
+    expect(closed.map((p) => p["aria-expanded"])).toEqual([false]);
+    const news = [{ id: "s", text: "Nieuws", kidId: null, groupName: null, createdAt: "2026-09-20T10:00:00Z" }];
+    expect(findAll(<OverviewView data={overview({ news })} />, (p) => p["aria-expanded"] !== undefined)[0]!["aria-expanded"]).toBe(true);
+    const onNewsToggle = vi.fn();
+    const btn = findAll(<OverviewView data={overview()} onNewsToggle={onNewsToggle} />, (p) => p["aria-expanded"] !== undefined)[0]!;
+    (btn.onClick as () => void)();
+    expect(onNewsToggle).toHaveBeenCalledWith(true);
+    expect(findAll(<OverviewView data={overview({ news })} newsOpen={false} />, (p) => p["aria-expanded"] !== undefined)[0]!["aria-expanded"]).toBe(false);
+  });
+
+  it("empty states have an icon, one line and an inline action, no dashed borders", () => {
+    const onPlan = vi.fn();
+    const tree = <OverviewView data={overview()} onPlan={onPlan} />;
+    expect(squash(text(tree))).toContain("+ Taak toevoegen");
+    const act = findAll(tree, (p) => typeof p.onClick === "function" && String(p.children).includes("Taak toevoegen"))[0]!;
+    (act.onClick as () => void)();
+    expect(onPlan).toHaveBeenCalled();
+    expect(text(<Empty icon="x" action={{ label: "Doe iets", onClick: () => undefined }}>Leeg</Empty>)).toContain("Leeg");
+    const css = readFileSync("public/app.css", "utf8");
+    expect(css).not.toMatch(/dashed/);
+    expect(css).toMatch(/--row-h: 40px/);
+  });
+
+  it("task rows have right-aligned tick and avatar buttons that act", () => {
+    const onTick = vi.fn(); const onAssign = vi.fn();
+    const tree = <TaskRow card={toCardView(cardRow({ owner: "Unassigned" }))} kids={kids} me="Dan" onTick={onTick} onAssign={onAssign} />;
+    const [tick] = findAll(tree, (p) => p.role === "checkbox");
+    (tick!.onClick as () => void)();
+    expect(onTick).toHaveBeenCalledWith("c", true);
+    const avatar = findAll(tree, (p) => p.class === "avatar")[0]!;
+    (avatar.onClick as () => void)();
+    expect(onAssign).toHaveBeenCalledWith("c", "Dan");
+  });
+
+  it("quick-jump filters dates and open tasks case-insensitively, min 2 chars, max 8", () => {
+    const dates = [toDateView(dateRow({ id: "d1", title: "Studiedag" }))];
+    const cards = [toCardView(cardRow({ id: "c1", title: "Zwemspullen" })), toCardView(cardRow({ id: "c2", title: "Studie boeken", status: "done", column: "done" }))];
+    expect(searchItems("S", dates, cards)).toEqual([]);
+    expect(searchItems("STUDIE", dates, cards).map((h) => `${h.kind}:${h.id}`)).toEqual(["datum:d1"]); // done task is not open
+    expect(searchItems("zwem", dates, cards).map((h) => h.kind)).toEqual(["taak"]);
+    const many = Array.from({ length: 12 }, (_, i) => toCardView(cardRow({ id: `m${i}`, title: `Klus ${i}` })));
+    expect(searchItems("klus", [], many)).toHaveLength(8);
+    expect(squash(text(<SearchResults query="zz" hits={[]} active={0} onPick={() => undefined} />))).toContain("Niets gevonden");
+    expect(squash(text(<SearchResults query="stu" hits={searchItems("stu", dates, cards)} active={0} onPick={() => undefined} />))).toContain("Datum");
   });
 });
