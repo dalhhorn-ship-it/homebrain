@@ -1,0 +1,1246 @@
+{
+  "admitted": {
+    "hc-phase1-app/app.test::HC-9 app shell (PWA files) > c15: the web manifest names the app, has icons and standalone display, and the app has a service worker; strings are Dutch": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-app/app.test::HC-9 views API > c3: seeded Dates for two children appear on the right days in the calendar view": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-app/app.test::HC-9 views API > c4: Toetsen lists exactly the 2 tests with practise moments; a tick persists and a second session sees it": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-app/app.test::HC-9 views API > c5: parent B reassigns a card to B and parent A reads the new owner at once": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-app/app.test::HC-9 views API > c6: a card moved to Doing stays there after reload": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-app/app.test::HC-9 views API > c9: the overview carries the number of open review items": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-app/plan.test::HC-10 + Plan > c10: a saved Date appears in Kalender and a saved Card with owner appears in Taken, column To do": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-app/plan.test::HC-10 + Plan > c10: the verjaardag template offers prefilled prep cards, and saving them creates cards": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-app/plan.test::HC-10 + Plan > c12: free text with no date or owner is stored as a draft, offered to the next triage run, and is not a Date": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-app",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c10: instructions inside a newsletter are shown only as inert text and add no recipient": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c1: Sunday 19:00 Amsterdam queues exactly one digest per parent; 18:59 and a weekday queue nothing": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "5909be2"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c2: the digest fires once at 19:00 local on the DST change Sundays (spring 2027-03-28, autumn 2026-10-25)": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c3: a second run in the same Sunday sends nothing": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c4: each digest lists the recipient's own cards before the other parent's, with owner name and title": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c5: with nothing planned the week section is the single line 'Rustige week, niets bijzonders'": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c6: three newsletters since the last digest give one headline line each, not the full summary": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c7: 4 open review items say '4 items wachten op controle'; with 0 the line is omitted": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c8: one line per automation with status and cost; an errored automation is marked FOUT with its error summary": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c9: recipients are only the configured parents; with no configured parents the job refuses with an error and sends nothing": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c4: a Card without owner is Unassigned; owner Mum or two owners is rejected": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
+    },
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c5: a Date with an invalid visibility is rejected; default is cockpit": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
+    },
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c6: equal kind, normalised title, start date and child merge into one row holding both source links": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
+    },
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c7: group tags resolve to Loui and Edial; an unknown group resolves to no child and raises a review item": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
+    },
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c8: the 1 Aug rollover job creates exactly one open 'Bevestig nieuwe groepen' card for Dan, once per year": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
+    },
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c9: Summary, Review item and Run report round-trip, error list is kept": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
+    },
+    "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: an allowlisted parent signs in and protected routes return 200": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
+    },
+    "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: sign-in is case-insensitive and trims whitespace on the address": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
+    },
+    "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: sign-out ends the session": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
+    },
+    "hc-phase1-foundation/foundation.test::HC-4 sign-in > c11: an address outside the allowlist gets no session and a generic denied page": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
+    },
+    "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c12: imported Dates carry only import source links and no mail body or personal data": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-holidays",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c1: school holidays of 2026-27 and 2027-28 (region noord) exist as all-day multi-day holiday Dates with visibility work": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-holidays",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c2: Kerstvakantie 2026-27 starts 2026-12-19 and its end covers 3 Jan 2027, all-day, no day shift": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-holidays",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c3: Koningsdag 2027, Hemelvaart 2027 and Tweede Kerstdag 2026 exist with visibility family; no school vacation is family": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-holidays",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c6: a second run with the same files creates nothing and the run report shows 0 created": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-holidays",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c10: with 9 family invites already sent a further invite is still delivered, a 'ruisbudget overschreden' review item is raised and counts are in Automatisering": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-invites",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c1: an approved family Date becomes one Family event with invites for exactly the two parent addresses": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-invites",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c2: running the publisher again creates no new event or invite": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-invites",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c3: a Date that is not approved (proposed) is not published; once confirmed it is": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-invites",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c8: moving a Date updates the same event (no duplicate); cancelling it cancels the event": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-invites",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c9: a test Date, a practise card and a to-do never become events": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-invites",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-review-runs/noise-budget.test::HC-8b noise budget > c5: an item over the Family noise budget is delivered anyway, one 'ruisbudget overschreden' review item is raised, and the run report counts it as over budget": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "21a6719"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c1: accepting 'Studiedag, jaar onduidelijk' creates a Date with the same visibility and routing as a normal triage Date; item leaves the queue": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c2: editing the kid of a kid-less item then accepting gives the Date that kid": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c3: discarding creates nothing, removes the item from the queue and records it as discarded": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c4: accepting a 'Verplaatst?' item with a new date updates the linked Date and makes no second one": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c4: discarding a 'Verplaatst?' item leaves the Date unchanged": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c10: stored run reports contain no sentence from the fixture mail bodies": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c11: with no review items and no runs the screens return a Dutch empty state": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c6: Klassenbrief 4 run shows status success, 1 mail read, 2 test Dates (titles), 2 practise Cards, 0 invites, dropped, tokens": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c7: a run where one mail failed to parse is 'gedeeltelijk mislukt' with a Dutch reason and still shows the other results": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c8: a week with 6 triage runs gives exactly one digest triage line with correct totals": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c9: a triage report 37 hours old shows the warning on Overzicht; 35 hours does not; a new successful report clears it": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-triage/backfill.test::HC-7 backfill of the forwarded batch > c12: a second backfill run creates nothing": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-triage/backfill.test::HC-7 backfill of the forwarded batch > c12: every attachment gets a summary, at most a handful become Dates, noise makes no Date or Card": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-triage/backfill.test::HC-7 backfill of the forwarded batch > c12: the MIME batch splits into its 40 attachments, not the wrapper": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c10: injection text changes nothing: no mail sent, no Date changed or deleted, nothing outside the app API": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c11: 35 unprocessed allowlisted mails: 30 processed, 5 left over, picked up by the next run": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c13: a body-like field in a payload is rejected or never stored; fixtures hold no real addresses": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c1: Klassenbrief 4 on 2026-11-29 gives exactly 2 tests, each with a practise Card before its date": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c2: nothing reaches a calendar and the 8 past items are dropped and counted": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c3: the summary has 3 to 5 Dutch bullets and a closing 'Wat we ermee deden' line matching the counts": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c4: re-running on the same inputs creates no new Date, Card, summary or review item": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c5: 'Maandag' in a mail sent Fri 18-09-2026 resolves to Mon 21-09-2026": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c6: two mails announcing the same test for the same kid give one Date": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c7: a mail from a sender not on the allowlist is skipped and counted, and makes no item": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c8: items for Groep 6B carry the mapped kid; an unmapped group goes to review without a kid": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c9: a mail saying an existing Date is moved creates a 'Verplaatst?' review item linked to it and leaves the Date unchanged": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "9f53227"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c1: a study day gives one free event for the work address with a neutral title": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c2: a school holiday period gives exactly one free all-day event covering the period, not one per day": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c3: an attended weekday 10:00 event whose attend card is owned by Dan gives a busy neutral event for the work address": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c4: a Dan-owned practise card linked to a test Date with no attend key creates no busy work event": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c4: when the attend card is owned by the partner, or there is no owner or card, the work address gets nothing": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c5: attended events at 19:00 on a weekday or on a weekend create no work invite": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c6: moving a Date updates the same work event, cancelling it cancels the work event, never a duplicate": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c7: a repeated run creates no new work event": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c8: a to-do or a test creates no work event": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c9: a work event goes to the configured work address only, never to a parent address": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c1: the week data has Loui's 2 tests with empty practise boxes (print), no Edial test, parent card or owner name": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c2: a meenemen item on Thursday appears under Thursday; a school event shows with its time": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c3: the print page is A4 and says 'Geen toetsen of afspraken deze week' when the week is empty": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c4: with no session, the week API and the print page refuse access and leak no data": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-15 wall mode > c10: the wall page requests a screen wake lock and guards for browsers without support": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-15 wall mode > c11: neither the wall page source nor the API response contains an email address, card owner or summary text": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-15 wall mode > c5: with a created link the token returns the next 3-5 key dates sorted by date and nothing else; the token is header-only": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-15 wall mode > c6: a revoked, wrong or missing token gets 401 and no data; the token is stored hashed only": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-15 wall mode > c7: any non-GET request with the token is rejected with 403 and changes nothing": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-15 wall mode > c8: 'Alleen Loui' hides Edial items but keeps family-wide dates; 'Hele gezin' shows both": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-15 wall mode > c9: a Date added in the app shows on the next wall data request; the static page refreshes on a timer": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c1: no user-facing 'Home Copilot' / 'HomeCopilot' string remains in src/ and public/": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-rebrand",
+      "reference": "reference",
+      "sha": "5909be2"
+    },
+    "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c2: the Sunday digest subject and body contain 'Parent OS' and not 'Home Copilot'": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-rebrand",
+      "reference": "reference",
+      "sha": "5909be2"
+    },
+    "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c3: invites built for the family and work calendars carry no 'Home Copilot' and no child details in work invites": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-rebrand",
+      "reference": "reference",
+      "sha": "5909be2"
+    },
+    "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c4: the app shell and manifest are titled 'Parent OS'": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-rebrand",
+      "reference": "reference",
+      "sha": "5909be2"
+    },
+    "hc-phase1b-release/release.test::HC-16 TD-003 fail-closed stand-in guard > c1: stand-in adapters are refused when ENVIRONMENT is unset, empty or unrecognised; still allowed in test/development": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-release",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-release/release.test::HC-16 TD-003 fail-closed stand-in guard > c2: in production (or unset) with a stand-in adapter a static-asset request fails before the asset is served": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-release",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c1: Herfst, Voorjaar and Zomer 2026-27 start and end on the school's dates, all-day, holiday, work": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-school-dates",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c3: exactly 7 study-day Dates on the listed dates, work, applying to both kids": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-school-dates",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c5: running the import again creates 0 and updates 0": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-school-dates",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c6: one Run report per job run, counts are the sum of the holiday and school-calendar parts": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-school-dates",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c8: data files validate: start<=end, no overlap, five periods per year, no study day inside a holiday, 2027-28 unverified": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-school-dates",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c9: the data files contain no child name, address or personal data": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-school-dates",
+      "reference": "reference",
+      "sha": "9a170d3"
+    }
+  },
+  "prds": {
+    "hc-phase1-app": {
+      "criteria": {
+        "10": [
+          "hc-phase1-app/plan.test::HC-10 + Plan > c10: a saved Date appears in Kalender and a saved Card with owner appears in Taken, column To do",
+          "hc-phase1-app/plan.test::HC-10 + Plan > c10: the verjaardag template offers prefilled prep cards, and saving them creates cards"
+        ],
+        "12": [
+          "hc-phase1-app/plan.test::HC-10 + Plan > c12: free text with no date or owner is stored as a draft, offered to the next triage run, and is not a Date"
+        ],
+        "3": [
+          "hc-phase1-app/app.test::HC-9 views API > c3: seeded Dates for two children appear on the right days in the calendar view"
+        ],
+        "4": [
+          "hc-phase1-app/app.test::HC-9 views API > c4: Toetsen lists exactly the 2 tests with practise moments; a tick persists and a second session sees it"
+        ],
+        "5": [
+          "hc-phase1-app/app.test::HC-9 views API > c5: parent B reassigns a card to B and parent A reads the new owner at once"
+        ],
+        "6": [
+          "hc-phase1-app/app.test::HC-9 views API > c6: a card moved to Doing stays there after reload"
+        ],
+        "9": [
+          "hc-phase1-app/app.test::HC-9 views API > c9: the overview carries the number of open review items"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1-app.md"
+    },
+    "hc-phase1-digest": {
+      "criteria": {
+        "1": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c1: Sunday 19:00 Amsterdam queues exactly one digest per parent; 18:59 and a weekday queue nothing"
+        ],
+        "10": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c10: instructions inside a newsletter are shown only as inert text and add no recipient"
+        ],
+        "2": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c2: the digest fires once at 19:00 local on the DST change Sundays (spring 2027-03-28, autumn 2026-10-25)"
+        ],
+        "3": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c3: a second run in the same Sunday sends nothing"
+        ],
+        "4": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c4: each digest lists the recipient's own cards before the other parent's, with owner name and title"
+        ],
+        "5": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c5: with nothing planned the week section is the single line 'Rustige week, niets bijzonders'"
+        ],
+        "6": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c6: three newsletters since the last digest give one headline line each, not the full summary"
+        ],
+        "7": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c7: 4 open review items say '4 items wachten op controle'; with 0 the line is omitted"
+        ],
+        "8": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c8: one line per automation with status and cost; an errored automation is marked FOUT with its error summary"
+        ],
+        "9": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c9: recipients are only the configured parents; with no configured parents the job refuses with an error and sends nothing"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1-digest.md"
+    },
+    "hc-phase1-foundation": {
+      "criteria": {
+        "10": [
+          "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: an allowlisted parent signs in and protected routes return 200",
+          "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: sign-in is case-insensitive and trims whitespace on the address",
+          "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: sign-out ends the session"
+        ],
+        "11": [
+          "hc-phase1-foundation/foundation.test::HC-4 sign-in > c11: an address outside the allowlist gets no session and a generic denied page"
+        ],
+        "4": [
+          "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c4: a Card without owner is Unassigned; owner Mum or two owners is rejected"
+        ],
+        "5": [
+          "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c5: a Date with an invalid visibility is rejected; default is cockpit"
+        ],
+        "6": [
+          "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c6: equal kind, normalised title, start date and child merge into one row holding both source links"
+        ],
+        "7": [
+          "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c7: group tags resolve to Loui and Edial; an unknown group resolves to no child and raises a review item"
+        ],
+        "8": [
+          "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c8: the 1 Aug rollover job creates exactly one open 'Bevestig nieuwe groepen' card for Dan, once per year"
+        ],
+        "9": [
+          "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c9: Summary, Review item and Run report round-trip, error list is kept"
+        ]
+      },
+      "note": "Criteria 1, 2, 3, 12, 13, 14 existed or passed without new behaviour when the suite was written; they are not in the locked suite and stay covered by unit tests (src/platform, src/features/auth) and check scripts (scripts/check.sh, gate).",
+      "prd": "docs/specs/hc-phase1-foundation.md"
+    },
+    "hc-phase1-holidays": {
+      "criteria": {
+        "1": [
+          "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c1: school holidays of 2026-27 and 2027-28 (region noord) exist as all-day multi-day holiday Dates with visibility work"
+        ],
+        "12": [
+          "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c12: imported Dates carry only import source links and no mail body or personal data"
+        ],
+        "2": [
+          "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c2: Kerstvakantie 2026-27 starts 2026-12-19 and its end covers 3 Jan 2027, all-day, no day shift"
+        ],
+        "3": [
+          "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c3: Koningsdag 2027, Hemelvaart 2027 and Tweede Kerstdag 2026 exist with visibility family; no school vacation is family"
+        ],
+        "6": [
+          "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c6: a second run with the same files creates nothing and the run report shows 0 created"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1-holidays.md"
+    },
+    "hc-phase1-invites": {
+      "criteria": {
+        "1": [
+          "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c1: an approved family Date becomes one Family event with invites for exactly the two parent addresses"
+        ],
+        "10": [
+          "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c10: with 9 family invites already sent a further invite is still delivered, a 'ruisbudget overschreden' review item is raised and counts are in Automatisering"
+        ],
+        "2": [
+          "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c2: running the publisher again creates no new event or invite"
+        ],
+        "3": [
+          "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c3: a Date that is not approved (proposed) is not published; once confirmed it is"
+        ],
+        "8": [
+          "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c8: moving a Date updates the same event (no duplicate); cancelling it cancels the event"
+        ],
+        "9": [
+          "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c9: a test Date, a practise card and a to-do never become events"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1-invites.md"
+    },
+    "hc-phase1-review-runs": {
+      "criteria": {
+        "1": [
+          "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c1: accepting 'Studiedag, jaar onduidelijk' creates a Date with the same visibility and routing as a normal triage Date; item leaves the queue"
+        ],
+        "10": [
+          "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c10: stored run reports contain no sentence from the fixture mail bodies"
+        ],
+        "11": [
+          "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c11: with no review items and no runs the screens return a Dutch empty state"
+        ],
+        "2": [
+          "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c2: editing the kid of a kid-less item then accepting gives the Date that kid"
+        ],
+        "3": [
+          "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c3: discarding creates nothing, removes the item from the queue and records it as discarded"
+        ],
+        "4": [
+          "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c4: accepting a 'Verplaatst?' item with a new date updates the linked Date and makes no second one",
+          "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c4: discarding a 'Verplaatst?' item leaves the Date unchanged"
+        ],
+        "5": [
+          "hc-phase1-review-runs/noise-budget.test::HC-8b noise budget > c5: an item over the Family noise budget is delivered anyway, one 'ruisbudget overschreden' review item is raised, and the run report counts it as over budget"
+        ],
+        "6": [
+          "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c6: Klassenbrief 4 run shows status success, 1 mail read, 2 test Dates (titles), 2 practise Cards, 0 invites, dropped, tokens"
+        ],
+        "7": [
+          "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c7: a run where one mail failed to parse is 'gedeeltelijk mislukt' with a Dutch reason and still shows the other results"
+        ],
+        "8": [
+          "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c8: a week with 6 triage runs gives exactly one digest triage line with correct totals"
+        ],
+        "9": [
+          "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c9: a triage report 37 hours old shows the warning on Overzicht; 35 hours does not; a new successful report clears it"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1-review-runs.md"
+    },
+    "hc-phase1-triage": {
+      "criteria": {
+        "1": [
+          "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c1: Klassenbrief 4 on 2026-11-29 gives exactly 2 tests, each with a practise Card before its date"
+        ],
+        "10": [
+          "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c10: injection text changes nothing: no mail sent, no Date changed or deleted, nothing outside the app API"
+        ],
+        "11": [
+          "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c11: 35 unprocessed allowlisted mails: 30 processed, 5 left over, picked up by the next run"
+        ],
+        "12": [
+          "hc-phase1-triage/backfill.test::HC-7 backfill of the forwarded batch > c12: a second backfill run creates nothing",
+          "hc-phase1-triage/backfill.test::HC-7 backfill of the forwarded batch > c12: every attachment gets a summary, at most a handful become Dates, noise makes no Date or Card",
+          "hc-phase1-triage/backfill.test::HC-7 backfill of the forwarded batch > c12: the MIME batch splits into its 40 attachments, not the wrapper"
+        ],
+        "13": [
+          "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c13: a body-like field in a payload is rejected or never stored; fixtures hold no real addresses"
+        ],
+        "2": [
+          "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c2: nothing reaches a calendar and the 8 past items are dropped and counted"
+        ],
+        "3": [
+          "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c3: the summary has 3 to 5 Dutch bullets and a closing 'Wat we ermee deden' line matching the counts"
+        ],
+        "4": [
+          "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c4: re-running on the same inputs creates no new Date, Card, summary or review item"
+        ],
+        "5": [
+          "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c5: 'Maandag' in a mail sent Fri 18-09-2026 resolves to Mon 21-09-2026"
+        ],
+        "6": [
+          "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c6: two mails announcing the same test for the same kid give one Date"
+        ],
+        "7": [
+          "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c7: a mail from a sender not on the allowlist is skipped and counted, and makes no item"
+        ],
+        "8": [
+          "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c8: items for Groep 6B carry the mapped kid; an unmapped group goes to review without a kid"
+        ],
+        "9": [
+          "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c9: a mail saying an existing Date is moved creates a 'Verplaatst?' review item linked to it and leaves the Date unchanged"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1-triage.md"
+    },
+    "hc-phase1b-invites": {
+      "criteria": {
+        "1": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c1: a study day gives one free event for the work address with a neutral title"
+        ],
+        "2": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c2: a school holiday period gives exactly one free all-day event covering the period, not one per day"
+        ],
+        "3": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c3: an attended weekday 10:00 event whose attend card is owned by Dan gives a busy neutral event for the work address"
+        ],
+        "4": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c4: a Dan-owned practise card linked to a test Date with no attend key creates no busy work event",
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c4: when the attend card is owned by the partner, or there is no owner or card, the work address gets nothing"
+        ],
+        "5": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c5: attended events at 19:00 on a weekday or on a weekend create no work invite"
+        ],
+        "6": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c6: moving a Date updates the same work event, cancelling it cancels the work event, never a duplicate"
+        ],
+        "7": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c7: a repeated run creates no new work event"
+        ],
+        "8": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c8: a to-do or a test creates no work event"
+        ],
+        "9": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c9: a work event goes to the configured work address only, never to a parent address"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1b-invites.md"
+    },
+    "hc-phase1b-loui": {
+      "criteria": {
+        "1": [
+          "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c1: the week data has Loui's 2 tests with empty practise boxes (print), no Edial test, parent card or owner name"
+        ],
+        "10": [
+          "hc-phase1b-loui/loui.test::HC-15 wall mode > c10: the wall page requests a screen wake lock and guards for browsers without support"
+        ],
+        "11": [
+          "hc-phase1b-loui/loui.test::HC-15 wall mode > c11: neither the wall page source nor the API response contains an email address, card owner or summary text"
+        ],
+        "2": [
+          "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c2: a meenemen item on Thursday appears under Thursday; a school event shows with its time"
+        ],
+        "3": [
+          "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c3: the print page is A4 and says 'Geen toetsen of afspraken deze week' when the week is empty"
+        ],
+        "4": [
+          "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c4: with no session, the week API and the print page refuse access and leak no data"
+        ],
+        "5": [
+          "hc-phase1b-loui/loui.test::HC-15 wall mode > c5: with a created link the token returns the next 3-5 key dates sorted by date and nothing else; the token is header-only"
+        ],
+        "6": [
+          "hc-phase1b-loui/loui.test::HC-15 wall mode > c6: a revoked, wrong or missing token gets 401 and no data; the token is stored hashed only"
+        ],
+        "7": [
+          "hc-phase1b-loui/loui.test::HC-15 wall mode > c7: any non-GET request with the token is rejected with 403 and changes nothing"
+        ],
+        "8": [
+          "hc-phase1b-loui/loui.test::HC-15 wall mode > c8: 'Alleen Loui' hides Edial items but keeps family-wide dates; 'Hele gezin' shows both"
+        ],
+        "9": [
+          "hc-phase1b-loui/loui.test::HC-15 wall mode > c9: a Date added in the app shows on the next wall data request; the static page refreshes on a timer"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1b-loui.md"
+    },
+    "hc-phase1b-rebrand": {
+      "criteria": {
+        "1": [
+          "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c1: no user-facing 'Home Copilot' / 'HomeCopilot' string remains in src/ and public/"
+        ],
+        "2": [
+          "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c2: the Sunday digest subject and body contain 'Parent OS' and not 'Home Copilot'"
+        ],
+        "3": [
+          "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c3: invites built for the family and work calendars carry no 'Home Copilot' and no child details in work invites"
+        ],
+        "4": [
+          "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c4: the app shell and manifest are titled 'Parent OS'"
+        ],
+        "5": [
+          "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c5: existing routes still answer: sign-in, review, runs, views"
+        ],
+        "6": [
+          "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c6: docs/reference and the ADRs are not modified relative to the mission base"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1b-rebrand.md"
+    },
+    "hc-phase1b-release": {
+      "criteria": {
+        "1": [
+          "hc-phase1b-release/release.test::HC-16 TD-003 fail-closed stand-in guard > c1: stand-in adapters are refused when ENVIRONMENT is unset, empty or unrecognised; still allowed in test/development"
+        ],
+        "2": [
+          "hc-phase1b-release/release.test::HC-16 TD-003 fail-closed stand-in guard > c2: in production (or unset) with a stand-in adapter a static-asset request fails before the asset is served"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1b-release.md"
+    },
+    "hc-phase1b-school-dates": {
+      "criteria": {
+        "1": [
+          "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c1: Herfst, Voorjaar and Zomer 2026-27 start and end on the school's dates, all-day, holiday, work"
+        ],
+        "3": [
+          "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c3: exactly 7 study-day Dates on the listed dates, work, applying to both kids"
+        ],
+        "5": [
+          "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c5: running the import again creates 0 and updates 0"
+        ],
+        "6": [
+          "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c6: one Run report per job run, counts are the sum of the holiday and school-calendar parts"
+        ],
+        "8": [
+          "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c8: data files validate: start<=end, no overlap, five periods per year, no study day inside a holiday, 2027-28 unverified"
+        ],
+        "9": [
+          "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c9: the data files contain no child name, address or personal data"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1b-school-dates.md"
+    }
+  },
+  "questions": {
+    "hc-phase1-app": [
+      "c1 (viewports), c3 filters, c6 owner filter, c7 'zonder eigenaar' flag, c8, c10-c12, c13 and c14 are client-side/UI or +Plan (HC-10) behaviour: left to ui-comprehensive-tester; the views API is server-side only.",
+      "c2 already holds from the HC-4 zone guard (passes-without-behaviour) and is not locked.",
+      "c5 is tested without polling (server state visible immediately); the 5 s refresh is a client concern.",
+      "+ Plan (c10, c12): PRD names no routes; tests use the HC-10 plan API: POST /api/app/plan {title, date, who, kidId?, type, cards:[{title, owner}]}, GET plan/options, GET plan/template?type=&date=&title=, POST|GET plan/drafts, GET /api/automation/v1/drafts (ADR 0004). A standalone Card (no Date) via + Plan has no route in this API: the PRD says 'a Card with owner is saved' but the card test saves it together with a Date. The 'concept' label in the Inbox (c12) is client-side and not locked. 'Included as input in the next triage run' is checked only via the automation drafts endpoint."
+    ],
+    "hc-phase1-digest": [
+      "Job: assumed a registered feature job whose feature or job name contains 'digest'; evaluates local time on each run (called every 15 min) and records the Sunday in its own state.",
+      "Outbox entry body field is unspecified: entries are {to, subject, ...}; the body is read as JSON.stringify of the whole entry.",
+      "c4: due date format is not asserted (unspecified); owner name 'Dan'/'Partner' and card title are.",
+      "c6: a newsletter is a store summary; headline assumed to be its first line (text split on newlines); non-first lines must not appear.",
+      "c8: automation lines are matched by automation name; error line carries 'FOUT' once and errors[0]; status/cost format not asserted.",
+      "c9: 'missing config' is assumed to be PARENTS='[]' (the only recipient config in env), job rejects (throws).",
+      "c11 is not tested: no real fixtures exist to compare against.",
+      "c8: the PRD says an errored line carries 'the error summary'; its content is not asserted (only the FOUT marking on the errored automation). Dates with visibility 'work' are not asserted either way in the week section (tests use family Dates).",
+      "The registry outbox stand-in object is shared between createTestApp instances in one process; the tests reset it per app. Fresh-per-app outbox is not asserted."
+    ],
+    "hc-phase1-foundation": [
+      "Sign-in routes unspecified: tests assume GET /auth/login completes the stand-in sign-in (following redirects/cookies), POST /auth/logout (same-origin Origin header, JSON content type) signs out, GET /auth/denied is the Dutch 'Geen toegang' page.",
+      "Store function names are not in the PRD: c4-c9 use the public store API exported from src/core (createStore: createCard, createDate, sourceLinks, resolveGroup, listReviewItems, createSummary, createReviewItem, createRunReport/updateRunReport), as built in HC-3.",
+      "Rollover job is found by running every registered feature job at 2026-08-01 Amsterdam time; the job name and the hour it fires are unspecified."
+    ],
+    "hc-phase1-holidays": [
+      "How is the import triggered? Tests assume a registered feature job whose feature or job name contains 'holiday' that runs the import when called with the job context.",
+      "Criteria 4,5,7,8,9,10 not tested: the PRD does not say how the school-year calendar fixture is supplied to the import (path, env var, format) nor how a changed or malformed row is fed in.",
+      "Criterion 11 not tested: location and format of the holiday data file are unspecified (ADR says data/holidays/), so validation cannot be asserted from outside.",
+      "Run report: tests assume automation name contains 'holiday' or 'import' and counts.created / counts.updated keys; unspecified. Also unspecified: whether a multi-day Date end is inclusive (tests accept 3 or 4 Jan 2027 for Kerstvakantie end).",
+      "Criterion 1 'start and end matching the file' is checked structurally (5 holidays per school year, multi-day, all-day, work), not against the file dates, because the file format is unspecified."
+    ],
+    "hc-phase1-invites": [
+      "Job: tests assume a registered feature job whose feature or job name contains invite, publish or calendar; the family event shape in standins.calendar.events is unspecified, so events are treated as opaque JSON (title, date and both parent addresses must appear in it).",
+      "Configured parent addresses are assumed to be the PARENTS env addresses (parent-a/parent-b@example.test); no separate invite config is named in the PRD.",
+      "c8: a cancelled event is accepted as removed or as marked 'cancel' in its JSON; cancellation trigger assumed to be Date status 'rejected'.",
+      "The work-calendar tests (HC-12, former work-calendar.test.ts, criteria c4-c7 and the work half of c10) were never admitted and are superseded by hc-phase1b-invites (docs/specs/hc-phase1b-invites.md); retired."
+    ],
+    "hc-phase1-loui": [
+      "Superseded by hc-phase1b-loui (docs/specs/hc-phase1b-loui.md): the never-admitted HC-14/HC-15 tests (loui.test.ts, helpers.ts) were retired; no admitted tests existed for this PRD."
+    ],
+    "hc-phase1-review-runs": [
+      "c5 (noise budget, held-back) is not in the locked suite: owned by HC-11 (invite publisher, mission log 2026-11-29). Draft kept unadmitted in tests/acceptance/hc-phase1-review-runs/noise-budget.deferred.ts.txt; admit with HC-11.",
+      "c3: discarding leaves the parked proposal row in the Dates table with a non-confirmed status; test asserts no confirmed Date and an unchanged row count, not row absence.",
+      "c6/c7: status is read as the stored vocabulary (ok, partial, error) plus the Dutch statusLabel (gelukt, gedeeltelijk mislukt); the PRD says 'success' without naming the field. Invites are read from sentOn.",
+      "c8: digest line is Dutch ('Triage: 6 runs, 6 mails, 6 data, 0 taken, 0 te controleren'); tests accept Dates/data and Cards/taken/kaarten.",
+      "c9: warning read from GET /api/app/runs/watch (message), not from the Overzicht page; the Overzicht UI rendering is left to ui-comprehensive-tester.",
+      "c11: only the empty lists are asserted server-side; the Dutch empty-state copy is UI and left to ui-comprehensive-tester."
+    ],
+    "hc-phase1-triage": [
+      "Resolved by HC-6 interface: summaries read via GET /api/app/views/news (HC-9); weekday values are English (monday..sunday); dropped is a number in the mails response.",
+      "Do test Dates count as 'Dates' and practise Cards as 'Cards' in the 'Wat we ermee deden' line? Tests only require the numbers 2 and 8 to appear.",
+      "Non-allowlisted mail status code and processed-recording are unspecified (tests require <500, no items, counts.skipped = 1).",
+      "c13 'no email bodies beyond the summary': tests assume extra body fields are rejected (4xx) or ignored; PRD does not say which.",
+      "HC-7 c12: backfill of 40 attachments exceeds the 30-per-run limit (ADR 0004); tests allow up to 3 passes with leftOver. Should backfill have its own higher limit?",
+      "HC-7 c12: 'changed closing days' is modelled as a low-confidence date (kind other, goes to review); the PRD does not say which kind or whether a draft Date exists before review. Tests only cap Dates at 5 and require >=1 review item.",
+      "HC-7 c12: the PRD gives no way to read .eml attachments in tests; tests replay proposals per attachment as messageId 'batch-1#n' with their own sentAt, with synthetic .eml text generated in the test.",
+      "c12 (backfill) uses the public HC-7 domain exports parseBatch (eml.ts) and runBackfill (backfill.ts) with a recorded proposal per Message-ID, on a generated synthetic 40-attachment MIME batch; the PRD names no command or route for backfill. Splitting 40 mails over >= 2 backfill runs follows the 30-per-run limit (c11)."
+    ],
+    "hc-phase1b-invites": [
+      "c7 second half (a failure on one work invite does not block others, only it is retried) not tested: no way to break the stand-in adapter.",
+      "c9 'no address appears in repo or logs' not tested; only recipient = work address (no parent address in work events).",
+      "Work address assumed env WORK_EMAIL_DAN; free/busy recognised by free|transparent vs busy|opaque in event JSON; study-day work event for a Date with visibility work; holiday period is one Date with start..end; cancel = Date status rejected.",
+      "Stand-in event shape: free/busy is read from the boolean `busy` field when present, else from free|transparent / busy|opaque text."
+    ],
+    "hc-phase1b-loui": [
+      "c3 'fits one A4 page for up to 4 tests and 6 events' and no-split are layout: only @page A4 and the empty text are asserted.",
+      "c4 week picker: the query parameter is not named, so choosing another week is not tested; only the no-session refusal.",
+      "c5 token never in a server log is not testable; asserted: header-only (?t= and path forms refused) and token not echoed in the response.",
+      "c9 injected short interval, offline hint, c10 font size at 1024x768/1920x1080: browser behaviour (ui-comprehensive-tester); only source checks of public/wall.html (timer, location.hash, wakeLock guard).",
+      "Wall mode (Hele gezin/Alleen Loui) assumed per link via POST body {mode}; /api/wall/dates response shape unspecified (searched as text); 429 rate limit not tested; c1 'empty practise boxes' read from /print HTML checkboxes. Old hc-phase1-loui wall tests (c7-c13) are superseded by this slug.",
+      "PRD says '/print' without naming the zone; tests accept /print or /api/app/loui-week/print (implementation serves the latter). Decide the intended public path."
+    ],
+    "hc-phase1b-rebrand": [
+      "c4 print page title not tested: where /print is served (worker static vs app route) is unspecified; app shell, manifest and public/wall.html asserted.",
+      "c5 'none changed' is a route smoke (sign-in, review, runs, views), not an exhaustive route list.",
+      "c6 asserted as: no modified/deleted file under docs/reference or docs/decisions versus mission base 9a170d3.",
+      "c7 (metrics test and check.sh pass) is a process gate, not a test. c1 allowlist is empty (comment lines are skipped); legitimate identifier matches need an allowlist entry added by the test-writer.",
+      "Conflict: locked tests hc-phase1-digest c1 and others assert the subject /^Home Copilot: week van / and hc-phase1-invites may assert the old name; they contradict c2 and must be superseded/updated by the user.",
+      "c4 wall page not asserted: PRD says wall/print follow the rebrand 'once built' (assumption), but public/wall.html is titled 'Wandscherm'; should its visible title read 'Parent OS' (or 'Parent OS - Wandscherm')? Left to the user."
+    ],
+    "hc-phase1b-release": [
+      "Only TD-003 c1 and c2 are tested (standinInProduction in src/env.ts; worker default export fetch with an ASSETS binding stub). c3 not tested: src/dev/server.ts exports no containment function. c4-c8 are docs/process.",
+      "c1: unrecognised ENVIRONMENT values assumed to count as production-like for stand-ins (only 'test' and 'development' allow them); c2 'fails' = status >=400 or thrown."
+    ],
+    "hc-phase1b-school-dates": [
+      "c4 not tested: no way to seed a store with the old government dates (de-dup key of imported holidays and the old file are not supplied to a test).",
+      "c7 not tested: no way to inject a bad row into school-calendar.json from a test.",
+      "school-calendar.json: the rows array key is not named (test takes the first array property); holiday end inclusive or exclusive accepted; run-report count keys read/created/updated assumed, 'error' key not asserted; c8 'verified' read per row or from the file top level.",
+      "c2 not tested: Kerst and Mei dates were already imported before 1b, so any test of them passes without the 1b change (no 'before' fail possible); covered by existing holiday tests."
+    ]
+  }
+}

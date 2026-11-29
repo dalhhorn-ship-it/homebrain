@@ -1,0 +1,33 @@
+{
+  "name": "homebrain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "gen": "node tools/gen-features.mjs",
+    "dev": "node tools/build.mjs && node tools/gen-features.mjs && tsx src/dev/server.ts",
+    "lint": "node tools/gen-features.mjs && tsc --noEmit",
+    "build": "node tools/build.mjs",
+    "test": "vitest run --reporter=dot",
+    "test:acceptance": "vitest run --config vitest.acceptance.config.ts --reporter=dot"
+  },
+  "dependencies": {
+    "hono": "^4.13.23",
+    "preact": "^11.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@hono/node-server": "^2.1.11",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.1"
+  }
+}

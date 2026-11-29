@@ -3,36 +3,55 @@
   "template": {
     "name": "danfactory",
     "source_repo": "dalhhorn-ship-it/danfactory",
-    "ref": "",
+    "ref": "a071ccff1b2b0b34fc60d94c2ad58b63bfb4113e",
     "decision_tree_version": "1.3.0"
   },
   "packs": {
     "autonomy": true
   },
   "project": {
-    "name": "",
-    "one_liner": ""
+    "name": "homebrain",
+    "one_liner": "Parent OS: the operating system for family life: a quiet second brain that keeps school dates and family tasks in view without flooding calendars or phones"
   },
-  "phase": "brainstorm",
+  "phase": "build",
   "paths": {
-    "primary": "",
-    "secondary": []
+    "primary": "software-product",
+    "secondary": [
+      "automation-script"
+    ]
   },
   "agents": {
-    "roster": [],
+    "roster": [
+      "product-manager",
+      "software-architect",
+      "test-writer",
+      "developer",
+      "code-writer",
+      "test-runner",
+      "finder",
+      "reviewer",
+      "task-completion-validator",
+      "ui-comprehensive-tester",
+      "karen",
+      "jenny",
+      "deploy-watcher",
+      "doc-keeper",
+      "code-quality-pragmatist",
+      "claude-md-compliance-checker"
+    ],
     "routing": "docs/operating-model/AGENT-ROUTING.md"
   },
   "commands": {
-    "test": "",
-    "test_affected": "",
-    "coverage": "",
-    "lint": "",
-    "build": "",
+    "test": "bash tools/with-deps.sh npx vitest run --exclude tests/acceptance/** --reporter=dot",
+    "test_affected": "bash tools/with-deps.sh npx vitest run --changed --reporter=dot",
+    "coverage": "bash tools/with-deps.sh npx vitest run --coverage --reporter=dot",
+    "lint": "bash tools/with-deps.sh npm run lint",
+    "build": "bash tools/with-deps.sh npm run build",
     "deploy": ""
   },
   "coverage_report": {
-    "format": "auto",
-    "file": ""
+    "format": "istanbul",
+    "file": "coverage/coverage-summary.json"
   },
   "budgets": {
     "test_seconds": 120,
@@ -58,14 +77,26 @@
   },
   "gate": {
     "base_branch": "main",
-    "protected": ["tests/acceptance/**"],
-    "review": "advisory",
+    "protected": [
+      "tests/acceptance/**"
+    ],
+    "protected_allow": [
+      {
+        "sha": "78c37c5c56adfb7d58056ef01f0f6f013cdc5f71",
+        "date": "2026-11-29",
+        "reason": "retired never-admitted superseded tests"
+      }
+    ],
+    "review": "required",
     "prd": "advisory",
-    "security_ignore": [".factory/tests/**", "evals/**"]
+    "security_ignore": [
+      ".factory/tests/**",
+      "evals/**"
+    ]
   },
   "acceptance": {
     "dir": "tests/acceptance",
-    "command": "",
+    "command": "bash tools/with-deps.sh npx vitest run --config vitest.acceptance.config.ts --reporter=dot --reporter=junit --outputFile.junit=\"$ACCEPTANCE_JUNIT\"",
     "reference_command": ""
   },
   "evals": {
@@ -76,7 +107,7 @@
     "max_turns": 30
   },
   "autonomy": {
-    "enabled": false,
+    "enabled": true,
     "staging_branch": "staging",
     "max_attempts": 3,
     "daily_budget_usd": 5,
@@ -89,12 +120,19 @@
     "learn_threshold": 3
   },
   "dashboard": {
-    "github_repo": "",
+    "github_repo": "dalhhorn-ship-it/homebrain",
     "changelog_file": "CHANGELOG.md",
     "roadmap_view": "sequence",
-    "size_days": {"S": 1, "M": 3, "L": 8},
+    "size_days": {
+      "S": 1,
+      "M": 3,
+      "L": 8
+    },
     "wip": 1,
-    "prod_envs": ["prod", "production"],
+    "prod_envs": [
+      "prod",
+      "production"
+    ],
     "hotspot_commits": 500
   },
   "integrations": {
@@ -127,5 +165,6 @@
       }
     },
     "dashboard_url": "https://claude.ai/artifact/26kZii7ybp45ynQBB47X8D"
-  }
+  },
+  "dashboard_url": ""
 }

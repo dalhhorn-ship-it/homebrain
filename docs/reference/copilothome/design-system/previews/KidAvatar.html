@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components/bundle.css">
+<script src="../components/lib/react.production.min.js"></script>
+<script src="../components/lib/react-dom.production.min.js"></script>
+<script src="../components/bundle.js"></script>
+<script>try{var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script><meta charset="utf-8"><title>KidAvatar</title>
+</head>
+<body>
+<div id="root" class="cp-demo"></div>
+<script>
+var C = window.Cockpit, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  h(C.KidAvatar, { kid: 1, name: 'Mia', size: 'lg' }),
+  h(C.KidAvatar, { kid: 2, name: 'Leo', size: 'lg' }),
+  h(C.KidAvatar, { kid: 3, name: 'Noor', size: 'lg' }),
+  h(C.KidAvatar, { kid: 4, name: 'Ivy', size: 'lg' }),
+  h(C.KidAvatar, { kid: 5, name: 'Sol', size: 'lg' }),
+  h('span', { className: 'cp-demo__label' }, 'With name · stacked'),
+  h(C.KidAvatar, { kid: 1, name: 'Mia', size: 'md', showName: true }),
+  h(C.KidAvatar, { kid: 2, name: 'Leo', size: 'sm', showName: true }),
+  h(C.KidAvatar, { kid: 3, name: 'Noor', size: 'xs', showName: true }),
+  h(C.KidStack, { kids: [{ kid: 1, name: 'Mia' }, { kid: 2, name: 'Leo' }, { kid: 3, name: 'Noor' }], size: 'md' })
+));
+</script>
+</body>
+</html>

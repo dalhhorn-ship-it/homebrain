@@ -11,6 +11,9 @@ import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+with open(os.path.join(ROOT, "factory.json"), encoding="utf-8") as _fh:
+    IS_TEMPLATE = not json.load(_fh).get("project", {}).get("name")
+
 import dashboard  # noqa: E402
 import gate  # noqa: E402
 from obs import size, tab_hotspots  # noqa: E402
@@ -213,7 +216,8 @@ class TestOnThisRepo(unittest.TestCase):
         d = dashboard.collect()
         self.assertIn("| Size |", dashboard.summary(d))
         self.assertEqual([a for a in d["metrics"]["alerts"] if a.startswith("Size:")], d["hotspots"]["size"]["alerts"])
-        self.assertTrue(d["hotspots"]["size"]["alerts"])
+        if IS_TEMPLATE:  # the template's own size alerts only exist in the template repo
+            self.assertTrue(d["hotspots"]["size"]["alerts"])
 
     def test_factory_json_ships_the_defaults(self):
         with open(os.path.join(ROOT, "factory.json"), encoding="utf-8") as fh:

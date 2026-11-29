@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { createStore } from "../../../core/store";
+import { createTestApp } from "../../../platform/testing";
+import { runPublisher } from "../server";
+import { standinCalendar } from "./adapter";
+import { inOfficeHours, parseOfficeHours, workTargets } from "./targets";
+
+const WORK = "dan-work@example.test";
+function setup(env: Record<string, string> = { WORK_EMAIL_DAN: WORK }) {
+  const t = createTestApp({ env });
+  const store = createStore(t.db, t.clock);
+  const run = () => runPublisher({ env: t.env, db: t.db, clock: t.clock, targets: workTargets }, store);
+  const work = () => standinCalendar.events.filter((e) => e.attendees.includes(WORK));
+  return { t, store, run, work };
+}
+const day = (title: string, start: string, extra: Record<string, unknown> = {}) =>
+  ({ title, start, allDay: true, kind: "study_day" as const, visibility: "work" as const, status: "confirmed" as const, ...extra });
+const attend = (start: string) => ({ title: "Open dag Loui 6B", start, kind: "event" as const, attend: true, kidId: "loui", visibility: "work" as const, status: "confirmed" as const });
+
+describe("office hours", () => {
+  it("parses and falls back", () => {
+    expect(parseOfficeHours("09:00-18:00")).toEqual([540, 1080]);
+    expect(parseOfficeHours("junk")).toEqual([510, 1050]);
+  });
+  it("weekday and time window, all-day never", async () => {
+    const { store } = setup();
+    const mk = async (start: string, allDay = false) => (await store.createDate({ ...attend(start), title: `Open ${start}`, allDay } as never)).date;
+    expect(inOfficeHours(await mk("2026-12-09T09:00:00Z"), undefined)).toBe(true);
+    expect(inOfficeHours(await mk("2026-12-09T18:00:00Z"), undefined)).toBe(false);
+    expect(inOfficeHours(await mk("2026-12-12T09:00:00Z"), undefined)).toBe(false);
+    expect(inOfficeHours(await mk("2026-12-10", true), undefined)).toBe(false);
+  });
+});
+
+describe("work targets", () => {
+  it("study day: free neutral event, only work address, idempotent, moves and cancels", async () => {
+    const s = setup();
+    const { date } = await s.store.createDate(day("Studiedag Loui 6B", "2026-12-04", { kidId: "loui" }));
+    await s.run(); await s.run();
+    expect(s.work()).toHaveLength(1);
+    expect(s.work()[0]).toMatchObject({ title: "Vrij: studiedag", busy: false, allDay: true, attendees: [WORK], start: "2026-12-04", end: "2026-12-05" });
+    await s.t.db.prepare("UPDATE dates SET start = '2026-12-07' WHERE id = ?").bind(date.id).run();
+    await s.run();
+    expect(s.work()).toHaveLength(1);
+    expect(s.work()[0]!.start).toBe("2026-12-07");
+    await s.t.db.prepare("UPDATE dates SET status = 'rejected' WHERE id = ?").bind(date.id).run();
+    await s.run();
+    expect(s.work()[0]!.status).toBe("cancelled");
+  });
+  it("holiday period: one event; to-do/test/family-only: none", async () => {
+    const s = setup();
+    await s.store.createDate(day("Kerstvakantie", "2026-12-19", { kind: "holiday", end: "2027-01-03" }));
+    await s.store.createDate(day("Toets", "2026-12-05", { kind: "test" }));
+    await s.store.createDate(day("Studiedag fam", "2026-12-08", { visibility: "family" }));
+    await s.run();
+    expect(s.work()).toHaveLength(1);
+    expect(s.work()[0]).toMatchObject({ title: "Vrij: schoolvakantie", end: "2027-01-04" });
+  });
+  it("busy: only with Dan-owned attend card (system key), nothing for partner or no card", async () => {
+    const s = setup();
+    const a = (await s.store.createDate(attend("2026-12-09T09:00:00Z"))).date;
+    const b = (await s.store.createDate({ ...attend("2026-12-10T09:00:00Z"), title: "Andere" })).date;
+    await s.store.createDate({ ...attend("2026-12-11T09:00:00Z"), title: "Zonder" });
+    await s.store.createCard({ title: "Wie gaat er?", owner: "Dan", systemKey: `attend|${a.id}` });
+    await s.store.createCard({ title: "Wie gaat er?", owner: "Partner", systemKey: `attend|${b.id}` });
+    await s.run();
+    expect(s.work()).toHaveLength(1);
+    expect(s.work()[0]).toMatchObject({ title: "Afspraak", busy: true, allDay: false });
+    expect(JSON.stringify(s.work()[0])).not.toMatch(/Loui|6B/);
+    await s.t.db.prepare("UPDATE cards SET owner = 'Partner' WHERE system_key = ?").bind(`attend|${a.id}`).run();
+    await s.run();
+    expect(s.work()[0]!.status).toBe("cancelled");
+  });
+  it("a Dan-owned card linked only via test_date_id gives no busy event", async () => {
+    const s = setup();
+    const a = (await s.store.createDate(attend("2026-12-09T09:00:00Z"))).date;
+    await s.store.createCard({ title: "Oefenen", owner: "Dan", testDateId: a.id });
+    await s.run();
+    expect(s.work()).toHaveLength(0);
+  });
+  it("no work address configured: nothing", async () => {
+    const s = setup({});
+    await s.store.createDate(day("Studiedag", "2026-12-04"));
+    await s.run();
+    expect(standinCalendar.events.filter((e) => e.calendar === "work")).toHaveLength(0);
+  });
+});

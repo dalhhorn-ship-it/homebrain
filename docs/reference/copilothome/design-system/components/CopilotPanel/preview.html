@@ -1,0 +1,24 @@
+<!-- @dsCard group="Copilot" height=520 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>CopilotPanel</title>
+</head>
+<body>
+<div id="root" class="cp-demo"></div>
+<script>
+var C = window.Cockpit, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(C.CopilotPanel, {
+  context: 'MIA-24',
+  messages: [
+    { from: 'you', text: 'Does Thursday swim clash with anything?' },
+    { from: 'copilot', text: 'Yes. Mia\'s practice moved to the east pool at 16:30, so you\'d leave at 15:50. Leo\'s pickup at Gate B is 15:15 and has no driver. Sam is free from 15:00.' }
+  ],
+  suggestion: {
+    label: 'Draft message', title: 'Ask Sam to take Leo\'s pickup',
+    body: '“Can you get Leo from Gate B at 15:15 on Thursday? I\'m doing Mia\'s swim run.”',
+    actions: [{ label: 'Send to Sam', icon: 'send' }, { label: 'Edit' }]
+  }
+}));
+</script>
+</body>
+</html>

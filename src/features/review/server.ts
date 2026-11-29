@@ -1,0 +1,34 @@
+// Review queue API (app zone, /api/app/review/*). The app guard already enforces session, same-origin and JSON on writes.
+import { Hono, type Context } from "hono";
+import { createStore } from "../../core/store";
+import type { AppEnv, Feature } from "../../platform/feature";
+import { acceptBody, createReviewService } from "./domain/review";
+
+const app = new Hono<AppEnv>();
+const svc = (c: Context<AppEnv>) => {
+  const clock = c.get("clock");
+  return createReviewService(createStore(c.get("db"), clock), c.get("db"), () => clock.now().toISOString());
+};
+async function readJson(c: Context<AppEnv>): Promise<unknown> {
+  try { return await c.req.json(); } catch { return null; }
+}
+
+app.get("/review", async (c) => c.json({ items: await svc(c).list() }));
+app.get("/review/count", async (c) => c.json({ count: await svc(c).count() }));
+app.get("/review/discarded", async (c) => c.json({ discarded: await svc(c).discarded() }));
+
+app.post("/review/:id/accept", async (c) => {
+  const p = acceptBody.safeParse((await readJson(c)) ?? {});
+  if (!p.success) return c.json({ error: "invalid" }, 400);
+  const r = await svc(c).accept(c.req.param("id"), p.data.edit ?? {});
+  if (r === "not_found") return c.json({ error: "not_found" }, 404);
+  if (r === "invalid") return c.json({ error: "invalid" }, 400);
+  return c.json({ ok: true });
+});
+
+app.post("/review/:id/discard", async (c) => {
+  const r = await svc(c).discard(c.req.param("id"));
+  return r === "ok" ? c.json({ ok: true }) : c.json({ error: "not_found" }, 404);
+});
+
+export const feature: Feature = { routes: { app } };

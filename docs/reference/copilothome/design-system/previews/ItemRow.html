@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components/bundle.css">
+<script src="../components/lib/react.production.min.js"></script>
+<script src="../components/lib/react-dom.production.min.js"></script>
+<script src="../components/bundle.js"></script>
+<script>try{var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script><meta charset="utf-8"><title>ItemRow</title>
+</head>
+<body>
+<div id="root" style="background:var(--surface)"></div>
+<script>
+var C = window.Cockpit, h = React.createElement;
+var M = { kid: 1, name: 'Mia' }, L = { kid: 2, name: 'Leo' }, N = { kid: 3, name: 'Noor' };
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  h(C.ItemRow, { id: 'FAM-87', level: 'warning', title: 'Top up school lunch account', meta: '€ 42.00', kids: [M, L], due: 'Overdue', dueTone: 'warning' }),
+  h(C.ItemRow, { id: 'LEO-11', level: 'caution', title: 'Sign the zoo trip consent form', meta: 'Class 1B', kids: [L], due: '17:00', dueTone: 'caution' }),
+  h(C.ItemRow, { id: 'MIA-24', level: 'caution', title: 'Swim kit for Thursday', meta: 'Westside Swim Club', kids: [M], due: 'Thu', selected: true }),
+  h(C.ItemRow, { id: 'NOOR-6', level: 'advisory', title: 'Science fair slides are ready to review', kids: [N], due: 'Fri' }),
+  h(C.ItemRow, { id: 'FAM-90', level: 'clear', title: 'Dentist check-ups booked', meta: 'Dr. Haddad', kids: [M, L], due: '12 Dec' }),
+  h('div', { className: 'cp-touch', style: { marginTop: 16, borderTop: '1px solid var(--line)' } },
+    h(C.ItemRow, { stacked: true, id: 'LEO-11', level: 'caution', title: 'Sign the zoo trip consent form', meta: 'Class 1B', kids: [L], due: 'Today 17:00', dueTone: 'caution' }))
+));
+</script>
+</body>
+</html>

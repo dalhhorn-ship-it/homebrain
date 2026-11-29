@@ -1,0 +1,39 @@
+import type { JSX } from "preact";
+import { useState } from "preact/hooks";
+import { Empty } from "../components";
+import type { MeerSection, SectionProps } from "../registry";
+
+export function SettingsSection({ me, onLogout }: { me: string; onLogout: () => void }) {
+  return (
+    <div class="card">
+      <p>Ingelogd als <strong>{me === "Partner" ? "Partner" : me}</strong>.</p>
+      <p class="muted" style={{ margin: "var(--space-2) 0 var(--space-3)" }}>De app is alleen voor jullie twee. Meer instellingen volgen.</p>
+      <button type="button" class="btn" onClick={onLogout}>Uitloggen</button>
+    </div>
+  );
+}
+
+/** The "Meer" tab: a list of sections contributed by features, plus the built-in settings. */
+export function MoreView({ sections, me, onLogout, onUnauthorized, initial }: { sections: MeerSection[]; me: string; onLogout: () => void; onUnauthorized?: () => void; initial?: string | null }) {
+  const [open, setOpen] = useState<string | null>(initial ?? null);
+  const all: MeerSection[] = [...sections, { id: "instellingen", title: "Instellingen", order: 1000, component: () => <SettingsSection me={me} onLogout={onLogout} /> }];
+  const current = all.find((s) => s.id === open);
+  if (current) {
+    const C = current.component as (p: SectionProps) => JSX.Element;
+    return (
+      <div>
+        <button type="button" class="btn" style={{ marginBottom: "var(--space-3)" }} onClick={() => setOpen(null)}>{"‹"} Meer</button>
+        <h2 class="headline" style={{ marginBottom: "var(--space-3)" }}>{current.title}</h2>
+        <C onUnauthorized={onUnauthorized} />
+      </div>
+    );
+  }
+  return (
+    <div>
+      {sections.length === 0 ? <Empty>Review, Schoolnieuws en Automatisering verschijnen hier zodra ze klaar zijn.</Empty> : null}
+      <ul class="rows card" style={{ marginTop: "var(--space-3)" }}>
+        {all.map((s) => <li key={s.id}><button type="button" class="btn grow" style={{ textAlign: "left" }} onClick={() => setOpen(s.id)}>{s.title}</button></li>)}
+      </ul>
+    </div>
+  );
+}

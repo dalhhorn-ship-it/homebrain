@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components/bundle.css">
+<script src="../components/lib/react.production.min.js"></script>
+<script src="../components/lib/react-dom.production.min.js"></script>
+<script src="../components/bundle.js"></script>
+<script>try{var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script><meta charset="utf-8"><title>Phone shell</title>
+<style>
+html, body { height: 100%; }
+.phone { height: 100%; display: flex; flex-direction: column; background: var(--bg); }
+.statusbar { display: flex; justify-content: space-between; padding: 14px 28px 6px; font-size: 15px; font-weight: 600; }
+.scroll { flex: 1; overflow: auto; padding: 0 var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.ph-head { padding-top: var(--space-2); }
+.ph-row { display: flex; align-items: center; justify-content: space-between; }
+.ph-date { font-size: 13px; font-weight: 500; color: var(--ink-muted); }
+.ph-title { margin: 2px 0 var(--space-1); font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -0.025em; }
+.ph-h2 { margin: var(--space-3) 0 0; font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
+.ph-stack { display: flex; flex-direction: column; gap: var(--space-2); }
+.ph-list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
+.ph-list .cp-row:last-child { border-bottom: 0; }
+.cp-tabbar { padding-bottom: 0; }
+</style>
+</head>
+<body>
+<div id="root" class="phone cp-touch"></div>
+<script>
+var C = window.Cockpit, h = React.createElement;
+var M = { kid: 1, name: 'Mia' }, L = { kid: 2, name: 'Leo' }, N = { kid: 3, name: 'Noor' };
+var ITEMS = [
+  { id: 'FAM-87', level: 'warning', title: 'Top up school lunch account', meta: '€ 42.00', kids: [M, L], due: 'Overdue', dueTone: 'warning' },
+  { id: 'LEO-11', level: 'caution', title: 'Sign the zoo trip consent form', meta: 'Class 1B', kids: [L], due: 'Today 17:00', dueTone: 'caution' },
+  { id: 'MIA-24', level: 'caution', title: 'Swim kit for Thursday', meta: 'Westside Swim Club', kids: [M], due: 'Thu' },
+  { id: 'NOOR-6', level: 'advisory', title: 'Science fair slides are ready to review', kids: [N], due: 'Fri' },
+  { id: 'LEO-12', level: 'idle', title: 'Bring a cardboard tube for craft', kids: [L], due: 'Mon' },
+  { id: 'FAM-90', level: 'clear', title: 'Dentist check-ups booked', meta: 'Dr. Haddad', kids: [M, L], due: '12 Dec' }
+];
+function sidebar(active) {
+  return h('nav', { className: 'sb' },
+    h('div', { className: 'sb-top' },
+      h('button', { className: 'ws', type: 'button' }, h('span', { className: 'ws-mark' }, 'O'), 'The Okafors', h(C.Icon, { name: 'chevron-down', size: 12 })),
+      h(C.Button, { variant: 'ghost', size: 'sm', icon: 'search', iconOnly: true, 'aria-label': 'Search' }),
+      h(C.Button, { size: 'sm', icon: 'compose', iconOnly: true, round: true, 'aria-label': 'New item' })),
+    h(C.NavItem, { icon: 'today', label: 'Today', active: active === 'today' }),
+    h(C.NavItem, { icon: 'inbox', label: 'Inbox', count: 4 }),
+    h(C.NavItem, { icon: 'my-items', label: 'My items', count: 2, alert: true, active: active === 'items' }),
+    h(C.NavItem, { icon: 'calendar', label: 'Calendar' }),
+    h('div', { className: 'cp-nav-group' }, 'Family', h(C.Icon, { name: 'chevron-down', size: 12 })),
+    h(C.NavItem, { leading: h(C.KidAvatar, { kid: 1, name: 'Mia', size: 'xs' }), label: 'Mia', count: 3 }),
+    h(C.NavItem, { leading: h(C.KidAvatar, { kid: 2, name: 'Leo', size: 'xs' }), label: 'Leo', count: 2 }),
+    h(C.NavItem, { leading: h(C.KidAvatar, { kid: 3, name: 'Noor', size: 'xs' }), label: 'Noor' }),
+    h('div', { className: 'cp-nav-group' }, 'Household'),
+    h(C.NavItem, { icon: 'wallet', label: 'Money' }),
+    h(C.NavItem, { icon: 'school', label: 'School' }),
+    h(C.NavItem, { icon: 'car', label: 'Rides' }));
+}
+function prop(label, value) { return h('div', { className: 'prop' }, h('span', { className: 'prop-k' }, label), h('span', { className: 'prop-v' }, value)); }
+function detail(touch) {
+  return h('div', { className: 'detail' },
+    h('div', { className: 'detail-bar' },
+      h(C.StatusPill, { level: 'caution', compact: true }),
+      h('span', { className: 'key' }, 'MIA-24'), h('span', { className: 'bar-title' }, 'Swim kit for Thursday'),
+      h(C.Icon, { name: 'star', size: 14, style: { color: 'var(--caution)' } }),
+      h('span', { className: 'spacer' }),
+      h('span', { className: 'count' }, '3 / 6'),
+      h(C.Button, { variant: 'ghost', size: touch ? 'md' : 'sm', icon: 'arrow-up', iconOnly: true, 'aria-label': 'Previous item' }),
+      h(C.Button, { variant: 'ghost', size: touch ? 'md' : 'sm', icon: 'arrow-down', iconOnly: true, 'aria-label': 'Next item' })),
+    h('div', { className: 'detail-grid' },
+      h('div', { className: 'detail-main' },
+        h('h1', { className: 'title-2' }, 'Swim kit for Thursday'),
+        h('p', { className: 'desc' }, 'Coach Ade moved practice to the east pool from this week. Pack the blue cap, goggles and a towel. Lockers take a ', h('code', null, '€1'), ' coin.'),
+        h('h2', { className: 'headline' }, 'Activity'),
+        h('ul', { className: 'activity' },
+          h('li', null, h(C.Icon, { name: 'inbox', size: 14 }), h('span', null, 'Created from an email from ', h('b', null, 'Westside Swim Club')), h('span', { className: 't' }, 'Mon 09:12')),
+          h('li', null, h(C.Icon, { name: 'sparkle', size: 14, style: { color: 'var(--beacon)' } }), h('span', null, h('b', null, 'Copilot'), ' found a clash with Leo\'s pickup'), h('span', { className: 't' }, 'Mon 09:13')),
+          h('li', null, h(C.KidAvatar, { kid: 1, name: 'Mia', size: 'xs' }), h('span', null, h('b', null, 'Alex'), ' set the due date to Thu 3 Dec'), h('span', { className: 't' }, 'Mon 18:40')))),
+      h('div', { className: 'props' },
+        prop('Status', h(C.StatusPill, { level: 'caution' }, 'Needs packing')),
+        prop('Child', h(C.KidAvatar, { kid: 1, name: 'Mia', size: 'xs', showName: true })),
+        prop('Due', h('span', { className: 'mono' }, 'Thu 3 Dec')),
+        prop('Owner', 'Alex'),
+        prop('Source', 'Westside Swim Club'))));
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  h('div', { className: 'statusbar' }, h('span', null, '9:41')),
+  h('div', { className: 'scroll' },
+    h('header', { className: 'ph-head' },
+      h('div', { className: 'ph-row' }, h('span', { className: 'ph-date' }, 'Thursday 3 December'), h(C.KidStack, { kids: [M, L, N], size: 'md' })),
+      h('h1', { className: 'ph-title' }, 'Today')),
+    h(C.Segmented, { label: 'Child', options: ['All', 'Mia', 'Leo', 'Noor'] }),
+    h('h2', { className: 'ph-h2' }, 'Next up'),
+    h('div', { className: 'ph-stack' },
+      h(C.EventCard, { start: '15:15', end: '15:30', title: 'Pickup', kid: 2, kidName: 'Leo', place: 'Gate B', level: 'caution', levelLabel: 'No driver' }),
+      h(C.EventCard, { start: '16:30', end: '17:30', title: 'Swim practice', kid: 1, kidName: 'Mia', place: 'East pool', driver: 'Sam' })),
+    h('h2', { className: 'ph-h2' }, 'Needs you'),
+    h('div', { className: 'ph-list' }, ITEMS.slice(0, 3).map(function (it) { return h(C.ItemRow, Object.assign({ key: it.id, stacked: true }, it)); }))),
+  h(C.TabBar, { active: 'today', items: [
+    { id: 'today', icon: 'today', label: 'Today' }, { id: 'inbox', icon: 'inbox', label: 'Inbox', badge: 4 },
+    { id: 'copilot', icon: 'sparkle', label: 'Copilot' }, { id: 'family', icon: 'family', label: 'Family' }, { id: 'more', icon: 'more', label: 'More' }] })
+));
+</script>
+</body>
+</html>

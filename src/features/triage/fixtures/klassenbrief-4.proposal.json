@@ -1,0 +1,27 @@
+{
+  "messageId": "kb4-fixture",
+  "from": "<leerkracht> <school@example.test>",
+  "subject": "Klassenbrief 4",
+  "sentAt": "2026-09-18T19:05:00Z",
+  "proposal": {
+    "group": "Groep 6B",
+    "summary": [
+      "Het eindoptreden van het Muzieklab was op 16 november.",
+      "In de week tegen het pesten mochten de kinderen verkleed als superheld komen.",
+      "De Kinderboekenweek start op 30 september, met een schrijversbezoek.",
+      "Toetsen: topografie Groningen op 7 december en Engels song 5 op 16 december."
+    ],
+    "items": [
+      { "type": "date", "title": "Optreden Muzieklab", "when": { "day": 16, "month": 11, "time": "09:30" }, "kind": "event", "attend": true, "confidence": 0.9 },
+      { "type": "date", "title": "Verkleed als superheld", "when": { "weekday": "monday" }, "kind": "event", "confidence": 0.8 },
+      { "type": "date", "title": "Schrijversbezoek", "when": { "relative": "next_week" }, "kind": "event", "confidence": 0.8 },
+      { "type": "test", "title": "Engels song 2", "when": { "day": 2, "month": 10 }, "confidence": 0.95 },
+      { "type": "test", "title": "Topografie Hoofdsteden en wateren", "when": { "day": 5, "month": 10 }, "confidence": 0.95 },
+      { "type": "test", "title": "Engels song 3", "when": { "day": 30, "month": 10 }, "confidence": 0.95 },
+      { "type": "test", "title": "Topografie Friesland", "when": { "day": 9, "month": 11 }, "confidence": 0.95 },
+      { "type": "test", "title": "Engels song 4", "when": { "day": 20, "month": 11 }, "confidence": 0.95 },
+      { "type": "test", "title": "Topografie Groningen", "when": { "day": 7, "month": 12 }, "confidence": 0.95 },
+      { "type": "test", "title": "Engels song 5", "when": { "day": 16, "month": 12 }, "confidence": 0.95 }
+    ]
+  }
+}

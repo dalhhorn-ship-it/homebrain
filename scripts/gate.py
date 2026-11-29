@@ -119,14 +119,28 @@ def trailers(message):
 
 
 LOOSE_RE = re.compile(r"^(Refs|PRD-Exempt):[ \t]*(\S.*?)\s*$", re.M)
+BODY_RE = re.compile(r"^(Review|Acceptance-Change):[ \t]*(\S.*?)\s*$", re.M)
 
 
 def loose_trailers(message):
-    """{refs|prd-exempt: [values]} from `Refs:`/`PRD-Exempt:` lines anywhere in a message (case-sensitive, anchored).
-    Review: and Acceptance-Change: are not read this way; they stay last-trailer-block only."""
+    """{refs|prd-exempt: [values]} from `Refs:`/`PRD-Exempt:` lines anywhere in a message (case-sensitive, anchored)."""
     out = {}
     for m in LOOSE_RE.finditer(message):
         out.setdefault(m.group(1).lower(), []).append(m.group(2))
+    return out
+
+
+def all_trailers(message):
+    """trailers() plus `Review:`/`Acceptance-Change:` lines from anywhere below the subject line (ADR 0006), so
+    a co-author paragraph cannot hide them. A subject line never counts. Values are in message order with the
+    final-paragraph trailers last, so the last line in the message wins (consumers read the last value)."""
+    out = trailers(message)
+    body = message.strip().split("\n", 1)[1] if "\n" in message.strip() else ""
+    early = {}
+    for m in BODY_RE.finditer(body):
+        early.setdefault(m.group(1).lower(), []).append(m.group(2))
+    for k, vals in early.items():
+        out[k] = vals + out.get(k, [])
     return out
 
 
@@ -152,7 +166,7 @@ def commits(root, base, *paths):
         rec = rec.strip("\n")
         if "\x00" in rec:
             sha, msg = rec.split("\x00", 1)
-            res.append({"sha": sha.strip(), "trailers": trailers(msg), "loose": loose_trailers(msg)})
+            res.append({"sha": sha.strip(), "trailers": all_trailers(msg), "loose": loose_trailers(msg)})
     return res
 
 
@@ -358,11 +372,15 @@ def c_protected(ctx):
     pats = ctx["gate"].get("protected") or []
     chg = changes(root, base)
     hit = sorted({p for _s, p in chg if matches(p, pats)})
+    allow = {e.get("sha") for e in ctx["gate"].get("protected_allow") or [] if isinstance(e, dict) and e.get("sha")}
+
+    def ok(c):
+        return c["sha"] in allow or valid_acceptance_change(root, c["trailers"])
     bad = []
     for p in hit:
         dirty = (git(root, "status", "--porcelain", "--", p) or "").strip()
         cs = commits(root, base, p)
-        if dirty or not cs or not all(valid_acceptance_change(root, c["trailers"]) for c in cs):
+        if dirty or not cs or not all(ok(c) for c in cs):
             bad.append(p)
     codes, bits = [], []
     if bad:
@@ -379,7 +397,7 @@ def c_protected(ctx):
         if was - now:
             cs = commits(root, base, BASELINE)
             dirty = (git(root, "status", "--porcelain", "--", BASELINE) or "").strip()
-            if dirty or not cs or not all(valid_acceptance_change(root, c["trailers"]) for c in cs):
+            if dirty or not cs or not all(ok(c) for c in cs):
                 codes.append("baseline-shrunk")
                 bits.append("baseline lost %d id(s)" % len(was - now))
     return ("fail" if codes else "pass"), codes, "; ".join(bits) or ("%d protected path(s) changed with trailer" % len(hit) if hit else "no protected path changed")

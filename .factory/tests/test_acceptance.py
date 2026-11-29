@@ -196,6 +196,17 @@ class RunBaseline(Base):
         s = json.loads(p.cli("status", "--json")[1])["demo"]
         self.assertEqual((s["criteria"], s["mapped"], s["admitted_criteria"], s["admitted"], s["passing"]), (3, 2, 2, 2, 2))
 
+    def test_junit_discovery_maps_c_names(self):
+        p = self.proj()
+        junit = ('<testsuites><testsuite><testcase classname="tests/acceptance/demo/calc.test.ts" name="c1: adds"/>'
+                 '<testcase classname="tests/acceptance/demo/calc.test.ts" name="Suite &gt; c2: subs"/>'
+                 '<testcase classname="tests/acceptance/demo/calc.test.ts" name="helper"/></testsuite></testsuites>')
+        p.w("junit.xml", junit)
+        p.w("factory.json", json.dumps({"acceptance": {"command": "cp junit.xml \"$ACCEPTANCE_JUNIT\""}}))
+        found = dict(acceptance.scan_tests(p.root, "demo"))
+        js = {k.split("::")[-1].replace("Suite > ", "Suite > "): v for k, v in found.items() if k.endswith(("c1: adds", "c2: subs", "helper"))}
+        self.assertEqual(js, {"c1: adds": "1", "Suite > c2: subs": "2", "helper": None})
+
     def test_junit_runner(self):
         p = self.proj()
         junit = ('<testsuites><testsuite><testcase classname="tests.acceptance.demo.test_calc.T" name="test_c1_add"/>'

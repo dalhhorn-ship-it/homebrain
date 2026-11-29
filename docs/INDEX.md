@@ -22,6 +22,8 @@
 | Where did we stop? | .factory/HANDOFF.md (handoff skill) |
 | How do I let it build overnight on one approval? | docs/policies/mission.md |
 | How do I run the evals? | docs/policies/evals.md (`python3 scripts/evals.py`) |
+| How do I deploy, smoke-test or roll back? | docs/DEPLOY-CHECKLIST.md |
+| What did the last security audit find? | docs/security/audit-2026-11-29.md |
 <!-- curated:end -->
 
 ## Documents
@@ -29,27 +31,27 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded instructions. Keep short and… |
-| docs/BACKLOG.md | 77 | Milestones and work items; the dashboard reads… — sections: Milestone: M0 —…:10, Milestone: M1 —…:15, Milestone: M2 —…:22, Milestone: M3 —…:30, Milestone: M4 —…:40, Unplanned:49 |
-| docs/GOAL.md | 30 | The agreed goal for this project. Written by… |
-| docs/OPERATING-MODEL.md | 35 | How this project is built: chosen path(s),… |
-| docs/TECH-DEBT.md | 34 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:12 |
+| docs/BACKLOG.md | 44 | Milestones and work items; the dashboard reads… |
+| docs/DEPLOY-CHECKLIST.md | 89 | For Dan, first production deploy and every… — sections: 1. Accounts and…:5, 2. Config (names only):13, 3. Database:39, 4. Go / no-go (all…:43, 5. Smoke checks…:52, 6. Kill switches (no…:62, 7. Rollback plan:76 |
+| docs/GOAL.md | 62 | Parent OS (technical name `parent-os`, renamed… |
+| docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… — sections: Path and rigor:5, Agents and skills:11, Practices and habits:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations from path…:68 |
+| docs/TECH-DEBT.md | 31 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:28 |
+| docs/TEMPLATE-GUIDE.md | 134 | A template for starting Claude Code projects.… — sections: Start a new project:5, Adopt an existing…:18, The flow:38, What's inside:69, Guard rails, in…:84, Autonomy pack:91, Commands:111, Maintaining the…:128, License:132 |
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the danfactory template |
-| docs/decisions/0002-prd-approval-gate.md | 16 | 0002 — PRD approval gate before any build |
-| docs/decisions/0003-deploy-credential-scoping.md | 17 | 0003 — Deploy credential scoping |
-| docs/decisions/0004-dashboard-observability-design.md | 45 | 0004 — Dashboard observability: design and… |
-| docs/decisions/0005-auto-compact-handoff-loop.md | 22 | 0005 — Automatic handoff, compact, continue loop |
-| docs/decisions/0006-agent-eval-harness.md | 22 | 0006 — Agent eval harness: headless runner,… |
-| docs/decisions/0007-merge-gate-and-acceptance-suite.md | 60 | 0007 — Merge gate and locked acceptance suite — sections: Context:5, Options:8, Decision:13, Consequences:56 |
-| docs/decisions/0008-issue-ledger-and-finder.md | 33 | 0008 — Issue ledger and finder |
-| docs/decisions/0009-fixer-runner.md | 82 | 0009 — Fixer runner: one issue, one sandboxed… — sections: Context:5, Decision:12, Consequences:59, Implementation notes…:62, Hardening after…:72 |
-| docs/decisions/0010-release-train-parallel-fixers-learning.md | 38 | 0010 — Release train, parallel fixers,… |
-| docs/decisions/0011-autonomy-pack-and-file-splits.md | 44 | 0011 — Autonomy as an optional pack; split… |
-| docs/decisions/0012-mission-autopilot.md | 94 | 0012 — Mission autopilot: one approved… — sections: Context:5, Options:8, Decision:16, Consequences:87 |
+| docs/decisions/0002-operating-model.md | 17 | 0002 — Operating model: software-product +… |
+| docs/decisions/0003-threat-model.md | 75 | 0003 — Threat model (HC-2, rigor L3) — sections: Context:5, Assets:8, Trust boundaries:18, Threats and…:36, Options considered:56, Decision:61, Assumptions (mission…:64, Residual risks:70, Consequences:74 |
+| docs/decisions/0004-architecture.md | 114 | 0004 — Architecture: one TypeScript Worker +… — sections: Context:5, Options:8, Decision:14, Components and…:17, Data model (D1;…:36, Triage runner…:39, Test strategy:60, Commands…:66, Folder layout:79, Secrets and bindings…:82, Risks and spikes:85, Assumptions:89, Build order (slices;…:92, Consequences:113 |
+| docs/decisions/0005-kill-switches.md | 24 | 0005 — Kill switches via the PAUSED variable… |
+| docs/decisions/0006-gate-trailer-parsing.md | 17 | 0006 — Gate reads Review and Acceptance-Change… |
 | docs/missions/_TEMPLATE.md | 23 | Copy to docs/missions/<slug>.md with `python3… |
+| docs/missions/hc-phase1-report.md | 79 | Mission report: hc-phase1 — sections: Shipped:9, Assumptions:27, Parked:43, Cost:47, Time:53, Gate verdicts:59, Not done (mission…:69, Notes for Dan:75 |
+| docs/missions/hc-phase1.md | 40 | Mission: Home Copilot Phase 1 |
+| docs/missions/hc-phase1b-report.md | 63 | Mission report: hc-phase1b |
+| docs/missions/hc-phase1b.md | 31 | Mission: Parent OS Phase 1 part 2 |
 | docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets involved when. The main agent… — sections: Principles:5, By moment:12, Verification ladder…:45, Tie-breakers…:56, Path rosters…:69, Parallel build:85, Changelog:93 |
 | docs/operating-model/DECISION-TREE.md | 78 | Picks the operating model for a goal. Version… |
-| docs/operating-model/LEARNINGS.md | 59 | Append-only log written by `retro`. Each entry… — sections: Entries:14 |
+| docs/operating-model/LEARNINGS.md | 35 | Append-only log written by `retro`. Each entry… |
 | docs/operating-model/paths/adopt-existing.md | 59 | Bringing an existing build (Lovable, Bolt, v0,… |
 | docs/operating-model/paths/automation-script.md | 25 | Glue code, integrations, scheduled jobs, bots,… |
 | docs/operating-model/paths/data-spreadsheet.md | 32 | Spreadsheets, financial/data models,… |
@@ -65,7 +67,7 @@
 | docs/policies/evals.md | 38 | Behavioural evals for the factory: a fixed… — sections: Why:5, How to run:8, Rules:27 |
 | docs/policies/issue-ledger.md | 24 | Failing admitted acceptance tests become… |
 | docs/policies/merge-gate.md | 68 | One command, one verdict with reason codes,… — sections: Use:5, Checks, in order:11, Reading a verdict:30, Acceptance suite…:33, Trailers:42, Config (factory.json…:47, Security scan notes:56, Issue ledger:61, Honest limits:64 |
-| docs/policies/mission.md | 37 | One approved brief lets the agent build… |
+| docs/policies/mission.md | 43 | One approved brief lets the agent build… |
 | docs/policies/prd-approval.md | 31 | No feature work starts until the… — sections: When it applies:5, Flow:14, Enforcement:22 |
 | docs/policies/runner-release.md | 20 | Part of the autonomy pack (ADR 0011). How you… |
 | docs/policies/runner-safety.md | 19 | Part of the autonomy pack (ADR 0011). The… |
@@ -74,24 +76,40 @@
 | docs/policies/template-maintenance.md | 11 | How a checkout is recognised as the template… |
 | docs/policies/testing-and-metrics.md | 28 | Fast feedback is a feature. Measure test time,… |
 | docs/policies/token-economy.md | 35 | Spend tokens on decisions, not on moving… |
+| docs/proposed-automations.md | 60 | Proposed Claude automations — sections: A. In the product…:12, Run results (every…:29, B. For building…:45, Setup this needs…:56 |
+| docs/reference/copilothome/GOAL.md | 71 | Goal |
+| docs/reference/copilothome/README.md | 8 | Reference: copilothome (inspiration only) |
+| docs/reference/copilothome/design-system/README.md | 76 | docs/reference/copilothome/design-system/README… — sections: Principles:3, Content fundamentals:10, Color:21, Typography:32, Spacing and layout:42, Shape and depth:49, Motion:55, Iconography:61, Using the components:69 |
+| docs/reference/copilothome/design-system/components/BrowserShell/README.md | 8 | BrowserShell |
+| docs/reference/copilothome/design-system/components/Button/README.md | 10 | Button |
+| docs/reference/copilothome/design-system/components/CopilotPanel/README.md | 11 | CopilotPanel |
+| docs/reference/copilothome/design-system/components/EventCard/README.md | 9 | EventCard |
+| docs/reference/copilothome/design-system/components/Icon/README.md | 8 | Icon |
+| docs/reference/copilothome/design-system/components/ItemRow/README.md | 10 | ItemRow |
+| docs/reference/copilothome/design-system/components/Kbd/README.md | 6 | Kbd |
+| docs/reference/copilothome/design-system/components/KidAvatar/README.md | 9 | KidAvatar |
+| docs/reference/copilothome/design-system/components/NavItem/README.md | 9 | NavItem |
+| docs/reference/copilothome/design-system/components/PhoneShell/README.md | 8 | PhoneShell |
+| docs/reference/copilothome/design-system/components/Segmented/README.md | 8 | Segmented |
+| docs/reference/copilothome/design-system/components/StatusPill/README.md | 15 | StatusPill |
+| docs/reference/copilothome/design-system/components/TabBar/README.md | 9 | TabBar |
+| docs/reference/copilothome/design-system/components/TabletShell/README.md | 8 | TabletShell |
+| docs/reference/copilothome/design-system/components/TextField/README.md | 9 | TextField |
+| docs/reference/copilothome/design-system/platforms.md | 37 | Platforms |
+| docs/security/audit-2026-11-29.md | 60 | Skill: `security-audit-run` -> Cloudflare… — sections: Summary for Dan:5, Method and limits:11, Coverage:14, Findings:32, Accepted by design…:57 |
 | docs/specs/_TEMPLATE.md | 33 | PRD: <feature name> |
-| docs/specs/agent-eval-harness.md | 104 | PRD: Agent eval harness (behavioural evals for… — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:18, Non-goals:41, Acceptance criteria:50, UX / behaviour notes:65, Risks and assumptions:71, Effort and sequencing:80, Open questions:86, Decisions (user,…:94, Spike findings…:98 |
-| docs/specs/auto-compact-handoff-loop.md | 76 | PRD: Automatic handoff, compact, continue loop… — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:16, Non-goals:24, Acceptance criteria:30, UX / behaviour notes:44, Risks and assumptions:49, Effort and sequencing:55, Decisions (user,…:66, Open questions…:72 |
-| docs/specs/dashboard-carbon-design.md | 82 | PRD: Dashboard in the IBM Carbon design language — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:17, Non-goals:28, Acceptance criteria:36, UX / behaviour notes:51, Risks and assumptions:59, Effort and sequencing:68, Open questions:74, Decisions (user,…:80 |
-| docs/specs/dashboard-delivery-backflow.md | 89 | PRD: Dashboard delivery backflow (CI history… — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:16, Non-goals:38, Acceptance criteria:45, UX / behaviour notes:58, Security notes…:63, Risks and assumptions:70, Effort and sequencing:76, Decisions (user,…:80, Open questions…:83 |
-| docs/specs/dashboard-observability-design.md | 207 | Design: dashboard observability tabs — sections: Module layout:7, Model file:…:34, How each layer is…:50, SVG diagram…:79, Traceability keys…:88, data.json additions…:105, --print rows (one…:110, Empty states (AC2):114, Test strategy:118, Risks and spikes:134, Slice 1 build order…:142, Slice 2 as built:165, Slice 3 as built:171, Evals tab (EVAL-2):177, Evals tab views…:182, Evals tab: backlog…:187, Carbon look (DASH-3):191, Roadmap views (DASH-4):200 |
-| docs/specs/dashboard-observability-tabs.md | 78 | PRD: Dashboard observability tabs — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:16, Non-goals:35, Acceptance criteria:41, UX / behaviour notes:54, Risks and assumptions:59, Effort and sequencing:66, Open questions:73 |
-| docs/specs/dashboard-roadmap-v2.md | 76 | PRD: Dashboard roadmap v2 (global sequence,… — sections: Problem:5, Goal and success…:8, Users and user stories:12, Scope:18, Non-goals:28, Acceptance criteria:36, UX / behaviour notes:50, Risks and assumptions:56, Effort and sequencing:63, Open questions:69 |
-| docs/specs/docs-index-first.md | 16 | PRD: Docs index-first, doc size budget, docs… |
-| docs/specs/eval-visualizations.md | 92 | PRD: Eval visualizations (eval library,… — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:18, Non-goals:32, Acceptance criteria:44, UX / behaviour notes:61, Risks and assumptions:69, Effort and sequencing:77, Open questions:83, Decisions (user,…:90 |
-| docs/specs/fast-checks-and-guard-gaps.md | 29 | PRD: Fast template checks, PRD-guard gaps,… |
-| docs/specs/gate-warning-noise.md | 18 | PRD: Gate warnings that mean something |
-| docs/specs/gated-autonomy.md | 145 | PRD: Gated autonomy (a path from supervised… — sections: Problem:5, Goal and success…:39, Users and user stories:44, Scope:51, Non-goals:70, Acceptance criteria:78, UX / behaviour notes:99, Risks and assumptions:105, Effort and sequencing:113, Decisions (user,…:138 |
-| docs/specs/mission-autopilot.md | 81 | PRD: Mission autopilot (one approval, then… — sections: Problem:5, Goal and success…:8, Users and user stories:13, Scope:19, Non-goals:29, Acceptance criteria:36, UX / behaviour notes:50, Risks and assumptions:55, Effort and sequencing:63, Open questions:73, Decisions (user,…:78 |
-| docs/specs/new-project-readiness.md | 30 | PRD: New-project readiness |
-| docs/specs/prd-write-guard.md | 39 | PRD: PRD write guard (enforce "no approved… |
-| docs/specs/roadmap-view-options.md | 90 | PRD: Roadmap view options (6-month timeline,… — sections: Problem:5, Goal and success…:8, Relation to the…:12, Users and user stories:15, Scope:21, Non-goals:30, Acceptance criteria:39, UX / behaviour notes:58, Risks and assumptions:66, Effort and sequencing:74, Open questions:80, Decisions (user,…:89 |
-| docs/specs/security-hardening-audit-1.md | 82 | PRD: Security hardening after audit run-1 — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:17, Non-goals:30, Acceptance criteria:37, UX / behaviour notes:53, Risks and assumptions:58, Effort and sequencing:65, Decisions at…:68, Open questions:76 |
-| docs/specs/size-monitoring.md | 49 | PRD: Size monitoring (is the template still… |
-| docs/specs/template-mode.md | 62 | PRD: Template mode (the template repo knows it… |
-| docs/specs/upstream-from-lpdan-2026-11.md | 24 | PRD: Upstream from lpdan: two lost security… |
+| docs/specs/gate-trailer-parsing.md | 45 | PRD: Merge gate reads trailers from the whole… |
+| docs/specs/hc-phase1-app.md | 63 | PRD: Parent OS responsive app and + Plan — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:18, Non-goals:24, Acceptance criteria:29, UX / behaviour notes:46, Risks and assumptions:52, Effort and sequencing:59, Open questions:62 |
+| docs/specs/hc-phase1-digest.md | 55 | PRD: Sunday digest email |
+| docs/specs/hc-phase1-foundation.md | 78 | PRD: Phase 1 foundation (walking skeleton,… — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:17, Non-goals:37, Acceptance criteria:44, UX / behaviour notes:60, Risks and assumptions:65, Effort and sequencing:74, Open questions:77 |
+| docs/specs/hc-phase1-holidays.md | 62 | PRD: Yearly import of holidays and school… — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:16, Non-goals:25, Acceptance criteria:31, UX / behaviour notes:45, Risks and assumptions:50, Effort and sequencing:58, Open questions:61 |
+| docs/specs/hc-phase1-invites.md | 62 | PRD: Calendar invites (Family master, personal… |
+| docs/specs/hc-phase1-loui.md | 57 | PRD: Loui's week (print) and wall mode |
+| docs/specs/hc-phase1-review-runs.md | 61 | PRD: Review queue and run reports |
+| docs/specs/hc-phase1-triage.md | 72 | PRD: Daily triage and forwarded-batch backfill — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:17, Non-goals:32, Acceptance criteria:38, UX / behaviour notes:53, Risks and assumptions:59, Effort and sequencing:68, Open questions:71 |
+| docs/specs/hc-phase1b-invites.md | 48 | PRD: Invites to Dan's work calendar |
+| docs/specs/hc-phase1b-loui.md | 50 | PRD: Loui's week (print) and wall mode |
+| docs/specs/hc-phase1b-rebrand.md | 43 | PRD: Rebrand product text to "Parent OS" |
+| docs/specs/hc-phase1b-release.md | 47 | PRD: Security audit, TD-003 fix and deploy… |
+| docs/specs/hc-phase1b-school-dates.md | 50 | PRD: Real school calendar (Ter Cleeff 2026-27) |
+| docs/specs/landing-page.md | 79 | PRD: Landing page — sections: Problem:7, Goal and success…:10, Users and user stories:14, Scope:20, Non-goals:38, Acceptance criteria:45, UX / behaviour notes:57, Risks and assumptions:63, Effort and sequencing:71, Open questions:74 |

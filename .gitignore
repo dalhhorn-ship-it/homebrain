@@ -33,3 +33,9 @@ metrics/eval-transcripts/
 metrics/gate.local.jsonl
 metrics/guard.local.jsonl
 metrics/LEARN.md
+
+# node / build output
+src/generated/
+public/build/
+dist/
+*.tsbuildinfo

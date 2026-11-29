@@ -1,0 +1,43 @@
+// All Worker bindings and secrets in one place (ADR 0004). Secrets come only from the environment, never from code.
+import type { Db } from "./platform/db";
+
+export interface Env {
+  DB: Db;
+  ASSETS?: { fetch(request: Request): Promise<Response> };
+  ENVIRONMENT?: string; // "production" | "development" | "test"
+  ADAPTERS?: string; // "standin" | "google"
+  AUTH_PROVIDER?: string; // "standin" | "google"
+  PARENTS?: string; // JSON [{email, owner}]
+  SENDER_ALLOWLIST?: string;
+  AUTOMATION_TOKEN?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  GOOGLE_ASSISTANT_REFRESH_TOKEN?: string;
+  WORK_EMAIL_DAN?: string;
+  APP_URL?: string;
+  OFFICE_HOURS?: string; // default 08:30-17:30
+  PAUSED?: string; // kill switches, comma-separated: invites, digest, ingest, wall (HC-16 rollback plan)
+}
+
+export const DEFAULT_OFFICE_HOURS = "08:30-17:30";
+
+/** ADR 0003 T15: stand-ins must never serve production traffic. Fails closed (TD-003): only an explicit
+ * "development"/"test" ENVIRONMENT may use stand-ins; unset or unknown ENVIRONMENT is treated as production. */
+export function standinInProduction(env: Env): boolean {
+  if (env.ENVIRONMENT === "development" || env.ENVIRONMENT === "test") return false;
+  return env.ADAPTERS !== "google" || env.AUTH_PROVIDER !== "google";
+}
+
+/** Kill switches (HC-16 rollback plan). PAUSED="invites,digest,ingest,wall" stops those parts without deleting secrets:
+ * invites = calendar publisher job, digest = Sunday digest job, ingest = the whole automation API (503), wall = wall API (503). */
+export const SWITCHES = ["invites", "digest", "ingest", "wall"] as const;
+export type Switch = (typeof SWITCHES)[number];
+const JOB_SWITCH: Record<string, Switch> = { invites: "invites", "sunday-digest": "digest" };
+
+export function paused(env: Env, what: Switch): boolean {
+  return (env.PAUSED ?? "").split(",").map((s) => s.trim().toLowerCase()).includes(what);
+}
+export function jobPaused(env: Env, jobName: string): boolean {
+  const sw = JOB_SWITCH[jobName];
+  return !!sw && paused(env, sw);
+}

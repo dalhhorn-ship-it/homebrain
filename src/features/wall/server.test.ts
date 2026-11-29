@@ -1,0 +1,123 @@
+import { describe, expect, it } from "vitest";
+import { createStore } from "../../core/store";
+import { createTestApp } from "../../platform/testing";
+import { signIn } from "../../../tests/acceptance/hc-phase1-foundation/helpers";
+import { selectWallDates } from "./domain/wall";
+
+async function setup() {
+  const t = createTestApp({ now: "2026-12-02T10:00:00+01:00" });
+  const store = createStore(t.db, t.clock);
+  const cookie = await signIn(t, "parent-a@example.test");
+  const hdr = { cookie, origin: "http://localhost", "content-type": "application/json" };
+  const [edial, loui] = (await store.kids()).sort((a, b) => a.name.localeCompare(b.name));
+  const d = (title: string, start: string, extra: object = {}) =>
+    store.createDate({ title, start, allDay: true, kind: "event", visibility: "family", status: "confirmed", ...extra });
+  await d("Studiedag", "2026-12-04");
+  await d("Voorstelling Loui", "2026-12-08", { kidId: loui!.id });
+  await d("Schoolreisje Edial", "2026-12-10", { kidId: edial!.id });
+  await d("Oud", "2026-11-01");
+  await d("Werk", "2026-12-05", { visibility: "work" });
+  await d("Voorstel", "2026-12-06", { status: "proposed" });
+  const link = async (mode?: string) => {
+    const res = await t.request("/api/app/wall/link", { method: "POST", headers: hdr, body: JSON.stringify(mode ? { mode } : {}) });
+    return { res, body: (await res.json()) as any };
+  };
+  const dates = (token?: string, init: RequestInit = {}, ip?: string) =>
+    t.request("/api/wall/dates", { ...init, headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...(ip ? { "cf-connecting-ip": ip } : {}) } });
+  return { t, store, hdr, link, dates };
+}
+
+describe("wall link and dates", () => {
+  it("creates a link, shows sorted family-visible upcoming dates only", async () => {
+    const s = await setup();
+    const { res, body } = await s.link();
+    expect(res.status).toBe(201);
+    expect(body.token.length).toBeGreaterThanOrEqual(24);
+    expect(body.url).toBe(`/wall#t=${body.token}`);
+    const out: any = await (await s.dates(body.token)).json();
+    expect(out.mode).toBe("family");
+    expect(out.dates.map((x: any) => x.title)).toEqual(["Studiedag", "Voorstelling Loui", "Schoolreisje Edial"]);
+  });
+
+  it("loui mode hides Edial items but keeps family-wide ones", async () => {
+    const s = await setup();
+    const { body } = await s.link("loui");
+    const out: any = await (await s.dates(body.token)).json();
+    expect(out.dates.map((x: any) => x.title)).toEqual(["Studiedag", "Voorstelling Loui"]);
+    expect(out.dates.every((x: any) => x.kid === null)).toBe(true);
+  });
+
+  it("stores only a hash, and a new link revokes the old one", async () => {
+    const s = await setup();
+    const a = (await s.link()).body;
+    const rows = await s.t.db.prepare("SELECT token_hash FROM wall_tokens").all<{ token_hash: string }>();
+    expect(JSON.stringify(rows.results)).not.toContain(a.token);
+    const b = (await s.link()).body;
+    expect((await s.dates(a.token)).status).toBe(401);
+    expect((await s.dates(b.token)).status).toBe(200);
+  });
+
+  it("revoke, wrong, missing and malformed tokens get 401 and no data", async () => {
+    const s = await setup();
+    const { body } = await s.link();
+    const del = await s.t.request("/api/app/wall/link", { method: "DELETE", headers: s.hdr });
+    expect(del.status).toBe(200);
+    for (const tok of [body.token, "x".repeat(32), "short", undefined]) {
+      const r = await s.dates(tok);
+      expect(r.status).toBe(401);
+      expect(await r.text()).not.toContain("Studiedag");
+    }
+  });
+
+  it("is read-only and the token does not open the app zone", async () => {
+    const s = await setup();
+    const { body } = await s.link();
+    for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+      expect((await s.dates(body.token, { method })).status).toBe(403);
+    }
+    const app = await s.t.request("/api/app/wall/link", { method: "POST", headers: { authorization: `Bearer ${body.token}`, origin: "http://localhost", "content-type": "application/json" }, body: "{}" });
+    expect(app.status).toBe(401);
+    const anon = await s.t.request("/api/app/wall/link", { method: "POST", headers: { origin: "http://localhost", "content-type": "application/json" }, body: "{}" });
+    expect(anon.status).toBe(401);
+  });
+
+  it("rejects an unknown mode and rate limits repeated bad tokens", async () => {
+    const s = await setup();
+    expect((await s.link("everyone")).res.status).toBe(400);
+    const { body } = await s.link();
+    let last = 0;
+    for (let i = 0; i < 25; i++) last = (await s.dates("x".repeat(32), {}, "1.2.3.4")).status;
+    expect(last).toBe(429);
+    expect((await s.dates(body.token, {}, "1.2.3.4")).status).toBe(429);
+    expect((await s.dates(body.token, {}, "5.6.7.8")).status).toBe(200);
+    s.t.clock.set("2026-12-02T10:05:00+01:00");
+    expect((await s.dates(body.token, {}, "1.2.3.4")).status).toBe(200);
+  });
+
+  it("without CF-Connecting-IP, failures never lock out a valid token at the per-IP cap", async () => {
+    const s = await setup();
+    const { body } = await s.link();
+    for (let i = 0; i < 30; i++) await s.dates("x".repeat(32));
+    expect((await s.dates(body.token)).status).toBe(200);
+  });
+
+  it("does not leak the token in log output", async () => {
+    const lines: string[] = [];
+    const orig = console.log;
+    console.log = (l: unknown) => { lines.push(String(l)); };
+    try {
+      const s = await setup();
+      const { body } = await s.link();
+      await s.dates(body.token);
+      await s.dates("y".repeat(32));
+      expect(lines.join("\n")).not.toContain(body.token);
+    } finally { console.log = orig; }
+  });
+});
+
+describe("selectWallDates", () => {
+  it("caps at five", () => {
+    const rows = Array.from({ length: 8 }, (_, i) => ({ id: String(i), title: `T${i}`, start: `2026-12-0${i + 1}`, end: null, all_day: true, kind: "event", kid_id: null, visibility: "family", status: "confirmed" })) as any;
+    expect(selectWallDates(rows, [], "family", "2026-12-01")).toHaveLength(5);
+  });
+});

@@ -1,0 +1,161 @@
+// Invite publisher: turns confirmed Dates into calendar events (idempotent via stored external ids), keeps
+// moves/cancels in sync and monitors the monthly noise budget. Pure of Worker concerns: db, clock, env in.
+import type { DateRow } from "../../../core/model";
+import type { Store } from "../../../core/store";
+import { localParts, type Clock } from "../../../platform/clock";
+import type { Db } from "../../../platform/db";
+import type { Env } from "../../../env";
+import { ConfigError, guardAdapter, RecipientRejected, type CalendarAdapter } from "./adapter";
+import type { CalendarTarget, DesiredItem, Parent } from "./targets";
+
+export const BUDGET_REASON = "ruisbudget overschreden";
+export const BUDGETS: Record<"family" | "work", number> = { family: 8, work: 3 };
+
+export interface PublishCounts { sent: number; updated: number; cancelled: number; failed: number; hidden: number; heldBack: number; overBudget: number; [k: string]: number }
+export interface PublishResult { counts: PublishCounts; errors: string[]; newlyHeld: number }
+
+interface Row {
+  target: string; item_key: string; date_id: string | null; external_id: string | null; state: string; hash: string;
+  budget_key: string; sent_month: string | null; attendees: string; last_error: string | null;
+}
+
+/** PARENTS must list both parents; a missing or broken config stops the publisher with a clear error. */
+export function parseParents(env: Env): Parent[] {
+  let list: unknown;
+  try { list = JSON.parse(env.PARENTS ?? ""); } catch { list = null; }
+  const ok = Array.isArray(list) ? list.filter((p): p is Parent => !!p && typeof p.email === "string" && /^[^\s@]+@[^\s@]+$/.test(p.email) && (p.owner === "Dan" || p.owner === "Partner")) : [];
+  if (ok.length < 2 || new Set(ok.map((p) => p.email.toLowerCase())).size < 2) throw new ConfigError("PARENTS ontbreekt of is ongeldig: twee ouders vereist");
+  return ok;
+}
+
+export function allowedRecipients(env: Env, parents: Parent[]): Set<string> {
+  const s = new Set(parents.map((p) => p.email.toLowerCase()));
+  if (env.WORK_EMAIL_DAN) s.add(env.WORK_EMAIL_DAN.toLowerCase());
+  return s;
+}
+
+export const monthOf = (clock: Clock): string => localParts(clock.now()).date.slice(0, 7);
+
+export async function monthToDate(db: Db, clock: Clock): Promise<Record<"family" | "work", { sent: number; budget: number }>> {
+  const m = monthOf(clock);
+  const out = { family: { sent: 0, budget: BUDGETS.family }, work: { sent: 0, budget: BUDGETS.work } };
+  const r = await db.prepare("SELECT budget_key AS k, COUNT(*) AS n FROM calendar_events WHERE sent_month = ? AND state != 'failed' GROUP BY budget_key").bind(m).all<{ k: "family" | "work"; n: number }>();
+  for (const x of r.results) if (x.k in out) out[x.k].sent = x.n;
+  return out;
+}
+
+const firstName = (n: string) => n.trim().split(/\s+/)[0] ?? n;
+const code = (e: unknown) => (e instanceof RecipientRejected ? "recipient_rejected" : "send_failed");
+
+export interface PublishDeps { env: Env; db: Db; clock: Clock; store: Store; adapter: CalendarAdapter; targets: CalendarTarget[] }
+
+export async function publish(deps: PublishDeps): Promise<PublishResult> {
+  const { env, db, clock, store, targets } = deps;
+  const parents = parseParents(env);
+  const adapter = guardAdapter(deps.adapter, allowedRecipients(env, parents));
+  const month = monthOf(clock);
+  const now = clock.now().toISOString();
+  const counts: PublishCounts = { sent: 0, updated: 0, cancelled: 0, failed: 0, hidden: 0, heldBack: 0, overBudget: 0 };
+  const errors: string[] = [];
+  let newlyFlagged = 0;
+
+  const kids = new Map((await store.kids()).map((k) => [k.id, firstName(k.name)]));
+  const dates: DateRow[] = await store.listDates();
+  const ctx = { env, db, parents, kidName: (id: string | null) => (id ? kids.get(id) ?? null : null), appUrl: env.APP_URL ?? "" };
+
+  const save = (t: CalendarTarget, key: string, f: { dateId?: string | null; externalId?: string | null; state: string; hash?: string; sentMonth?: string | null; attendees?: string[]; error?: string | null }) =>
+    db.prepare(
+      `INSERT INTO calendar_events (target, item_key, date_id, external_id, state, hash, budget_key, sent_month, attendees, last_error, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (target, item_key) DO UPDATE SET date_id = excluded.date_id, external_id = excluded.external_id, state = excluded.state,
+         hash = excluded.hash, sent_month = excluded.sent_month, attendees = excluded.attendees, last_error = excluded.last_error, updated_at = excluded.updated_at`,
+    ).bind(t.id, key, f.dateId ?? null, f.externalId ?? null, f.state, f.hash ?? "", t.budgetKey, f.sentMonth ?? null, JSON.stringify(f.attendees ?? []), f.error ?? null, now).run();
+  const drop = (t: CalendarTarget, key: string) => db.prepare("DELETE FROM calendar_events WHERE target = ? AND item_key = ?").bind(t.id, key).run();
+  const sentCount = async (t: CalendarTarget) =>
+    (await db.prepare("SELECT COUNT(*) AS n FROM calendar_events WHERE budget_key = ? AND sent_month = ? AND state != 'failed'").bind(t.budgetKey, month).first<{ n: number }>())?.n ?? 0;
+
+  for (const t of targets) {
+    const rows = new Map((await db.prepare("SELECT * FROM calendar_events WHERE target = ?").bind(t.id).all<Row>()).results.map((r) => [r.item_key, r]));
+    const items: DesiredItem[] = await t.desired(dates, ctx);
+    const wanted = new Set(items.map((i) => i.key));
+
+    for (const it of items) {
+      const row = rows.get(it.key);
+      const hash = JSON.stringify(it.event);
+      const f = { dateId: it.dateId ?? null, attendees: it.event.attendees };
+      if (row?.state === "hidden") continue;
+      try {
+        if (row?.external_id && row.state !== "cancelled") {
+          if (!(await adapter.exists(row.external_id))) { // deleted by hand: mark hidden, never recreate
+            await save(t, it.key, { ...f, externalId: row.external_id, state: "hidden", hash: row.hash, sentMonth: row.sent_month });
+            counts.hidden++;
+          } else if (row.state === "sent" && row.hash === hash) {
+            // up to date: nothing to do (idempotent)
+          } else {
+            try {
+              await adapter.updateEvent(row.external_id, it.event);
+              await save(t, it.key, { ...f, externalId: row.external_id, state: "sent", hash, sentMonth: row.sent_month });
+              counts.updated++;
+            } catch (e) {
+              await save(t, it.key, { ...f, externalId: row.external_id, state: "failed", hash: row.hash, sentMonth: row.sent_month, error: code(e) });
+              counts.failed++; errors.push(`${it.key}:${code(e)}`);
+            }
+          }
+          continue;
+        }
+        // create path (new, previously failed, cancelled then restored, or held back)
+        const counted = row?.sent_month != null; // a restored item was already counted this month
+        const over = !counted && (await sentCount(t)) >= BUDGETS[t.budgetKey]; // monitor only: still delivered
+        let delivered = false;
+        try {
+          const id = await adapter.createEvent(it.event);
+          await save(t, it.key, { ...f, externalId: id, state: "sent", hash, sentMonth: row?.sent_month ?? month });
+          counts.sent++;
+          delivered = true;
+        } catch (e) {
+          await save(t, it.key, { ...f, state: "failed", hash: "", sentMonth: row?.sent_month ?? null, error: code(e) });
+          counts.failed++; errors.push(`${it.key}:${code(e)}`);
+        }
+        if (delivered && over) { // monitor step: its failure must never undo or repeat the delivery
+          counts.overBudget++;
+          try {
+            const reason = `${BUDGET_REASON} (${t.budgetKey} ${month})`; // one review item per budget and month
+            if (!(await db.prepare("SELECT id FROM review_items WHERE reason = ?").bind(reason).first())) {
+              // review_items only know date/card/summary targets: period keys (no dateId) are stored as the key under "date".
+              await store.createReviewItem({ targetType: "date", targetId: it.dateId ?? it.key, reason, confidence: null });
+              newlyFlagged++;
+            }
+          } catch { errors.push(`${it.key}:review_failed`); }
+        }
+      } catch (e) {
+        counts.failed++; errors.push(`${it.key}:${code(e)}`);
+      }
+    }
+
+    // Moved out of scope (cancelled, rejected, deleted, no longer family/work): cancel what was sent.
+    for (const [key, row] of rows) {
+      if (wanted.has(key)) continue;
+      if (row.state === "hidden" || row.state === "held_back" || (row.state === "failed" && !row.external_id)) { await drop(t, key); continue; }
+      if (row.state === "cancelled" || !row.external_id) continue;
+      try {
+        if (await adapter.exists(row.external_id)) await adapter.cancelEvent(row.external_id);
+        await save(t, key, { dateId: row.date_id, externalId: row.external_id, state: "cancelled", hash: row.hash, sentMonth: row.sent_month, attendees: JSON.parse(row.attendees) });
+        counts.cancelled++;
+      } catch (e) {
+        counts.failed++; errors.push(`${key}:${code(e)}`);
+      }
+    }
+  }
+
+  return { counts, errors, newlyHeld: newlyFlagged };
+}
+
+/** State of each Date's invite for display: pending, sent, failed, held back. */
+export async function inviteStates(db: Db, dateIds: string[]): Promise<Record<string, "pending" | "sent" | "failed" | "held_back">> {
+  const rows = (await db.prepare("SELECT date_id, state FROM calendar_events WHERE target = 'family' AND date_id IS NOT NULL").all<{ date_id: string; state: string }>()).results;
+  const by = new Map(rows.map((r) => [r.date_id, r.state]));
+  return Object.fromEntries(dateIds.map((id) => {
+    const s = by.get(id);
+    return [id, s === "sent" || s === "hidden" ? "sent" : s === "failed" ? "failed" : s === "held_back" ? "held_back" : "pending"];
+  }));
+}

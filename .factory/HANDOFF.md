@@ -1,20 +1,21 @@
-# Handoff — 2026-11-16 — MISSION-1..5 built and reviewed (branch claude/friendly-mccarthy-41do0k)
+# Handoff — 2026-11-29 ~15:00 — mission hc-phase1b COMPLETE (all items closed; HC-20 parked), retro done (branch mission/hc-phase1b → origin claude/confident-maxwell-mcc7n6)
 
 ## Task
-User (PM, not technical on infra: plain words, one recommendation) runs danfactory as a template for agentic engineering. User approves every PRD, decides which builds start; standing permission to fast-forward main after a gate PASS on that exact sha.
-Now: build mission autopilot (one approved mission brief → PRDs approved by mission → Stop hook keeps going under caps → morning report; no push to main) + parallel build for all modes. PRD docs/specs/mission-autopilot.md (approved 2026-11-16, "Ok"); backlog M4 MISSION-1..5 `[~]`, MISSION-6 later.
+Dan (PM, plain words, one recommendation) builds Parent OS in homebrain. Mission hc-phase1b runs autonomously (go: "go, with the school dates"; caps $150, 10 h until 22:37Z, 60 cont., features 5). Never ask Dan; assumptions → PRDs + docs/missions/hc-phase1b.md Decision log; park blocked [!].
 
 ## State
-- main = 134063d. Branch claude/friendly-mccarthy-41do0k: MISSION-1..5 done (PRD docs/specs/mission-autopilot.md, ADR 0012, policy docs/policies/mission.md); review ship after fixes 61e5fa5 + final nits; check.sh ok, 644 tests.
-- Open: TD-024 (budget cap is a price-table estimate), TD-025 (Stop hook not yet run in a real overnight cloud session). MISSION-6 (watchdog) waits for a first real mission.
+- All landed + pushed: HC-5b, TD-003, HC-12, HC-14, HC-15, HC-19, HC-16; acceptance baseline 99; check.sh 639/639 ok. HC-20 (real Google / connectors) parked [!]. Worktrees under .claude/worktrees/ and /home/user/wt-hc-5b can be removed.
+- Dan's notes: Cloudflare account exists; Claude is connected to assistant Gmail + Calendar (logged; app still needs Google OAuth client per ADR 0003 T14).
+- Dashboard artifact: https://claude.ai/artifact/26kZii7ybp45ynQBB47X8D (stale; republish at end: `python3 scripts/dashboard.py`, read live version, publish dashboard/index.html to same url).
 
 ## Next steps
-1. Wait for the user: promote branch to main (needs their go), and a first small real mission to close spikes S1/S2.
+0. PR #1 → main: CI gate PASSES (after c048efc YAML fix + HC-21 gate trailer fix, 91e427d); only the template-only 'New-project smoke' CI step fails (bootstrap.sh deletes its test). Removing that step was blocked by the permission classifier; asked Dan: merge / remove the smoke step / wait. Comment posted on PR #1. danfactory session_01JD4gekYsv8mQNgihA15aHh has PR danfactory#2 with learnings PRD (needs Dan's approve there), told about YAML bug, HC-21 and the smoke step.
+1. Mission hc-phase1b complete: report docs/missions/hc-phase1b-report.md (section "For Dan: before go-live"). Retro done (LEARNINGS + docs/policies/mission.md "Learned").
+2. Next brief to propose to Dan: HC-20 connector-based delivery (Claude run uses Calendar/Gmail/Drive connectors; parent sign-in via Cloudflare Access) — PRD + ADR, then a new mission go typed by Dan in that session.
+3. Republish dashboard to https://claude.ai/artifact/26kZii7ybp45ynQBB47X8D (read live version first; dashboard/index.html is regenerated).
+4. Open debt worth doing soon: TD-022 (dev server jobs/PAUSED), TD-021 (untested criteria), TD-008 (attend card producer).
 
 ## Watch out
-- Only move main after a gate PASS on that sha. Tests must copy repos via tracked files into a fresh repo (never cp -r).
-- Never bulk-delete /tmp; never touch /tmp/code-sign. After test runs: `git remote -v` shows origin; `git checkout HEAD -- metrics/history.jsonl` before commits.
-- Keep this note short: it counts toward the always-loaded budget (2,500 tokens).
-
-## Pointers
-- docs/specs/mission-autopilot.md, docs/policies/prd-approval.md, docs/policies/runner.md, docs/decisions/0007..0011
+- Don't write PRD-exemption/waiver lines yourself. Never push/merge to main.
+- Code edits need a [~] backlog item linked to an hc-phase1b-* PRD (write guard).
+- Waiting: use foreground `timeout 570 bash -c 'until …; do sleep 15; done'` instead of ending turns (each stop costs a continuation).

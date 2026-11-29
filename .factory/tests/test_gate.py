@@ -416,7 +416,44 @@ class LooseTrailers(Base):
         self.assertEqual(r.check("prd")["codes"], ["no-approved-prd"])
         r2 = self.repo({"commands": {}, "gate": {"review": "required"}})
         r2.g("commit", "-q", "--allow-empty", "-m", "x", "-m", "Review: ship", "-m", "Co-Authored-By: A <a@b.c>")
-        self.assertEqual(r2.check("review")["codes"], ["review-missing"])
+        self.assertEqual(r2.check("review")["status"], "pass")  # HC-21: reverses the old last-block-only behaviour (Review: now read from anywhere) per the spec
+
+    def test_trailers_above_coauthor_paragraph_are_recognised(self):  # HC-21 criterion 2
+        r = self.repo()
+        r.write("tests/acceptance/demo/t.py", "x = 1\n")
+        r.g("add", "-A")
+        r.g("commit", "-q", "-m", "work", "-m", "Acceptance-Change: demo", "-m", "Co-Authored-By: A <a@b.c>")
+        self.assertEqual(r.check("protected")["status"], "pass")
+        self.assertEqual(gate.all_trailers("s\n\nReview: ship\n\nCo-Authored-By: A <a@b.c>")["review"], ["ship"])
+        self.assertEqual(gate.all_trailers("Review: ship"), {})  # subject never counts
+
+    def test_final_paragraph_trailer_wins_over_earlier_body_line(self):
+        v = gate.all_trailers("s\n\nReview: ship\n\nmore text\n\nReview: fix-first\nRefs: X")["review"]
+        self.assertEqual(v[-1], "fix-first")
+        r = self.repo({"commands": {}, "gate": {"review": "required"}})
+        r.g("commit", "-q", "--allow-empty", "-m", "x", "-m", "Review: ship", "-m", "Review: fix-first")
+        self.assertEqual(r.check("review")["codes"], ["review-fix-first"])
+
+    def test_protected_change_without_trailer_still_fails_with_coauthor(self):  # HC-21 criterion 3
+        r = self.repo()
+        r.write("tests/acceptance/demo/t.py", "x = 1\n")
+        r.g("add", "-A")
+        r.g("commit", "-q", "-m", "work", "-m", "Co-Authored-By: A <a@b.c>")
+        self.assertEqual(r.check("protected")["codes"], ["protected-path"])
+
+    def test_protected_allow_is_sha_pinned(self):  # HC-21 criterion 5
+        r = self.repo()
+        r.write("tests/acceptance/demo/t.py", "x = 1\n")
+        r.commit("retire")
+        sha = r.g("rev-parse", "HEAD").strip()
+        self.assertEqual(r.check("protected")["codes"], ["protected-path"])
+        ok = {"commands": {}, "gate": {"protected_allow": [{"sha": sha, "date": "2026-11-29", "reason": "t"}]}}
+        r.write("factory.json", json.dumps(ok))
+        r.g("update-index", "--assume-unchanged", "factory.json")
+        self.assertEqual(r.check("protected")["status"], "pass")
+        other = dict(ok, gate={"protected_allow": [{"sha": "0" * 40, "date": "2026-11-29", "reason": "t"}]})
+        r.write("factory.json", json.dumps(other))
+        self.assertEqual(r.check("protected")["codes"], ["protected-path"])
 
 
 class PrepareCommitMsg(Base):
@@ -466,6 +503,10 @@ class Security(Base):
             self.assertEqual((c["status"], c["codes"]), ("fail", ["secret-in-diff"]), text[:20])
             self.assertIn("app/cfg.py:1", c["detail"])
             self.assertNotIn(GH, c["detail"])  # never echo the secret
+
+    def test_secret_named_variable_in_non_test_file_still_flagged(self):  # HC-21 criterion 4
+        c = self.added("src/mail.ts", 'const secret = "GEHEIME-Mailtekst-7731";\n')
+        self.assertEqual(c["codes"], ["secret-in-diff"])
 
     def test_no_false_positives(self):
         for text in ("token = os.environ['TOKEN']\n", "api_key = 'your-api-key-goes-here-please'\n", "token: ''\n",

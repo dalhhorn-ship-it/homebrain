@@ -1,0 +1,13 @@
+// Parked: HC-19 c5, c6 are regression guards that pass before the build, so the admission rule (must fail before) rejects them (passes-without-behaviour). Not in the locked suite.
+  it("c5: existing routes still answer: sign-in, review, runs, views", async () => {
+    const t = createTestApp();
+    const cookie = await signIn(t, "parent-a@example.test");
+    expect(cookie).not.toBe("");
+    for (const p of ["/api/app/review", "/api/app/runs", "/api/app/views/news"]) expect((await t.request(p, { headers: { cookie } })).status, p).toBe(200);
+    expect((await t.request("/api/app/review", { redirect: "manual" })).status).not.toBe(200);
+  });
+
+  it("c6: docs/reference and the ADRs are not modified relative to the mission base", () => {
+    const out = execFileSync("git", ["diff", "--name-only", "--diff-filter=MDR", "9a170d3", "--", "docs/reference", "docs/decisions"], { encoding: "utf8" });
+    expect(out.trim()).toBe("");
+  });

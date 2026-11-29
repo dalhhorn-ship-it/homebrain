@@ -1,0 +1,16 @@
+<!-- @dsCard group="Actions" height=72 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Kbd</title>
+</head>
+<body>
+<div id="root" class="cp-demo" style="font-size:13px;color:var(--ink-muted)"></div>
+<script>
+var C = window.Cockpit, h = React.createElement;
+function pair(label, keys) { return h('span', { style: { display: 'inline-flex', gap: 6, alignItems: 'center', marginRight: 12 } }, label, keys.map(function (k, i) { return h(C.Kbd, { key: i }, k); })); }
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  pair('New item', ['C']), pair('Search', ['/']), pair('Command menu', ['⌘', 'K']), pair('Copilot', ['⌘', 'J']), pair('Next', ['J'])
+));
+</script>
+</body>
+</html>

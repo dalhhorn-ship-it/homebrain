@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components/bundle.css">
+<script src="../components/lib/react.production.min.js"></script>
+<script src="../components/lib/react-dom.production.min.js"></script>
+<script src="../components/bundle.js"></script>
+<script>try{var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<meta charset="utf-8">
+<title>Parent Cockpit</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); overflow: hidden; }
+  .cover { position: relative; height: 300px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 300px; overflow: hidden; }
+  .art svg { display: block; width: 480px; height: 300px; }
+  .beacon { fill: var(--beacon); }
+  .k1 { fill: var(--kid-1); }
+  .k2 { fill: var(--kid-2); }
+  .k3 { fill: var(--kid-3); }
+  .caution { fill: var(--caution); }
+  .dot { fill: var(--line-strong); }
+  .slab { rx: var(--radius-lg); }
+  .lane { rx: var(--radius-sm); }
+  .words { position: absolute; left: var(--space-12); bottom: var(--space-8); max-width: 440px; }
+  .name { margin: 0; font-size: 96px; line-height: 0.92; font-weight: 600; letter-spacing: -0.04em; color: var(--ink); text-wrap: balance; }
+  .tag { margin: var(--space-3) 0 0 4px; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 300" width="480" height="300">
+<!--
+  blocks      beacon 160×280 slab bled off the top (the one accent, largest) · kid-1 208×48, kid-2 224×48 bled off the right, kid-3 144×48 (three children as calendar lanes) · caution 48×48 once in the third lane (the "decide today" flag) — ≈26% of 960×300
+  arrangement one tall slab with satellites: the slab is Copilot/beacon, the satellites are the week's lanes stacked at a space-16 pitch, the fourth lane left empty as free time
+  pattern     dot grid, from "calm, exact and dense": the timeline's hour grid at a space-8 pitch in line-strong, showing through the gaps between lanes
+  scales      lane height space-12, lane gap space-4, dot pitch space-8; slab corners radius-lg, lane corners radius-sm
+-->
+<g>
+<circle class="dot" cx="216" cy="80" r="1.5"/><circle class="dot" cx="248" cy="80" r="1.5"/><circle class="dot" cx="280" cy="80" r="1.5"/><circle class="dot" cx="312" cy="80" r="1.5"/><circle class="dot" cx="344" cy="80" r="1.5"/><circle class="dot" cx="376" cy="80" r="1.5"/><circle class="dot" cx="408" cy="80" r="1.5"/><circle class="dot" cx="440" cy="80" r="1.5"/>
+<circle class="dot" cx="216" cy="144" r="1.5"/><circle class="dot" cx="248" cy="144" r="1.5"/><circle class="dot" cx="280" cy="144" r="1.5"/><circle class="dot" cx="312" cy="144" r="1.5"/><circle class="dot" cx="344" cy="144" r="1.5"/><circle class="dot" cx="376" cy="144" r="1.5"/><circle class="dot" cx="408" cy="144" r="1.5"/><circle class="dot" cx="440" cy="144" r="1.5"/>
+<circle class="dot" cx="216" cy="208" r="1.5"/><circle class="dot" cx="248" cy="208" r="1.5"/><circle class="dot" cx="280" cy="208" r="1.5"/><circle class="dot" cx="312" cy="208" r="1.5"/><circle class="dot" cx="344" cy="208" r="1.5"/><circle class="dot" cx="376" cy="208" r="1.5"/><circle class="dot" cx="408" cy="208" r="1.5"/><circle class="dot" cx="440" cy="208" r="1.5"/>
+<circle class="dot" cx="216" cy="240" r="1.5"/><circle class="dot" cx="248" cy="240" r="1.5"/><circle class="dot" cx="280" cy="240" r="1.5"/><circle class="dot" cx="312" cy="240" r="1.5"/><circle class="dot" cx="344" cy="240" r="1.5"/><circle class="dot" cx="376" cy="240" r="1.5"/><circle class="dot" cx="408" cy="240" r="1.5"/><circle class="dot" cx="440" cy="240" r="1.5"/>
+<circle class="dot" cx="216" cy="272" r="1.5"/><circle class="dot" cx="248" cy="272" r="1.5"/><circle class="dot" cx="280" cy="272" r="1.5"/><circle class="dot" cx="312" cy="272" r="1.5"/><circle class="dot" cx="344" cy="272" r="1.5"/><circle class="dot" cx="376" cy="272" r="1.5"/><circle class="dot" cx="408" cy="272" r="1.5"/><circle class="dot" cx="440" cy="272" r="1.5"/>
+</g>
+<rect class="beacon slab" x="16" y="-16" width="160" height="280" rx="14"/>
+<rect class="k1 lane" x="200" y="24" width="208" height="48" rx="6"/>
+<rect class="k2 lane" x="264" y="88" width="224" height="48" rx="6"/>
+<rect class="k3 lane" x="200" y="152" width="144" height="48" rx="6"/>
+<rect class="caution lane" x="360" y="152" width="48" height="48" rx="6"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Parent Cockpit</h1>
+<p class="tag">The control room for a family's week.</p>
+</div>
+</div>
+</body>
+</html>

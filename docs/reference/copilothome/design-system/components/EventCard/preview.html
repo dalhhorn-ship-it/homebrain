@@ -1,0 +1,17 @@
+<!-- @dsCard group="Schedule" height=300 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>EventCard</title>
+</head>
+<body>
+<div id="root" class="cp-demo cp-demo--col" style="max-width:520px;gap:var(--space-2)"></div>
+<script>
+var C = window.Cockpit, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  h(C.EventCard, { start: '08:10', end: '08:40', title: 'School run', kid: 2, kidName: 'Leo', place: 'Hillcrest Primary', driver: 'Alex drives', now: true }),
+  h(C.EventCard, { start: '15:15', end: '15:30', title: 'Pickup', kid: 2, kidName: 'Leo', place: 'Gate B', level: 'caution', levelLabel: 'No driver' }),
+  h(C.EventCard, { start: '16:30', end: '17:30', title: 'Swim practice', kid: 1, kidName: 'Mia', place: 'East pool', driver: 'Sam drives' })
+));
+</script>
+</body>
+</html>

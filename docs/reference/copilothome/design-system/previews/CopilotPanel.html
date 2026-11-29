@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components/bundle.css">
+<script src="../components/lib/react.production.min.js"></script>
+<script src="../components/lib/react-dom.production.min.js"></script>
+<script src="../components/bundle.js"></script>
+<script>try{var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script><meta charset="utf-8"><title>CopilotPanel</title>
+</head>
+<body>
+<div id="root" class="cp-demo"></div>
+<script>
+var C = window.Cockpit, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(C.CopilotPanel, {
+  context: 'MIA-24',
+  messages: [
+    { from: 'you', text: 'Does Thursday swim clash with anything?' },
+    { from: 'copilot', text: 'Yes. Mia\'s practice moved to the east pool at 16:30, so you\'d leave at 15:50. Leo\'s pickup at Gate B is 15:15 and has no driver. Sam is free from 15:00.' }
+  ],
+  suggestion: {
+    label: 'Draft message', title: 'Ask Sam to take Leo\'s pickup',
+    body: '“Can you get Leo from Gate B at 15:15 on Thursday? I\'m doing Mia\'s swim run.”',
+    actions: [{ label: 'Send to Sam', icon: 'send' }, { label: 'Edit' }]
+  }
+}));
+</script>
+</body>
+</html>

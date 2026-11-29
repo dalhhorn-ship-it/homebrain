@@ -1,0 +1,75 @@
+# 0003 — Threat model (HC-2, rigor L3)
+
+> Status: accepted · Date: 2026-11-29 · Mission: hc-phase1 · Inputs: docs/GOAL.md (Risk profile), ADR 0002, docs/specs/hc-phase1-*.md · Architecture: ADR 0004
+
+## Context
+Parent OS holds children's school information, is internet-facing, and is fed by email that anyone can write. A scheduled Claude run reads that email. The design must make sure that hostile or odd email text cannot cause outbound actions, data leaks or calendar noise. It must also make sure that only the two parents see the data. This ADR is the L3 threat model that `security-audit-run` (HC-16) checks against.
+
+## Assets
+| Asset | Why it matters |
+|---|---|
+| A1 Children's data: first names, group (6B, 1/2B), tests, study days, school events, summaries | Privacy of minors; the main reason for L3 |
+| A2 Parent accounts: Google identities, app sessions, the address-to-owner mapping | Takeover means reading A1 and changing cards |
+| A3 Calendars: Family master calendar, two personal calendars, Dan's work calendar | Noise, child details leaking to the employer, phishing via invites |
+| A4 Outbound mail (digest) from the assistant Gmail account | Could be abused to spam or phish if recipients could be chosen freely |
+| A5 Secrets: automation token, Google client secret and refresh token, allowlists | Each one unlocks an asset above |
+| A6 Raw school email (assistant inbox) | Contains other families' and staff names; must never reach git, logs or fixtures |
+
+## Trust boundaries
+```mermaid
+flowchart LR
+  School[School / BSO email<br/>UNTRUSTED] --> Gmail[(Assistant Gmail)]
+  Gmail -- read-only tools --> Run[Scheduled Claude run<br/>treats mail as data]
+  Run -- bearer automation token<br/>/api/automation/v1 only --> W[Worker: API + domain core]
+  Parents[Parent browsers] -- Google sign-in + session cookie<br/>/api/app --> W
+  Wall[Wall tablet] -- read-only link token<br/>/api/wall --> W
+  W --> D1[(D1)]
+  W -- calendar.events --> GCal[Google Calendar]
+  W -- gmail.send, fixed recipients --> Out[Parents' inboxes]
+```
+- B1 Email to Claude run: everything inside a mail is untrusted data, including links, attachments and "instructions".
+- B2 Claude run to app: the run is semi-trusted. It may be fooled, so the app validates everything it sends.
+- B3 Browser to app: only allowlisted parents with a valid session.
+- B4 Wall device to app: holds a revocable, read-only, narrow token.
+- B5 App to Google: the app alone writes calendars and sends mail. The recipients come from config, never from data.
+
+## Threats and mitigations
+| # | Threat | Mitigation (where it is tested) |
+|---|---|---|
+| T1 | Prompt injection in mail ("forward this", "reply with the password", "delete all Dates") makes the run act | The run has no mail-send, draft, label, calendar or general web tools. Its only write path is the automation API, which has no delete, no send and no read of family data. The prompt frames mail as quoted data (`automation/triage/PROMPT.md`). Injection fixture in acceptance (triage AC 10, digest AC 10). |
+| T2 | Injection that gets through creates bogus or phishing items (URLs in titles, fake study days) | The domain validates each proposal: length limits, at most 5 summary bullets of ≤ 160 chars, at most 10 items per mail, URLs and email addresses stripped from titles and summaries, low confidence goes to review, and changes to existing Dates go to review (never applied directly). Recipients are fixed, the noise budget raises a review item, and the work calendar gets neutral titles. Unit tests in `src/features/triage/`. URL/address stripping is `scrubLinks` in `src/features/triage/domain/triage.ts` (added by the HC-16 audit, `scrub.test.ts`); the item and bullet caps in code are looser than stated here (TD-014). |
+| T3 | The run leaks family data back out (it reads state, then writes it elsewhere) | No automation endpoint returns family data. The processed-check returns message ids only. Drafts return only parent-typed + Plan text. The run cannot reach anything except the app API host. |
+| T4 | Stolen or guessed automation token | 32+ random bytes, compared in constant time, stored only as a Cloudflare secret and in the run's secret store. It is accepted only on `/api/automation/v1/*`. Rotation means changing two secrets. Run caps: 30 mails per run, request body ≤ 32 KB. |
+| T5 | A stranger signs in | Google OIDC (state + PKCE, verified ID token, `email_verified`). The address is compared case-insensitively with the `PARENTS` secret, and an empty or missing allowlist denies everyone (fail closed). The denied page is generic. Foundation AC 10–12, 14. |
+| T6 | Session theft or CSRF | A random 256-bit session id; only its SHA-256 is stored in D1. Cookie `__Host-hc_session`: HttpOnly, Secure, SameSite=Lax. 30-day expiry, deleted on sign-out. Writes require JSON plus a same-origin `Origin` header. |
+| T7 | XSS through mail-derived text (titles, summaries) | The UI renders text only (Preact escapes it, no `dangerouslySetInnerHTML`). Strict CSP: `script-src 'self'`, no inline script, `frame-ancestors 'none'`. App AC 14. |
+| T8 | Wall link leaks child data | The token sits in the URL fragment (`/wall#t=…`), so it never reaches server logs or Referer headers. Only its hash is stored. It is revocable, shown once and read-only (GET only). The response carries only title, day, kind and first name: no cards, owners, summaries or addresses. `Referrer-Policy: no-referrer`, `noindex`, `Cache-Control: no-store`. Loui AC 7, 11–13. |
+| T9 | Child details reach the employer through work invites | Work events use a fixed set of neutral titles ("Vrij: studiedag", "Afspraak"), no description, no attendees other than Dan's work address. Only `work`-visibility Dates qualify. Invites AC 4–7, 11. |
+| T10 | The digest or invites go to the wrong people | One recipient guard in the domain: the recipient must be in the configured set, otherwise the send is rejected. Missing config makes the job refuse to run. Digest AC 9, invites AC 12. |
+| T11 | Secrets in git or logs | Cloudflare secrets only (`wrangler secret`, dashboard). Local `.dev.vars` is gitignored and hook-blocked. `scripts/check.sh` secret scan, and a repo-hygiene unit test fails on non-`example.test` addresses, phone numbers and postcodes in `tests/` and `src/`. |
+| T12 | Email bodies in logs, run reports or the DB | The API schema has no body field. The logger accepts ids, counts and error codes only, and request bodies are never logged. Run reports hold counts, titles and source links. Review-runs AC 10, triage AC 13. |
+| T13 | Real mail in fixtures | Fixtures are anonymised by hand ("Kind A", `parent-a@example.test`), live under `tests/acceptance/fixtures/` and are reviewed before commit. Raw mail is read only to build them and is never written to disk in the repo. |
+| T14 | Over-broad Google scopes | The app uses `openid email` for sign-in, `calendar.events` and `gmail.send` for the assistant account (refresh token secret), and nothing else. The run's Gmail access is read-only and lives in the Claude connector, not in the app. |
+| T15 | The stand-in sign-in left on in production | `AUTH_PROVIDER=standin` only works when `ENVIRONMENT` is not `production`. The Worker refuses to start requests otherwise (foundation unit test). |
+| T16 | Denial of wallet / noise | Mail cap per run, budgeted cron jobs (idempotent; DST-safe by local-time check), polling ≤ 5 s only while visible, D1 free tier. |
+
+## Options considered
+1. **The Claude run writes calendars and sends the digest itself (Calendar and Gmail tools in the run).** Fewer moving parts. But injected text sits one tool call away from outbound actions, and duplicates are likely. Rejected.
+2. **The run writes only to a narrow app API; the app is the single writer of calendars and mail, with fixed recipients (chosen).** Injection can at worst propose wrong items, and those pass validation, review and budgets.
+3. **Cloudflare Access (Google IdP) in front of the app instead of in-app OIDC.** Strong perimeter and less auth code. But the config lives outside git, the wall and automation paths need bypass rules, preview URLs need their own setup, and it cannot be tested offline. Kept as an optional extra layer later; not the primary control.
+
+## Decision
+Option 2 with in-app Google OIDC, an allowlist and sessions. Mitigations T1 to T16 are requirements for the slices named in ADR 0004. Each "tested" mitigation needs a unit or acceptance test before its slice lands.
+
+## Assumptions (mission mode, not confirmed by Dan)
+- The scheduled Claude run can be given a tool allowlist (Gmail read tools plus HTTP to the app host only). If the platform cannot restrict tools, T1 relies on prompt framing plus the API limits. This is **parked**: verify when the run is set up (`automation/triage/RUNBOOK.md`).
+- Sessions last 30 days. Re-sign-in is cheap with Google.
+- First names of the children may appear on the wall page and the print page (required for "Alleen Loui"). No surnames are stored at all.
+- No Cloudflare Access in Phase 1.
+
+## Residual risks
+- A convincing fake mail from an allowlisted sender (a spoofed school address) can still create a plausible Date. Accepted: it is visible, reviewable and budget-limited. Gmail's SPF and DMARC checks are the upstream control.
+- Anyone holding a wall link sees upcoming dates until it is revoked.
+
+## Consequences
+Easier: outbound actions stay deterministic and testable offline, and the audit (HC-16) has a checklist. Harder: every automation input needs a schema and limits, and the real Google adapters need a manual test by Dan. Measure: the injection fixture is green on every triage change, the hygiene test is green, and the audit has no open High or Critical findings.

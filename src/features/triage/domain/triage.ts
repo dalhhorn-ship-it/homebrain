@@ -1,0 +1,268 @@
+// Deterministic post-processing of the model's per-mail proposal (ADR 0004, "Triage runner contract").
+// The model classifies; this module validates, resolves dates, drops the past, attributes kids, de-duplicates,
+// routes doubt to review and builds the Dutch summary. Mail content is data: nothing here executes or sends it.
+import { z } from "zod";
+import { normaliseTitle, startDateOf, type DateKind, type Store } from "../../../core";
+import type { Db } from "../../../platform/db";
+import { addDays, todayLocal, type Clock } from "../../../platform/clock";
+import { bumpCounts, type ProcessedStore } from "../store";
+import { amsterdamToUtc, resolveWhen, whenSchema } from "./when";
+
+export const MAX_MAILS_PER_RUN = 30;
+export const REVIEW_CONFIDENCE = 0.7;
+export const PRACTISE_DAYS_BEFORE = 2;
+export const MAX_BODY_BYTES = 100_000;
+
+const str = (max: number) => z.string().trim().min(1).max(max);
+
+/** ADR 0003 T2 (HC-16 audit): mail-derived text reaches calendar invites and the digest, where clients turn links into
+ * clickable ones. Remove URLs, email addresses and bare web domains so injected mail cannot plant phishing links. */
+export const LINK_REMOVED = "[link verwijderd]";
+const LINKS = [
+  /\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, // any scheme://...
+  /\bwww\.\S+/gi,
+  /[^\s<>"'(),;:]+@[^\s<>"'(),;:]+\.[a-z]{2,}/gi, // email addresses
+  /\b(?:[a-z0-9-]+\.)+(?:nl|com|org|net|eu|be|de|info|io|app|link|ly|me|co|uk|biz|xyz|site|online|shop|top|click)\b(?:\/\S*)?/gi, // bare domains
+];
+// Must run after the length cap (str(max) before transform): the regexes can backtrack quadratically on long input.
+export function scrubLinks(s: string): string {
+  let out = s;
+  for (const re of LINKS) out = out.replace(re, LINK_REMOVED);
+  return out.replace(/\s{2,}/g, " ").trim();
+}
+const text = (max: number) => str(max).transform(scrubLinks);
+
+const itemSchema = z.object({
+  type: z.enum(["date", "test", "card", "bring", "change"]),
+  title: text(200),
+  when: whenSchema.default({}),
+  group: str(60).optional(),
+  kind: z.enum(["study_day", "holiday", "birthday", "event", "deadline", "test", "other"]).optional(),
+  attend: z.boolean().optional(),
+  confidence: z.number().min(0).max(1),
+  change: z.object({ action: z.enum(["moved", "cancelled"]), newWhen: whenSchema.optional() }).strict().optional(),
+}).strict();
+
+export const proposalSchema = z.object({
+  summary: z.array(text(300)).max(5),
+  group: str(60).optional(),
+  items: z.array(itemSchema).max(40),
+}).strict().superRefine((p, ctx) => {
+  if (p.items.length > 0 && p.summary.length < 3) ctx.addIssue({ code: "custom", message: "summary needs 3 to 5 bullets" });
+  if (p.items.some((i) => i.type === "change" && !i.change)) ctx.addIssue({ code: "custom", message: "change item needs change" });
+});
+export type Proposal = z.infer<typeof proposalSchema>;
+
+export const mailSchema = z.object({
+  messageId: str(300),
+  from: str(320),
+  subject: z.string().max(300).default(""),
+  sentAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/),
+  proposal: proposalSchema,
+}).strict();
+export type MailInput = z.input<typeof mailSchema>;
+
+/** Allowlist entries are full addresses or "@domain". Fails closed when unset or empty. */
+export function parseSender(from: string): string | null {
+  const found = [...new Set((from.match(/[^\s<>"',;()]+@[^\s<>"',;()]+/g) ?? []).map((a) => a.toLowerCase()))];
+  return found.length === 1 ? found[0]! : null;
+}
+
+export function isAllowedSender(raw: string | undefined, from: string): boolean {
+  const list = (raw ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  if (!list.length) return false;
+  // Strict: exactly one distinct address anywhere in the (model-supplied) header, else reject as ambiguous.
+  const addr = parseSender(from);
+  if (!addr) return false;
+  return list.some((e) => (e.startsWith("@") ? addr.endsWith(e) && addr.length > e.length : addr === e));
+}
+
+export interface MailResult {
+  outcome: "processed" | "skipped" | "already_processed";
+  created: { dates: number; cards: number };
+  dropped: number;
+  review: number;
+  duplicates: number;
+  summary?: string;
+}
+export type SubmitResult =
+  | { kind: "ok"; body: MailResult }
+  | { kind: "limit" }
+  | { kind: "no_run" }
+  | { kind: "invalid"; message: string };
+
+export interface TriageDeps { db: Db; store: Store; processed: ProcessedStore; clock: Clock; allowlist: string | undefined }
+
+const zero = (outcome: MailResult["outcome"]): MailResult => ({ outcome, created: { dates: 0, cards: 0 }, dropped: 0, review: 0, duplicates: 0 });
+
+export async function startRun(store: Store, automation: "triage" | "backfill"): Promise<{ runId: string; limit: number }> {
+  const run = await store.createRunReport({ automation });
+  await store.updateRunReport(run.id, { counts: { mails: 0, skipped: 0, dates: 0, cards: 0, review: 0, dropped: 0, droppedPast: 0, droppedBoilerplate: 0, duplicates: 0 } });
+  return { runId: run.id, limit: MAX_MAILS_PER_RUN };
+}
+
+export async function finishRun(store: Store, clock: Clock, runId: string, input: { tokensIn: number; tokensOut: number; leftOver: number }) {
+  const run = await store.getRunReport(runId);
+  if (!run || run.status !== "running") return null;
+  const status = run.errors.length || input.leftOver ? "partial" : "ok";
+  return store.updateRunReport(runId, {
+    finishedAt: clock.now().toISOString(), status, tokensIn: input.tokensIn, tokensOut: input.tokensOut,
+    counts: { ...run.counts, leftOver: input.leftOver },
+  });
+}
+
+export async function recordError(store: Store, runId: string, messageId: string, code: string): Promise<boolean> {
+  const run = await store.getRunReport(runId);
+  if (!run || run.status !== "running") return false;
+  await store.updateRunReport(runId, { errors: [...run.errors, `${messageId}:${code}`].slice(-200) });
+  return true;
+}
+
+export function whatWeDid(c: { dates: number; cards: number; review: number; dropped: number }): string {
+  const tail = `${c.dropped} verwijderd omdat voorbij`;
+  if (c.dates + c.cards + c.review === 0) return `Wat we ermee deden: Niets nieuws: 0 Dates, 0 Cards, ${tail}.`;
+  return `Wat we ermee deden: ${c.dates} ${c.dates === 1 ? "Date" : "Dates"}, ${c.cards} ${c.cards === 1 ? "Card" : "Cards"}, ${c.review} voor controle, ${tail}.`;
+}
+
+export async function submitMail(deps: TriageDeps, runId: string, input: unknown): Promise<SubmitResult> {
+  const { store, processed, clock } = deps;
+  const parsed = mailSchema.safeParse(input);
+  if (!parsed.success) return { kind: "invalid", message: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ").slice(0, 300) };
+  const mail = parsed.data;
+  const run = await store.getRunReport(runId);
+  if (!run || run.status !== "running") return { kind: "no_run" };
+
+  if (await processed.isProcessed(mail.messageId)) return { kind: "ok", body: zero("already_processed") };
+  if (!isAllowedSender(deps.allowlist, mail.from)) {
+    await bumpCounts(deps.db, runId, { skipped: 1 });
+    return { kind: "ok", body: zero("skipped") };
+  }
+  if ((run.counts.mails ?? 0) >= MAX_MAILS_PER_RUN) return { kind: "limit" };
+
+  // Claim the message first (atomic insert-or-ignore): a concurrent run that lost the race creates nothing.
+  if (!(await processed.mark(mail.messageId, runId, "processed", clock.now().toISOString(), parseSender(mail.from)))) {
+    return { kind: "ok", body: zero("already_processed") };
+  }
+  let res: MailResult;
+  try {
+    res = await processProposal(deps, mail);
+  } catch (e) {
+    await processed.unmark(mail.messageId); // retried next run
+    throw e;
+  }
+  await bumpCounts(deps.db, runId, {
+    mails: 1, dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped, droppedPast: res.dropped, droppedBoilerplate: 0, duplicates: res.duplicates,
+  });
+  return { kind: "ok", body: res };
+}
+
+async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchema>): Promise<MailResult> {
+  const { store, clock } = deps;
+  const source = { kind: "mail" as const, ref: mail.messageId };
+  const today = todayLocal(clock);
+  const res = zero("processed");
+  const links: { type: "date" | "card"; id: string }[] = [];
+  const pendingReview: { reason: string; confidence: number | null }[] = []; // attached to the summary once it exists
+  const reviews: { type: "date" | "card"; id: string; reason: string; confidence: number | null }[] = [];
+
+  const link = (type: "date" | "card", id: string) => { if (!links.some((l) => l.type === type && l.id === id)) links.push({ type, id }); };
+  const flag = (type: "date" | "card", id: string, reason: string, confidence: number | null) => reviews.push({ type, id, reason, confidence });
+
+  for (const item of mail.proposal.items) {
+    const group = item.group ?? mail.proposal.group;
+    const kid = group ? await store.resolveGroup(group) : null;
+    const kidId = kid?.id ?? null;
+    const r = resolveWhen(item.when, mail.sentAt);
+    const lowConf = item.confidence < REVIEW_CONFIDENCE;
+
+    if (item.type === "change") {
+      await handleChange(store, item, r, kidId, mail, res, pendingReview);
+      continue;
+    }
+
+    if (r.status === "unresolved") {
+      if (item.type === "card" || item.type === "bring") {
+        await createCard(item, null, kidId, group, lowConf);
+      } else {
+        pendingReview.push({ reason: `unresolved_date: ${item.title}`.slice(0, 200), confidence: item.confidence });
+        res.review++;
+      }
+      continue;
+    }
+    const lastDay = r.endDate ?? r.date;
+    if (r.status === "ok" && lastDay < today) { res.dropped++; continue; }
+    if (item.type === "card" || item.type === "bring") {
+      await createCard(item, r.date, kidId, group, lowConf, r.status === "ambiguous");
+      continue;
+    }
+
+    const kind: DateKind = item.type === "test" ? "test" : (item.kind ?? "event");
+    const allDay = !r.time;
+    const { date, created } = await store.createDate({
+      title: item.title, kind, kidId, allDay, confidence: item.confidence, attend: item.attend ?? false, visibility: "cockpit",
+      start: r.time ? amsterdamToUtc(r.date, r.time) : r.date,
+      end: r.endDate && allDay ? r.endDate : null,
+      source,
+    });
+    link("date", date.id);
+    if (created) {
+      res.created.dates++;
+      if (lowConf) { flag("date", date.id, "low_confidence", item.confidence); }
+      if (r.status === "ambiguous") flag("date", date.id, "ambiguous_date", item.confidence);
+      if (group && !kid) flag("date", date.id, "unknown_group", item.confidence);
+    } else res.duplicates++;
+
+    if (item.type === "test") {
+      const due = addDays(r.date, -PRACTISE_DAYS_BEFORE);
+      const c = await store.createCard({
+        title: `Oefenen: ${item.title}`, type: "oefenen", due: due < today ? today : due, kidId, testDateId: date.id,
+        systemKey: `triage|oefenen|${date.dedup_key}`.slice(0, 100), source,
+      });
+      link("card", c.card.id);
+      if (c.created) res.created.cards++; else res.duplicates++;
+    }
+  }
+
+  async function createCard(item: z.output<typeof itemSchema>, due: string | null, kidId: string | null, group: string | undefined, lowConf: boolean, ambiguous = false) {
+    const type = item.type === "bring" ? "meenemen" : "taak";
+    const key = ["triage", type, normaliseTitle(item.title) || item.title.toLowerCase(), due ?? "", kidId ?? ""].join("|").slice(0, 100);
+    const { card, created } = await store.createCard({ title: item.title, type, due, kidId, systemKey: key, source });
+    link("card", card.id);
+    if (!created) { res.duplicates++; return; }
+    res.created.cards++;
+    if (lowConf) flag("card", card.id, "low_confidence", item.confidence);
+    if (ambiguous) flag("card", card.id, "ambiguous_date", item.confidence);
+    if (group && !kidId) flag("card", card.id, "unknown_group", item.confidence);
+  }
+
+  // Summary: bullets plus the "what we did" line, linked to everything it produced.
+  for (const f of reviews) { await store.createReviewItem({ targetType: f.type, targetId: f.id, reason: f.reason, confidence: f.confidence }); res.review++; }
+  const summaryKid = mail.proposal.group ? await store.resolveGroup(mail.proposal.group) : null;
+  const bullets = mail.proposal.summary.length ? mail.proposal.summary.map((b) => `- ${b}`).join("\n") : "Niets voor ons.";
+  const text = `${bullets}\n${whatWeDid({ dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped })}`;
+  const summary = await store.createSummary({ text, kidId: summaryKid?.id ?? null, groupName: mail.proposal.group ?? null, source, links });
+  for (const p of pendingReview) await store.createReviewItem({ targetType: "summary", targetId: summary.id, reason: p.reason, confidence: p.confidence });
+  res.summary = summary.text;
+  return res;
+}
+
+async function handleChange(
+  store: Store, item: z.output<typeof itemSchema>, r: ReturnType<typeof resolveWhen>, kidId: string | null,
+  mail: z.output<typeof mailSchema>, res: MailResult, pendingReview: { reason: string; confidence: number | null }[],
+): Promise<void> {
+  const label = item.change!.action === "moved" ? "Verplaatst?" : "Geannuleerd?";
+  const key = normaliseTitle(item.title);
+  const match = (await store.listDates()).find((d) =>
+    normaliseTitle(d.title) === key
+    && (r.status === "unresolved" || startDateOf(d.start) === r.date)
+    && (!kidId || !d.kid_id || d.kid_id === kidId));
+  if (match) {
+    await store.createReviewItem({ targetType: "date", targetId: match.id, reason: label, confidence: item.confidence });
+    await store.addSourceLink("date", match.id, { kind: "mail", ref: mail.messageId });
+  } else {
+    pendingReview.push({ reason: `${label} (geen Date gevonden): ${item.title}`.slice(0, 200), confidence: item.confidence });
+  }
+  res.review++;
+}
+
+
