@@ -8,7 +8,7 @@
   },
   "scripts": {
     "gen": "node tools/gen-features.mjs",
-    "dev": "node tools/gen-features.mjs && tsx src/dev/server.ts",
+    "dev": "node tools/build.mjs && node tools/gen-features.mjs && tsx src/dev/server.ts",
     "lint": "node tools/gen-features.mjs && tsc --noEmit",
     "build": "node tools/build.mjs",
     "test": "vitest run --reporter=dot",
