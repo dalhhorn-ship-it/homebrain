@@ -18,7 +18,8 @@ template_only = unittest.skipUnless(IS_TEMPLATE, "only meaningful in the un-boot
 
 def hook(name, event, env=None):
     e = {k: v for k, v in os.environ.items() if k != "FACTORY_ALLOW_LARGE_READ"}
-    e.update(CLAUDE_PROJECT_DIR=ROOT, **(env or {}))
+    e["CLAUDE_PROJECT_DIR"] = ROOT
+    e.update(env or {})
     return subprocess.run([sys.executable, os.path.join(HOOKS, name)], input=json.dumps(event),
                           capture_output=True, text=True, env=e)
 
@@ -76,8 +77,15 @@ class GuardLargeRead(unittest.TestCase):
 
 
 class BashPolicy(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.empty = tempfile.mkdtemp()
+        cls.addClassCleanup(shutil.rmtree, cls.empty, True)
+
     def check(self, cmd):
-        return hook("guard_bash_policy.py", {"tool_name": "Bash", "tool_input": {"command": cmd}}).returncode
+        # hermetic: an empty project dir, so the host repo's active mission (branch safety) cannot change the verdict
+        return hook("guard_bash_policy.py", {"tool_name": "Bash", "tool_input": {"command": cmd}},
+                    env={"CLAUDE_PROJECT_DIR": self.empty}).returncode
 
     def test_blocks_deploy_bypasses(self):
         w = "wrangler " + "deploy"

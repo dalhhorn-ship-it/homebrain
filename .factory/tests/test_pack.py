@@ -39,6 +39,14 @@ def snapshot(dst, quick_pack_tests=False):
         if os.path.isfile(os.path.join(ROOT, rel)):
             os.makedirs(os.path.dirname(os.path.join(dst, rel)), exist_ok=True)
             shutil.copy2(os.path.join(ROOT, rel), os.path.join(dst, rel))
+    # hermetic: the host project's own toolchain commands (npm build/lint, vitest) are not part of the template under test
+    fp = os.path.join(dst, "factory.json")
+    with open(fp, encoding="utf-8") as fh:
+        fj = json.load(fh)
+    fj["commands"] = {k: "" for k in (fj.get("commands") or {})}
+    with open(fp, "w", encoding="utf-8") as fh:
+        json.dump(fj, fh, indent=2)
+        fh.write("\n")
     if quick_pack_tests:
         mp = os.path.join(dst, "packs", "autonomy.json")
         with open(mp, encoding="utf-8") as fh:

@@ -1,4 +1,5 @@
 """Tests for the hardened Bash guard (deploy bypasses, git hook skips, secret files) and .gitignore."""
+import atexit
 import json
 import os
 import shutil
@@ -12,8 +13,19 @@ GUARD = os.path.join(ROOT, ".claude", "hooks", "guard_bash_policy.py")
 W = "wrangler " + "deploy"
 
 
+_EMPTY = []
+
+
+def empty_project():
+    """Hermetic default project: no mission state, no .env, no package.json from the host repo (lazy: no temp dir at import)."""
+    if not _EMPTY:
+        _EMPTY.append(tempfile.mkdtemp())
+        atexit.register(shutil.rmtree, _EMPTY[0], True)
+    return _EMPTY[0]
+
+
 def run_guard(cmd, project=None):
-    env = dict(os.environ, CLAUDE_PROJECT_DIR=project or ROOT)
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=project or empty_project())
     r = subprocess.run([sys.executable, GUARD], input=json.dumps({"tool_name": "Bash", "tool_input": {"command": cmd}}),
                        capture_output=True, text=True, env=env)
     return r.returncode
