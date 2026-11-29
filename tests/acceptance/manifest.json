@@ -380,6 +380,13 @@
   "prds": {
     "hc-phase1-app": {
       "criteria": {
+        "10": [
+          "hc-phase1-app/plan.test::HC-10 + Plan > c10: a saved Date appears in Kalender and a saved Card with owner appears in Taken, column To do",
+          "hc-phase1-app/plan.test::HC-10 + Plan > c10: the verjaardag template offers prefilled prep cards, and saving them creates cards"
+        ],
+        "12": [
+          "hc-phase1-app/plan.test::HC-10 + Plan > c12: free text with no date or owner is stored as a draft, offered to the next triage run, and is not a Date"
+        ],
         "3": [
           "hc-phase1-app/app.test::HC-9 views API > c3: seeded Dates for two children appear on the right days in the calendar view"
         ],
@@ -397,6 +404,41 @@
         ]
       },
       "prd": "docs/specs/hc-phase1-app.md"
+    },
+    "hc-phase1-digest": {
+      "criteria": {
+        "1": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c1: Sunday 19:00 Amsterdam queues exactly one digest per parent; 18:59 and a weekday queue nothing"
+        ],
+        "10": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c10: instructions inside a newsletter are shown only as inert text and add no recipient"
+        ],
+        "2": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c2: the digest fires once at 19:00 local on the DST change Sundays (spring 2027-03-28, autumn 2026-10-25)"
+        ],
+        "3": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c3: a second run in the same Sunday sends nothing"
+        ],
+        "4": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c4: each digest lists the recipient's own cards before the other parent's, with owner name and title"
+        ],
+        "5": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c5: with nothing planned the week section is the single line 'Rustige week, niets bijzonders'"
+        ],
+        "6": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c6: three newsletters since the last digest give one headline line each, not the full summary"
+        ],
+        "7": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c7: 4 open review items say '4 items wachten op controle'; with 0 the line is omitted"
+        ],
+        "8": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c8: one line per automation with status and cost; an errored automation is marked FOUT with its error summary"
+        ],
+        "9": [
+          "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c9: recipients are only the configured parents; with no configured parents the job refuses with an error and sends nothing"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1-digest.md"
     },
     "hc-phase1-foundation": {
       "criteria": {
@@ -449,6 +491,29 @@
         ]
       },
       "prd": "docs/specs/hc-phase1-holidays.md"
+    },
+    "hc-phase1-invites": {
+      "criteria": {
+        "1": [
+          "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c1: an approved family Date becomes one Family event with invites for exactly the two parent addresses"
+        ],
+        "10": [
+          "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c10: with 9 family invites already sent a further invite is still delivered, a 'ruisbudget overschreden' review item is raised and counts are in Automatisering"
+        ],
+        "2": [
+          "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c2: running the publisher again creates no new event or invite"
+        ],
+        "3": [
+          "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c3: a Date that is not approved (proposed) is not published; once confirmed it is"
+        ],
+        "8": [
+          "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c8: moving a Date updates the same event (no duplicate); cancelling it cancels the event"
+        ],
+        "9": [
+          "hc-phase1-invites/invites.test::HC-11 calendar publisher (stand-in adapter) > c9: a test Date, a practise card and a to-do never become events"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1-invites.md"
     },
     "hc-phase1-review-runs": {
       "criteria": {
@@ -537,7 +602,17 @@
     "hc-phase1-app": [
       "c1 (viewports), c3 filters, c6 owner filter, c7 'zonder eigenaar' flag, c8, c10-c12, c13 and c14 are client-side/UI or +Plan (HC-10) behaviour: left to ui-comprehensive-tester; the views API is server-side only.",
       "c2 already holds from the HC-4 zone guard (passes-without-behaviour) and is not locked.",
-      "c5 is tested without polling (server state visible immediately); the 5 s refresh is a client concern."
+      "c5 is tested without polling (server state visible immediately); the 5 s refresh is a client concern.",
+      "+ Plan (c10, c12): routes unspecified; tests assume POST /api/app/plan {type: date|card|note, title, date, kidId, owner, text, template, cards}, GET /api/app/plan/templates -> {templates:[{key, cards:[{title}]}]} (keys verjaardag, toets, uitje, studiedag), GET /api/automation/v1/drafts (ADR 0004) contains the note text, and the draft shows in views/tasks with the word 'concept'. c11 (tap empty day) is client-side, not locked. 'Included as input in the next triage run' is checked only via the drafts endpoint."
+    ],
+    "hc-phase1-digest": [
+      "Job: assumed a registered feature job whose feature or job name contains 'digest'; evaluates local time on each run (called every 15 min) and records the Sunday in its own state.",
+      "Outbox entry body field is unspecified: entries are {to, subject, ...}; the body is read as JSON.stringify of the whole entry.",
+      "c4: due date format is not asserted (unspecified); owner name 'Dan'/'Partner' and card title are.",
+      "c6: a newsletter is a store summary; headline assumed to be its first line (text split on newlines); non-first lines must not appear.",
+      "c8: automation lines are matched by automation name; error line carries 'FOUT' once and errors[0]; status/cost format not asserted.",
+      "c9: 'missing config' is assumed to be PARENTS='[]' (the only recipient config in env), job rejects (throws).",
+      "c11 is not tested: no real fixtures exist to compare against."
     ],
     "hc-phase1-foundation": [
       "Sign-in routes unspecified: tests assume GET /auth/login completes the stand-in sign-in (following redirects/cookies), POST /auth/logout (same-origin Origin header, JSON content type) signs out, GET /auth/denied is the Dutch 'Geen toegang' page.",
@@ -550,6 +625,13 @@
       "Criterion 11 not tested: location and format of the holiday data file are unspecified (ADR says data/holidays/), so validation cannot be asserted from outside.",
       "Run report: tests assume automation name contains 'holiday' or 'import' and counts.created / counts.updated keys; unspecified. Also unspecified: whether a multi-day Date end is inclusive (tests accept 3 or 4 Jan 2027 for Kerstvakantie end).",
       "Criterion 1 'start and end matching the file' is checked structurally (5 holidays per school year, multi-day, all-day, work), not against the file dates, because the file format is unspecified."
+    ],
+    "hc-phase1-invites": [
+      "Job: tests assume a registered feature job whose feature or job name contains invite, publish or calendar; the family event shape in standins.calendar.events is unspecified, so events are treated as opaque JSON (title, date and both parent addresses must appear in it).",
+      "Configured parent addresses are assumed to be the PARENTS env addresses (parent-a/parent-b@example.test); no separate invite config is named in the PRD.",
+      "c8: a cancelled event is accepted as removed or as marked 'cancel' in its JSON; cancellation trigger assumed to be Date status 'rejected'.",
+      "c10: only the family half (9 sent, then another) is tested, via 'ruisbudget overschreden' in GET /api/app/review and 'uitnodigingen'/'invite' in GET /api/app/runs; the work half belongs to HC-12.",
+      "c4-c7 are HC-12 and not tested. c11 (address search / missing config), c12 (recipient not in config rejected; scopes) and c13 (failure of one invite, retry only the failed one) are not tested: no way is specified to configure, break or inject failures into the stand-in adapter."
     ],
     "hc-phase1-review-runs": [
       "c5 (noise budget, held-back) is not in the locked suite: owned by HC-11 (invite publisher, mission log 2026-11-29). Draft kept unadmitted in tests/acceptance/hc-phase1-review-runs/noise-budget.deferred.ts.txt; admit with HC-11.",
