@@ -16,7 +16,7 @@
   {"id": "docs/decisions/0006-gate-trailer-parsing.md", "title": "0006 \u2014 Gate reads Review and Acceptance-Change from the whole message (HC-21)", "lines": 17, "summary": "Status: accepted \u00b7 2026-11-29 \u00b7 by Dan (PRD docs/specs/gate-trailer-parsing.md)"},
   {"id": "docs/decisions/0007-connector-delivery.md", "title": "0007 \u2014 Outbound delivery through Claude connectors via an app outbox; Cloudflare Access sign-in", "lines": 106, "summary": "Status: accepted \u00b7 Date: 2026-11-29 \u00b7 by mission hc-connectors (PRDs hc-connectors-*\u2026"},
   {"id": "docs/missions/_TEMPLATE.md", "title": "Mission: <title>", "lines": 23, "summary": "Copy to docs/missions/<slug>.md with `python3 scripts/mission.py start`. Policy:\u2026"},
-  {"id": "docs/missions/hc-connectors.md", "title": "Mission: Real delivery via Claude connectors (HC-20)", "lines": 29, "summary": "Mission: Real delivery via Claude connectors (HC-20)"},
+  {"id": "docs/missions/hc-connectors.md", "title": "Mission: Real delivery via Claude connectors (HC-20)", "lines": 30, "summary": "Mission: Real delivery via Claude connectors (HC-20)"},
   {"id": "docs/missions/hc-phase1-report.md", "title": "Mission report: hc-phase1", "lines": 79, "summary": "Mission report: hc-phase1"},
   {"id": "docs/missions/hc-phase1.md", "title": "Mission: Home Copilot Phase 1", "lines": 40, "summary": "Mission: Home Copilot Phase 1"},
   {"id": "docs/missions/hc-phase1b-report.md", "title": "Mission report: hc-phase1b", "lines": 63, "summary": "Mission report: hc-phase1b"},
