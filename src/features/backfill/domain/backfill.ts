@@ -2,7 +2,7 @@
 // Reuses triage's startRun/submitMail/recordError/finishRun, so the allowlist, past-date drop, de-dup and
 // review routing are the triage rules, not a copy. Idempotent per Message-ID (processed_mail), chunked by the
 // per-run cap. The classifier is the model in production (see automation/backfill/RUNBOOK.md) and a recorded
-// proposal in tests.
+// proposal in tests. No migration is needed: triage's processed_mail table (0006) carries the idempotency marker.
 import { finishRun, MAX_MAILS_PER_RUN, recordError, startRun, submitMail, type TriageDeps } from "../../triage/domain/triage";
 import type { ParsedMail } from "./eml";
 
@@ -43,7 +43,8 @@ const bySent = (a: ParsedMail, b: ParsedMail) => a.sentAt.localeCompare(b.sentAt
 
 export async function runBackfill(deps: TriageDeps, messages: ParsedMail[], classify: Classifier): Promise<BatchReport> {
   const report = emptyReport();
-  const unique = [...new Map(messages.map((m) => [m.messageId, m])).values()].sort(bySent);
+  const firstSeen = new Set<string>(); // keep the FIRST duplicate, consistent with the parser
+  const unique = messages.filter((m) => !firstSeen.has(m.messageId) && firstSeen.add(m.messageId)).sort(bySent);
   report.total = unique.length;
 
   const pending: ParsedMail[] = [];
@@ -71,6 +72,11 @@ export async function runBackfill(deps: TriageDeps, messages: ParsedMail[], clas
       else if (r.body.outcome === "already_processed") report.alreadyProcessed++;
       else {
         report.processed++;
+        if (m.dateFromForward) {
+          // Date header missing: sentAt is the forward's date, so any relative date is unreliable. A human checks the summary.
+          const link = await deps.db.prepare("SELECT item_id FROM source_links WHERE item_type = 'summary' AND kind = 'mail' AND ref = ?").bind(m.messageId).first<{ item_id: string }>();
+          if (link) { await deps.store.createReviewItem({ targetType: "summary", targetId: link.item_id, reason: "date_from_forward" }); report.review++; }
+        }
         report.dates += r.body.created.dates;
         report.cards += r.body.created.cards;
         report.review += r.body.review;

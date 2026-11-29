@@ -24,8 +24,8 @@ const count = async (db: NodeSqliteDb, table: string) => (await db.prepare(`SELE
 
 describe("parseBatch", () => {
   const mails = parseBatch(fx("batch.eml"));
-  it("splits the wrapper into the 9 forwarded messages and not the wrapper itself", () => {
-    expect(mails).toHaveLength(9);
+  it("splits the wrapper into the 42 forwarded messages and not the wrapper itself", () => {
+    expect(mails).toHaveLength(42);
     expect(mails.map((m) => m.messageId)[0]).toBe("m01@bso.example.test");
     expect(mails.some((m) => m.messageId.startsWith("outer"))).toBe(false);
   });
@@ -75,15 +75,15 @@ describe("runBackfill", () => {
   it("noise yields summaries only; real Dates become Dates; unclear ones go to review; non-allowlisted skipped", async () => {
     const { db, deps } = setup();
     const r = await runBackfill(deps, mails, classify);
-    expect(r).toMatchObject({ total: 9, processed: 8, skipped: 1, alreadyProcessed: 0, errors: 0, leftOver: 0, dates: 4, cards: 0, review: 2, dropped: 0 }); // review: unresolved spring study day + unknown group "Groep 4"
-    expect(r.runIds).toHaveLength(1);
-    expect(await count(db, "summaries")).toBe(8);
+    expect(r).toMatchObject({ total: 42, processed: 41, skipped: 1, alreadyProcessed: 0, errors: 0, leftOver: 0, dates: 4, cards: 0, review: 2, dropped: 0 }); // review: unresolved spring study day + unknown group "Groep 4"
+    expect(r.runIds).toHaveLength(2); // 41 mails, cap 30 per run
+    expect(await count(db, "summaries")).toBe(41);
     expect(await count(db, "dates")).toBe(4);
     const starts = (await db.prepare("SELECT title, start FROM dates ORDER BY start").all<{ title: string; start: string }>()).results.map((d) => d.start);
     expect(starts).toEqual(["2026-12-11", "2026-12-22", "2026-12-24", "2026-12-31"]);
     expect(await count(db, "cards")).toBe(0);
     const run = await deps.store.getRunReport(r.runIds[0]!);
-    expect(run).toMatchObject({ automation: "backfill", status: "ok", counts: { mails: 8, dates: 4, skipped: 1 } });
+    expect(run).toMatchObject({ automation: "backfill", status: "ok", counts: { mails: 30 } });
   });
 
   it("noise-only messages create no Dates or Cards", async () => {
@@ -99,8 +99,8 @@ describe("runBackfill", () => {
     const { db, deps } = setup();
     await runBackfill(deps, mails, classify);
     const again = await runBackfill(deps, [...mails, ...mails], classify);
-    expect(again).toMatchObject({ total: 9, processed: 0, alreadyProcessed: 8, skipped: 1, dates: 0, runIds: expect.any(Array) });
-    expect(await count(db, "summaries")).toBe(8);
+    expect(again).toMatchObject({ total: 42, processed: 0, alreadyProcessed: 41, skipped: 1, dates: 0, runIds: expect.any(Array) });
+    expect(await count(db, "summaries")).toBe(41);
     expect(await count(db, "dates")).toBe(4);
   });
 
@@ -142,7 +142,7 @@ describe("runBackfill", () => {
   it("without an allowlist everything is skipped (fail closed)", async () => {
     const { db, deps } = setup();
     const r = await runBackfill({ ...deps, allowlist: undefined }, mails, classify);
-    expect(r).toMatchObject({ skipped: 9, processed: 0 });
+    expect(r).toMatchObject({ skipped: 42, processed: 0 });
     expect(await count(db, "summaries")).toBe(0);
   });
 });

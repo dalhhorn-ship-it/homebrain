@@ -11,4 +11,9 @@ if (!file) {
   console.error("usage: parse-eml.mjs <batch.eml>");
   process.exit(2);
 }
-console.log(JSON.stringify(parseBatch(readFileSync(file, "utf8"))));
+try {
+  console.log(JSON.stringify(parseBatch(readFileSync(file, "utf8")))); // size is capped inside parseBatch
+} catch (e) {
+  console.error(e instanceof RangeError ? e.message : "parse_failed");
+  process.exit(1);
+}

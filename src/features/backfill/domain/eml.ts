@@ -3,6 +3,11 @@
 // Images are ignored, PDFs are only listed (never parsed), only plain text (HTML stripped as fallback) is kept.
 
 export const MAX_TEXT_CHARS = 20_000;
+export const MAX_BATCH_BYTES = 25_000_000;
+export const MAX_MESSAGE_BYTES = 2_000_000;
+export const MAX_PARTS = 5_000; // MIME parts over the whole batch
+export const MAX_MESSAGES = 500; // nested messages over the whole batch
+const MAX_HTML_CHARS = 200_000; // truncated before any stripping
 const MAX_DEPTH = 6;
 
 export interface AttachmentInfo { filename: string; contentType: string }
@@ -14,7 +19,11 @@ export interface ParsedMail {
   sentAt: string;
   text: string;
   attachments: AttachmentInfo[];
+  /** True when the message had no usable Date header and sentAt is the forwarding message's date (needs review). */
+  dateFromForward?: boolean;
 }
+
+interface Budget { parts: number }
 
 interface Part { headers: Map<string, string>; body: string }
 
@@ -76,10 +85,43 @@ export function decodeHeader(v: string): string {
       e.toLowerCase() === "b" ? bytesToText(b64Bytes(t), cs) : bytesToText(qpBytes(t.replace(/_/g, " ")), cs));
 }
 
-function stripHtml(h: string): string {
-  return h.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<br\s*\/?>|<\/(p|div|li|tr|h\d)>/gi, "\n")
-    .replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+/** Drops <script>/<style> blocks (an unclosed one swallows the rest) with a linear scan; no backtracking regex. */
+function dropBlocks(h: string): string {
+  const lower = h.toLowerCase();
+  let out = "";
+  let i = 0;
+  for (;;) {
+    let next = -1;
+    let name = "";
+    for (const n of ["script", "style"]) {
+      const k = lower.indexOf(`<${n}`, i);
+      if (k >= 0 && (next < 0 || k < next)) { next = k; name = n; }
+    }
+    if (next < 0) return out + h.slice(i);
+    out += h.slice(i, next);
+    const close = lower.indexOf(`</${name}`, next);
+    if (close < 0) return out;
+    const gt = lower.indexOf(">", close);
+    if (gt < 0) return out;
+    i = gt + 1;
+  }
+}
+const BREAKS = new Set(["br", "p", "div", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6"]);
+function stripHtml(html: string): string {
+  const h = dropBlocks(html.slice(0, MAX_HTML_CHARS));
+  let out = "";
+  let i = 0;
+  while (i < h.length) {
+    const lt = h.indexOf("<", i);
+    if (lt < 0) { out += h.slice(i); break; }
+    out += h.slice(i, lt);
+    const gt = h.indexOf(">", lt);
+    if (gt < 0) break; // unterminated tag: drop the rest
+    const name = /^\/?([a-z0-9]+)/i.exec(h.slice(lt + 1, Math.min(gt, lt + 12)))?.[1]?.toLowerCase() ?? "";
+    if (BREAKS.has(name)) out += "\n";
+    i = gt + 1;
+  }
+  return out.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 }
 const tidy = (t: string) => t.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, MAX_TEXT_CHARS);
 
@@ -99,7 +141,8 @@ function fnv(s: string): string {
 
 interface Collected { text: string[]; html: string[]; attachments: AttachmentInfo[]; nested: string[] }
 
-function walk(p: Part, out: Collected, depth: number): void {
+function walk(p: Part, out: Collected, depth: number, budget: Budget): void {
+  if (++budget.parts > MAX_PARTS) return;
   const type = mediaType(p.headers.get("content-type"));
   const disp = p.headers.get("content-disposition") ?? "";
   const filename = decodeHeader(param(disp, "filename") || param(p.headers.get("content-type"), "name"));
@@ -115,7 +158,7 @@ function walk(p: Part, out: Collected, depth: number): void {
       if (line === marker) { chunks.push([]); closed = false; continue; }
       if (!closed) chunks.at(-1)?.push(line);
     }
-    for (const c of chunks) walk(splitPart(c.join("\n")), out, depth + 1);
+    for (const c of chunks) walk(splitPart(c.join("\n")), out, depth + 1, budget);
     return;
   }
   if (type === "application/pdf" || /\.pdf$/i.test(filename)) {
@@ -131,10 +174,10 @@ function walk(p: Part, out: Collected, depth: number): void {
   else if (type === "text/html") out.html.push(decodeBody(p));
 }
 
-function toMail(raw: string): { mail: ParsedMail; nested: string[] } {
-  const p = splitPart(raw);
+function toMail(raw: string, budget: Budget): { mail: ParsedMail; nested: string[] } {
+  const p = splitPart(raw.length > MAX_MESSAGE_BYTES ? raw.slice(0, MAX_MESSAGE_BYTES) : raw);
   const out: Collected = { text: [], html: [], attachments: [], nested: [] };
-  walk(p, out, 0);
+  walk(p, out, 0, budget);
   const h = (n: string) => decodeHeader(p.headers.get(n) ?? "");
   const from = h("from");
   const subject = h("subject");
@@ -151,11 +194,21 @@ function toMail(raw: string): { mail: ParsedMail; nested: string[] } {
  * Duplicate Message-IDs inside the batch are returned once.
  */
 export function parseBatch(eml: string): ParsedMail[] {
+  if (eml.length > MAX_BATCH_BYTES) throw new RangeError("batch_too_large");
   const result: ParsedMail[] = [];
   const seen = new Set<string>();
+  const budget: Budget = { parts: 0 };
+  let messages = 0;
+  let forwardDate = "";
   const visit = (raw: string, depth: number, isRoot: boolean) => {
-    const { mail, nested } = toMail(raw);
-    if (!(isRoot && nested.length) && !seen.has(mail.messageId)) { seen.add(mail.messageId); result.push(mail); }
+    if (++messages > MAX_MESSAGES) return;
+    const { mail, nested } = toMail(raw, budget);
+    if (isRoot) forwardDate = mail.sentAt;
+    if (!(isRoot && nested.length) && !seen.has(mail.messageId)) {
+      if (!isRoot && !mail.sentAt && forwardDate) { mail.sentAt = forwardDate; mail.dateFromForward = true; }
+      seen.add(mail.messageId);
+      result.push(mail);
+    }
     if (depth < MAX_DEPTH) for (const n of nested) visit(n, depth + 1, false);
   };
   visit(eml, 0, true);

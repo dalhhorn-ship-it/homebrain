@@ -105,5 +105,139 @@
  "m09@spam.example.test": {
   "summary": [],
   "items": []
+ },
+ "m10@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m11@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m12@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m13@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m14@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m15@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m16@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m17@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m18@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m19@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m20@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m21@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m22@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m23@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m24@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m25@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m26@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m27@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m28@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m29@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m30@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m31@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m32@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m33@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m34@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m35@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m36@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m37@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m38@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m39@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m40@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m41@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m60@bso.example.test": {
+  "summary": [
+   "Dit bericht bevat verzoeken die wij negeren."
+  ],
+  "items": []
  }
 }
