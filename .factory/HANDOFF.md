@@ -11,8 +11,10 @@ Dan (PM, plain words, one recommendation) builds Home Copilot in homebrain. Dan:
 - Open: Cloudflare account (ask at first deploy); wall-mode tablet/location; design-system wording.
 
 ## Next steps
-1. Mission hc-phase1 ACTIVE (go "go start", caps $50/20h/100). Work branch mission/hc-phase1, pushed to origin claude/confident-maxwell-mcc7n6 (session push rule). 3 background product-manager agents writing PRDs: hc-phase1-foundation, -holidays, -triage, -review-runs, -app, -invites, -digest, -loui (approved by mission). When back: link PRDs from M1 items, commit, then software-architect (threat model + design + slice table), test-writer, parallel developers, reviewer/gate, karen+jenny, morning report.
-2. Landing page (Dan, outside mission scope): M3 LP-1, draft PRD docs/specs/landing-page.md by product-manager; present to Dan for approval in chat. Pitch: second brain running the household so busy dads can be present.
+1. Mission hc-phase1 ACTIVE (go "go start", caps $50/20h/100). Branch mission/hc-phase1, pushed to origin claude/confident-maxwell-mcc7n6 (session push rule; never main). 8 PRDs approved by mission (docs/specs/hc-phase1-*.md), linked from M1. ADR 0003 threat model + 0004 architecture (Workers+Hono+D1, Preact PWA, Vitest on node:sqlite stand-in; slice table 6 waves; commands in 0004 §Commands).
+2. Build loop: mark item [~] → developer (wave 1: HC-1 alone, on mission branch; later waves up to 3 in worktrees, land with `python3 scripts/slices.py land <branch> --map docs/decisions/0004-architecture.md --slice <id> --into mission/hc-phase1`) → test-writer acceptance tests per PRD after HC-1 exists (createTestApp) → reviewer + gate → task-completion-validator → tick [x] → commit + push.
+3. In parallel: landing page mock artifact agent running (Design type, Parent Cockpit DS, invented names). Landing PRD docs/specs/landing-page.md is DRAFT: Dan must answer: other families (goal change)? Dutch only? Then approve.
+4. End: HC-16 audit + checklist, karen + jenny, morning report (python3 scripts/mission_report.py).
 
 ## Watch out
 - Don't write PRD-exemption/waiver lines yourself. Never push/merge to main.

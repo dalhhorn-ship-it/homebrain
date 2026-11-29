@@ -37,6 +37,8 @@
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the danfactory template |
 | docs/decisions/0002-operating-model.md | 17 | 0002 — Operating model: software-product +… |
+| docs/decisions/0003-threat-model.md | 75 | 0003 — Threat model (HC-2, rigor L3) — sections: Context:5, Assets:8, Trust boundaries:18, Threats and…:36, Options considered:56, Decision:61, Assumptions (mission…:64, Residual risks:70, Consequences:74 |
+| docs/decisions/0004-architecture.md | 114 | 0004 — Architecture: one TypeScript Worker +… — sections: Context:5, Options:8, Decision:14, Components and…:17, Data model (D1;…:36, Triage runner…:39, Test strategy:60, Commands…:66, Folder layout:79, Secrets and bindings…:82, Risks and spikes:85, Assumptions:89, Build order (slices;…:92, Consequences:113 |
 | docs/missions/_TEMPLATE.md | 23 | Copy to docs/missions/<slug>.md with `python3… |
 | docs/missions/hc-phase1.md | 30 | Mission: Home Copilot Phase 1 |
 | docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets involved when. The main agent… — sections: Principles:5, By moment:12, Verification ladder…:45, Tie-breakers…:56, Path rosters…:69, Parallel build:85, Changelog:93 |
