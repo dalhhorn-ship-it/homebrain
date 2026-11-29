@@ -1,0 +1,35 @@
+{
+  "source": "https://www.tercleeff.nl/praktische-informatie/",
+  "retrieved": "2026-11-29",
+  "schoolYear": "2026-27",
+  "rows": [
+    {
+      "id": "2026-27:studiedag:2026-09-16",
+      "date": "2026-09-16"
+    },
+    {
+      "id": "2026-27:studiedag:2026-11-17",
+      "date": "2026-11-17"
+    },
+    {
+      "id": "2026-27:studiedag:2027-01-04",
+      "date": "2027-01-04"
+    },
+    {
+      "id": "2026-27:studiedag:2027-02-18",
+      "date": "2027-02-18"
+    },
+    {
+      "id": "2026-27:studiedag:2027-03-30",
+      "date": "2027-03-30"
+    },
+    {
+      "id": "2026-27:studiedag:2027-04-23",
+      "date": "2027-04-23"
+    },
+    {
+      "id": "2026-27:studiedag:2027-06-11",
+      "date": "2027-06-11"
+    }
+  ]
+}

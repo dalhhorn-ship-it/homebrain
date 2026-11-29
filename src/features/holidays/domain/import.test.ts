@@ -137,12 +137,23 @@ describe("unknown group later becomes known", () => {
 });
 
 describe("holiday-import job", () => {
+  it("re-running the job changes nothing", async () => {
+    const { db, clock, store } = setup();
+    const log = { info() {}, warn() {}, error() {} } as never;
+    await feature.jobs![0]!.run({ env: {} as never, db, clock, log });
+    const n = (await store.listDates()).length;
+    await feature.jobs![0]!.run({ env: {} as never, db, clock, log });
+    expect((await store.listDates()).length).toBe(n);
+  });
   it("imports and writes a Run report; carries no personal data", async () => {
     const { db, clock, store } = setup();
     const log = { info() {}, warn() {}, error() {} } as never;
     await feature.jobs![0]!.run({ env: {} as never, db, clock, log });
     const [rep] = await store.listRunReports();
-    expect(rep).toMatchObject({ automation: "holiday-import", status: "ok", counts: { read: 43, created: 43 } });
+    expect(rep).toMatchObject({ automation: "holiday-import", status: "ok", counts: { read: 50, created: 50 } });
+    const study = (await store.listDates()).filter((d) => d.kind === "study_day");
+    expect(study.map((d) => d.start).sort()).toEqual(["2026-09-16", "2026-11-17", "2027-01-04", "2027-02-18", "2027-03-30", "2027-04-23", "2027-06-11"]);
+    expect(study.every((d) => d.kid_id === null && d.visibility === "work")).toBe(true);
     expect(JSON.stringify(await store.listDates())).not.toMatch(/@/);
   });
 });
