@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-29",
+  "passing": [
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c4: a Card without owner is Unassigned; owner Mum or two owners is rejected",
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c5: a Date with an invalid visibility is rejected; default is cockpit",
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c6: equal kind, normalised title, start date and child merge into one row holding both source links",
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c7: group tags resolve to Loui and Edial; an unknown group resolves to no child and raises a review item",
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c8: the 1 Aug rollover job creates exactly one open 'Bevestig nieuwe groepen' card for Dan, once per year",
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c9: Summary, Review item and Run report round-trip, error list is kept",
+    "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: an allowlisted parent signs in and protected routes return 200",
+    "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: sign-in is case-insensitive and trims whitespace on the address",
+    "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: sign-out ends the session",
+    "hc-phase1-foundation/foundation.test::HC-4 sign-in > c11: an address outside the allowlist gets no session and a generic denied page"
+  ],
+  "sha": "b2fa8ee"
+}

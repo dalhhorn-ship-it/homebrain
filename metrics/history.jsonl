@@ -3,3 +3,4 @@
 {"ts": "2026-11-29T10:27:06+00:00", "kind": "test", "scope": "full", "sha": "b86d52a", "command": "npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 1.1, "passed": 22, "coverage_pct": 86.33}
 {"ts": "2026-11-29T10:28:04+00:00", "kind": "test", "scope": "full", "sha": "b86d52a", "command": "npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 0.85, "passed": 22, "coverage_pct": 86.33}
 {"ts": "2026-11-29T10:28:05+00:00", "kind": "test", "scope": "full", "sha": "b86d52a", "command": "npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 0.79, "passed": 22, "coverage_pct": 86.33}
+{"ts": "2026-11-29T11:13:42+00:00", "kind": "test", "scope": "full", "sha": "fe82f26", "command": "bash tools/with-deps.sh npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 0.89, "passed": 23, "coverage_pct": 86.61}
