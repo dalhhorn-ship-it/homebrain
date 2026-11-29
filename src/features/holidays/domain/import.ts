@@ -1,4 +1,5 @@
 // Yearly import: reference holidays (data/holidays/holidays.json) and the school year calendar (pluggable source).
+// AC9 (a newsletter date differing from an imported one goes to review) belongs to HC-6 triage, not here.
 // Idempotent: each entry has a stable ref (source link kind "import"); re-import updates the Date it created.
 import { z } from "zod";
 import { dedupKey, isRealCivil, type DateInput, type Store } from "../../../core";
@@ -93,7 +94,7 @@ export interface SchoolCalendarSource { name: string; read(): Promise<unknown[]>
 export const fixtureSource = (name: string, rows: unknown[]): SchoolCalendarSource => ({ name, read: async () => rows });
 
 const calendarRow = z.object({
-  id: id.optional(),
+  id, // stable per-row id: the ref that lets a moved study day update instead of duplicate
   date: civil,
   end: civil.optional(),
   title: z.string().trim().min(1).max(200).optional(),
@@ -117,7 +118,7 @@ export async function importSchoolCalendar(store: Store, db: Db, source: SchoolC
       const title = base; // group is carried by kid_id; a group-free title keeps the de-dup key equal to a newsletter Date
       const unknown = !!row.group && !kid;
       const dateId = await upsert(store, db, {
-        ref: `schoolcal:${source.name}:${row.id ?? `${row.date}|${row.group ?? ""}`}`,
+        ref: `schoolcal:${source.name}:${row.id}`,
         input: {
           title, start: row.date, end: row.end ?? null, allDay: true, kind: "study_day", kidId: kid?.id ?? null,
           visibility: "work", status: unknown ? "proposed" : "confirmed",

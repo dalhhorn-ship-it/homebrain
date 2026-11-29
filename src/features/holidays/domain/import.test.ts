@@ -103,10 +103,11 @@ describe("importSchoolCalendar", () => {
   });
   it("skips bad rows with row references and imports the rest", async () => {
     const { store, db } = setup();
-    const rows = [{ date: "2026-13-45" }, { date: "2026-11-17", end: "2026-11-10" }, "junk", { date: "2026-11-18" }];
+    const rows = [{ id: "a", date: "2026-13-45" }, { id: "b", date: "2026-11-17", end: "2026-11-10" }, "junk", { id: "c", date: "2026-11-18" }, { date: "2026-11-19" }];
     const r = await importSchoolCalendar(store, db, fixtureSource("bad", rows));
     expect(r.created).toBe(1);
-    expect(r.errors).toHaveLength(3);
+    expect(r.errors).toHaveLength(4);
+    expect(r.errors[3]).toContain("bad row 5");
     expect(r.errors[0]).toContain("bad row 1");
     expect(r.errors[1]).toContain("bad row 2");
   });
