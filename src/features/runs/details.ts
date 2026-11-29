@@ -8,10 +8,8 @@ const all = async (db: Db, sql: string, ...v: unknown[]): Promise<Row[]> => (awa
 const cap = (s: unknown) => String(s ?? "").slice(0, 120);
 
 async function senders(db: Db, runId: string): Promise<SenderCount[]> {
-  try { // processed_mail.sender is optional until triage records it
-    const rows = await all(db, "SELECT sender, COUNT(*) AS n FROM processed_mail WHERE run_id = ? AND sender IS NOT NULL GROUP BY sender ORDER BY n DESC, sender", runId);
-    return rows.map((r) => ({ sender: cap(r.sender), count: Number(r.n) }));
-  } catch { return []; }
+  const rows = await all(db, "SELECT sender, COUNT(*) AS n FROM processed_mail WHERE run_id = ? AND sender IS NOT NULL GROUP BY sender ORDER BY n DESC, sender", runId);
+  return rows.map((r) => ({ sender: cap(r.sender), count: Number(r.n) }));
 }
 
 export async function runExtras(db: Db, runId: string): Promise<RunExtras> {

@@ -103,7 +103,6 @@ describe("run details", () => {
     const t = createTestApp({ now: "2026-09-21T10:00:00Z" });
     const store = createStore(t.db, t.clock);
     const runId = await addRun(t, "triage", "2026-09-21T06:00:00Z", "2026-09-21T06:01:00Z", "ok", { mails: 1, dates: 1, cards: 1, review: 1, droppedBoilerplate: 2, dropped: 5, heldBack: 0 });
-    await t.db.prepare("ALTER TABLE processed_mail ADD COLUMN sender TEXT").run();
     await t.db.prepare("INSERT INTO processed_mail (message_id, run_id, outcome, processed_at, sender) VALUES ('m1', ?, 'processed', 'x', 'school@example.test')").bind(runId).run();
     const { date } = await store.createDate({ title: "Toets Frans", start: "2026-10-01", kind: "test", allDay: true, source: { kind: "mail", ref: "m1" } });
     await store.createCard({ title: "Oefenen woordjes", type: "oefenen", systemKey: "k1", source: { kind: "mail", ref: "m1" } });
@@ -122,7 +121,7 @@ describe("run details", () => {
     expect(run.heldBackActive).toBe(true);
     expect(run.expandedByDefault).toBe(false);
   });
-  it("falls back gracefully without sender column; unknown codes and free text get Dutch fallback", async () => {
+  it("shows no senders when none recorded; unknown codes and free text get Dutch fallback", async () => {
     const t = createTestApp();
     await addRun(t, "triage", "2026-09-21T06:00:00Z", "2026-09-21T06:01:00Z", "error", {}, ["m:weird_code", "free text with body: " + BODY]);
     const c = await signIn(t);
