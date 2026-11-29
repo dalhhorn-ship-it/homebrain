@@ -4,7 +4,7 @@
 
 ## 1. Accounts and one-time setup (Dan)
 - [ ] Cloudflare account exists (confirmed 2026-11-29).
-- [ ] D1 database: `npx wrangler d1 create homebrain`, then put the returned id in wrangler.jsonc `database_id`. It is still the placeholder `00000000-...`. Commit this through a PR.
+- [x] D1 database `homebrain` created (2026-11-29); its id is in wrangler.jsonc `database_id`.
 - [ ] Google Cloud OAuth client (web) for sign-in: scopes `openid email`, redirect URI `<APP_URL>/auth/callback`.
 - [ ] Assistant Google account consent for the app: scopes `calendar.events` and `gmail.send` only (T14). Gives the refresh token.
 - [ ] **Cloudflare Git integration: Dan, at first deploy.** Workers -> homebrain -> Settings -> Builds -> connect `dalhhorn-ship-it/homebrain`, production branch `main`, build command `npm run build` (the default deploy command `npx wrangler deploy` is fine).

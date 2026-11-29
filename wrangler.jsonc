@@ -1,13 +1,12 @@
 {
-  // Single Worker: API + cron + static PWA assets. Cloudflare account, D1 database and preview URL are PARKED
-  // (no account yet); the database_id below is a placeholder to replace at the first real deploy (HC-16).
+  // Single Worker: API + cron + static PWA assets. D1 database "homebrain" created by Dan on 2026-11-29.
   "name": "homebrain",
   "main": "src/worker.ts",
   "compatibility_date": "2026-11-01",
   "build": { "command": "npm run build" },
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
   "d1_databases": [
-    { "binding": "DB", "database_name": "homebrain", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "homebrain", "database_id": "794a49a7-bd85-40d0-81a2-bb518a308aaa", "migrations_dir": "migrations" }
   ],
   "triggers": { "crons": ["*/15 * * * *"] },
   // Fail-safe defaults: real adapters. The stand-in refuses to run when ENVIRONMENT=production (ADR 0003 T15).
