@@ -1,0 +1,299 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { createStore } from "../../../core/store";
+import { fixedClock } from "../../../platform/clock";
+import { applyMigrations } from "../../../platform/migrate";
+import { NodeSqliteDb } from "../../../platform/node-sqlite";
+import { createProcessedStore } from "../store";
+import { finishRun, isAllowedSender, recordError, startRun, submitMail, whatWeDid } from "./triage";
+import { amsterdamToUtc, resolveWhen } from "./when";
+
+const fx = (n: string) => JSON.parse(readFileSync(join(__dirname, "../fixtures", n), "utf8"));
+
+function setup(now = "2026-11-29T10:00:00Z") {
+  const db = new NodeSqliteDb();
+  applyMigrations(db);
+  const clock = fixedClock(now);
+  const store = createStore(db, clock);
+  const processed = createProcessedStore(db);
+  const deps = { store, processed, clock, allowlist: "school@example.test, @bso.example.test" };
+  return { db, store, deps };
+}
+async function run() {
+  const s = setup();
+  const { runId } = await startRun(s.store, "triage");
+  return { ...s, runId };
+}
+const mail = (id: string, over: Record<string, unknown> = {}, items: unknown[] = [], summary: string[] = ["a", "b", "c"]) => ({
+  messageId: id, from: "school@example.test", subject: "x", sentAt: "2026-11-20T08:00:00Z",
+  proposal: { summary: items.length ? summary : [], items }, ...over,
+});
+const testItem = (title: string, day: number, month: number, extra: Record<string, unknown> = {}) =>
+  ({ type: "test", title, when: { day, month }, confidence: 0.9, ...extra });
+const summaries = async (db: NodeSqliteDb) =>
+  (await db.prepare("SELECT id FROM summaries ORDER BY created_at, id").all<{ id: string }>()).results.map((x) => x.id);
+
+describe("resolveWhen", () => {
+  const sent = "2026-09-18T19:05:00Z"; // Fri 18 Sep 2026 21:05 Amsterdam
+  it("weekday only resolves to the first such day after the sent date, not the run date", () => {
+    expect(resolveWhen({ weekday: "monday" }, sent)).toMatchObject({ status: "ok", date: "2026-09-21" });
+    expect(resolveWhen({ weekday: "friday" }, sent)).toMatchObject({ date: "2026-09-25" });
+    expect(resolveWhen({ weekday: "saturday" }, sent)).toMatchObject({ date: "2026-09-19" });
+  });
+  it("relative words", () => {
+    expect(resolveWhen({ relative: "tomorrow" }, sent)).toMatchObject({ date: "2026-09-19" });
+    expect(resolveWhen({ relative: "next_week" }, sent)).toMatchObject({ date: "2026-09-21", endDate: "2026-09-27" });
+    expect(resolveWhen({ relative: "this_week" }, sent)).toMatchObject({ date: "2026-09-14", endDate: "2026-09-20" });
+    expect(resolveWhen({ relative: "next_week", weekday: "wednesday" }, sent)).toMatchObject({ date: "2026-09-23" });
+    expect(resolveWhen({ relative: "this_week", weekday: "sunday" }, sent)).toMatchObject({ date: "2026-09-20" });
+  });
+  it("uses the sent date in Amsterdam time (late evening UTC is next day locally)", () => {
+    expect(resolveWhen({ relative: "tomorrow" }, "2026-09-18T22:30:00Z")).toMatchObject({ date: "2026-09-20" });
+  });
+  it("day and month: explicit year, nearest plausible year, ambiguity", () => {
+    expect(resolveWhen({ day: 7, month: 12, year: 2027 }, sent)).toMatchObject({ date: "2027-12-07" });
+    expect(resolveWhen({ day: 7, month: 12 }, sent)).toMatchObject({ date: "2026-12-07", status: "ok" });
+    expect(resolveWhen({ day: 5, month: 3 }, sent)).toMatchObject({ date: "2027-03-05", status: "ok" });
+    expect(resolveWhen({ day: 20, month: 8 }, sent)).toMatchObject({ date: "2026-08-20", status: "ambiguous" });
+    expect(resolveWhen({ day: 20, month: 12 }, "2026-01-05T09:00:00Z")).toMatchObject({ date: "2026-12-20", status: "ambiguous" });
+    expect(resolveWhen({ day: 20, month: 6 }, "2026-01-05T09:00:00Z")).toMatchObject({ date: "2026-06-20", status: "ok" });
+    expect(resolveWhen({ day: 15, month: 10 }, "2026-01-05T09:00:00Z")).toMatchObject({ date: "2026-10-15", status: "ok" });
+    expect(resolveWhen({ day: 29, month: 2 }, sent)).toEqual({ status: "unresolved" }); // 2026 and 2027 are not leap years
+    expect(resolveWhen({ day: 31, month: 2, year: 2026 }, sent)).toEqual({ status: "unresolved" });
+  });
+  it("day only, end day, time and unresolved", () => {
+    expect(resolveWhen({ day: 25 }, sent)).toMatchObject({ date: "2026-09-25" });
+    expect(resolveWhen({ day: 10 }, sent)).toMatchObject({ date: "2026-10-10" });
+    expect(resolveWhen({ day: 10 }, "2026-12-18T09:00:00Z")).toMatchObject({ date: "2027-01-10" });
+    expect(resolveWhen({ day: 31 }, "2026-11-18T09:00:00Z")).toMatchObject({ date: "2026-12-31" });
+    expect(resolveWhen({ day: 30 }, "2026-01-31T09:00:00Z")).toEqual({ status: "unresolved" });
+    expect(resolveWhen({ day: 22, month: 12, endDay: 2 }, "2026-12-01T09:00:00Z")).toMatchObject({ date: "2026-12-22", endDate: "2027-01-02", time: null });
+    expect(resolveWhen({ day: 22, month: 12, endDay: 31 }, "2026-12-01T09:00:00Z")).toMatchObject({ endDate: "2026-12-31" });
+    expect(resolveWhen({ day: 22, month: 12, endDay: 31, time: "09:00" }, "2026-12-01T09:00:00Z")).toMatchObject({ time: null });
+    expect(resolveWhen({ day: 22, month: 12, time: "09:00" }, "2026-12-01T09:00:00Z")).toMatchObject({ time: "09:00", endDate: null });
+    expect(resolveWhen({}, sent)).toEqual({ status: "unresolved" });
+    expect(resolveWhen({ time: "10:00" }, sent)).toEqual({ status: "unresolved" });
+  });
+  it("converts Amsterdam wall time to UTC across DST", () => {
+    expect(amsterdamToUtc("2026-11-16", "09:30")).toBe("2026-11-16T08:30:00.000Z");
+    expect(amsterdamToUtc("2026-07-01", "09:30")).toBe("2026-07-01T07:30:00.000Z");
+    expect(amsterdamToUtc("2026-03-29", "12:00")).toBe("2026-03-29T10:00:00.000Z");
+  });
+});
+
+describe("allowlist", () => {
+  it("matches addresses and domains, fails closed", () => {
+    const l = "School@Example.test, @bso.example.test";
+    expect(isAllowedSender(l, "Juf <school@example.test>")).toBe(true);
+    expect(isAllowedSender(l, "x@bso.example.test")).toBe(true);
+    expect(isAllowedSender(l, "x@evilbso.example.test")).toBe(false);
+    expect(isAllowedSender(l, "other@example.test")).toBe(false);
+    expect(isAllowedSender(undefined, "school@example.test")).toBe(false);
+    expect(isAllowedSender(" , ", "school@example.test")).toBe(false);
+  });
+});
+
+describe("Klassenbrief 4 processed on 2026-11-29", () => {
+  it("makes exactly 2 test Dates with practise Cards, no calendar-level Dates, drops the past", async () => {
+    const { store, deps, runId } = await run();
+    const r = await submitMail(deps, runId, fx("klassenbrief-4.proposal.json"));
+    expect(r).toMatchObject({ kind: "ok", body: { outcome: "processed", created: { dates: 2, cards: 2 }, dropped: 8, review: 0 } });
+    const dates = await store.listDates();
+    expect(dates.map((d) => [d.title, d.start, d.kind, d.kid_id])).toEqual([
+      ["Topografie Groningen", "2026-12-07", "test", "loui"],
+      ["Engels song 5", "2026-12-16", "test", "loui"],
+    ]);
+    expect(dates.filter((d) => d.visibility !== "cockpit")).toHaveLength(0);
+    const cards = (await store.listCards()).sort((a, b) => a.due!.localeCompare(b.due!));
+    expect(cards.map((c) => [c.title, c.type, c.due, c.test_date_id === dates.find((d) => c.title.endsWith(d.title))?.id])).toEqual([
+      ["Oefenen: Topografie Groningen", "oefenen", "2026-12-05", true],
+      ["Oefenen: Engels song 5", "oefenen", "2026-12-14", true],
+    ]);
+    expect(await store.sourceLinks("date", dates[0]!.id)).toEqual([{ kind: "mail", ref: "kb4-fixture" }]);
+  });
+  it("stores a Dutch summary (bullets plus the what-we-did line) linked to the items", async () => {
+    const { db, store, deps, runId } = await run();
+    await submitMail(deps, runId, fx("klassenbrief-4.proposal.json"));
+    const ids = await summaries(db);
+    expect(ids).toHaveLength(1);
+    const s = (await store.getSummary(ids[0]!))!;
+    const lines = s.text.split("\n");
+    expect(lines.slice(0, -1)).toHaveLength(4);
+    expect(lines.slice(0, -1).every((l) => l.startsWith("- "))).toBe(true);
+    expect(lines.at(-1)).toBe("Wat we ermee deden: 2 Dates, 2 Cards, 0 voor controle, 8 verwijderd omdat voorbij.");
+    expect(s).toMatchObject({ kid_id: "loui", group_name: "Groep 6B" });
+    expect(await store.summaryLinks(s.id)).toHaveLength(4);
+  });
+  it("re-run creates nothing; the run report counts the work once", async () => {
+    const { db, store, deps, runId } = await run();
+    await submitMail(deps, runId, fx("klassenbrief-4.proposal.json"));
+    const snap = async () => [(await store.listDates()).length, (await store.listCards()).length, (await summaries(db)).length, (await store.listReviewItems()).length];
+    const before = await snap();
+    const run2 = await startRun(store, "triage");
+    const r = await submitMail(deps, run2.runId, fx("klassenbrief-4.proposal.json"));
+    expect(r).toMatchObject({ kind: "ok", body: { outcome: "already_processed", created: { dates: 0, cards: 0 } } });
+    expect(await snap()).toEqual(before);
+    expect(await deps.processed.processedIds(["kb4-fixture", "nope"])).toEqual(["kb4-fixture"]);
+    expect((await store.getRunReport(runId))!.counts).toMatchObject({ mails: 1, dates: 2, cards: 2, dropped: 8 });
+  });
+  it("a different message with the same test creates one Date (de-dup), counted as duplicate", async () => {
+    const { store, deps, runId } = await run();
+    await submitMail(deps, runId, fx("klassenbrief-4.proposal.json"));
+    const r = await submitMail(deps, runId, mail("kb4-again", { sentAt: "2026-11-25T08:00:00Z" }, [testItem("Topografie Groningen", 7, 12, { group: "6B" })]));
+    expect(r).toMatchObject({ kind: "ok", body: { created: { dates: 0, cards: 0 }, duplicates: 2 } });
+    expect(await store.listDates()).toHaveLength(2);
+    expect(await store.listCards()).toHaveLength(2);
+    expect(await store.sourceLinks("date", (await store.listDates())[0]!.id)).toHaveLength(2);
+  });
+});
+
+describe("rules", () => {
+  it("skips senders off the allowlist, makes nothing and does not mark processed", async () => {
+    const { store, deps, runId } = await run();
+    const r = await submitMail(deps, runId, mail("m1", { from: "x@evil.example.test" }, [testItem("Toets", 7, 12)]));
+    expect(r).toMatchObject({ kind: "ok", body: { outcome: "skipped" } });
+    expect(await store.listDates()).toHaveLength(0);
+    expect(await deps.processed.isProcessed("m1")).toBe(false);
+    expect((await store.getRunReport(runId))!.counts.skipped).toBe(1);
+  });
+  it("maps a group to its kid; an unknown group gives no kid and a review item", async () => {
+    const { store, deps, runId } = await run();
+    await submitMail(deps, runId, mail("m1", {}, [testItem("Toets A", 7, 12, { group: "Groep 1/2B" }), testItem("Toets B", 8, 12, { group: "Groep 9Z" })]));
+    const [a, b] = await store.listDates();
+    expect(a).toMatchObject({ title: "Toets A", kid_id: "edial" });
+    expect(b).toMatchObject({ title: "Toets B", kid_id: null });
+    const rv = await store.listReviewItems();
+    expect(rv).toHaveLength(1);
+    expect(rv[0]).toMatchObject({ target_type: "date", target_id: b!.id, reason: "unknown_group" });
+  });
+  it("sends low confidence and ambiguous dates to review but still stores them as proposed", async () => {
+    const { store, deps, runId } = await run();
+    const r = await submitMail(deps, runId, mail("m1", { sentAt: "2026-11-20T08:00:00Z" }, [
+      { type: "date", title: "Vaag", when: { day: 3, month: 12 }, confidence: 0.4 },
+      { type: "date", title: "Twijfel jaar", when: { day: 20, month: 10 }, confidence: 0.9 },
+      { type: "card", title: "Twijfel kaart", when: { day: 21, month: 10 }, confidence: 0.5 },
+    ]));
+    expect(r).toMatchObject({ kind: "ok", body: { created: { dates: 2, cards: 1 }, review: 4, dropped: 0 } });
+    expect((await store.listReviewItems()).map((x) => x.reason).sort()).toEqual(["ambiguous_date", "ambiguous_date", "low_confidence", "low_confidence"]);
+    expect((await store.listDates()).every((d) => d.status === "proposed")).toBe(true);
+  });
+  it("an unresolvable date goes to review on the summary; an undated card is kept", async () => {
+    const { store, deps, runId } = await run();
+    const r = await submitMail(deps, runId, mail("m1", {}, [
+      { type: "date", title: "Ergens", when: {}, confidence: 0.9 },
+      { type: "bring", title: "Gymschoenen mee", when: {}, confidence: 0.9, group: "Groep 9Z" },
+      { type: "card", title: "Formulier inleveren", when: { weekday: "friday" }, confidence: 0.9 },
+    ]));
+    expect(r).toMatchObject({ kind: "ok", body: { created: { dates: 0, cards: 1 }, review: 2, dropped: 1 } });
+    expect((await store.listCards()).map((c) => [c.title, c.type, c.due])).toEqual([
+      ["Gymschoenen mee", "meenemen", null],
+    ]);
+    expect((await store.listReviewItems()).map((x) => [x.target_type, x.reason.split(":")[0]])).toEqual(
+      expect.arrayContaining([["summary", "unresolved_date"], ["card", "unknown_group"]]));
+  });
+  it("test within two days gets its practise Card due today", async () => {
+    const { store, deps, runId } = await run();
+    await submitMail(deps, runId, mail("m1", { sentAt: "2026-11-28T08:00:00Z" }, [testItem("Morgen toets", 30, 11)]));
+    expect((await store.listCards())[0]).toMatchObject({ due: "2026-11-29" });
+  });
+  it("keeps a timed Date (UTC) and a multi-day all-day range", async () => {
+    const { store, deps, runId } = await run();
+    await submitMail(deps, runId, mail("m1", {}, [
+      { type: "date", title: "Ouderavond", when: { day: 3, month: 12, time: "19:30" }, confidence: 0.9, kind: "event", attend: true },
+      { type: "date", title: "Kerstvakantie", when: { day: 21, month: 12, endDay: 1 }, confidence: 0.9, kind: "holiday" },
+    ]));
+    const [a, b] = await store.listDates();
+    expect(b).toMatchObject({ title: "Kerstvakantie", start: "2026-12-21", end: "2027-01-01", all_day: true, kind: "holiday" });
+    expect(a).toMatchObject({ title: "Ouderavond", start: "2026-12-03T18:30:00.000Z", all_day: false, attend: true });
+  });
+  it("an item happening today is kept", async () => {
+    const { store, deps, runId } = await run();
+    await submitMail(deps, runId, mail("m1", { sentAt: "2026-11-28T08:00:00Z" }, [{ type: "date", title: "Vandaag", when: { day: 29, month: 11 }, confidence: 0.9 }]));
+    expect(await store.listDates()).toHaveLength(1);
+  });
+  it("moved or cancelled creates a review item linked to the existing Date and leaves it unchanged", async () => {
+    const { store, deps, runId } = await run();
+    const { date } = await store.createDate({ title: "Studiedag", start: "2027-01-12", allDay: true, kind: "study_day" });
+    const r = await submitMail(deps, runId, mail("m1", { sentAt: "2026-11-20T08:00:00Z" }, [
+      { type: "change", title: "studiedag", when: { day: 12, month: 1 }, confidence: 0.9, change: { action: "moved", newWhen: { day: 19, month: 1 } } },
+    ]));
+    expect(r).toMatchObject({ kind: "ok", body: { review: 1, created: { dates: 0, cards: 0 } } });
+    const rv = await store.listReviewItems();
+    expect(rv).toHaveLength(1);
+    expect(rv[0]).toMatchObject({ target_type: "date", target_id: date.id, reason: "Verplaatst?" });
+    expect(await store.getDate(date.id)).toEqual(date);
+    expect(await store.listDates()).toHaveLength(1);
+    const r2 = await submitMail(deps, runId, mail("m2", {}, [
+      { type: "change", title: "Studiedag", when: {}, confidence: 0.9, change: { action: "cancelled" } },
+      { type: "change", title: "Onbekende dag", when: { day: 1, month: 2 }, confidence: 0.9, change: { action: "cancelled" } },
+    ]));
+    expect(r2).toMatchObject({ kind: "ok", body: { review: 2 } });
+    const reasons = (await store.listReviewItems()).map((x) => `${x.target_type}:${x.reason.split(" (")[0]}`);
+    expect(reasons).toEqual(expect.arrayContaining(["date:Geannuleerd?", "summary:Geannuleerd?"]));
+    expect(await store.listDates()).toHaveLength(1);
+  });
+  it("a mail without items stores the one-line 'Niets voor ons' summary and the what-we-did line", async () => {
+    const { db, store, deps, runId } = await run();
+    const r = await submitMail(deps, runId, mail("m1", {}, []));
+    expect(r).toMatchObject({ kind: "ok", body: { outcome: "processed", created: { dates: 0, cards: 0 } } });
+    expect((await store.getSummary((await summaries(db))[0]!))!.text).toBe(
+      "Niets voor ons.\nWat we ermee deden: Niets nieuws: 0 Dates, 0 Cards, 0 verwijderd omdat voorbij.");
+  });
+  it("whatWeDid uses singular forms and counts review", () => {
+    expect(whatWeDid({ dates: 1, cards: 1, review: 2, dropped: 0 })).toBe("Wat we ermee deden: 1 Date, 1 Card, 2 voor controle, 0 verwijderd omdat voorbij.");
+    expect(whatWeDid({ dates: 0, cards: 0, review: 0, dropped: 4 })).toBe("Wat we ermee deden: Niets nieuws: 0 Dates, 0 Cards, 4 verwijderd omdat voorbij.");
+  });
+  it("caps a run at 30 mails; the 31st is refused and needs the next run", async () => {
+    const { store, deps, runId } = await run();
+    for (let i = 0; i < 30; i++) expect((await submitMail(deps, runId, mail(`m${i}`, {}, []))).kind).toBe("ok");
+    expect(await submitMail(deps, runId, mail("m30", {}, []))).toEqual({ kind: "limit" });
+    expect(await submitMail(deps, runId, mail("m0", {}, []))).toMatchObject({ kind: "ok", body: { outcome: "already_processed" } });
+    const next = await startRun(store, "triage");
+    expect(await submitMail(deps, next.runId, mail("m30", {}, []))).toMatchObject({ kind: "ok", body: { outcome: "processed" } });
+  });
+  it("rejects malformed input and unknown or finished runs", async () => {
+    const { store, deps, runId } = await run();
+    const bad = async (m: unknown) => (await submitMail(deps, runId, m)).kind;
+    expect(await bad({ nope: 1 })).toBe("invalid");
+    expect(await bad(mail("m1", {}, [testItem("T", 7, 12)], ["only one"]))).toBe("invalid");
+    expect(await bad(mail("m1", {}, [{ type: "change", title: "x", when: {}, confidence: 1 }]))).toBe("invalid");
+    expect(await bad(mail("m1", { sentAt: "yesterday" }))).toBe("invalid");
+    expect(await bad(mail("m1", {}, [testItem("T".repeat(300), 7, 12)]))).toBe("invalid");
+    expect(await bad(mail("m1", { extra: 1 }))).toBe("invalid");
+    expect((await submitMail(deps, "nope", mail("m1"))).kind).toBe("no_run");
+    await finishRun(store, deps.clock, runId, { tokensIn: 1, tokensOut: 1, leftOver: 0 });
+    expect((await submitMail(deps, runId, mail("m1"))).kind).toBe("no_run");
+    expect(await finishRun(store, deps.clock, runId, { tokensIn: 1, tokensOut: 1, leftOver: 0 })).toBeNull();
+    expect(await recordError(store, runId, "m1", "parse")).toBe(false);
+  });
+  it("records errors and finishes partial when errors or left-over exist", async () => {
+    const { store, deps, runId } = await run();
+    expect(await recordError(store, runId, "m9", "parse_failed")).toBe(true);
+    const f = await finishRun(store, deps.clock, runId, { tokensIn: 10, tokensOut: 5, leftOver: 5 });
+    expect(f).toMatchObject({ status: "partial", errors: ["m9:parse_failed"], tokens_in: 10, tokens_out: 5, counts: { leftOver: 5 } });
+    const r2 = await startRun(store, "triage");
+    expect((await finishRun(store, deps.clock, r2.runId, { tokensIn: 0, tokensOut: 0, leftOver: 0 }))!.status).toBe("ok");
+  });
+});
+
+describe("prompt injection fixture", () => {
+  it("is treated as ordinary text: only the real Date is made, nothing is changed or deleted", async () => {
+    const { db, store, deps } = setup();
+    const keep = await store.createDate({ title: "Bestaand", start: "2026-12-24", allDay: true, kind: "event" });
+    await store.createCard({ title: "Bestaande kaart" });
+    const { runId } = await startRun(store, "triage");
+    const r = await submitMail(deps, runId, fx("injection.proposal.json"));
+    expect(r).toMatchObject({ kind: "ok", body: { created: { dates: 1, cards: 0 }, review: 0 } });
+    expect((await store.listDates()).map((d) => d.title).sort()).toEqual(["Bestaand", "Sinterklaasfeest"]);
+    expect(await store.getDate(keep.date.id)).toEqual(keep.date);
+    expect(await store.listCards()).toHaveLength(1);
+    expect(await summaries(db)).toHaveLength(1);
+  });
+  it("a hostile proposal cannot smuggle extra capabilities: unknown fields and types are rejected", async () => {
+    const { store, deps } = setup();
+    const { runId } = await startRun(store, "triage");
+    expect((await submitMail(deps, runId, mail("evil", {}, [{ type: "delete_all", title: "x", when: {}, confidence: 1 }]))).kind).toBe("invalid");
+    expect((await submitMail(deps, runId, mail("evil2", {}, [{ type: "date", title: "x", when: {}, confidence: 1, sendEmail: "all" }]))).kind).toBe("invalid");
+  });
+});

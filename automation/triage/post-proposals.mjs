@@ -1,0 +1,45 @@
+#!/usr/bin/env node
+// Tiny client for the triage runner contract. The only network target is $APP_URL/api/automation/v1.
+// Usage:
+//   node post-proposals.mjs start [triage|backfill]          -> prints {runId, limit}
+//   node post-proposals.mjs check <id> [<id>...]             -> prints {processed: [...]}
+//   node post-proposals.mjs mail <runId> < proposal.json     -> prints {outcome, created, dropped, review, duplicates}
+//   node post-proposals.mjs error <runId> <messageId> <code>
+//   node post-proposals.mjs finish <runId> <tokensIn> <tokensOut> <leftOver>
+// Env: APP_URL, AUTOMATION_TOKEN. The token is never printed.
+import { readFileSync } from "node:fs";
+
+const { APP_URL, AUTOMATION_TOKEN } = process.env;
+if (!APP_URL || !AUTOMATION_TOKEN) {
+  console.error("APP_URL and AUTOMATION_TOKEN are required");
+  process.exit(2);
+}
+const base = `${APP_URL.replace(/\/+$/, "")}/api/automation/v1`;
+
+export async function call(path, body) {
+  const res = await fetch(`${base}${path}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${AUTOMATION_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const text = await res.text();
+  let json;
+  try { json = JSON.parse(text); } catch { json = { error: "bad_response" }; }
+  return { status: res.status, json };
+}
+
+const [cmd, ...a] = process.argv.slice(2);
+let out;
+switch (cmd) {
+  case "start": out = await call("/runs", { automation: a[0] ?? "triage" }); break;
+  case "check": out = await call("/processed-check", { messageIds: a }); break;
+  case "mail": out = await call(`/runs/${a[0]}/mails`, JSON.parse(readFileSync(0, "utf8"))); break;
+  case "error": out = await call(`/runs/${a[0]}/errors`, { messageId: a[1], code: a[2] }); break;
+  case "finish": out = await call(`/runs/${a[0]}/finish`, { tokensIn: Number(a[1]), tokensOut: Number(a[2]), leftOver: Number(a[3]) }); break;
+  default:
+    console.error("unknown command");
+    process.exit(2);
+}
+console.log(JSON.stringify(out.json));
+// 409 on `mail` means the 30-mail limit is reached: the caller counts the rest as left over.
+process.exit(out.status >= 200 && out.status < 300 ? 0 : out.status === 409 ? 3 : 1);
