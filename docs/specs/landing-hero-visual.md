@@ -1,6 +1,6 @@
 # PRD: Landing hero visual ("Noise in, calm out")
 
-> Status: draft (revision 2026-11-29: top tabs; first version approved 2026-11-29 by user in chat) · Owner: product-manager · Backlog: M3 LP-2 · Parent: docs/specs/landing-page.md (LP-1, approved)
+> Status: approved · 2026-11-29 · by user in chat (revision with top tabs re-approved "ok") · Owner: product-manager · Backlog: M3 LP-2 · Parent: docs/specs/landing-page.md (LP-1, approved)
 
 ## Problem
 The hero is words and a form. A visitor has to read to get what Parent OS does: it takes the mess of school and BSO mail and gives back a few clear things. Dan wants that shown in one glance. Goal link: "a visitor understands in under 30 seconds what the system does" (landing-page.md, Goal).
