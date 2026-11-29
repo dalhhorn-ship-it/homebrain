@@ -46,11 +46,11 @@ export const familyTarget: CalendarTarget = {
     return dates
       .filter((d) => isCalendarLevel(d) && (d.visibility === "family" || d.visibility === "work"))
       .map((d) => {
-        const prefix = ctx.kidName(d.kid_id) ?? "Gezin"; // first names only (ADR 0003)
+        const prefix = ctx.kidName(d.kid_id); // first names only (ADR 0003); a family-wide Date keeps its plain title (the calendar is the family's)
         return {
           key: d.id, dateId: d.id,
           event: {
-            calendar: FAMILY_CALENDAR, title: `${prefix}: ${d.title}`, description: `Bekijk in Parent OS: ${ctx.appUrl}`,
+            calendar: FAMILY_CALENDAR, title: prefix ? `${prefix}: ${d.title}` : d.title, description: `Bekijk in Parent OS: ${ctx.appUrl}`,
             ...eventTimes(d), attendees: ctx.parents.map((p) => p.email), busy: false,
           },
         };

@@ -3,13 +3,14 @@ import { createStore } from "../../../core/store";
 import { createTestApp } from "../../../platform/testing";
 import { runPublisher } from "../server";
 import { standinCalendar } from "./adapter";
+import { fakeDelivery } from "./fake-delivery";
 import { inOfficeHours, parseOfficeHours, workTargets } from "./targets";
 
 const WORK = "dan-work@example.test";
 function setup(env: Record<string, string> = { WORK_EMAIL_DAN: WORK }) {
   const t = createTestApp({ env });
   const store = createStore(t.db, t.clock);
-  const run = () => runPublisher({ env: t.env, db: t.db, clock: t.clock, targets: workTargets }, store);
+  const run = async () => { await runPublisher({ env: t.env, db: t.db, clock: t.clock, targets: workTargets }, store); await fakeDelivery(t, standinCalendar); };
   const work = () => standinCalendar.events.filter((e) => e.attendees.includes(WORK));
   return { t, store, run, work };
 }
