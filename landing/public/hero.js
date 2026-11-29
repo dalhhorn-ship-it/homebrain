@@ -20,18 +20,18 @@
         ['Test practice', ['Mo', 'Tu', 'We'], 'Spelling · Thu'],
         ['Sunday digest', 'Sun 18:00', '2 newsletters summarised'],
       ],
-      waiting: '6 new · waiting', reading: n => `reading ${n} of 6`, done: '6 read · 4 kept',
+      waiting: '6 new · waiting', reading: n => `reading ${n} of 6`, done: '6 read · 4 kept', short: ['6 new', n => `${n}/6`, '4 of 6 kept'],
     },
     nl: {
       inbox: 'Inbox · deze week', inboxN: 'Inbox', core: 'Parent OS', week: 'Jouw week',
       inputs: ['Groep 5 nieuwsbrief.pdf', 'Re: Re: luizencontrole', 'BSO wintermenu', 'Fwd: Museumuitje', 'Link fotoalbum', 'Schooljaar .ics'],
       outs: [
         ['Agenda', 'In agenda', 'vr 11 dec · Studiedag'],
-        ['Taak · één eigenaar', 'Ouder 1', 'Formulier museumuitje'],
+        ['Taak · één eigenaar', 'Ouder 1', 'Museumformulier'],
         ['Toets oefenen', ['ma', 'di', 'wo'], 'Spelling oefenen · do'],
-        ['Zondagoverzicht', 'zo 18:00', '2 nieuwsbrieven samengevat'],
+        ['Zondagoverzicht', 'zo 18:00', '2 brieven samengevat'],
       ],
-      waiting: '6 nieuw · wacht', reading: n => `lezen ${n} van 6`, done: '6 gelezen · 4 bewaard',
+      waiting: '6 nieuw · wacht', reading: n => `lezen ${n} van 6`, done: '6 gelezen · 4 bewaard', short: ['6 nieuw', n => `${n}/6`, '4 van 6 bewaard'],
     },
   };
   const L = TXT[(document.documentElement.lang || 'en').slice(0, 2)] || TXT.en;
@@ -128,7 +128,7 @@
     labels[1].style.cssText = n ? 'display:none' : `left:${g.cx}px;top:${ly}px;transform:translateX(-50%);display:block`;
     labels[2].style.cssText = `right:${pad}px;top:${ly}px;display:block`;
     const k = g.ringK[g.ringK.length - 1];
-    status.style.cssText = `left:${g.cx}px;top:${g.cy + g.R * k + (n ? 4 : 8)}px;transform:translateX(-50%);width:${Math.max(60, mid)}px;white-space:normal;text-align:center`;
+    status.style.cssText = `left:${g.cx}px;top:${g.cy + g.R * k + (n ? 4 : 8)}px;transform:translateX(-50%);white-space:nowrap`;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     rings.forEach((r, i) => {
       r.setAttribute('cx', g.cx); r.setAttribute('cy', g.cy);
@@ -221,7 +221,9 @@
     halo.style.opacity = (0.45 + glow * 0.55).toFixed(3);
     dashRing.setAttribute('transform', `rotate(${(tg * 5) % 360} ${g.cx} ${g.cy})`);
     clock.textContent = arrived > 0 ? '07:00' : '06:59';
-    status.textContent = arrived === 0 ? L.waiting : arrived < 6 ? L.reading(arrived) : L.done;
+    status.textContent = g.n
+      ? (arrived === 0 ? L.short[0] : arrived < 6 ? L.short[1](arrived) : L.short[2])
+      : (arrived === 0 ? L.waiting : arrived < 6 ? L.reading(arrived) : L.done);
   }
 
   // ---------- Driver: runs only while on screen, tab visible and motion allowed ----------
