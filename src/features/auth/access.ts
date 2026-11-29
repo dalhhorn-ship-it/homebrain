@@ -44,29 +44,34 @@ async function keyFor(team: string, kid: string, now: number): Promise<CryptoKey
   return (await loadKeys(team, now)).get(kid) ?? null;
 }
 
+/** Why a token was refused: a fixed code, never the token or email (safe to log). */
+export type AccessFail = "no_config" | "no_token" | "bad_format" | "bad_alg" | "no_key" | "bad_sig" | "bad_aud" | "bad_iss" | "expired" | "nbf" | "no_email" | "error";
+
 /** The verified email claim, or null for any failure (missing config, fetch error, empty keys, bad token). */
-export async function verifyAccessEmail(env: Env, token: string | undefined, nowMs: number): Promise<string | null> {
+export async function verifyAccessEmail(env: Env, token: string | undefined, nowMs: number, onFail: (why: AccessFail) => void = () => {}): Promise<string | null> {
+  const no = (why: AccessFail) => { onFail(why); return null; };
   const team = env.ACCESS_TEAM_DOMAIN?.trim();
   const aud = env.ACCESS_AUD?.trim();
-  if (!team || !aud || !token) return null;
+  if (!team || !aud) return no("no_config");
+  if (!token) return no("no_token");
   try {
     const parts = token.split(".");
-    if (parts.length !== 3) return null;
+    if (parts.length !== 3) return no("bad_format");
     const head = json(parts[0]!);
-    if (head.alg !== "RS256" || typeof head.kid !== "string") return null;
+    if (head.alg !== "RS256" || typeof head.kid !== "string") return no("bad_alg");
     const key = await keyFor(team, head.kid, nowMs);
-    if (!key) return null;
+    if (!key) return no("no_key");
     const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, dec(parts[2]!), new TextEncoder().encode(`${parts[0]}.${parts[1]}`));
-    if (!ok) return null;
+    if (!ok) return no("bad_sig");
     const c = json(parts[1]!);
     const auds: unknown[] = Array.isArray(c.aud) ? c.aud : [c.aud];
-    if (!auds.includes(aud)) return null;
-    if (c.iss !== `https://${team}`) return null;
+    if (!auds.includes(aud)) return no("bad_aud");
+    if (c.iss !== `https://${team}`) return no("bad_iss");
     const now = Math.floor(nowMs / 1000);
-    if (typeof c.exp !== "number" || c.exp <= now) return null;
-    if (c.nbf !== undefined && (typeof c.nbf !== "number" || c.nbf > now + LEEWAY_S)) return null;
-    return typeof c.email === "string" && c.email ? c.email : null;
+    if (typeof c.exp !== "number" || c.exp <= now) return no("expired");
+    if (c.nbf !== undefined && (typeof c.nbf !== "number" || c.nbf > now + LEEWAY_S)) return no("nbf");
+    return typeof c.email === "string" && c.email ? c.email : no("no_email");
   } catch {
-    return null;
+    return no("error"); // includes a failed JWKS fetch
   }
 }
