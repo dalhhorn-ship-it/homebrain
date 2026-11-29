@@ -26,10 +26,10 @@ Roadmap tab: item order here is the proposed sequence (numbered 1..N across both
 - [x] HC-9 Responsive app shell (phone, tablet, laptop): Overzicht, Kalender, Toetsen, Taken, Meer (L) (after: HC-4, HC-3) (docs/specs/hc-phase1-app.md)
 - [x] HC-10 + Plan: add a date, task or note by hand (S) (after: HC-9) (docs/specs/hc-phase1-app.md)
 - [x] HC-11 Invites to Family calendar (master) and both personal Gmail calendars (M) (after: HC-8) (docs/specs/hc-phase1-invites.md)
-- [ ] HC-12 Invites to Dan's work calendar (S) (after: HC-11) (docs/specs/hc-phase1-invites.md)
+- [~] HC-12 Invites to Dan's work calendar (S) (after: HC-11) (docs/specs/hc-phase1-invites.md)
 - [x] HC-13 Sunday digest email (S) (after: HC-9) (docs/specs/hc-phase1-digest.md)
-- [ ] HC-14 Loui's printable week (S) (after: HC-9) (docs/specs/hc-phase1-loui.md)
-- [ ] HC-15 Wall mode (S) (after: HC-9) (docs/specs/hc-phase1-loui.md)
+- [~] HC-14 Loui's printable week (S) (after: HC-9) (docs/specs/hc-phase1-loui.md)
+- [~] HC-15 Wall mode (S) (after: HC-9) (docs/specs/hc-phase1-loui.md)
 - [ ] HC-16 Security audit and deploy checklist before release (M) #security (after: HC-12, HC-15)
 
 ## Milestone: M2 — After Phase 1
