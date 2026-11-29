@@ -1,6 +1,6 @@
 # PRD: Delivery and sign-in without a Google OAuth client (connectors)
 
-> Status: draft · 2026-11-29 · Owner: product-manager · Backlog: M1 HC-20
+> Status: approved · 2026-11-29 · by Dan ("Approve" in chat) · Owner: product-manager · Backlog: M1 HC-20
 
 ## Problem
 Today the app has stand-in adapters only: the real Google Calendar adapter, Gmail sender and Google sign-in all throw (docs/DEPLOY-CHECKLIST.md, NO-GO items). Finishing them means a Google Cloud OAuth client, a refresh token in a secret and broad-ish scopes (ADR 0003 T14). Dan's direction: Claude is already connected to Calendar, Gmail and the Drive folder with the input files, so use those instead.
@@ -60,7 +60,7 @@ All testable with stand-ins and fixtures; no real Google calls in CI.
 ## Size
 M-L. Slices: (1) Access JWT provider, (2) outbox API + report-back for invites, (3) digest outbox, (4) Drive import contract, (5) checklist and ADR. Depends on HC-11, HC-12, digest and triage (all done).
 
-## Open questions
-- Is a daily run enough for invites, or should there be a second run, e.g. evening?
-- Is sending from Dan's own Gmail acceptable, or a separate assistant mailbox needed?
-- Which Drive folder and file types count as input?
+## Open questions (resolved as assumptions at approval, 2026-11-29)
+- Run frequency: one daily run to start; the schedule is configurable, and a second (evening) run can be added without code changes if invites feel late.
+- Sender: the assistant account. Dan connected Claude to "the assistant gmail and calendar", so invites and the digest come from the assistant mailbox/calendar, not Dan's own.
+- Input files: the Drive folder Dan shared (owned by the assistant account, holding e.g. tercleeff-praktische-informatie.md); file types Markdown, plain text, Google Docs and PDF; other files are ignored and listed in the run report.
