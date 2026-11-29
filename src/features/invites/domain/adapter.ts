@@ -2,7 +2,9 @@
 import { standinInProduction, type Env } from "../../../env";
 import type { DesiredEvent } from "./targets";
 
-export class ConfigError extends Error {}
+export class ConfigError extends Error {
+  constructor(message: string, readonly code = "config_missing") { super(message); }
+}
 export class RecipientRejected extends Error {}
 
 export interface CalendarAdapter {
@@ -66,7 +68,7 @@ export class GoogleCalendarAdapter implements CalendarAdapter {
 }
 
 export function createAdapter(env: Env): CalendarAdapter {
-  if (standinInProduction(env)) throw new ConfigError("stand-in adapters zijn niet toegestaan in productie");
+  if (standinInProduction(env)) throw new ConfigError("stand-in adapters zijn niet toegestaan in productie", "standin_in_production");
   if (env.ADAPTERS === "google") return new GoogleCalendarAdapter(env);
   return standinAdapter(standinCalendar, env.DB);
 }

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { createStore } from "../../../core/store";
 import { createTestApp } from "../../../platform/testing";
-import { runPublisher } from "../server";
+import { feature, runPublisher } from "../server";
 import { ConfigError, GoogleCalendarAdapter, createAdapter, guardAdapter, newStandinCalendar, standinAdapter, standinCalendar } from "./adapter";
 import { BUDGET_REASON, inviteStates, monthToDate, parseParents } from "./publisher";
 import { familyTarget, type CalendarTarget } from "./targets";
@@ -130,35 +130,30 @@ describe("family master + personal invites", () => {
 });
 
 describe("noise budget (monitor)", () => {
-  it("holds back the 9th family item, raises one review item, counts sent and heldBack; accepting releases it", async () => {
+  it("delivers the 9th family item anyway, raises one review item per month, counts overBudget (heldBack stays 0)", async () => {
     const s = setup();
-    for (let i = 1; i <= 9; i++) await s.store.createDate(fam(`Gezinsdag ${i}`, `2026-12-${String(i + 10).padStart(2, "0")}`));
+    for (let i = 1; i <= 10; i++) await s.store.createDate(fam(`Gezinsdag ${i}`, `2026-12-${String(i + 10).padStart(2, "0")}`));
     await s.run();
-    expect(s.cal.events).toHaveLength(8);
-    expect(s.cal.events.some((e) => e.title.includes("Gezinsdag 9"))).toBe(false);
+    expect(s.cal.events).toHaveLength(10);
     const rep = (await s.store.listRunReports()).at(-1)!;
-    expect(rep.counts).toMatchObject({ sent: 8, heldBack: 1, familyMonth: 8, familyBudget: 8 });
-    await s.run(); // no second review item, no new report
-    const items = (await s.store.listReviewItems("open")).filter((r) => r.reason === BUDGET_REASON);
+    expect(rep.counts).toMatchObject({ sent: 10, overBudget: 2, heldBack: 0, familyMonth: 10, familyBudget: 8 });
+    await s.run();
+    const items = (await s.store.listReviewItems("open")).filter((r) => r.reason.startsWith(BUDGET_REASON));
     expect(items).toHaveLength(1);
     expect(await s.store.listRunReports()).toHaveLength(1);
-    expect((await monthToDate(s.t.db, s.t.clock)).family.sent).toBe(8);
-    await s.store.setReviewState(items[0]!.id, "approved");
-    await s.run();
-    expect(s.cal.events).toHaveLength(9);
   });
 
-  it("a held-back item that is no longer wanted is dropped", async () => {
+  it("failed rows do not count towards the budget", async () => {
     const s = setup();
-    for (let i = 1; i <= 9; i++) await s.store.createDate(fam(`D ${i}`, `2026-12-${String(i + 10).padStart(2, "0")}`));
-    await s.run();
-    const last = (await s.store.listDates()).find((d) => d.title === "D 9")!;
-    await s.store.updateDate(last.id, { visibility: "cockpit" });
-    await s.run();
-    expect((await s.t.db.prepare("SELECT COUNT(*) AS n FROM calendar_events WHERE state = 'held_back'").first<{ n: number }>())!.n).toBe(0);
+    for (let i = 1; i <= 8; i++) await s.store.createDate(fam(`G ${i}`, `2026-12-${String(i + 10).padStart(2, "0")}`));
+    const adapter = standinAdapter(s.cal, s.t.db);
+    s.cal.failWhen = (e) => e.title.includes("G 1");
+    await runPublisher({ env: s.t.env, db: s.t.db, clock: s.t.clock, adapter, targets: [familyTarget] }, s.store);
+    expect((await monthToDate(s.t.db, s.t.clock)).family.sent).toBe(7);
+    expect((await s.store.listReviewItems("open"))).toHaveLength(0);
   });
 
-  it("work budget is 3 for a work target (HC-12 interface)", async () => {
+  it("work budget flags the 4th for a work target (HC-12 interface)", async () => {
     const s = setup({ WORK_EMAIL_DAN: "dan@work.test" });
     const work: CalendarTarget = {
       id: "work", budgetKey: "work",
@@ -166,8 +161,8 @@ describe("noise budget (monitor)", () => {
     };
     for (let i = 1; i <= 4; i++) await s.store.createDate(fam(`W ${i}`, `2026-11-${String(i + 10).padStart(2, "0")}`));
     await runPublisher({ env: s.t.env, db: s.t.db, clock: s.t.clock, targets: [work] }, s.store);
-    expect(s.cal.events).toHaveLength(3);
-    expect((await s.store.listRunReports()).at(-1)!.counts.heldBack).toBe(1);
+    expect(s.cal.events).toHaveLength(4);
+    expect((await s.store.listRunReports()).at(-1)!.counts).toMatchObject({ overBudget: 1, heldBack: 0 });
   });
 });
 
@@ -178,7 +173,7 @@ describe("guards and config", () => {
       await s.store.createDate(fam("X"));
       await s.run();
       expect(s.cal.events).toHaveLength(0);
-      expect((await s.store.listRunReports()).at(-1)).toMatchObject({ status: "error", errors: ["config:config_missing"] });
+      expect((await s.store.listRunReports()).at(-1)).toMatchObject({ status: "error", errors: ["run:config_missing"] });
     }
     expect(() => parseParents({ PARENTS: "[]" } as never)).toThrow(/PARENTS/);
   });
@@ -202,6 +197,9 @@ describe("guards and config", () => {
   it("stand-in refuses production; google adapter needs secrets and is parked", async () => {
     const base = { DB: {} as never };
     expect(() => createAdapter({ ...base, ENVIRONMENT: "production", ADAPTERS: "standin" })).toThrow(ConfigError);
+    const s = setup({ ENVIRONMENT: "production" });
+    await s.run();
+    expect((await s.store.listRunReports()).at(-1)!.errors).toEqual(["run:standin_in_production"]);
     expect(() => createAdapter({ ...base, ADAPTERS: "google" })).toThrow(ConfigError);
     const g = new GoogleCalendarAdapter({ ...base, GOOGLE_CLIENT_ID: "a", GOOGLE_CLIENT_SECRET: "b", GOOGLE_ASSISTANT_REFRESH_TOKEN: "c" });
     expect(() => g.createEvent()).toThrow(/parked/);
@@ -216,5 +214,17 @@ describe("guards and config", () => {
     await s.run();
     const r = await monthToDate(s.t.db, s.t.clock);
     expect(r.work).toEqual({ sent: 0, budget: 3 });
+  });
+});
+
+describe("registry wiring", () => {
+  it("the job runs through the registry and publishes the family targets", async () => {
+    const t = createTestApp();
+    const store = createStore(t.db, t.clock);
+    await store.createDate(fam("Via job"));
+    const job = feature.jobs!.find((j) => j.name === "invites")!;
+    await job.run({ env: t.env, db: t.db, clock: t.clock, log: { info() {}, error() {} } });
+    expect(standinCalendar.events.map((e) => e.title)).toEqual(["Gezin: Via job"]);
+    expect(t.standins.calendar).toBe(standinCalendar);
   });
 });

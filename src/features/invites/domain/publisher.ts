@@ -11,7 +11,7 @@ import type { CalendarTarget, DesiredItem, Parent } from "./targets";
 export const BUDGET_REASON = "ruisbudget overschreden";
 export const BUDGETS: Record<"family" | "work", number> = { family: 8, work: 3 };
 
-export interface PublishCounts { sent: number; updated: number; cancelled: number; failed: number; hidden: number; heldBack: number; [k: string]: number }
+export interface PublishCounts { sent: number; updated: number; cancelled: number; failed: number; hidden: number; heldBack: number; overBudget: number; [k: string]: number }
 export interface PublishResult { counts: PublishCounts; errors: string[]; newlyHeld: number }
 
 interface Row {
@@ -39,7 +39,7 @@ export const monthOf = (clock: Clock): string => localParts(clock.now()).date.sl
 export async function monthToDate(db: Db, clock: Clock): Promise<Record<"family" | "work", { sent: number; budget: number }>> {
   const m = monthOf(clock);
   const out = { family: { sent: 0, budget: BUDGETS.family }, work: { sent: 0, budget: BUDGETS.work } };
-  const r = await db.prepare("SELECT budget_key AS k, COUNT(*) AS n FROM calendar_events WHERE sent_month = ? GROUP BY budget_key").bind(m).all<{ k: "family" | "work"; n: number }>();
+  const r = await db.prepare("SELECT budget_key AS k, COUNT(*) AS n FROM calendar_events WHERE sent_month = ? AND state != 'failed' GROUP BY budget_key").bind(m).all<{ k: "family" | "work"; n: number }>();
   for (const x of r.results) if (x.k in out) out[x.k].sent = x.n;
   return out;
 }
@@ -55,9 +55,9 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
   const adapter = guardAdapter(deps.adapter, allowedRecipients(env, parents));
   const month = monthOf(clock);
   const now = clock.now().toISOString();
-  const counts: PublishCounts = { sent: 0, updated: 0, cancelled: 0, failed: 0, hidden: 0, heldBack: 0 };
+  const counts: PublishCounts = { sent: 0, updated: 0, cancelled: 0, failed: 0, hidden: 0, heldBack: 0, overBudget: 0 };
   const errors: string[] = [];
-  let newlyHeld = 0;
+  let newlyFlagged = 0;
 
   const kids = new Map((await store.kids()).map((k) => [k.id, firstName(k.name)]));
   const dates: DateRow[] = await store.listDates();
@@ -71,10 +71,8 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
          hash = excluded.hash, sent_month = excluded.sent_month, attendees = excluded.attendees, last_error = excluded.last_error, updated_at = excluded.updated_at`,
     ).bind(t.id, key, f.dateId ?? null, f.externalId ?? null, f.state, f.hash ?? "", t.budgetKey, f.sentMonth ?? null, JSON.stringify(f.attendees ?? []), f.error ?? null, now).run();
   const drop = (t: CalendarTarget, key: string) => db.prepare("DELETE FROM calendar_events WHERE target = ? AND item_key = ?").bind(t.id, key).run();
-  const released = async (key: string) =>
-    !!(await db.prepare("SELECT id FROM review_items WHERE target_type = 'date' AND target_id = ? AND reason = ? AND state IN ('approved', 'edited')").bind(key, BUDGET_REASON).first());
   const sentCount = async (t: CalendarTarget) =>
-    (await db.prepare("SELECT COUNT(*) AS n FROM calendar_events WHERE budget_key = ? AND sent_month = ?").bind(t.budgetKey, month).first<{ n: number }>())?.n ?? 0;
+    (await db.prepare("SELECT COUNT(*) AS n FROM calendar_events WHERE budget_key = ? AND sent_month = ? AND state != 'failed'").bind(t.budgetKey, month).first<{ n: number }>())?.n ?? 0;
 
   for (const t of targets) {
     const rows = new Map((await db.prepare("SELECT * FROM calendar_events WHERE target = ?").bind(t.id).all<Row>()).results.map((r) => [r.item_key, r]));
@@ -107,18 +105,19 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
         }
         // create path (new, previously failed, cancelled then restored, or held back)
         const counted = row?.sent_month != null; // a restored item was already counted this month
-        if (!counted && !(row?.state === "held_back" && (await released(it.key))) && (await sentCount(t)) >= BUDGETS[t.budgetKey]) {
-          await save(t, it.key, { ...f, state: "held_back", hash: "" });
-          if (row?.state !== "held_back") {
-            await store.createReviewItem({ targetType: "date", targetId: it.key, reason: BUDGET_REASON, confidence: null });
-            newlyHeld++;
-          }
-          continue;
-        }
+        const over = !counted && (await sentCount(t)) >= BUDGETS[t.budgetKey]; // monitor only: still delivered
         try {
           const id = await adapter.createEvent(it.event);
           await save(t, it.key, { ...f, externalId: id, state: "sent", hash, sentMonth: row?.sent_month ?? month });
           counts.sent++;
+          if (over) {
+            counts.overBudget++;
+            const reason = `${BUDGET_REASON} (${t.budgetKey} ${month})`; // one review item per budget and month
+            if (!(await db.prepare("SELECT id FROM review_items WHERE reason = ?").bind(reason).first())) {
+              await store.createReviewItem({ targetType: "date", targetId: it.key, reason, confidence: null });
+              newlyFlagged++;
+            }
+          }
         } catch (e) {
           await save(t, it.key, { ...f, state: "failed", hash: "", sentMonth: row?.sent_month ?? null, error: code(e) });
           counts.failed++; errors.push(`${it.key}:${code(e)}`);
@@ -143,8 +142,7 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
     }
   }
 
-  counts.heldBack = (await db.prepare("SELECT COUNT(*) AS n FROM calendar_events WHERE state = 'held_back'").first<{ n: number }>())?.n ?? 0;
-  return { counts, errors, newlyHeld };
+  return { counts, errors, newlyHeld: newlyFlagged };
 }
 
 /** State of each Date's invite for display: pending, sent, failed, held back. */

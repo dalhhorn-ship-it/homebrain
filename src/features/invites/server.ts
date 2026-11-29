@@ -28,8 +28,9 @@ export async function runPublisher(o: RunOptions, store: Store = createStore(o.d
     res = await publish({ env: o.env, db: o.db, clock: o.clock, store, adapter: o.adapter ?? createAdapter(o.env), targets });
   } catch (e) {
     const config = e instanceof ConfigError; // refuses to run, with a clear error in the run report
+    const why = e instanceof ConfigError ? e.code : "publisher_failed";
     const r = await store.createRunReport({ automation: "invites", startedAt });
-    await store.updateRunReport(r.id, { finishedAt: startedAt, status: "error", counts: {}, errors: [config ? "config:config_missing" : "run:publisher_failed"] });
+    await store.updateRunReport(r.id, { finishedAt: startedAt, status: "error", counts: {}, errors: [`run:${why}`] });
     if (!config) throw e;
     return { reported: true };
   }
