@@ -60,6 +60,7 @@ delivery.post("/outbox/:id/ack", async (c) => {
   if (row.idem_key !== p.data.idemKey) return c.json({ error: "idem_mismatch" }, 409);
   if (row.state === "superseded") return c.json({ error: "superseded" }, 409);
   if (row.state === "done" || row.state === "gone" || row.state === "failed") return c.json({ ok: true, state: row.state }); // acking twice is a no-op
+  if (row.state === "pending") return c.json({ error: "not_claimed" }, 409); // only a claimed item can be acked (a late ack after lease expiry may still settle uncertain/expired mail)
   const a = p.data;
   const payload = JSON.parse(row.payload);
   // A done/gone ack must say where it went; a failed ack may omit that, but if it says, it must be right.

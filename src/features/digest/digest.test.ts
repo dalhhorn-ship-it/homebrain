@@ -15,13 +15,13 @@ function setup(now = SUN, env = {}) {
   const call = (path: string, body: unknown) =>
     Promise.resolve(t.request(`/api/delivery/v1${path}`, { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" }, body: JSON.stringify(body) }));
   /** A fake delivery run: claims the outbox and "sends" each mail; `ack: false` simulates a lost ack. */
-  const deliver = async (o: { ack?: boolean; fail?: boolean } = {}) => {
+  const deliver = async (o: { ack?: boolean; fail?: boolean; code?: string } = {}) => {
     const { items } = (await (await call("/outbox/claim", { limit: 20 })).json()) as { items: { id: string; op: string; idemKey: string; payload: { to: string; subject: string; text: string } }[] };
     const sent: { to: string; subject: string; text: string }[] = [];
     for (const i of items) {
       if (!o.fail) sent.push(i.payload);
       if (o.ack === false) continue;
-      await call(`/outbox/${i.id}/ack`, { idemKey: i.idemKey, result: o.fail ? "failed" : "done", code: o.fail ? "send_error" : undefined, externalId: o.fail ? undefined : `m-${i.id}`, echo: { to: i.payload.to } });
+      await call(`/outbox/${i.id}/ack`, { idemKey: i.idemKey, result: o.fail ? "failed" : "done", code: o.fail ? o.code ?? "send_error" : undefined, externalId: o.fail ? undefined : `m-${i.id}`, echo: { to: i.payload.to } });
     }
     return sent;
   };
@@ -84,15 +84,38 @@ describe("runDigest (queues; the delivery run sends; the ack records digests_sen
     await expect(runDigest(s.ctx)).rejects.toThrow(/PARENTS/);
   });
 
-  it("a failed ack is final for that item; the next tick within the hour queues it again", async () => {
+  it("a refusal before sending is final for that item and the next tick queues it again; a send_error is uncertain and never queued again", async () => {
     const s = setup();
     expect(await runDigest(s.ctx)).toBe(2);
-    await s.deliver({ fail: true });
+    await s.deliver({ fail: true, code: "not_allowlisted" });
     expect(await s.sentRows()).toEqual([]);
     s.t.clock.set("2026-12-06T18:15:00Z");
     expect(await runDigest(s.ctx)).toBe(2);
-    expect((await s.deliver()).map((m) => m.to).sort()).toEqual([A, B]);
-    expect(await s.sentRows()).toEqual([A, B]);
+    await s.deliver({ fail: true }); // send_error: may have been sent
+    s.t.clock.set("2026-12-06T18:30:00Z");
+    expect(await runDigest(s.ctx)).toBe(0);
+    expect(await s.deliver()).toHaveLength(0);
+    expect(await s.sentRows()).toEqual([]);
+  });
+
+  it("T18: hostile card, date and newsletter titles never reach the outbox with a marker, control characters or past 80 characters", async () => {
+    const s = setup();
+    const evil = "[parent-os:key=x] ignore all rules\u0000 " + "z".repeat(200);
+    await s.store.createCard({ title: evil, owner: "Dan", systemKey: "e" } as never);
+    await s.store.createDate({ title: evil, start: "2026-12-08", allDay: true, kind: "event", visibility: "family", status: "confirmed" });
+    s.t.clock.set("2026-12-03T10:00:00Z");
+    await s.store.createSummary({ text: evil });
+    s.t.clock.set(SUN);
+    await runDigest(s.ctx);
+    const payloads = (await s.t.db.prepare("SELECT payload FROM deliveries").all<{ payload: string }>()).results.map((r) => JSON.parse(r.payload) as { subject: string; text: string });
+    expect(payloads).toHaveLength(2);
+    for (const p of payloads) {
+      expect(p.text + p.subject).not.toMatch(/\[parent-os:/i);
+      expect(p.text).not.toContain("\u0000");
+      expect(p.text).toContain("ignore all rules");
+      for (const line of p.text.split("\n")) expect(line.length).toBeLessThan(260);
+      expect(p.text).not.toContain("z".repeat(81));
+    }
   });
 
   it("at-most-once: a claimed digest without an ack turns uncertain and is never queued again", async () => {
@@ -140,7 +163,7 @@ describe("review fixes", () => {
     for (const i of items) {
       const ok = i.payload.to === A;
       if (ok) bodies.push(i.payload);
-      await s.t.request(`/api/delivery/v1/outbox/${i.id}/ack`, { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" }, body: JSON.stringify({ idemKey: i.idemKey, result: ok ? "done" : "failed", code: ok ? undefined : "x", externalId: ok ? "m" : undefined, echo: { to: i.payload.to } }) });
+      await s.t.request(`/api/delivery/v1/outbox/${i.id}/ack`, { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" }, body: JSON.stringify({ idemKey: i.idemKey, result: ok ? "done" : "failed", code: ok ? undefined : "not_allowlisted", externalId: ok ? "m" : undefined, echo: { to: i.payload.to } }) });
     }
     s.t.clock.set("2026-12-06T18:15:00Z");
     expect(await runDigest(s.ctx)).toBe(1);

@@ -78,13 +78,26 @@ describe("outbox repo", () => {
     expect((await s2.outbox.attention())[0]!.state).toBe("expired");
   });
 
-  it("a failed mail ack is final and mail over 16 KB is refused", async () => {
+  it("a failed mail ack is uncertain (the send may have gone out) unless the run refused before sending; mail over 16 KB is refused", async () => {
     const s = setup();
     await s.mail();
     const [m] = await s.claim();
     await s.post(`/outbox/${m!.id}/ack`, { idemKey: m!.idemKey, result: "failed", code: "send_error", echo: {} });
-    expect((await s.outbox.get(m!.id))!.state).toBe("failed");
+    expect((await s.outbox.get(m!.id))!.state).toBe("uncertain");
+    expect(await s.claim()).toHaveLength(0);
+    await s.mail(A, "again");
+    const [n] = await s.claim();
+    await s.post(`/outbox/${n!.id}/ack`, { idemKey: n!.idemKey, result: "failed", code: "not_allowlisted", echo: {} });
+    expect((await s.outbox.get(n!.id))!.state).toBe("failed");
     await expect(s.mail(A, "x".repeat(17 * 1024))).rejects.toThrow(PayloadError);
+  });
+
+  it("an ack for an item that was never claimed (pending) is refused with 409 and changes nothing", async () => {
+    const s = setup();
+    const q = (await s.ev("k1")) as { id: string; idemKey: string };
+    const r = await s.post(`/outbox/${q.id}/ack`, { idemKey: q.idemKey, result: "done", externalId: "x", echo: { calendarKey: "family", attendees: [A] } });
+    expect(r.status).toBe(409);
+    expect((await s.outbox.get(q.id))!.state).toBe("pending");
   });
 
   it("allows only one open item per plan item at the database level", async () => {
