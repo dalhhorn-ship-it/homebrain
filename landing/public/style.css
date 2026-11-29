@@ -86,3 +86,4 @@ footer { padding: 24px 0 40px; border-top: 1px solid var(--line); font-size: 14p
   form.signup { grid-template-columns: 1fr auto; align-items: end; }
   form.signup > label, form.signup > .consent { grid-column: 1 / -1; }
 }
+header.top .langsw { margin-left: auto; font-weight: 500; font-size: 14px; display: inline-flex; align-items: center; min-height: 44px; }

@@ -2,9 +2,13 @@
 
 A separate, self-contained page with a waitlist form. It has its own Cloudflare Worker (`parentos-landing`) and its own KV namespace. It has no access to the app, its database or any family data. Everything in the demo is invented. Spec: `docs/specs/landing-page.md`.
 
-- `public/` static page (Dutch): index, privacy, thank-you, CSS, demo script.
+- `public/` static pages (Dutch, English under `en/`): index, privacy, thank-you, CSS, demo script.
 - `src/worker.js` the `POST /api/waitlist` endpoint (honeypot, duplicate check, KV). All other requests go to the static assets.
 - `test/worker.test.js` unit tests. No dependencies.
+
+## Languages
+
+Dutch lives at `/`, English at `/en/` (index, privacy, thanks), each with a visible NL/EN link. The Worker looks at `Accept-Language` on `/` and `/index.html`: Dutch if Dutch has the highest preference (or no header), otherwise a 302 to `/en/`. No cookie. The form sends a `lang` field, so messages, redirects and the stored consent text follow the page language.
 
 ## Check locally
 

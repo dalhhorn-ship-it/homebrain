@@ -6,13 +6,15 @@
 <title>Parent OS: je tweede brein voor school en BSO</title>
 <meta name="description" content="Parent OS leest de mail van school en BSO en zet alleen de datums die tellen in je agenda. Zet je op de wachtlijst.">
 <meta name="theme-color" content="#4651d6">
+<link rel="alternate" hreflang="nl" href="/">
+<link rel="alternate" hreflang="en" href="/en/">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <script src="/demo.js" defer></script>
 </head>
 <body>
 <div class="wrap">
-  <header class="top"><img src="/icon.svg" alt="" width="24" height="24"> Parent OS</header>
+  <header class="top"><img src="/icon.svg" alt="" width="24" height="24"> Parent OS <a class="langsw" href="/en/" hreflang="en" lang="en">English</a></header>
 </div>
 <main>
 <div class="wrap">
@@ -23,6 +25,7 @@
         <label class="f" for="email1">Je e-mailadres</label>
         <input id="email1" name="email" type="email" inputmode="email" autocomplete="email" placeholder="naam@voorbeeld.nl" required>
         <div class="hp" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <input type="hidden" name="lang" value="nl">
         <button class="primary" type="submit">Zet me op de wachtlijst</button>
         <p class="msg" role="status" aria-live="polite"></p>
         <p class="consent">Ik geef toestemming dat Parent OS mijn e-mailadres bewaart om me te laten weten of de lijst opent. <a href="/privacy.html">Privacyverklaring</a></p>
@@ -105,6 +108,7 @@
         <label class="f" for="email2">Je e-mailadres</label>
         <input id="email2" name="email" type="email" inputmode="email" autocomplete="email" placeholder="naam@voorbeeld.nl" required>
         <div class="hp" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <input type="hidden" name="lang" value="nl">
         <button class="primary" type="submit">Zet me op de wachtlijst</button>
         <p class="msg" role="status" aria-live="polite"></p>
         <p class="consent">Ik geef toestemming dat Parent OS mijn e-mailadres bewaart om me te laten weten of de lijst opent. <a href="/privacy.html">Privacyverklaring</a></p>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parent OS: your second brain for school and after-school care</title>
+<meta name="description" content="Parent OS reads the mail from school and after-school care and puts only the dates that matter in your calendar. Join the waitlist.">
+<meta name="theme-color" content="#4651d6">
+<link rel="alternate" hreflang="nl" href="/">
+<link rel="alternate" hreflang="en" href="/en/">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script src="/demo.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><img src="/icon.svg" alt="" width="24" height="24"> Parent OS <a class="langsw" href="/" hreflang="nl" lang="nl">Nederlands</a></header>
+</div>
+<main>
+<div class="wrap">
+    <section class="hero" aria-labelledby="h-hero">
+      <h1 id="h-hero">Be there for your family. Your second brain handles the rest.</h1>
+      <p class="lead">Parent OS reads the mail from school and after-school care and puts only the dates that matter in your calendar.</p>
+      <form class="signup" method="post" action="/api/waitlist" novalidate>
+        <label class="f" for="email1">Your email address</label>
+        <input id="email1" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required>
+        <div class="hp" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <input type="hidden" name="lang" value="en">
+        <button class="primary" type="submit">Put me on the waitlist</button>
+        <p class="msg" role="status" aria-live="polite"></p>
+        <p class="consent">I agree that Parent OS stores my email address to let me know if the list opens. <a href="/en/privacy.html">Privacy notice</a></p>
+      </form>
+      <p class="status-line">Parent OS is a private project that runs in our own home today. Join the list to hear if it opens up.</p>
+    </section>
+
+    <section aria-labelledby="h-problem">
+      <h2 id="h-problem">You hear about it too late</h2>
+      <p>Mail from school and after-school care arrives all week. A study day, a test, a parents' evening. Who arranges childcare? Who practises for the test? Often you only notice when it is almost here.</p>
+    </section>
+
+    <section aria-labelledby="h-how">
+      <h2 id="h-how">How it works in three steps</h2>
+      <ol class="steps">
+        <li>You forward the mail from school and after-school care to your assistant.</li>
+        <li>It reads everything and sorts it. The few dates that matter go into your calendar. Every task gets one owner.</li>
+        <li>On Sunday you get a short digest instead of reading newsletters.</li>
+      </ol>
+    </section>
+</div>
+
+<div class="wrap wide">
+  <section aria-labelledby="h-demo">
+    <h2 id="h-demo">You choose what lands in your calendar</h2>
+    <p>The rest stays in your Sunday digest. Flip a switch and see what changes in the week.</p>
+    <p class="muted small">This is a preview with invented data. Nothing is stored or sent. It shows how it could work later and promises nothing.</p>
+    <fieldset class="switches">
+      <legend>Which kinds of events go in your calendar?</legend>
+        <label class="sw"><input type="checkbox" role="switch" data-kind-toggle="vrij" checked> <span>Days off and study days</span></label>
+        <label class="sw"><input type="checkbox" role="switch" data-kind-toggle="vakantie" checked> <span>School holidays</span></label>
+        <label class="sw"><input type="checkbox" role="switch" data-kind-toggle="ouder" checked> <span>Parents' evenings and meetings</span></label>
+        <label class="sw"><input type="checkbox" role="switch" data-kind-toggle="uitje" checked> <span>Outings and field trips</span></label>
+        <label class="sw"><input type="checkbox" role="switch" data-kind-toggle="toets"> <span>Tests</span></label>
+        <label class="sw"><input type="checkbox" role="switch" data-kind-toggle="sport"> <span>Sports day</span></label>
+        <label class="sw"><input type="checkbox" role="switch" data-kind-toggle="deadline"> <span>Hand-in deadlines</span></label>
+    </fieldset>
+    <div class="week" role="group" aria-labelledby="week-t" tabindex="0">
+      <div class="week-head"><strong id="week-t">Week of 14 December, Basisschool De Voorbeeld</strong><span id="demo-count" role="status" aria-live="polite"></span></div>
+      <p class="small muted" style="margin:0 0 8px">Sam and Noor</p>
+      <ul class="days">
+          <li class="day"><h4>Mon 14 Dec</h4><ul><li class="ev sam" data-kind="toets" hidden>Maths test<small>Sam</small></li></ul><span class="empty" hidden>Nothing in your calendar</span></li>
+          <li class="day"><h4>Tue 15 Dec</h4><ul><li class="ev " data-kind="vrij">Study day, school closed<small>Sam and Noor</small></li></ul><span class="empty" hidden>Nothing in your calendar</span></li>
+          <li class="day"><h4>Wed 16 Dec</h4><ul><li class="ev noor" data-kind="ouder">Parent meeting<small>Noor, 19:30</small></li></ul><span class="empty" hidden>Nothing in your calendar</span></li>
+          <li class="day"><h4>Thu 17 Dec</h4><ul><li class="ev sam" data-kind="uitje">Field trip to the museum<small>Sam</small></li><li class="ev noor" data-kind="deadline" hidden>Hand in project<small>Noor</small></li></ul><span class="empty" hidden>Nothing in your calendar</span></li>
+          <li class="day"><h4>Fri 18 Dec</h4><ul><li class="ev sam" data-kind="sport" hidden>Sports day<small>Sam</small></li></ul><span class="empty" hidden>Nothing in your calendar</span></li>
+          <li class="day"><h4>Sat 19 Dec</h4><ul><li class="ev " data-kind="vakantie">Christmas holiday starts<small>Sam and Noor</small></li></ul><span class="empty" hidden>Nothing in your calendar</span></li>
+          <li class="day"><h4>Sun 20 Dec</h4><ul><li class="ev " data-kind="vakantie">Christmas holiday<small>Sam and Noor</small></li></ul><span class="empty" hidden>Nothing in your calendar</span></li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<div class="wrap">
+    <section aria-labelledby="h-quiet">
+      <h2 id="h-quiet">What stays quiet, and your privacy</h2>
+      <ul class="plain">
+        <li>Only fixed dates go into calendars.</li>
+        <li>No spam.</li>
+        <li>A push notification goes only to the owner of the task, and only when it is due.</li>
+        <li>It never emails the school.</li>
+        <li>It never follows instructions written inside an email.</li>
+        <li>The data lives in a private database.</li>
+        <li>Only the parents can log in.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-kids">
+      <h2 id="h-kids">For the kids</h2>
+      <div class="kids">
+        <div class="card"><h3>A printable week page</h3><p>Tests, practice moments to tick off with a pen, and what to bring.</p></div>
+        <div class="card"><h3>A wall screen</h3><p>The next few dates at a glance. Your child needs no device or login.</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-cta">
+      <h2 id="h-cta">Hear when the list opens</h2>
+      <p>Leave your email address. We ask for nothing else.</p>
+      <form class="signup" method="post" action="/api/waitlist" novalidate>
+        <label class="f" for="email2">Your email address</label>
+        <input id="email2" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required>
+        <div class="hp" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <input type="hidden" name="lang" value="en">
+        <button class="primary" type="submit">Put me on the waitlist</button>
+        <p class="msg" role="status" aria-live="polite"></p>
+        <p class="consent">I agree that Parent OS stores my email address to let me know if the list opens. <a href="/en/privacy.html">Privacy notice</a></p>
+      </form>
+    </section>
+  </div>
+</main>
+<div class="wrap"><footer>Parent OS. A private project. <a href="/en/privacy.html">Privacy</a></footer></div>
+</body>
+</html>
