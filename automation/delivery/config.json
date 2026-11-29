@@ -7,7 +7,6 @@
     "mcp__Google_Calendar__update_event",
     "mcp__Google_Calendar__delete_event",
     "mcp__Gmail__send_message",
-    "mcp__Gmail__create_draft",
     "Bash(node automation/delivery/outbox-client.mjs:*)"
   ],
   "calendars": {

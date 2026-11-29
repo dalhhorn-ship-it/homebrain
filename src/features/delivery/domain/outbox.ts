@@ -15,6 +15,8 @@ export interface Row {
   id: string; op: Op; target: string; item_key: string; idem_key: string; payload: string; state: State; attempts: number;
   lease_until: string | null; external_id: string | null; code: string | null; created_at: string; updated_at: string;
 }
+/** Codes a run may give when it refused BEFORE calling the send tool; any other failed mail ack may have sent (at-most-once). */
+export const PRE_SEND_CODES = new Set(["not_allowlisted", "config_missing"]);
 export class PayloadError extends Error {}
 
 const toItem = (r: Row, state: DeliveryItem["state"]): DeliveryItem => ({
@@ -110,6 +112,10 @@ export function createOutbox(db: Db, clock: Clock) {
         return toItem({ ...r, external_id: a.externalId ?? r.external_id, code: null }, a.result);
       }
       const code = a.code ?? "failed";
+      if (r.op === "mail.send" && !PRE_SEND_CODES.has(code)) { // the send may have gone out before the error: never resend
+        await set(r.id, { state: "uncertain", code });
+        return toItem({ ...r, code }, "uncertain");
+      }
       const final = r.op === "mail.send" || code === "not_allowlisted" || r.attempts >= MAX_ATTEMPTS;
       await set(r.id, { state: final ? "failed" : "pending", code });
       return final ? toItem({ ...r, code }, "failed") : null;
