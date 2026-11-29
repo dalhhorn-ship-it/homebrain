@@ -1,0 +1,19 @@
+<!-- @dsCard group="Navigation" height=96 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>TabBar</title>
+</head>
+<body>
+<div id="root" style="max-width:390px;margin:var(--space-4) auto 0"></div>
+<script>
+var C = window.Cockpit, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(C.TabBar, { active: 'today', items: [
+  { id: 'today', icon: 'today', label: 'Today' },
+  { id: 'inbox', icon: 'inbox', label: 'Inbox', badge: 4 },
+  { id: 'copilot', icon: 'sparkle', label: 'Copilot' },
+  { id: 'family', icon: 'family', label: 'Family' },
+  { id: 'more', icon: 'more', label: 'More' }
+] }));
+</script>
+</body>
+</html>

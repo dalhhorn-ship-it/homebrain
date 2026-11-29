@@ -1,0 +1,16 @@
+<!-- @dsCard group="Forms" height=200 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>TextField</title>
+</head>
+<body>
+<div id="root" class="cp-demo" style="align-items:flex-start;gap:var(--space-6)"></div>
+<script>
+var C = window.Cockpit, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  h('div', { style: { width: 260 } }, h(C.TextField, { id: 'f-person', label: 'Pickup person', placeholder: 'e.g. Grandma Ruth', hint: 'They get a text with the gate and time.' })),
+  h('div', { style: { width: 260 } }, h(C.TextField, { id: 'f-amount', label: 'Amount', defaultValue: '42,0O', error: 'Enter an amount in euros, like 12.50.' }))
+));
+</script>
+</body>
+</html>

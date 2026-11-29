@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components/bundle.css">
+<script src="../components/lib/react.production.min.js"></script>
+<script src="../components/lib/react-dom.production.min.js"></script>
+<script src="../components/bundle.js"></script>
+<script>try{var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script><meta charset="utf-8"><title>Kbd</title>
+</head>
+<body>
+<div id="root" class="cp-demo" style="font-size:13px;color:var(--ink-muted)"></div>
+<script>
+var C = window.Cockpit, h = React.createElement;
+function pair(label, keys) { return h('span', { style: { display: 'inline-flex', gap: 6, alignItems: 'center', marginRight: 12 } }, label, keys.map(function (k, i) { return h(C.Kbd, { key: i }, k); })); }
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  pair('New item', ['C']), pair('Search', ['/']), pair('Command menu', ['⌘', 'K']), pair('Copilot', ['⌘', 'J']), pair('Next', ['J'])
+));
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!-- @dsCard group="Navigation" height=340 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>NavItem</title>
+</head>
+<body>
+<div id="root" style="width:240px;padding:var(--space-3);background:var(--bg)"></div>
+<script>
+var C = window.Cockpit, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  h(C.NavItem, { icon: 'today', label: 'Today', active: true }),
+  h(C.NavItem, { icon: 'inbox', label: 'Inbox', count: 4 }),
+  h(C.NavItem, { icon: 'my-items', label: 'My items', count: 2, alert: true }),
+  h(C.NavItem, { icon: 'calendar', label: 'Calendar' }),
+  h('div', { className: 'cp-nav-group' }, 'Family', h(C.Icon, { name: 'chevron-down', size: 12 })),
+  h(C.NavItem, { leading: h(C.KidAvatar, { kid: 1, name: 'Mia', size: 'xs' }), label: 'Mia', count: 3 }),
+  h(C.NavItem, { leading: h(C.KidAvatar, { kid: 2, name: 'Leo', size: 'xs' }), label: 'Leo', count: 2 }),
+  h(C.NavItem, { leading: h(C.KidAvatar, { kid: 3, name: 'Noor', size: 'xs' }), label: 'Noor' })
+));
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!-- @dsCard group="Layouts" height=820 width=1180 page subtitle="iPad landscape · 1180 × 820" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Tablet shell</title>
+<style>
+html, body { height: 100%; }
+.frame { box-sizing: border-box; height: 100%; display: flex; background: var(--bg); overflow: hidden; position: relative; }
+.sb { width: var(--sidebar-width); flex: none; box-sizing: border-box; padding: var(--space-3); display: flex; flex-direction: column; gap: 1px; }
+.sb-top { display: flex; align-items: center; gap: var(--space-1); margin-bottom: var(--space-3); }
+.ws { display: inline-flex; align-items: center; gap: var(--space-2); flex: 1; min-width: 0; height: var(--control-md); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ws-mark { width: 20px; height: 20px; border-radius: var(--radius-xs); background: var(--ink); color: var(--bg); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+.pane { flex: 1; min-width: 0; margin: var(--space-2) var(--space-2) var(--space-2) 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; }
+.detail { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.detail-bar { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); border-bottom: 1px solid var(--line); min-height: 44px; box-sizing: border-box; }
+.key { font-family: var(--font-mono); font-size: 12px; letter-spacing: .02em; color: var(--ink-muted); }
+.bar-title { font-weight: 500; }
+.spacer { flex: 1; }
+.count { font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); margin-right: var(--space-2); }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: var(--space-8); padding: var(--space-8) var(--space-12); overflow: auto; }
+.detail-main { max-width: var(--content-max); min-width: 0; }
+.title-2 { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.015em; margin: 0 0 var(--space-2); }
+.desc { font-size: 15px; line-height: 22px; color: var(--ink-muted); margin: 0 0 var(--space-8); }
+.desc code, code { font-family: var(--font-mono); font-size: 13px; background: var(--surface-inset); border: 1px solid var(--line); border-radius: var(--radius-xs); padding: 1px 5px; color: var(--ink); }
+.headline { font-size: 15px; line-height: 22px; font-weight: 600; margin: 0 0 var(--space-3); }
+.activity { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); font-size: 13px; color: var(--ink-muted); }
+.activity li { display: flex; align-items: center; gap: var(--space-2); }
+.activity b { color: var(--ink); font-weight: 500; }
+.activity .t { margin-left: auto; font-family: var(--font-mono); font-size: 12px; }
+.props { display: flex; flex-direction: column; gap: var(--space-3); font-size: 13px; }
+.prop { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: var(--space-3); min-height: 24px; }
+.prop-k { color: var(--ink-muted); }
+.mono { font-family: var(--font-mono); font-size: 12px; }
+.list-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
+.list-head h1 { margin: 0; font-size: 15px; font-weight: 600; flex: 1; }
+.float { position: absolute; right: var(--space-6); bottom: var(--space-6); width: var(--copilot-width); }
+
+.listpane { flex: none; width: var(--list-width); margin-left: var(--space-2); }
+.detail-grid { grid-template-columns: minmax(0, 1fr) 220px; padding: var(--space-6); gap: var(--space-6); }
+.title-2 { font-size: 26px; line-height: 32px; }
+.desc { font-size: 17px; line-height: 24px; }
+.activity, .props { font-size: 15px; }
+</style>
+</head>
+<body>
+<div id="root" class="frame cp-touch"></div>
+<script>
+var C = window.Cockpit, h = React.createElement;
+var M = { kid: 1, name: 'Mia' }, L = { kid: 2, name: 'Leo' }, N = { kid: 3, name: 'Noor' };
+var ITEMS = [
+  { id: 'FAM-87', level: 'warning', title: 'Top up school lunch account', meta: '€ 42.00', kids: [M, L], due: 'Overdue', dueTone: 'warning' },
+  { id: 'LEO-11', level: 'caution', title: 'Sign the zoo trip consent form', meta: 'Class 1B', kids: [L], due: 'Today 17:00', dueTone: 'caution' },
+  { id: 'MIA-24', level: 'caution', title: 'Swim kit for Thursday', meta: 'Westside Swim Club', kids: [M], due: 'Thu' },
+  { id: 'NOOR-6', level: 'advisory', title: 'Science fair slides are ready to review', kids: [N], due: 'Fri' },
+  { id: 'LEO-12', level: 'idle', title: 'Bring a cardboard tube for craft', kids: [L], due: 'Mon' },
+  { id: 'FAM-90', level: 'clear', title: 'Dentist check-ups booked', meta: 'Dr. Haddad', kids: [M, L], due: '12 Dec' }
+];
+function sidebar(active) {
+  return h('nav', { className: 'sb' },
+    h('div', { className: 'sb-top' },
+      h('button', { className: 'ws', type: 'button' }, h('span', { className: 'ws-mark' }, 'O'), 'The Okafors', h(C.Icon, { name: 'chevron-down', size: 12 })),
+      h(C.Button, { variant: 'ghost', size: 'sm', icon: 'search', iconOnly: true, 'aria-label': 'Search' }),
+      h(C.Button, { size: 'sm', icon: 'compose', iconOnly: true, round: true, 'aria-label': 'New item' })),
+    h(C.NavItem, { icon: 'today', label: 'Today', active: active === 'today' }),
+    h(C.NavItem, { icon: 'inbox', label: 'Inbox', count: 4 }),
+    h(C.NavItem, { icon: 'my-items', label: 'My items', count: 2, alert: true, active: active === 'items' }),
+    h(C.NavItem, { icon: 'calendar', label: 'Calendar' }),
+    h('div', { className: 'cp-nav-group' }, 'Family', h(C.Icon, { name: 'chevron-down', size: 12 })),
+    h(C.NavItem, { leading: h(C.KidAvatar, { kid: 1, name: 'Mia', size: 'xs' }), label: 'Mia', count: 3 }),
+    h(C.NavItem, { leading: h(C.KidAvatar, { kid: 2, name: 'Leo', size: 'xs' }), label: 'Leo', count: 2 }),
+    h(C.NavItem, { leading: h(C.KidAvatar, { kid: 3, name: 'Noor', size: 'xs' }), label: 'Noor' }),
+    h('div', { className: 'cp-nav-group' }, 'Household'),
+    h(C.NavItem, { icon: 'wallet', label: 'Money' }),
+    h(C.NavItem, { icon: 'school', label: 'School' }),
+    h(C.NavItem, { icon: 'car', label: 'Rides' }));
+}
+function prop(label, value) { return h('div', { className: 'prop' }, h('span', { className: 'prop-k' }, label), h('span', { className: 'prop-v' }, value)); }
+function detail(touch) {
+  return h('div', { className: 'detail' },
+    h('div', { className: 'detail-bar' },
+      h(C.StatusPill, { level: 'caution', compact: true }),
+      h('span', { className: 'key' }, 'MIA-24'), h('span', { className: 'bar-title' }, 'Swim kit for Thursday'),
+      h(C.Icon, { name: 'star', size: 14, style: { color: 'var(--caution)' } }),
+      h('span', { className: 'spacer' }),
+      h('span', { className: 'count' }, '3 / 6'),
+      h(C.Button, { variant: 'ghost', size: touch ? 'md' : 'sm', icon: 'arrow-up', iconOnly: true, 'aria-label': 'Previous item' }),
+      h(C.Button, { variant: 'ghost', size: touch ? 'md' : 'sm', icon: 'arrow-down', iconOnly: true, 'aria-label': 'Next item' })),
+    h('div', { className: 'detail-grid' },
+      h('div', { className: 'detail-main' },
+        h('h1', { className: 'title-2' }, 'Swim kit for Thursday'),
+        h('p', { className: 'desc' }, 'Coach Ade moved practice to the east pool from this week. Pack the blue cap, goggles and a towel. Lockers take a ', h('code', null, '€1'), ' coin.'),
+        h('h2', { className: 'headline' }, 'Activity'),
+        h('ul', { className: 'activity' },
+          h('li', null, h(C.Icon, { name: 'inbox', size: 14 }), h('span', null, 'Created from an email from ', h('b', null, 'Westside Swim Club')), h('span', { className: 't' }, 'Mon 09:12')),
+          h('li', null, h(C.Icon, { name: 'sparkle', size: 14, style: { color: 'var(--beacon)' } }), h('span', null, h('b', null, 'Copilot'), ' found a clash with Leo\'s pickup'), h('span', { className: 't' }, 'Mon 09:13')),
+          h('li', null, h(C.KidAvatar, { kid: 1, name: 'Mia', size: 'xs' }), h('span', null, h('b', null, 'Alex'), ' set the due date to Thu 3 Dec'), h('span', { className: 't' }, 'Mon 18:40')))),
+      h('div', { className: 'props' },
+        prop('Status', h(C.StatusPill, { level: 'caution' }, 'Needs packing')),
+        prop('Child', h(C.KidAvatar, { kid: 1, name: 'Mia', size: 'xs', showName: true })),
+        prop('Due', h('span', { className: 'mono' }, 'Thu 3 Dec')),
+        prop('Owner', 'Alex'),
+        prop('Source', 'Westside Swim Club'))));
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  h('section', { className: 'pane listpane' },
+    h('div', { className: 'list-head' },
+      h(C.Button, { variant: 'ghost', icon: 'sidebar', iconOnly: true, 'aria-label': 'Show sidebar' }),
+      h('h1', null, 'My items'),
+      h(C.Button, { variant: 'ghost', icon: 'sparkle', iconOnly: true, round: true, 'aria-label': 'Open Copilot' }),
+      h(C.Button, { icon: 'plus', iconOnly: true, round: true, 'aria-label': 'New item' })),
+    h('div', { style: { padding: 'var(--space-3) var(--space-4)', borderBottom: '1px solid var(--line)' } }, h(C.Segmented, { label: 'State', options: ['Open', 'Done'] })),
+    h('div', { style: { overflow: 'auto' } }, ITEMS.map(function (it) { return h(C.ItemRow, Object.assign({ key: it.id, stacked: true, selected: it.id === 'MIA-24' }, it)); }))),
+  h('main', { className: 'pane' }, detail(true))
+));
+</script>
+</body>
+</html>

@@ -3,15 +3,15 @@
   "template": {
     "name": "danfactory",
     "source_repo": "dalhhorn-ship-it/danfactory",
-    "ref": "",
+    "ref": "a071ccff1b2b0b34fc60d94c2ad58b63bfb4113e",
     "decision_tree_version": "1.3.0"
   },
   "packs": {
     "autonomy": true
   },
   "project": {
-    "name": "",
-    "one_liner": ""
+    "name": "homebrain",
+    "one_liner": "Home Copilot: a quiet family assistant that keeps school dates and family tasks in view without flooding calendars or phones"
   },
   "phase": "brainstorm",
   "paths": {
@@ -58,10 +58,15 @@
   },
   "gate": {
     "base_branch": "main",
-    "protected": ["tests/acceptance/**"],
+    "protected": [
+      "tests/acceptance/**"
+    ],
     "review": "advisory",
     "prd": "advisory",
-    "security_ignore": [".factory/tests/**", "evals/**"]
+    "security_ignore": [
+      ".factory/tests/**",
+      "evals/**"
+    ]
   },
   "acceptance": {
     "dir": "tests/acceptance",
@@ -92,9 +97,16 @@
     "github_repo": "",
     "changelog_file": "CHANGELOG.md",
     "roadmap_view": "sequence",
-    "size_days": {"S": 1, "M": 3, "L": 8},
+    "size_days": {
+      "S": 1,
+      "M": 3,
+      "L": 8
+    },
     "wip": 1,
-    "prod_envs": ["prod", "production"],
+    "prod_envs": [
+      "prod",
+      "production"
+    ],
     "hotspot_commits": 500
   },
   "integrations": {

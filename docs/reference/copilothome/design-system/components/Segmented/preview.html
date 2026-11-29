@@ -1,0 +1,17 @@
+<!-- @dsCard group="Navigation" height=120 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Segmented</title>
+</head>
+<body>
+<div id="root" class="cp-demo"></div>
+<script>
+var C = window.Cockpit, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  h(C.Segmented, { label: 'Range', options: ['Today', 'Week', 'Month'] }),
+  h(C.Segmented, { label: 'State', options: ['Open', 'Done'], defaultValue: 'Done' }),
+  h('div', { className: 'cp-touch' }, h(C.Segmented, { label: 'Child', options: ['All', 'Mia', 'Leo', 'Noor'] }))
+));
+</script>
+</body>
+</html>

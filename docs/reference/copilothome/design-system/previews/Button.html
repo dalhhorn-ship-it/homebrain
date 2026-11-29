@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components/bundle.css">
+<script src="../components/lib/react.production.min.js"></script>
+<script src="../components/lib/react-dom.production.min.js"></script>
+<script src="../components/bundle.js"></script>
+<script>try{var t=new URLSearchParams(location.search).get("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script><meta charset="utf-8"><title>Button</title>
+</head>
+<body>
+<div id="root" class="cp-demo"></div>
+<script>
+var C = window.Cockpit, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  h(C.Button, { variant: 'primary', icon: 'send', kbd: '⌘↵' }, 'Send to Sam'),
+  h(C.Button, null, 'Edit draft'),
+  h(C.Button, { variant: 'ghost', icon: 'plus' }, 'New item'),
+  h(C.Button, { variant: 'danger' }, 'Cancel pickup'),
+  h(C.Button, { size: 'sm', icon: 'link', iconOnly: true, round: true, 'aria-label': 'Copy link' }),
+  h(C.Button, { size: 'sm', icon: 'copy', iconOnly: true, round: true, 'aria-label': 'Duplicate' }),
+  h(C.Button, { size: 'sm', variant: 'ghost', icon: 'more', iconOnly: true, 'aria-label': 'More actions' }),
+  h('span', { className: 'cp-demo__label' }, 'Touch · 44px'),
+  h(C.Button, { variant: 'primary', size: 'touch' }, 'Mark packed'),
+  h(C.Button, { size: 'touch', icon: 'calendar' }, 'Add to calendar'),
+  h(C.Button, { size: 'touch', icon: 'sparkle', iconOnly: true, round: true, 'aria-label': 'Open Copilot' })
+));
+</script>
+</body>
+</html>

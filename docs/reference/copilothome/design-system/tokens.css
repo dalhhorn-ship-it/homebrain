@@ -1,0 +1,115 @@
+/* Parent Cockpit — generated from tokens.json by scripts/build.mjs. Do not edit by hand. */
+
+:root, [data-theme="night"] {
+  --bg: #0b0c0e;
+  --surface: #111215;
+  --surface-raised: #18191d;
+  --surface-hover: #1f2026;
+  --surface-inset: #1c1d22;
+  --line: #25272d;
+  --line-strong: #646976;
+  --ink: #ecedf0;
+  --ink-muted: #9da1ab;
+  --ink-faint: #71757f;
+  --beacon: #8f97ff;
+  --beacon-strong: #aab0ff;
+  --beacon-soft: #1d2045;
+  --on-beacon: #0b0c0e;
+  --clear: #52cf8f;
+  --clear-soft: #10261b;
+  --advisory: #5cc8e4;
+  --advisory-soft: #0d252c;
+  --caution: #f3b445;
+  --caution-soft: #2c210c;
+  --warning: #ff7a72;
+  --warning-soft: #331616;
+  --kid-1: #6db8ff;
+  --kid-2: #b59cff;
+  --kid-3: #ff8cbd;
+  --kid-4: #b9dc6e;
+  --kid-5: #e9bd8f;
+  --on-kid: #0b0c0e;
+  --shadow-sm: 0 1px 0 #ffffff08 inset, 0 1px 2px #00000066;
+  --shadow-lg: 0 0 0 1px #ffffff0f, 0 16px 40px -8px #000000cc;
+  --focus-ring: 0 0 0 2px #0b0c0e, 0 0 0 4px #8f97ff;
+  color-scheme: dark;
+}
+
+[data-theme="day"] {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-hover: #eef0f3;
+  --surface-inset: #f0f1f4;
+  --line: #e3e5ea;
+  --line-strong: #83888f;
+  --ink: #15161a;
+  --ink-muted: #5a5f6a;
+  --ink-faint: #80858f;
+  --beacon: #4651d6;
+  --beacon-strong: #363fb8;
+  --beacon-soft: #eceeff;
+  --on-beacon: #ffffff;
+  --clear: #16794a;
+  --clear-soft: #e2f4e9;
+  --advisory: #0b6f82;
+  --advisory-soft: #ddf2f6;
+  --caution: #975800;
+  --caution-soft: #fcefd6;
+  --warning: #c0302b;
+  --warning-soft: #fde6e5;
+  --kid-1: #1f6cbd;
+  --kid-2: #6a4bcc;
+  --kid-3: #b93a77;
+  --kid-4: #4b7512;
+  --kid-5: #8b5a2b;
+  --on-kid: #ffffff;
+  --shadow-sm: 0 1px 2px #15161a0f, 0 1px 3px #15161a14;
+  --shadow-lg: 0 0 0 1px #15161a0f, 0 16px 40px -12px #15161a33;
+  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #4651d6;
+  color-scheme: light;
+}
+
+:root {
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+  --control-sm: 28px;
+  --control-md: 32px;
+  --control-touch: 44px;
+  --sidebar-width: 240px;
+  --list-width: 380px;
+  --copilot-width: 400px;
+  --content-max: 720px;
+  --tabbar-height: 56px;
+  --bp-phone: 0px;
+  --bp-tablet: 744px;
+  --bp-desktop: 1180px;
+  --bp-wide: 1440px;
+  --font-sans: Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.display { font-family: var(--font-sans); font-size: 56px; line-height: 58px; font-weight: 600; letter-spacing: -0.035em; }
+.title-1 { font-family: var(--font-sans); font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; }
+.title-2 { font-family: var(--font-sans); font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.015em; }
+.headline { font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 600; letter-spacing: -0.005em; }
+.body { font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 400; }
+.body-touch { font-family: var(--font-sans); font-size: 17px; line-height: 24px; font-weight: 400; }
+.body-sm { font-family: var(--font-sans); font-size: 13px; line-height: 20px; font-weight: 450; }
+.label { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.01em; }
+.overline { font-family: var(--font-sans); font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.06em; }
+.key { font-family: var(--font-mono); font-size: 13px; line-height: 20px; font-weight: 500; letter-spacing: 0.02em; }
+.time { font-family: var(--font-mono); font-size: 13px; line-height: 20px; font-weight: 400; }

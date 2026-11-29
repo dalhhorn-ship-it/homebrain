@@ -1,0 +1,15 @@
+<!-- @dsCard group="Foundations" height=196 subtitle="24 grid · 1.75 stroke · currentColor" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Icon</title>
+</head>
+<body>
+<div id="root" class="cp-demo" style="color:var(--ink-muted);gap:var(--space-4)"></div>
+<script>
+var C = window.Cockpit, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, C.iconNames.map(function (n) {
+  return h('span', { key: n, title: n, style: { display: 'inline-flex', width: 20, justifyContent: 'center' } }, h(C.Icon, { name: n, size: 20 }));
+})));
+</script>
+</body>
+</html>

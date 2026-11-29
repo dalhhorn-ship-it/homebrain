@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parent Cockpit Design System</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components/bundle.css">
+<style>
+  body { padding: var(--space-8) max(16px, 4vw); }
+  header { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-6); }
+  h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; flex: 1; }
+  h2 { font-size: 11px; line-height: 16px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); font-weight: 500; margin: var(--space-8) 0 var(--space-3); }
+  figure { margin: 0 0 var(--space-6); }
+  figcaption { display: flex; gap: var(--space-3); align-items: baseline; margin-bottom: var(--space-2); font-size: 13px; }
+  figcaption a { color: var(--ink); font-weight: 600; text-decoration: none; }
+  figcaption a:hover { color: var(--beacon); }
+  figcaption span { font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); }
+  .frame { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--bg); }
+  iframe { display: block; border: 0; max-width: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Parent Cockpit</h1>
+  <div class="cp-seg" role="group" aria-label="Theme">
+    <button type="button" class="cp-seg__opt" data-theme-btn="night" aria-pressed="true">Night</button>
+    <button type="button" class="cp-seg__opt" data-theme-btn="day" aria-pressed="false">Day</button>
+  </div>
+</header>
+<h2>Overview</h2>
+<figure style="--w:960px;--h:300px">
+  <figcaption><a href="Cover.html">Cover</a><span>960 × 300</span></figcaption>
+  <div class="frame"><iframe title="Cover" data-src="Cover.html" src="Cover.html" width="960" height="300" loading="lazy"></iframe></div>
+</figure>
+<h2>Layouts</h2>
+<figure style="--w:1280px;--h:760px">
+  <figcaption><a href="BrowserShell.html">BrowserShell</a><span>1280 × 760</span></figcaption>
+  <div class="frame"><iframe title="BrowserShell" data-src="BrowserShell.html" src="BrowserShell.html" width="1280" height="760" loading="lazy"></iframe></div>
+</figure>
+<figure style="--w:390px;--h:844px">
+  <figcaption><a href="PhoneShell.html">PhoneShell</a><span>390 × 844</span></figcaption>
+  <div class="frame"><iframe title="PhoneShell" data-src="PhoneShell.html" src="PhoneShell.html" width="390" height="844" loading="lazy"></iframe></div>
+</figure>
+<figure style="--w:1180px;--h:820px">
+  <figcaption><a href="TabletShell.html">TabletShell</a><span>1180 × 820</span></figcaption>
+  <div class="frame"><iframe title="TabletShell" data-src="TabletShell.html" src="TabletShell.html" width="1180" height="820" loading="lazy"></iframe></div>
+</figure>
+<h2>Foundations</h2>
+<figure style="--w:960px;--h:196px">
+  <figcaption><a href="Icon.html">Icon</a><span>960 × 196</span></figcaption>
+  <div class="frame"><iframe title="Icon" data-src="Icon.html" src="Icon.html" width="960" height="196" loading="lazy"></iframe></div>
+</figure>
+<h2>Actions</h2>
+<figure style="--w:960px;--h:164px">
+  <figcaption><a href="Button.html">Button</a><span>960 × 164</span></figcaption>
+  <div class="frame"><iframe title="Button" data-src="Button.html" src="Button.html" width="960" height="164" loading="lazy"></iframe></div>
+</figure>
+<figure style="--w:960px;--h:72px">
+  <figcaption><a href="Kbd.html">Kbd</a><span>960 × 72</span></figcaption>
+  <div class="frame"><iframe title="Kbd" data-src="Kbd.html" src="Kbd.html" width="960" height="72" loading="lazy"></iframe></div>
+</figure>
+<h2>Status</h2>
+<figure style="--w:960px;--h:112px">
+  <figcaption><a href="StatusPill.html">StatusPill</a><span>960 × 112</span></figcaption>
+  <div class="frame"><iframe title="StatusPill" data-src="StatusPill.html" src="StatusPill.html" width="960" height="112" loading="lazy"></iframe></div>
+</figure>
+<h2>Family</h2>
+<figure style="--w:960px;--h:128px">
+  <figcaption><a href="KidAvatar.html">KidAvatar</a><span>960 × 128</span></figcaption>
+  <div class="frame"><iframe title="KidAvatar" data-src="KidAvatar.html" src="KidAvatar.html" width="960" height="128" loading="lazy"></iframe></div>
+</figure>
+<h2>Navigation</h2>
+<figure style="--w:960px;--h:340px">
+  <figcaption><a href="NavItem.html">NavItem</a><span>960 × 340</span></figcaption>
+  <div class="frame"><iframe title="NavItem" data-src="NavItem.html" src="NavItem.html" width="960" height="340" loading="lazy"></iframe></div>
+</figure>
+<figure style="--w:960px;--h:120px">
+  <figcaption><a href="Segmented.html">Segmented</a><span>960 × 120</span></figcaption>
+  <div class="frame"><iframe title="Segmented" data-src="Segmented.html" src="Segmented.html" width="960" height="120" loading="lazy"></iframe></div>
+</figure>
+<figure style="--w:960px;--h:96px">
+  <figcaption><a href="TabBar.html">TabBar</a><span>960 × 96</span></figcaption>
+  <div class="frame"><iframe title="TabBar" data-src="TabBar.html" src="TabBar.html" width="960" height="96" loading="lazy"></iframe></div>
+</figure>
+<h2>Lists</h2>
+<figure style="--w:960px;--h:330px">
+  <figcaption><a href="ItemRow.html">ItemRow</a><span>960 × 330</span></figcaption>
+  <div class="frame"><iframe title="ItemRow" data-src="ItemRow.html" src="ItemRow.html" width="960" height="330" loading="lazy"></iframe></div>
+</figure>
+<h2>Schedule</h2>
+<figure style="--w:960px;--h:300px">
+  <figcaption><a href="EventCard.html">EventCard</a><span>960 × 300</span></figcaption>
+  <div class="frame"><iframe title="EventCard" data-src="EventCard.html" src="EventCard.html" width="960" height="300" loading="lazy"></iframe></div>
+</figure>
+<h2>Forms</h2>
+<figure style="--w:960px;--h:200px">
+  <figcaption><a href="TextField.html">TextField</a><span>960 × 200</span></figcaption>
+  <div class="frame"><iframe title="TextField" data-src="TextField.html" src="TextField.html" width="960" height="200" loading="lazy"></iframe></div>
+</figure>
+<h2>Copilot</h2>
+<figure style="--w:960px;--h:520px">
+  <figcaption><a href="CopilotPanel.html">CopilotPanel</a><span>960 × 520</span></figcaption>
+  <div class="frame"><iframe title="CopilotPanel" data-src="CopilotPanel.html" src="CopilotPanel.html" width="960" height="520" loading="lazy"></iframe></div>
+</figure>
+<script>
+  document.querySelectorAll('[data-theme-btn]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.dataset.themeBtn;
+      document.documentElement.dataset.theme = t;
+      document.querySelectorAll('[data-theme-btn]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      document.querySelectorAll('iframe').forEach(function (f) { f.src = f.dataset.src + '?theme=' + t; });
+    });
+  });
+</script>
+</body>
+</html>

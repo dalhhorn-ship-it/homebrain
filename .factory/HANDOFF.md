@@ -1,20 +1,18 @@
-# Handoff — 2026-11-16 — MISSION-1..5 built and reviewed (branch claude/friendly-mccarthy-41do0k)
+# Handoff — 2026-11-29 — homebrain bootstrapped, goal awaiting confirmation (branch claude/confident-maxwell-mcc7n6)
 
 ## Task
-User (PM, not technical on infra: plain words, one recommendation) runs danfactory as a template for agentic engineering. User approves every PRD, decides which builds start; standing permission to fast-forward main after a gate PASS on that exact sha.
-Now: build mission autopilot (one approved mission brief → PRDs approved by mission → Stop hook keeps going under caps → morning report; no push to main) + parallel build for all modes. PRD docs/specs/mission-autopilot.md (approved 2026-11-16, "Ok"); backlog M4 MISSION-1..5 `[~]`, MISSION-6 later.
+Dan (PM, plain words, one recommendation) builds Home Copilot in homebrain from the danfactory template. Phase: brainstorm. Inputs came from repo dalhhorn-ship-it/copilothome @ 647dd7f (GOAL.md, PRD, fixture, design system).
 
 ## State
-- main = 134063d. Branch claude/friendly-mccarthy-41do0k: MISSION-1..5 done (PRD docs/specs/mission-autopilot.md, ADR 0012, policy docs/policies/mission.md); review ship after fixes 61e5fa5 + final nits; check.sh ok, 644 tests.
-- Open: TD-024 (budget cap is a price-table estimate), TD-025 (Stop hook not yet run in a real overnight cloud session). MISSION-6 (watchdog) waits for a first real mission.
+- bootstrap.sh run (with autonomy pack). Template records cleaned.
+- Dan 2026-11-29: "full rebuild - only use this repo as inspiration and then we move to autonomous build as soon as the specs are set up for success". copilothome material lives in docs/reference/copilothome/ (GOAL, draft PRD, Klassenbrief 4 fixture, design system), inspiration only.
+- docs/proposed-automations.md: proposal list, not approved.
+- docs/GOAL.md still the blank template: written only after Dan confirms the summary.
+- check.sh: 1 template self-test fails (TD-001), not ours.
 
 ## Next steps
-1. Wait for the user: promote branch to main (needs their go), and a first small real mission to close spikes S1/S2.
+1. Dan confirms the goal summary and answers blocking Qs (Q2 region, Q3 newsletter delivery, Q9 approach B, Q10 partner Google account). Then write docs/GOAL.md, M1 in BACKLOG, phase → operating-model.
+2. `choose-path`, then product-manager writes PRDs (fresh, using the reference), Dan approves, then mission brief for autonomous build.
 
 ## Watch out
-- Only move main after a gate PASS on that sha. Tests must copy repos via tracked files into a fresh repo (never cp -r).
-- Never bulk-delete /tmp; never touch /tmp/code-sign. After test runs: `git remote -v` shows origin; `git checkout HEAD -- metrics/history.jsonl` before commits.
-- Keep this note short: it counts toward the always-loaded budget (2,500 tokens).
-
-## Pointers
-- docs/specs/mission-autopilot.md, docs/policies/prd-approval.md, docs/policies/runner.md, docs/decisions/0007..0011
+- Design system copy says "Parent Cockpit", English UI and "Copilot drafts, you tap Send"; GOAL says Dutch UI and never sends email. Resolve before build.
