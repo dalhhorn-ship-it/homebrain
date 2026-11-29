@@ -27,3 +27,4 @@ Optional: `npx wrangler dev` inside `landing/` serves the page and endpoint (KV 
 Open the KV namespace in the dashboard and look at the entries: each key is a lowercased email address, the value holds the address, timestamp and consent text. The number of entries is the count. To remove someone, delete their key.
 
 Deploys: Cloudflare Workers Builds, project `copilothome`, production branch `main`, root directory `landing` (no leading slash).
+Last build trigger: 2026-11-29.
