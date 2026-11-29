@@ -7,11 +7,11 @@
 <!-- curated:start -->
 | Question | Go to |
 |---|---|
-| Goal / how we work / path | docs/GOAL.md, docs/OPERATING-MODEL.md, docs/operating-model/DECISION-TREE.md |
+| Goal / how we work / path | docs/GOAL.md, docs/OPERATING-MODEL.md |
 | Saving tokens, budgets | docs/policies/token-economy.md, factory.json budgets |
-| Status / plan / debt | `scripts/dashboard.py --print`, docs/BACKLOG.md, docs/TECH-DEBT.md |
+| Status / plan / debt | docs/BACKLOG.md, docs/TECH-DEBT.md |
 | May I build? (PRD, mission) | docs/policies/prd-approval.md, docs/policies/mission.md |
-| Deploys, rollback, audits | docs/policies/async-delivery.md, docs/DEPLOY-CHECKLIST.md, docs/security/ |
+| Deploys, rollback, audits | docs/DEPLOY-CHECKLIST.md, docs/security/ |
 <!-- curated:end -->
 
 ## Documents
@@ -19,7 +19,7 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded instructions. Keep short and… |
-| docs/BACKLOG.md | 46 | Milestones and work items; the dashboard reads… |
+| docs/BACKLOG.md | 47 | Milestones and work items; the dashboard reads… |
 | docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every deploy. Names only, never… — sections: 1. One-time setup…:5, 2. Config (names only):24, 3. Database:52, 4. Go / no-go (all…:56, 5. Smoke test after…:65, 6. Kill switches (no…:75, 7. Rollback plan:90 |
 | docs/GOAL.md | 62 | Parent OS (technical name `parent-os`, renamed… |
 | docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… — sections: Path and rigor:5, Agents and skills:11, Practices and habits:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations from path…:68 |
@@ -107,3 +107,4 @@
 | docs/specs/hc-phase1b-release.md | 47 | PRD: Security audit, TD-003 fix and deploy… |
 | docs/specs/hc-phase1b-school-dates.md | 50 | PRD: Real school calendar (Ter Cleeff 2026-27) |
 | docs/specs/landing-page.md | 79 | PRD: Landing page — sections: Problem:7, Goal and success…:10, Users and user stories:14, Scope:20, Non-goals:38, Acceptance criteria:45, UX / behaviour notes:57, Risks and assumptions:63, Effort and sequencing:71, Open questions:74 |
+| docs/specs/morning-schedule.md | 42 | PRD: Morning schedule (digest 07:00, triage… |

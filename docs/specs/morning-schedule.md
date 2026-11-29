@@ -1,6 +1,6 @@
 # PRD: Morning schedule (digest 07:00, triage 06:30, delivery 07:15)
 
-> Status: draft · Owner: product-manager · Backlog: small change to hc-phase1-digest and hc-connectors-delivery
+> Status: approved · 2026-11-29 · by user in chat · Owner: product-manager · Backlog: small change to hc-phase1-digest and hc-connectors-delivery
 
 ## Problem
 Dan is a morning person and said: "Run it 07:00 always run in the morning". Today the digest is Sunday 19:00, triage has no time, and delivery runs after triage plus after the digest.

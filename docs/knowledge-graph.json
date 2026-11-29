@@ -1,7 +1,7 @@
 {"generated_by": "scripts/docs_index.py", "code_graph": "codegraph (docs/CODEMAP.md)",
  "nodes": [
   {"id": "CLAUDE.md", "title": "CLAUDE.md", "lines": 42, "summary": "Always-loaded instructions. Keep short and stable (it is paid every turn). Details live\u2026"},
-  {"id": "docs/BACKLOG.md", "title": "Backlog", "lines": 46, "summary": "Milestones and work items; the dashboard reads this file. Seeded by `choose-path`,\u2026"},
+  {"id": "docs/BACKLOG.md", "title": "Backlog", "lines": 47, "summary": "Milestones and work items; the dashboard reads this file. Seeded by `choose-path`,\u2026"},
   {"id": "docs/DEPLOY-CHECKLIST.md", "title": "Deploy checklist and rollback plan", "lines": 105, "summary": "For Dan, every deploy. Names only, never values. Sources: src/env.ts, wrangler.jsonc,\u2026"},
   {"id": "docs/GOAL.md", "title": "Goal", "lines": 62, "summary": "Parent OS (technical name `parent-os`, renamed from Home Copilot on 2026-11-29): a quiet\u2026"},
   {"id": "docs/OPERATING-MODEL.md", "title": "Operating model", "lines": 71, "summary": "How this project is built: chosen path(s), rigor, agents, practices, gates, budgets.\u2026"},
@@ -88,7 +88,8 @@
   {"id": "docs/specs/hc-phase1b-rebrand.md", "title": "PRD: Rebrand product text to \"Parent OS\"", "lines": 43, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by mission hc-phase1b \u00b7 Owner: product-manager \u00b7\u2026"},
   {"id": "docs/specs/hc-phase1b-release.md", "title": "PRD: Security audit, TD-003 fix and deploy checklist", "lines": 47, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by mission hc-phase1b \u00b7 Owner: product-manager \u00b7\u2026"},
   {"id": "docs/specs/hc-phase1b-school-dates.md", "title": "PRD: Real school calendar (Ter Cleeff 2026-27)", "lines": 50, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by mission hc-phase1b \u00b7 Owner: product-manager \u00b7\u2026"},
-  {"id": "docs/specs/landing-page.md", "title": "PRD: Landing page", "lines": 79, "summary": "Status: draft \u00b7 2026-11-29 \u00b7 Owner: product-manager \u00b7 Backlog: M3 LP-1"}
+  {"id": "docs/specs/landing-page.md", "title": "PRD: Landing page", "lines": 79, "summary": "Status: draft \u00b7 2026-11-29 \u00b7 Owner: product-manager \u00b7 Backlog: M3 LP-1"},
+  {"id": "docs/specs/morning-schedule.md", "title": "PRD: Morning schedule (digest 07:00, triage 06:30, delivery 07:15)", "lines": 42, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by user in chat \u00b7 Owner: product-manager \u00b7 Backlog:\u2026"}
  ],
  "edges": [
   {"from": "CLAUDE.md", "to": "docs/BACKLOG.md"},
@@ -123,6 +124,7 @@
   {"from": "docs/BACKLOG.md", "to": "docs/specs/hc-phase1b-release.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/hc-phase1b-school-dates.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/landing-page.md"},
+  {"from": "docs/BACKLOG.md", "to": "docs/specs/morning-schedule.md"},
   {"from": "docs/DEPLOY-CHECKLIST.md", "to": "automation/delivery/PROMPT.md"},
   {"from": "docs/DEPLOY-CHECKLIST.md", "to": "docs/decisions/0003-threat-model.md"},
   {"from": "docs/DEPLOY-CHECKLIST.md", "to": "docs/decisions/0005-kill-switches.md"},
@@ -297,6 +299,8 @@
   {"from": "docs/specs/hc-phase1b-release.md", "to": "docs/decisions/0003-threat-model.md"},
   {"from": "docs/specs/hc-phase1b-school-dates.md", "to": "docs/specs/hc-phase1-holidays.md"},
   {"from": "docs/specs/landing-page.md", "to": "docs/GOAL.md"},
-  {"from": "docs/specs/landing-page.md", "to": "docs/reference/copilothome/design-system/README.md"}
+  {"from": "docs/specs/landing-page.md", "to": "docs/reference/copilothome/design-system/README.md"},
+  {"from": "docs/specs/morning-schedule.md", "to": "automation/delivery/RUNBOOK.md"},
+  {"from": "docs/specs/morning-schedule.md", "to": "automation/triage/RUNBOOK.md"}
  ]
 }
