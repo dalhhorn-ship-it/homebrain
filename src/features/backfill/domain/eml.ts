@@ -21,6 +21,8 @@ export interface ParsedMail {
   attachments: AttachmentInfo[];
   /** True when the message had no usable Date header and sentAt is the forwarding message's date (needs review). */
   dateFromForward?: boolean;
+  /** True when the message exceeded the per-message size cap (nested: content cut; single message: text capped). */
+  truncated?: boolean;
 }
 
 interface Budget { parts: number }
@@ -174,8 +176,9 @@ function walk(p: Part, out: Collected, depth: number, budget: Budget): void {
   else if (type === "text/html") out.html.push(decodeBody(p));
 }
 
-function toMail(raw: string, budget: Budget): { mail: ParsedMail; nested: string[] } {
-  const p = splitPart(raw.length > MAX_MESSAGE_BYTES ? raw.slice(0, MAX_MESSAGE_BYTES) : raw);
+function toMail(raw: string, budget: Budget, isRoot: boolean): { mail: ParsedMail; nested: string[] } {
+  // The batch wrapper is bounded by MAX_BATCH_BYTES only; the per-message cap applies to nested messages.
+  const p = splitPart(isRoot ? raw : raw.slice(0, MAX_MESSAGE_BYTES));
   const out: Collected = { text: [], html: [], attachments: [], nested: [] };
   walk(p, out, 0, budget);
   const h = (n: string) => decodeHeader(p.headers.get(n) ?? "");
@@ -202,7 +205,8 @@ export function parseBatch(eml: string): ParsedMail[] {
   let forwardDate = "";
   const visit = (raw: string, depth: number, isRoot: boolean) => {
     if (++messages > MAX_MESSAGES) return;
-    const { mail, nested } = toMail(raw, budget);
+    const { mail, nested } = toMail(raw, budget, isRoot);
+    if (raw.length > MAX_MESSAGE_BYTES && (!isRoot || !nested.length)) mail.truncated = true;
     if (isRoot) forwardDate = mail.sentAt;
     if (!(isRoot && nested.length) && !seen.has(mail.messageId)) {
       if (!isRoot && !mail.sentAt && forwardDate) { mail.sentAt = forwardDate; mail.dateFromForward = true; }

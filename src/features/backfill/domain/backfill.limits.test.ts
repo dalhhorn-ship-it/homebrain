@@ -71,6 +71,23 @@ describe("parser limits", () => {
     const big = `Message-ID: <big>\nFrom: a@example.test\nContent-Type: text/plain\n\n${"a".repeat(MAX_MESSAGE_BYTES * 2)}`;
     expect(parseBatch(big)[0]!.text.length).toBeLessThanOrEqual(20_000);
   });
+  it("the per-message cap never truncates the batch wrapper: all nested mails survive a wrapper over 2 MB", () => {
+    const pad = "A".repeat(500_000);
+    const att = (i: number) => `--B\nContent-Type: application/pdf; name="p${i}.pdf"\nContent-Transfer-Encoding: base64\n\n${pad}\n`;
+    const nest = (i: number) => `--B\nContent-Type: message/rfc822\n\nMessage-ID: <k${i}@e.test>\nFrom: a@example.test\nDate: Tue, 03 Nov 2026 09:00:00 +0100\n\nbericht ${i}\n`;
+    const wrap = `Message-ID: <w>\nContent-Type: multipart/mixed; boundary=B\n\n${[att(0), att(1), att(2), att(3), att(4), nest(1), nest(2), nest(3)].join("")}--B--\n`;
+    expect(wrap.length).toBeGreaterThan(MAX_MESSAGE_BYTES);
+    const out = parseBatch(wrap);
+    expect(out.map((m) => m.messageId)).toEqual(["k1@e.test", "k2@e.test", "k3@e.test"]);
+    expect(out.every((m) => !m.truncated)).toBe(true);
+  });
+  it("a single nested mail over 2 MB is truncated and flagged, its siblings are not", () => {
+    const huge = `--B\nContent-Type: message/rfc822\n\nMessage-ID: <huge@e.test>\nFrom: a@example.test\n\nbegin\n${"z".repeat(MAX_MESSAGE_BYTES + 10)}\n`;
+    const small = "--B\nContent-Type: message/rfc822\n\nMessage-ID: <small@e.test>\nFrom: a@example.test\n\nhi\n";
+    const out = parseBatch(`Message-ID: <w>\nContent-Type: multipart/mixed; boundary=B\n\n${huge}${small}--B--\n`);
+    expect(out.map((m) => [m.messageId, !!m.truncated])).toEqual([["huge@e.test", true], ["small@e.test", false]]);
+    expect(out[0]!.text.startsWith("begin")).toBe(true);
+  });
   it("caps the number of parts and nested messages", () => {
     const parts = Array.from({ length: MAX_PARTS + 100 }, () => '--B\nContent-Type: application/pdf; name="a.pdf"\n\nx\n').join("");
     const many = `Message-ID: <p>\nContent-Type: multipart/mixed; boundary=B\n\n${parts}--B--\n`;
