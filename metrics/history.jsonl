@@ -1,2 +1,5 @@
 {"ts": "2026-11-11T19:39:19+00:00", "kind": "test", "scope": "full", "sha": "00e573a", "command": "python3 -m unittest discover -s .factory/tests", "ok": true, "seconds": 46.13, "coverage_pct": null}
 {"ts": "2026-11-29T10:26:29+00:00", "kind": "test", "scope": "full", "sha": "7bae827", "command": "npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 1.0, "passed": 22, "coverage_pct": 86.33}
+{"ts": "2026-11-29T10:27:06+00:00", "kind": "test", "scope": "full", "sha": "b86d52a", "command": "npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 1.1, "passed": 22, "coverage_pct": 86.33}
+{"ts": "2026-11-29T10:28:04+00:00", "kind": "test", "scope": "full", "sha": "b86d52a", "command": "npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 0.85, "passed": 22, "coverage_pct": 86.33}
+{"ts": "2026-11-29T10:28:05+00:00", "kind": "test", "scope": "full", "sha": "b86d52a", "command": "npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 0.79, "passed": 22, "coverage_pct": 86.33}
