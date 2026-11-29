@@ -21,6 +21,20 @@
     "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c2: Kerstvakantie 2026-27 starts 2026-12-19 and its end covers 3 Jan 2027, all-day, no day shift",
     "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c3: Koningsdag 2027, Hemelvaart 2027 and Tweede Kerstdag 2026 exist with visibility family; no school vacation is family",
     "hc-phase1-holidays/holidays.test::HC-5 holiday import (public store API, registered import job) > c6: a second run with the same files creates nothing and the run report shows 0 created",
+    "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c1: accepting 'Studiedag, jaar onduidelijk' creates a Date with the same visibility and routing as a normal triage Date; item leaves the queue",
+    "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c2: editing the kid of a kid-less item then accepting gives the Date that kid",
+    "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c3: discarding creates nothing, removes the item from the queue and records it as discarded",
+    "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c4: accepting a 'Verplaatst?' item with a new date updates the linked Date and makes no second one",
+    "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c4: discarding a 'Verplaatst?' item leaves the Date unchanged",
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c10: stored run reports contain no sentence from the fixture mail bodies",
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c11: with no review items and no runs the screens return a Dutch empty state",
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c6: Klassenbrief 4 run shows status success, 1 mail read, 2 test Dates (titles), 2 practise Cards, 0 invites, dropped, tokens",
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c7: a run where one mail failed to parse is 'gedeeltelijk mislukt' with a Dutch reason and still shows the other results",
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c8: a week with 6 triage runs gives exactly one digest triage line with correct totals",
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c9: a triage report 37 hours old shows the warning on Overzicht; 35 hours does not; a new successful report clears it",
+    "hc-phase1-triage/backfill.test::HC-7 backfill of the forwarded batch > c12: a second backfill run creates nothing",
+    "hc-phase1-triage/backfill.test::HC-7 backfill of the forwarded batch > c12: every attachment gets a summary, at most a handful become Dates, noise makes no Date or Card",
+    "hc-phase1-triage/backfill.test::HC-7 backfill of the forwarded batch > c12: the MIME batch splits into its 40 attachments, not the wrapper",
     "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c10: injection text changes nothing: no mail sent, no Date changed or deleted, nothing outside the app API",
     "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c11: 35 unprocessed allowlisted mails: 30 processed, 5 left over, picked up by the next run",
     "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c13: a body-like field in a payload is rejected or never stored; fixtures hold no real addresses",
@@ -34,5 +48,5 @@
     "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c8: items for Groep 6B carry the mapped kid; an unmapped group goes to review without a kid",
     "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c9: a mail saying an existing Date is moved creates a 'Verplaatst?' review item linked to it and leaves the Date unchanged"
   ],
-  "sha": "961a786"
+  "sha": "7347979"
 }
