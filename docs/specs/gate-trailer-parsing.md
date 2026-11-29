@@ -1,6 +1,6 @@
 # PRD: Merge gate reads trailers from the whole commit message
 
-> Status: draft · 2026-11-29 · Owner: product-manager · Backlog: M1 HC-21
+> Status: approved · 2026-11-29 · by Dan ("approve" in chat) · Owner: product-manager · Backlog: M1 HC-21
 
 ## Problem
 The first CI run on PR #1 (claude/confident-maxwell-mcc7n6 to main, 124 commits) fails the gate although every landing passed locally.
