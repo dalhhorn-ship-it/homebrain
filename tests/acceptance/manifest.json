@@ -168,6 +168,118 @@
       "reference": "reference",
       "sha": "9f53227"
     },
+    "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c1: accepting 'Studiedag, jaar onduidelijk' creates a Date with the same visibility and routing as a normal triage Date; item leaves the queue": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c2: editing the kid of a kid-less item then accepting gives the Date that kid": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c3: discarding creates nothing, removes the item from the queue and records it as discarded": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c4: accepting a 'Verplaatst?' item with a new date updates the linked Date and makes no second one": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c4: discarding a 'Verplaatst?' item leaves the Date unchanged": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c10: stored run reports contain no sentence from the fixture mail bodies": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c11: with no review items and no runs the screens return a Dutch empty state": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c6: Klassenbrief 4 run shows status success, 1 mail read, 2 test Dates (titles), 2 practise Cards, 0 invites, dropped, tokens": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c7: a run where one mail failed to parse is 'gedeeltelijk mislukt' with a Dutch reason and still shows the other results": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c8: a week with 6 triage runs gives exactly one digest triage line with correct totals": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c9: a triage report 37 hours old shows the warning on Overzicht; 35 hours does not; a new successful report clears it": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-review-runs",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-triage/backfill.test::HC-7 backfill of the forwarded batch > c12: a second backfill run creates nothing": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-triage/backfill.test::HC-7 backfill of the forwarded batch > c12: every attachment gets a summary, at most a handful become Dates, noise makes no Date or Card": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
+    "hc-phase1-triage/backfill.test::HC-7 backfill of the forwarded batch > c12: the MIME batch splits into its 40 attachments, not the wrapper": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-triage",
+      "reference": "reference",
+      "sha": "60f7da0"
+    },
     "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c10: injection text changes nothing: no mail sent, no Date changed or deleted, nothing outside the app API": {
       "before": "fail",
       "criterion": "10",
@@ -359,9 +471,6 @@
           "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c4: accepting a 'Verplaatst?' item with a new date updates the linked Date and makes no second one",
           "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c4: discarding a 'Verplaatst?' item leaves the Date unchanged"
         ],
-        "5": [
-          "hc-phase1-review-runs/review-runs.test::HC-8 review queue > c5: an accepted item over the Family noise budget is created but held back from invites, and the run data says so"
-        ],
         "6": [
           "hc-phase1-review-runs/review-runs.test::HC-8b run reports > c6: Klassenbrief 4 run shows status success, 1 mail read, 2 test Dates (titles), 2 practise Cards, 0 invites, dropped, tokens"
         ],
@@ -390,7 +499,8 @@
         ],
         "12": [
           "hc-phase1-triage/backfill.test::HC-7 backfill of the forwarded batch > c12: a second backfill run creates nothing",
-          "hc-phase1-triage/backfill.test::HC-7 backfill of the forwarded batch > c12: the batch has 40 attachments, each gets a summary, at most a handful become Dates, noise makes no Date or Card"
+          "hc-phase1-triage/backfill.test::HC-7 backfill of the forwarded batch > c12: every attachment gets a summary, at most a handful become Dates, noise makes no Date or Card",
+          "hc-phase1-triage/backfill.test::HC-7 backfill of the forwarded batch > c12: the MIME batch splits into its 40 attachments, not the wrapper"
         ],
         "13": [
           "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c13: a body-like field in a payload is rejected or never stored; fixtures hold no real addresses"
@@ -442,24 +552,22 @@
       "Criterion 1 'start and end matching the file' is checked structurally (5 holidays per school year, multi-day, all-day, work), not against the file dates, because the file format is unspecified."
     ],
     "hc-phase1-review-runs": [
-      "Review API unspecified: assumed GET /api/app/views/review ({items:[...]} plus Dutch empty-state text), POST /api/app/views/review/:id/accept with optional edits {start, kidId, visibility} and POST .../discard; discard sets store state 'rejected'.",
-      "Review id: assumed to be the review_items id from store.listReviewItems; for 'Verplaatst?' items target_id is the linked Date id (as in HC-6 c9).",
-      "c1: 'same visibility rules as hand-made' is tested against the Date triage creates directly for the same kind and group (visibility and kid equal, nothing on the calendar), not a fixed visibility value.",
-      "c5: how the noise budget is exceeded without the invites feature is unspecified; test seeds 8 family-visibility Dates in the month via the store and accepts with visibility 'family', expecting no calendar event and a held-back count (key matching held_back/heldBack/vastgehouden) in GET views/runs.",
-      "Run reports API unspecified: assumed GET /api/app/views/runs returns {runs:[...]} newest first with status ('success' | 'gedeeltelijk mislukt' | ...), a plain Dutch 'reason', keys processed/read, cards, invites (number or {created}), dropped, tokens, and Date titles in the run object.",
-      "c8: digest data assumed at GET /api/app/views/runs/digest as {lines:[string|{text}]} with 'Triage: 6 runs, 6 mails, 6 Dates, 0 Cards, 0 te controleren'. Digest PRD may own this endpoint.",
-      "c9: warning assumed in the GET /api/app/views/overview JSON (any key) with the exact text 'Triage heeft al meer dan 36 uur niet gedraaid.'; age measured from the report's finished_at via the injected clock.",
-      "c11: empty states assumed present in the JSON of the review and runs views (Dutch text matching geen/niets/leeg), not only in client rendering."
+      "c5 (noise budget, held-back) is not in the locked suite: owned by HC-11 (invite publisher, mission log 2026-11-29). Draft kept unadmitted in tests/acceptance/hc-phase1-review-runs/noise-budget.deferred.ts.txt; admit with HC-11.",
+      "c3: discarding leaves the parked proposal row in the Dates table with a non-confirmed status; test asserts no confirmed Date and an unchanged row count, not row absence.",
+      "c6/c7: status is read as the stored vocabulary (ok, partial, error) plus the Dutch statusLabel (gelukt, gedeeltelijk mislukt); the PRD says 'success' without naming the field. Invites are read from sentOn.",
+      "c8: digest line is Dutch ('Triage: 6 runs, 6 mails, 6 data, 0 taken, 0 te controleren'); tests accept Dates/data and Cards/taken/kaarten.",
+      "c9: warning read from GET /api/app/runs/watch (message), not from the Overzicht page; the Overzicht UI rendering is left to ui-comprehensive-tester.",
+      "c11: only the empty lists are asserted server-side; the Dutch empty-state copy is UI and left to ui-comprehensive-tester."
     ],
     "hc-phase1-triage": [
       "Resolved by HC-6 interface: summaries read via GET /api/app/views/news (HC-9); weekday values are English (monday..sunday); dropped is a number in the mails response.",
       "Do test Dates count as 'Dates' and practise Cards as 'Cards' in the 'Wat we ermee deden' line? Tests only require the numbers 2 and 8 to appear.",
       "Non-allowlisted mail status code and processed-recording are unspecified (tests require <500, no items, counts.skipped = 1).",
       "c13 'no email bodies beyond the summary': tests assume extra body fields are rejected (4xx) or ignored; PRD does not say which.",
-      "Criterion 12 (backfill, HC-7) not yet written.",
       "HC-7 c12: backfill of 40 attachments exceeds the 30-per-run limit (ADR 0004); tests allow up to 3 passes with leftOver. Should backfill have its own higher limit?",
       "HC-7 c12: 'changed closing days' is modelled as a low-confidence date (kind other, goes to review); the PRD does not say which kind or whether a draft Date exists before review. Tests only cap Dates at 5 and require >=1 review item.",
-      "HC-7 c12: the PRD gives no way to read .eml attachments in tests; tests replay proposals per attachment as messageId 'batch-1#n' with their own sentAt, with synthetic .eml text generated in the test."
+      "HC-7 c12: the PRD gives no way to read .eml attachments in tests; tests replay proposals per attachment as messageId 'batch-1#n' with their own sentAt, with synthetic .eml text generated in the test.",
+      "c12 (backfill) uses the public HC-7 domain exports parseBatch (eml.ts) and runBackfill (backfill.ts) with a recorded proposal per Message-ID, on a generated synthetic 40-attachment MIME batch; the PRD names no command or route for backfill. Splitting 40 mails over >= 2 backfill runs follows the 30-per-run limit (c11)."
     ]
   }
 }

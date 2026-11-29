@@ -1,6 +1,6 @@
 // Helpers for hc-phase1-review-runs acceptance tests (HC-8 review queue, HC-8b run reports).
-// Public surface only: createTestApp(), automation API (ADR 0004), store API, and the app views API under /api/app/views/*.
-// Assumed (see manifest questions): GET views/review, POST views/review/:id/accept|discard, GET views/runs, GET views/runs/digest.
+// Public surface only: createTestApp(), automation API (ADR 0004), store API, and the app API under /api/app/*.
+// Documented routes (HC-8/HC-8b): GET review, review/count, review/discarded, POST review/:id/accept {edit?} and /discard, GET runs, runs/watch, plus views/overview for the badge. Paths are relative to /api/app/.
 import { item, setup } from "../hc-phase1-triage/helpers";
 import { signIn } from "../hc-phase1-foundation/helpers";
 
@@ -9,9 +9,9 @@ export const PARENT = "parent-a@example.test";
 
 export async function parent(s: Awaited<ReturnType<typeof setup>>) {
   const cookie = await signIn(s.t, PARENT);
-  const get = async (path: string) => { const r = await s.t.request(`/api/app/views/${path}`, { headers: { cookie } }); return { status: r.status, body: (await s.json(r)) as any }; };
+  const get = async (path: string) => { const r = await s.t.request(`/api/app/${path}`, { headers: { cookie } }); return { status: r.status, body: (await s.json(r)) as any }; };
   const post = async (path: string, body: unknown = {}) => {
-    const r = await s.t.request(`/api/app/views/${path}`, { method: "POST", headers: { cookie, origin: "http://localhost", "content-type": "application/json" }, body: JSON.stringify(body) });
+    const r = await s.t.request(`/api/app/${path}`, { method: "POST", headers: { cookie, origin: "http://localhost", "content-type": "application/json" }, body: JSON.stringify(body) });
     return { status: r.status, body: await s.json(r) };
   };
   return { get, post };

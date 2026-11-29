@@ -1,0 +1,17 @@
+// DEFERRED to the HC-11 admission (noise budget and held-back are owned by the invite publisher, mission log 2026-11-29).
+// Not collected by the suite (not *.test.ts). Re-adapt routes (/api/app/review/:id/accept {edit}, held-back from the run report counts.heldBack) when admitting.
+  it("c5: an accepted item over the Family noise budget is created but held back from invites, and the run data says so", async () => {
+    const s = await setup();
+    for (let i = 1; i <= 8; i++) await s.store.createDate({ title: `Gezinsdag ${i}`, start: `2026-12-${String(i + 10).padStart(2, "0")}`, allDay: true, kind: "event", visibility: "family", status: "confirmed" });
+    await s.runTriage([unsureStudiedag()]);
+    const r = await openOne(s);
+    const me = await parent(s);
+    const acc = await me.post(`review/${r.id}/accept`, { start: "2026-12-21", visibility: "family" });
+    expect(acc.status).toBeLessThan(300);
+    expect((await s.store.listDates()).filter((d) => d.title === "Studiedag, jaar onduidelijk")).toHaveLength(1);
+    expect(s.t.standins.calendar.events.filter((e: any) => JSON.stringify(e).includes("Studiedag, jaar onduidelijk"))).toHaveLength(0);
+    const runs = runsOf((await me.get("runs")).body);
+    expect(num(findKey(runs, /held_?back|heldBack|vastgehouden/i))).toBeGreaterThanOrEqual(1);
+  });
+});
+
