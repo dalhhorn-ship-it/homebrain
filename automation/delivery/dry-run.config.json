@@ -1,0 +1,13 @@
+{
+  "$comment": "Dry-run task only (PROMPT.md, Dry run): the normal tools plus one draft tool. Not used by the daily or Sunday delivery task.",
+  "tools": [
+    "mcp__Google_Calendar__list_events",
+    "mcp__Google_Calendar__get_event",
+    "mcp__Google_Calendar__create_event",
+    "mcp__Google_Calendar__update_event",
+    "mcp__Google_Calendar__delete_event",
+    "mcp__Gmail__send_message",
+    "Bash(node automation/delivery/outbox-client.mjs:*)",
+    "mcp__Gmail__create_draft"
+  ]
+}

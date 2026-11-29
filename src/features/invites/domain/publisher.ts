@@ -1,12 +1,15 @@
-// Invite publisher: turns confirmed Dates into calendar events (idempotent via stored external ids), keeps
-// moves/cancels in sync and monitors the monthly noise budget. Pure of Worker concerns: db, clock, env in.
+// Invite publisher: turns confirmed Dates into outbox items for calendar events (idempotent via the marker and stored external ids),
+// keeps moves/cancels in sync and monitors the monthly noise budget. Pure of Worker concerns: db, clock, env in.
 import type { DateRow } from "../../../core/model";
 import type { Store } from "../../../core/store";
 import { localParts, type Clock } from "../../../platform/clock";
 import type { Db } from "../../../platform/db";
 import type { Env } from "../../../env";
-import { ConfigError, guardAdapter, RecipientRejected, type CalendarAdapter } from "./adapter";
-import type { CalendarTarget, DesiredItem, Parent } from "./targets";
+import type { DeliveryItem } from "../../../platform/feature";
+import { describeEvent, markerOf, sanitiseTitle } from "../../delivery/domain/sanitise";
+import type { Outbox } from "../../delivery/domain/outbox";
+import { ConfigError, RecipientRejected } from "./adapter";
+import type { CalendarTarget, DesiredEvent, DesiredItem, Parent } from "./targets";
 
 export const BUDGET_REASON = "ruisbudget overschreden";
 export const BUDGETS: Record<"family" | "work", number> = { family: 8, work: 3 };
@@ -45,14 +48,29 @@ export async function monthToDate(db: Db, clock: Clock): Promise<Record<"family"
 }
 
 const firstName = (n: string) => n.trim().split(/\s+/)[0] ?? n;
+const CANCEL_HASH = "cancel";
 const code = (e: unknown) => (e instanceof RecipientRejected ? "recipient_rejected" : "send_failed");
 
-export interface PublishDeps { env: Env; db: Db; clock: Clock; store: Store; adapter: CalendarAdapter; targets: CalendarTarget[] }
+export interface PublishDeps { env: Env; db: Db; clock: Clock; store: Store; outbox: Outbox; targets: CalendarTarget[] }
 
+const CALENDAR_KEYS = new Set(["family", "work"]);
+
+/** The outbox payload for an event (ADR 0007): only fields the app rendered; the description ends with the idempotency marker. */
+export function eventPayload(ev: DesiredEvent, appUrl: string, idemKey: string, externalId?: string) {
+  return {
+    calendarKey: ev.calendar, marker: markerOf(idemKey), title: sanitiseTitle(ev.title), description: describeEvent(appUrl, idemKey),
+    start: ev.start, end: ev.end, allDay: ev.allDay, attendees: ev.attendees, busy: ev.busy, ...(externalId ? { externalId } : {}),
+  };
+}
+
+/**
+ * Plans the calendars and writes what must change to the outbox (ADR 0007); the delivery run carries it out and the ack comes back
+ * through `applyDelivery`. Rows are `queued` while an outbox item is open. Pure of Worker concerns: db, clock, env in.
+ */
 export async function publish(deps: PublishDeps): Promise<PublishResult> {
-  const { env, db, clock, store, targets } = deps;
+  const { env, db, clock, store, targets, outbox } = deps;
   const parents = parseParents(env);
-  const adapter = guardAdapter(deps.adapter, allowedRecipients(env, parents));
+  const allowed = allowedRecipients(env, parents);
   const month = monthOf(clock);
   const now = clock.now().toISOString();
   const counts: PublishCounts = { sent: 0, updated: 0, cancelled: 0, failed: 0, hidden: 0, heldBack: 0, overBudget: 0 };
@@ -61,7 +79,14 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
 
   const kids = new Map((await store.kids()).map((k) => [k.id, firstName(k.name)]));
   const dates: DateRow[] = await store.listDates();
-  const ctx = { env, db, parents, kidName: (id: string | null) => (id ? kids.get(id) ?? null : null), appUrl: env.APP_URL ?? "" };
+  const appUrl = env.APP_URL ?? "";
+  const ctx = { env, db, parents, kidName: (id: string | null) => (id ? kids.get(id) ?? null : null), appUrl };
+
+  /** T10: the app enforces the same allowlist as the run, at enqueue. Anything else never reaches the outbox. */
+  const check = (ev: DesiredEvent) => {
+    for (const a of ev.attendees) if (!allowed.has(a.toLowerCase())) throw new RecipientRejected("recipient not configured");
+    if (!CALENDAR_KEYS.has(ev.calendar)) throw new RecipientRejected("calendar not configured");
+  };
 
   const save = (t: CalendarTarget, key: string, f: { dateId?: string | null; externalId?: string | null; state: string; hash?: string; sentMonth?: string | null; attendees?: string[]; error?: string | null }) =>
     db.prepare(
@@ -86,37 +111,25 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
       if (row?.state === "hidden") continue;
       try {
         if (row?.external_id && row.state !== "cancelled") {
-          if (!(await adapter.exists(row.external_id))) { // deleted by hand: mark hidden, never recreate
-            await save(t, it.key, { ...f, externalId: row.external_id, state: "hidden", hash: row.hash, sentMonth: row.sent_month });
-            counts.hidden++;
-          } else if (row.state === "sent" && row.hash === hash) {
-            // up to date: nothing to do (idempotent)
-          } else {
-            try {
-              await adapter.updateEvent(row.external_id, it.event);
-              await save(t, it.key, { ...f, externalId: row.external_id, state: "sent", hash, sentMonth: row.sent_month });
-              counts.updated++;
-            } catch (e) {
-              await save(t, it.key, { ...f, externalId: row.external_id, state: "failed", hash: row.hash, sentMonth: row.sent_month, error: code(e) });
-              counts.failed++; errors.push(`${it.key}:${code(e)}`);
-            }
-          }
+          if (row.state === "sent" && row.hash === hash) continue; // up to date: nothing to do (idempotent)
+          if (row.state === "queued" && row.hash === hash && (await outbox.open(t.id, it.key))) continue; // already waiting in the outbox
+          check(it.event);
+          const q = await outbox.enqueue({ op: "event.update", target: t.id, itemKey: it.key, payload: (k) => eventPayload(it.event, appUrl, k, row.external_id!) });
+          if (q.kind === "deferred") continue; // in flight: plan again next run
+          await save(t, it.key, { ...f, externalId: row.external_id, state: "queued", hash, sentMonth: row.sent_month });
+          counts.updated++;
           continue;
         }
         // create path (new, previously failed, cancelled then restored, or held back)
+        if (row?.state === "queued" && !row.external_id && row.hash === hash && (await outbox.open(t.id, it.key))) continue;
         const counted = row?.sent_month != null; // a restored item was already counted this month
         const over = !counted && (await sentCount(t)) >= BUDGETS[t.budgetKey]; // monitor only: still delivered
-        let delivered = false;
-        try {
-          const id = await adapter.createEvent(it.event);
-          await save(t, it.key, { ...f, externalId: id, state: "sent", hash, sentMonth: row?.sent_month ?? month });
-          counts.sent++;
-          delivered = true;
-        } catch (e) {
-          await save(t, it.key, { ...f, state: "failed", hash: "", sentMonth: row?.sent_month ?? null, error: code(e) });
-          counts.failed++; errors.push(`${it.key}:${code(e)}`);
-        }
-        if (delivered && over) { // monitor step: its failure must never undo or repeat the delivery
+        check(it.event);
+        const q = await outbox.enqueue({ op: "event.create", target: t.id, itemKey: it.key, payload: (k) => eventPayload(it.event, appUrl, k) });
+        if (q.kind === "deferred") continue;
+        await save(t, it.key, { ...f, state: "queued", hash, sentMonth: row?.sent_month ?? month });
+        counts.sent++;
+        if (over) { // monitor step: its failure must never undo or repeat the delivery
           counts.overBudget++;
           try {
             const reason = `${BUDGET_REASON} (${t.budgetKey} ${month})`; // one review item per budget and month
@@ -128,6 +141,7 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
           } catch { errors.push(`${it.key}:review_failed`); }
         }
       } catch (e) {
+        if (!row?.external_id) await save(t, it.key, { ...f, state: "failed", hash: "", sentMonth: row?.sent_month ?? null, error: code(e) });
         counts.failed++; errors.push(`${it.key}:${code(e)}`);
       }
     }
@@ -135,11 +149,23 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
     // Moved out of scope (cancelled, rejected, deleted, no longer family/work): cancel what was sent.
     for (const [key, row] of rows) {
       if (wanted.has(key)) continue;
-      if (row.state === "hidden" || row.state === "held_back" || (row.state === "failed" && !row.external_id)) { await drop(t, key); continue; }
-      if (row.state === "cancelled" || !row.external_id) continue;
       try {
-        if (await adapter.exists(row.external_id)) await adapter.cancelEvent(row.external_id);
-        await save(t, key, { dateId: row.date_id, externalId: row.external_id, state: "cancelled", hash: row.hash, sentMonth: row.sent_month, attendees: JSON.parse(row.attendees) });
+        if (row.state === "queued" && !row.external_id) { // the create never left the outbox: withdraw it (in flight: next run)
+          if (await outbox.withdraw(t.id, key)) await drop(t, key);
+          continue;
+        }
+        if (row.state === "hidden" || row.state === "held_back" || (row.state === "failed" && !row.external_id)) { await drop(t, key); continue; }
+        if (row.state === "cancelled" || !row.external_id) continue;
+        if (row.state === "queued" && row.hash === CANCEL_HASH && (await outbox.open(t.id, key))) continue; // cancel already waiting
+        const attendees: string[] = JSON.parse(row.attendees);
+        // The cancel names the event it removes (title and time from the last item sent), so the run can check what it is deleting.
+        const last = await outbox.latest(t.id, key);
+        const was = last ? JSON.parse(last.payload) as Record<string, unknown> : {};
+        const q = await outbox.enqueue({ op: "event.cancel", target: t.id, itemKey: key, payload: () => ({
+          calendarKey: t.budgetKey, externalId: row.external_id, title: was.title ?? "", start: was.start ?? "", end: was.end ?? "", allDay: was.allDay ?? true, attendees,
+        }) });
+        if (q.kind === "deferred") continue;
+        await save(t, key, { dateId: row.date_id, externalId: row.external_id, state: "queued", hash: CANCEL_HASH, sentMonth: row.sent_month, attendees });
         counts.cancelled++;
       } catch (e) {
         counts.failed++; errors.push(`${key}:${code(e)}`);
@@ -148,6 +174,27 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
   }
 
   return { counts, errors, newlyHeld: newlyFlagged };
+}
+
+/**
+ * Applies the outcome of an outbox item to the plan (called through the registry when an item settles).
+ * Create done stores the connector's event id; update gone (deleted by hand) hides the item for good; any failure clears the
+ * hash so the next planning run queues the item again.
+ */
+export async function applyDelivery(db: Db, clock: Clock, item: DeliveryItem): Promise<void> {
+  if (!item.op.startsWith("event.")) return;
+  const row = await db.prepare("SELECT * FROM calendar_events WHERE target = ? AND item_key = ?").bind(item.target, item.itemKey).first<Row>();
+  if (!row || row.state !== "queued") return;
+  const now = clock.now().toISOString();
+  const upd = (state: string, f: { externalId?: string | null; hash?: string; sentMonth?: string | null; error?: string | null }) =>
+    db.prepare("UPDATE calendar_events SET state = ?, external_id = ?, hash = ?, sent_month = ?, last_error = ?, updated_at = ? WHERE target = ? AND item_key = ?")
+      .bind(state, f.externalId === undefined ? row.external_id : f.externalId, f.hash ?? row.hash, f.sentMonth === undefined ? row.sent_month : f.sentMonth, f.error ?? null, now, item.target, item.itemKey).run();
+  if (item.state === "done" && item.op === "event.cancel") return void (await upd("cancelled", {}));
+  if (item.state === "gone" && item.op === "event.cancel") return void (await upd("cancelled", {}));
+  if (item.state === "done") return void (await upd("sent", { externalId: item.externalId ?? row.external_id }));
+  if (item.state === "gone" && item.op === "event.update") return void (await upd("hidden", { hash: row.hash }));
+  // failed, expired, uncertain, or a create that came back gone: queue again next run (a never-delivered create does not count)
+  await upd("failed", { hash: "", sentMonth: row.external_id ? row.sent_month : null, error: item.code ?? "send_failed" });
 }
 
 /** State of each Date's invite for display: pending, sent, failed, held back. */

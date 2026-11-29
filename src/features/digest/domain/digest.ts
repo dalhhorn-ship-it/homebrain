@@ -2,6 +2,7 @@
 // Newsletter text is shown only as a short inert headline; nothing here can add recipients or actions (ADR 0003).
 import type { CardRow, DateRow, Owner, SummaryRow } from "../../../core/model";
 import { addDays, localParts } from "../../../platform/clock";
+import { sanitiseTitle } from "../../delivery/domain/sanitise";
 
 export type Me = "Dan" | "Partner";
 export const QUIET_WEEK = "Rustige week, niets bijzonders";
@@ -26,7 +27,7 @@ const shortDay = (civil: string) => {
 
 /** First sentence or line of a summary, capped; the full text stays behind the link. */
 export function headline(text: string, max = 100): string {
-  const first = text.trim().split(/\n|(?<=[.!?])\s/)[0] ?? "";
+  const first = sanitiseTitle(text.trim().split(/\n|(?<=[.!?])\s/)[0] ?? "", 400); // T18: no marker text, no control characters
   return first.length > max ? `${first.slice(0, max - 1).trimEnd()}…` : first;
 }
 
@@ -59,7 +60,7 @@ export function buildDigest(i: DigestInput): Digest {
   const mine = open.filter((c) => c.owner === i.me).sort(byDue);
   const other = open.filter((c) => c.owner !== i.me && c.owner !== "Unassigned").sort(byDue);
   const unassigned = open.filter((c) => c.owner === "Unassigned").sort(byDue);
-  const cardLine = (c: CardRow) => `${ownerName(c.owner)}: ${c.title}${c.due ? ` (voor ${dutchDate(c.due)})` : ""}`;
+  const cardLine = (c: CardRow) => `${ownerName(c.owner)}: ${sanitiseTitle(c.title)}${c.due ? ` (voor ${dutchDate(c.due)})` : ""}`;
   if (mine.length || other.length) sections.push({ title: "Taken", lines: [...mine, ...other].map(cardLine) });
 
   const day = (d: DateRow) => (d.all_day ? d.start.slice(0, 10) : localParts(new Date(d.start)).date);
@@ -68,7 +69,7 @@ export function buildDigest(i: DigestInput): Digest {
     .sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
   const dateLines = week.map((d) => {
     const t = d.all_day ? "" : ` ${localParts(new Date(d.start)).time}`;
-    return `${shortDay(day(d))}${t}: ${d.title}${d.kind === "test" ? " (toets)" : ""}`;
+    return `${shortDay(day(d))}${t}: ${sanitiseTitle(d.title)}${d.kind === "test" ? " (toets)" : ""}`;
   });
   sections.push({ title: "Komende week", lines: dateLines.length ? dateLines : [QUIET_WEEK] });
 

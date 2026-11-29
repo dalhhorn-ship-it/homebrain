@@ -21,10 +21,10 @@
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded instructions. Keep short and… |
 | docs/BACKLOG.md | 46 | Milestones and work items; the dashboard reads… |
-| docs/DEPLOY-CHECKLIST.md | 89 | For Dan, first production deploy and every… — sections: 1. Accounts and…:5, 2. Config (names only):13, 3. Database:39, 4. Go / no-go (all…:43, 5. Smoke checks…:52, 6. Kill switches (no…:62, 7. Rollback plan:76 |
+| docs/DEPLOY-CHECKLIST.md | 97 | For Dan, first production deploy and every… — sections: 1. Accounts and…:5, 2. Config (names only):17, 3. Database:44, 4. Go / no-go (all…:48, 5. Smoke checks…:57, 6. Kill switches (no…:67, 7. Rollback plan:82 |
 | docs/GOAL.md | 62 | Parent OS (technical name `parent-os`, renamed… |
 | docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… — sections: Path and rigor:5, Agents and skills:11, Practices and habits:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations from path…:68 |
-| docs/TECH-DEBT.md | 31 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:28 |
+| docs/TECH-DEBT.md | 36 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:33 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting Claude Code projects.… — sections: Start a new project:5, Adopt an existing…:18, The flow:38, What's inside:69, Guard rails, in…:84, Autonomy pack:91, Commands:111, Maintaining the…:128, License:132 |
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the danfactory template |
@@ -35,7 +35,7 @@
 | docs/decisions/0006-gate-trailer-parsing.md | 17 | 0006 — Gate reads Review and Acceptance-Change… |
 | docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound delivery through Claude… — sections: Context:5, Options:8, Decision:17, Threat-model deltas…:60, Spikes and go-live…:72, Test strategy:81, Build order:89, Consequences:99 |
 | docs/missions/_TEMPLATE.md | 23 | Copy to docs/missions/<slug>.md with `python3… |
-| docs/missions/hc-connectors.md | 28 | Mission: Real delivery via Claude connectors… |
+| docs/missions/hc-connectors.md | 30 | Mission: Real delivery via Claude connectors… — sections: Brief:17, Decision log:20 |
 | docs/missions/hc-phase1-report.md | 79 | Mission report: hc-phase1 — sections: Shipped:9, Assumptions:27, Parked:43, Cost:47, Time:53, Gate verdicts:59, Not done (mission…:69, Notes for Dan:75 |
 | docs/missions/hc-phase1.md | 40 | Mission: Home Copilot Phase 1 |
 | docs/missions/hc-phase1b-report.md | 63 | Mission report: hc-phase1b |

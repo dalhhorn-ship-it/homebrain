@@ -33,7 +33,7 @@ Roadmap tab: item order here is the proposed sequence (numbered 1..N across both
 - [x] HC-15 Wall mode (S) (after: HC-9) (docs/specs/hc-phase1b-loui.md)
 - [x] HC-19 Rebrand product text in app, digest and invites to Parent OS (S) (docs/specs/hc-phase1b-rebrand.md)
 - [x] HC-16 Security audit and deploy checklist before release (M) #security (after: HC-12, HC-15) (docs/specs/hc-phase1b-release.md)
-- [~] HC-20a Real delivery via Claude connectors: app outbox + separate delivery run for calendar invites and digest, dry-run first (L) (docs/specs/hc-connectors-delivery.md)
+- [x] HC-20a Real delivery via Claude connectors: app outbox + separate delivery run for calendar invites and digest, dry-run first (L) (docs/specs/hc-connectors-delivery.md)
 - [~] HC-20b Parent sign-in via Cloudflare Access, fail closed (S) (after: HC-20a) (docs/specs/hc-connectors-access.md)
 - [~] HC-20c Drive "Parent OS input" folder read-only into the review queue (S) (after: HC-20a) (docs/specs/hc-connectors-drive.md)
 - [x] HC-21 Merge gate reads review and acceptance trailers from the whole commit message (S) #tooling (docs/specs/gate-trailer-parsing.md)
