@@ -10,14 +10,14 @@ Mission `ipad-kanban` (docs/missions/ipad-kanban.md, go by Dan; caps $50 / 10h /
 - HC-27 import tool merged (src/features/triage/import.ts, scripts/mail-import.ts, anonymised fixture, demo seed). Real payload (55 mails, gitignored .local/mail-import/) → import.sql (166 INSERT OR IGNORE). Applied to LIVE D1: part0 by me (2 run_reports + 42 processed_mail); parts 1–3 by a background agent (check counts: expect dates 5, cards 2, summaries 47, summary_links 7, source_links 54, review_items 2, processed_mail 47 new).
 - TD-034: check.sh DocBudget (docs/INDEX.md > 3000 tokens) was already failing before the mission.
 
-## Running (background, worktrees)
-- HC-25 kanban UI developer; HC-26 agenda cards developer. Merge each into the branch, resolve app.css / TECH-DEBT conflicts, run tests + acceptance, tick.
+## Status 22:40
+- All four items ticked (HC-24..27). Live D1 import done and verified (dates 5, cards 2, summaries 47, review 2, processed_mail 47).
+- Agenda c2 test fixed by test-writer (21060b8). Merged all worktree slices.
+- Running in background: reviewer (adds Review trailer as empty commit), ui-comprehensive-tester (screenshots to docs/missions/ipad-kanban-shots/).
 
 ## Next
-1. After parts applied: verify counts, tick HC-27, log in decision log.
-2. Merge HC-25 UI + HC-26; reviewer on the whole diff; ui-comprehensive-tester screenshots (iPad landscape/portrait, phone) via dev server with demo seed.
-3. karen + jenny; morning report docs/missions/ipad-kanban-report.md (Dutch summary for Dan: what's built, live data loaded, Dan must merge to main for UI; 1101 still open).
+1. Act on reviewer findings / UI bugs (developer fix slices).
+2. karen + jenny (lean), then morning report docs/missions/ipad-kanban-report.md, set mission status done, final handoff.
 
 ## Watch out
-- Spend was ~$18 at 0.6h; keep agents lean.
-- Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.
+- Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`. UI goes live only after Dan merges to main; 1101 still open.
