@@ -1,9 +1,17 @@
 // Acceptance for PRD morning-schedule (docs/specs/morning-schedule.md). Public files only (docs text).
 // c1/c2 live in tests/acceptance/hc-phase1-digest/digest.test.ts (replaced there); c5 is that file's c3-c11, unchanged.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const read = (p: string) => readFileSync(new URL(`../../../${p}`, import.meta.url), "utf8");
+const at = (p: string) => new URL(`../../../${p}`, import.meta.url);
+// A fresh bootstrapped template copy has none of the project docs: a missing file means "no mention" there.
+// In this repo (the PRD is present) every checked file must exist.
+const inProject = () => existsSync(at("docs/specs/morning-schedule.md"));
+const read = (p: string) => {
+  if (existsSync(at(p))) return readFileSync(at(p), "utf8");
+  if (inProject()) throw new Error(`missing file ${p}`);
+  return "";
+};
 const triage = () => read("automation/triage/RUNBOOK.md");
 const delivery = () => read("automation/delivery/RUNBOOK.md");
 // "Scope" item 3 of hc-connectors-delivery: the line starting "3. " inside the Scope section.
@@ -17,6 +25,7 @@ const OLD = /19[:.]00|19:30|19h|\b7\s?(pm|p\.m\.)|post-19|just after the Sunday/
 
 describe("morning-schedule", () => {
   it("c3: triage RUNBOOK states 06:30 daily and delivery RUNBOOK 07:15 daily, Europe/Amsterdam", () => {
+    if (!inProject() && !existsSync(at("automation/triage/RUNBOOK.md"))) return;
     const t = triage(), d = delivery();
     expect(t).toMatch(/06:30/);
     expect(t).toMatch(/daily/i);
@@ -28,6 +37,10 @@ describe("morning-schedule", () => {
   });
 
   it("c4: hc-phase1-digest, hc-connectors-delivery Scope 3 and DEPLOY-CHECKLIST no longer mention 19:00 or a post-19:00 delivery run", () => {
+    if (!inProject()) {
+      for (const f of ["docs/specs/hc-phase1-digest.md", "docs/DEPLOY-CHECKLIST.md"]) expect(read(f)).not.toMatch(OLD);
+      return;
+    }
     expect(read("docs/specs/hc-phase1-digest.md")).not.toMatch(OLD);
     expect(scope3()).not.toMatch(OLD);
     expect(scope3()).toMatch(/07:15/);
