@@ -20,9 +20,16 @@
       <h2>Waarom</h2>
       <p>Om je te mailen als de wachtlijst van Parent OS opengaat, en om te zien hoeveel mensen interesse hebben. We gebruiken het adres voor niets anders.</p>
       <h2>Wie het kan zien</h2>
-      <p>Alleen Dan, de maker van Parent OS, via zijn eigen Cloudflare-account. De lijst is niet openbaar. We delen je adres met niemand.</p>
+      <p>Alleen de maker van Parent OS, via een eigen Cloudflare-account. De lijst is niet openbaar. We delen je adres met niemand.</p>
       <h2>Hoe je eraf komt</h2>
-      <p>Stuur Dan een bericht met het adres dat je hebt opgegeven. Dan verwijdert het op verzoek. Aanmelden is vrijwillig en je toestemming kun je altijd intrekken.</p>
+      <p>Vul hieronder het adres in waarmee je je hebt aangemeld. Het wordt meteen van de lijst gehaald. Aanmelden is vrijwillig en je toestemming kun je altijd intrekken.</p>
+      <form id="verwijderen" class="remove-form" method="post" action="/api/remove">
+        <input type="hidden" name="lang" value="nl">
+        <label for="rm-email">Je e-mailadres</label>
+        <input id="rm-email" name="email" type="email" autocomplete="email" required placeholder="naam@voorbeeld.nl">
+        <button class="primary" type="submit">Haal me van de lijst</button>
+      </form>
+      <p id="verwijderd" class="removed-note">Je adres staat niet (meer) op de lijst.</p>
       <p><a href="/">Terug naar de pagina</a></p>
     </section>
   </main>

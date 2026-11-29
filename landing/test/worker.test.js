@@ -5,7 +5,7 @@ import worker, { CONSENTS, MSG, pickLang } from "../src/worker.js";
 
 const mkKv = () => {
   const m = new Map();
-  return { m, get: async (k) => (m.has(k) ? m.get(k) : null), put: async (k, v) => void m.set(k, v) };
+  return { m, get: async (k) => (m.has(k) ? m.get(k) : null), put: async (k, v) => void m.set(k, v), delete: async (k) => void m.delete(k) };
 };
 const mkEnv = (kv = mkKv()) => ({
   WAITLIST: kv,
@@ -128,4 +128,25 @@ test("English messages, redirects and stored consent", async () => {
   const rec = JSON.parse(env.WAITLIST.m.get("e@x.com"));
   assert.equal(rec.consent, CONSENTS.en);
   assert.equal(rec.lang, "en");
+});
+
+test("removal deletes the address and redirects to the privacy note", async () => {
+  const env = mkEnv();
+  await worker.fetch(json({ email: "weg@voorbeeld.nl" }), env);
+  assert.equal(env.WAITLIST.m.size, 1);
+  const res = await worker.fetch(
+    new Request("https://x.test/api/remove", { method: "POST", body: new URLSearchParams({ email: "WEG@voorbeeld.nl", lang: "nl" }) }),
+    env,
+  );
+  assert.equal(res.status, 303);
+  assert.equal(res.headers.get("location"), "/privacy.html#verwijderd");
+  assert.equal(env.WAITLIST.m.size, 0);
+});
+
+test("a Dutch form error stays Dutch even when the browser prefers English", async () => {
+  const res = await worker.fetch(
+    new Request("https://x.test/?fout=email", { headers: { "accept-language": "en-US,en;q=0.9" } }),
+    mkEnv(),
+  );
+  assert.equal(res.status, 200);
 });

@@ -16,7 +16,7 @@ Dutch lives at `/`, English at `/en/` (index, privacy, thanks), each with a visi
 
 Optional: `npx wrangler dev` inside `landing/` serves the page and endpoint (KV is simulated locally).
 
-## One-time Cloudflare setup (Dan)
+## One-time Cloudflare setup
 
 1. Create a KV namespace named `parentos-waitlist` (Cloudflare dashboard: Storage & databases, then KV). Paste its id in `landing/wrangler.jsonc` in place of `REPLACE_WITH_KV_NAMESPACE_ID`, or send the id to Claude.
 2. Workers & Pages, Create, Import a repository: `dalhhorn-ship-it/homebrain`. Project name `copilothome`, root directory `landing`, production branch `main`, build watch paths include `landing/**`, deploy command `npx wrangler deploy`.

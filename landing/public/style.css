@@ -102,3 +102,8 @@ ol.gives p { margin: 0; }
 .kcard { background: var(--surface); border-left: 3px solid var(--beacon); border-radius: 6px; padding: 4px 8px; font-size: 14px; line-height: 20px; }
 .kcard small { display: block; color: var(--ink-muted); font-size: 12px; line-height: 16px; }
 @media (min-width: 520px) { .kanban { grid-template-columns: repeat(3, 1fr); } }
+
+/* Removal form on the privacy pages; the note shows only after a removal (#verwijderd / #removed). */
+.remove-form { display: grid; gap: 8px; max-width: 420px; margin: 8px 0 16px; }
+.removed-note { display: none; }
+.removed-note:target { display: block; font-weight: 600; }

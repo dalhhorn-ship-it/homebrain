@@ -94,13 +94,41 @@ async function handleWaitlist(request, env) {
   return okRes();
 }
 
+// Removal on request: anyone who knows the address can take it off the list (it only removes, never reveals).
+async function handleRemove(request, env) {
+  if (request.method !== "POST") {
+    return new Response("Method not allowed", { status: 405, headers: { allow: "POST" } });
+  }
+  const { json, data } = await readBody(request);
+  const lang = data.lang === "en" ? "en" : "nl";
+  const done = lang === "en" ? "/en/privacy.html#removed" : "/privacy.html#verwijderd";
+  const email = typeof data.email === "string" ? data.email.trim() : "";
+  if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
+    return reply(json, 400, false, MSG[lang].invalid, lang === "en" ? "/en/privacy.html#remove" : "/privacy.html#verwijderen");
+  }
+  if (!env || !env.WAITLIST) return reply(json, 503, false, MSG[lang].error, done);
+  try {
+    await env.WAITLIST.delete(email.toLowerCase());
+  } catch {
+    return reply(json, 503, false, MSG[lang].error, done);
+  }
+  return reply(json, 200, true, REMOVED[lang], done);
+}
+
+export const REMOVED = {
+  nl: "Je adres staat niet (meer) op de lijst.",
+  en: "Your address is not on the list (anymore).",
+};
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/waitlist") return handleWaitlist(request, env);
+    if (url.pathname === "/api/remove") return handleRemove(request, env);
     if ((url.pathname === "/" || url.pathname === "/index.html") && (request.method === "GET" || request.method === "HEAD")) {
       const headers = { vary: "Accept-Language", "cache-control": "private, no-store" };
-      if (pickLang(request.headers.get("accept-language")) === "en") {
+      // A Dutch form error (?fout=) stays on the Dutch page whatever the browser prefers.
+      if (!url.searchParams.has("fout") && pickLang(request.headers.get("accept-language")) === "en") {
         return new Response(null, { status: 302, headers: { ...headers, location: "/en/" } });
       }
       const res = await env.ASSETS.fetch(request);
