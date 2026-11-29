@@ -1,7 +1,7 @@
 // Local dev server (npm run dev): Node + @hono/node-server, in-memory node:sqlite, stand-ins. No workerd needed.
 // Serves public/ statically and a placeholder app page until HC-9 delivers the shell.
 import { existsSync, readFileSync } from "node:fs";
-import { extname, join, normalize } from "node:path";
+import { extname, isAbsolute, join, normalize, relative } from "node:path";
 import { serve } from "@hono/node-server";
 import { features } from "../generated/features.server";
 import { createApp, applySecurityHeaders } from "../platform/app";
@@ -31,7 +31,8 @@ function staticResponse(path: string): Response {
   const rel = normalize(path === "/" ? "/index.html" : path).replace(/^(\.\.[/\\])+/, "");
   const file = join(PUBLIC, rel);
   let res: Response;
-  if (file.startsWith(PUBLIC) && existsSync(file)) res = new Response(readFileSync(file), { headers: { "Content-Type": TYPES[extname(file)] ?? "application/octet-stream" } });
+  const inside = relative(PUBLIC, file);
+  if (inside !== "" && !inside.startsWith("..") && !isAbsolute(inside) && existsSync(file)) res = new Response(readFileSync(file), { headers: { "Content-Type": TYPES[extname(file)] ?? "application/octet-stream" } });
   else if (path === "/") res = new Response(PLACEHOLDER, { headers: { "Content-Type": TYPES[".html"]! } });
   else res = new Response("not found", { status: 404 });
   applySecurityHeaders(res.headers);

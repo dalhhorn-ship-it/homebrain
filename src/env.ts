@@ -20,7 +20,9 @@ export interface Env {
 
 export const DEFAULT_OFFICE_HOURS = "08:30-17:30";
 
-/** ADR 0003 T15: stand-ins must never serve production traffic. */
+/** ADR 0003 T15: stand-ins must never serve production traffic. Fails closed (TD-003): only an explicit
+ * "development"/"test" ENVIRONMENT may use stand-ins; unset or unknown ENVIRONMENT is treated as production. */
 export function standinInProduction(env: Env): boolean {
-  return env.ENVIRONMENT === "production" && (env.ADAPTERS === "standin" || env.AUTH_PROVIDER === "standin");
+  if (env.ENVIRONMENT === "development" || env.ENVIRONMENT === "test") return false;
+  return env.ADAPTERS !== "google" || env.AUTH_PROVIDER !== "google";
 }
