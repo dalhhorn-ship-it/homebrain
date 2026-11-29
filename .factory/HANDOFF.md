@@ -11,7 +11,8 @@ Dan (PM, plain words, one recommendation) builds Home Copilot in homebrain. Dan:
 - Open: Cloudflare account (ask at first deploy); wall-mode tablet/location; design-system wording.
 
 ## Next steps
-1. Post the mission brief (docs/policies/mission.md, docs/missions/_TEMPLATE.md) for M1: PRDs by mission, design, parallel build, morning report. Wait for Dan's clear yes.
+1. Mission hc-phase1 ACTIVE (go "go start", caps $50/20h/100). Work branch mission/hc-phase1, pushed to origin claude/confident-maxwell-mcc7n6 (session push rule). 3 background product-manager agents writing PRDs: hc-phase1-foundation, -holidays, -triage, -review-runs, -app, -invites, -digest, -loui (approved by mission). When back: link PRDs from M1 items, commit, then software-architect (threat model + design + slice table), test-writer, parallel developers, reviewer/gate, karen+jenny, morning report.
+2. Landing page (Dan, outside mission scope): M3 LP-1, draft PRD docs/specs/landing-page.md by product-manager; present to Dan for approval in chat. Pitch: second brain running the household so busy dads can be present.
 
 ## Watch out
 - Don't write PRD-exemption/waiver lines yourself. Never push/merge to main.

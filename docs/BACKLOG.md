@@ -35,3 +35,6 @@ Roadmap tab: item order here is the proposed sequence (numbered 1..N across both
 ## Milestone: M2 — After Phase 1
 - [ ] HC-17 Push notifications: owner only, due within 24h, quiet hours, iPhone home-screen onboarding (M)
 - [ ] HC-18 Partner's work calendar invites, if wanted (S)
+
+## Milestone: M3 — Landing page
+- [ ] LP-1 Landing page: Home Copilot as a second brain that runs the household so busy dads can be present (docs/specs/landing-page.md) (S)
