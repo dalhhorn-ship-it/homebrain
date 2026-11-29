@@ -28,3 +28,4 @@ Reply go to start.
 - 2026-11-29 Assumption: holiday dates come from a reviewed in-repo data file with source and retrieval date; region noord.
 - 2026-11-29 Assumption: Klassenbrief 4 "Maandag" resolves against sent date 18-09-2026 (dropped as past); one practise card per test, 2 days before.
 - 2026-11-29 Assumption: cross-device refresh by polling ≤5 s; wall mode via revocable read-only link, default "Hele gezin"; office hours 08:30–17:30.
+- 2026-11-29 HC-1 assumption: public feature routes mount under /auth, app under /api/app, automation under /api/automation/v1, wall under /api/wall; no preview URL (no Cloudflare account), HC-1 runs locally via `npm run dev`. Added @types/node (node:sqlite typings) beyond ADR 0004's dep list. The app page placeholder lives in the dev server; the real shell (public/, src/ui/) is HC-9.

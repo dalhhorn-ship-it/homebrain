@@ -42,16 +42,16 @@
     "routing": "docs/operating-model/AGENT-ROUTING.md"
   },
   "commands": {
-    "test": "",
-    "test_affected": "",
-    "coverage": "",
-    "lint": "",
-    "build": "",
+    "test": "npx vitest run --reporter=dot",
+    "test_affected": "npx vitest run --changed --reporter=dot",
+    "coverage": "npx vitest run --coverage --reporter=dot",
+    "lint": "npm run lint",
+    "build": "npm run build",
     "deploy": ""
   },
   "coverage_report": {
-    "format": "auto",
-    "file": ""
+    "format": "istanbul",
+    "file": "coverage/coverage-summary.json"
   },
   "budgets": {
     "test_seconds": 120,
@@ -89,7 +89,7 @@
   },
   "acceptance": {
     "dir": "tests/acceptance",
-    "command": "",
+    "command": "npx vitest run --config vitest.acceptance.config.ts --reporter=dot",
     "reference_command": ""
   },
   "evals": {

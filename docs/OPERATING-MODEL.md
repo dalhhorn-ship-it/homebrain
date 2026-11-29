@@ -41,9 +41,12 @@ All of docs/policies/* apply. Overrides:
 - merge-gate.md: review is **required** (factory.json `gate.review`), not advisory.
 
 ## Commands
-Set once the walking skeleton exists (stack decided by `software-architect`); until then blank in factory.json.
-- test / test_affected / coverage / lint / build: _tbd with the skeleton_ (must exclude tests/acceptance)
-- deploy: none by hand; git push → Cloudflare builds (route A)
+Stack (ADR 0004): TypeScript, one Cloudflare Worker (Hono) + D1, Preact PWA, Vitest in plain Node. Run `npm ci` first. All of these exclude `tests/acceptance` (locked, run via acceptance.command).
+- test: `npx vitest run --reporter=dot` (wired as `python3 scripts/metrics.py test`); test_affected: `npx vitest run --changed --reporter=dot`
+- coverage: `npx vitest run --coverage --reporter=dot` (istanbul json-summary in `coverage/`; 80 % thresholds on `src/core/**` and `src/features/*/domain/**`)
+- lint: `npm run lint` (feature registry generation, then `tsc --noEmit`); build: `npm run build` (registry + esbuild UI bundles into `public/build/`)
+- acceptance: `npx vitest run --config vitest.acceptance.config.ts --reporter=dot`; local app: `npm run dev` (Node server, in-memory node:sqlite, stand-ins, http://localhost:8787)
+- deploy: none by hand; git push → Cloudflare builds (route A). **Parked:** no Cloudflare account yet, so the D1 database id in `wrangler.jsonc` is a placeholder and there is no real preview URL; HC-1's preview acceptance is met locally until Dan supplies the account (HC-16 checklist).
 
 ## Quality gates
 - [ ] `python3 scripts/gate.py` passes: tests, lint, protected paths, secret scan; no skipped tests added
