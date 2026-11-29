@@ -108,6 +108,7 @@ ol.gives p { margin: 0; }
 .hero-grid { display: grid; gap: 24px; align-items: center; }
 .hero-text { min-width: 0; }
 @media (min-width: 900px) { .hero-grid { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 40px; } }
+@media (max-width: 899px) { .hero-text { display: contents; } .hero-grid { gap: 16px; } .hero-text h1 { order: 1; margin-bottom: 0; } .hero-text .lead { order: 2; margin: 0; } .hero-grid .slot { order: 3; } .hero-text form.signup { order: 4; margin: 0; } .hero-text .status-line { order: 5; margin: 0; } }
 .slot { min-width: 0; container-type: inline-size; }
 .caption { font: 400 11px/16px var(--font-mono); color: var(--ink-faint); margin: 10px 2px 0; letter-spacing: .02em; }
 .stage { position: relative; width: 100%; height: 250px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; isolation: isolate; font-family: var(--font-sans); --ease: cubic-bezier(.22,.61,.36,1); }

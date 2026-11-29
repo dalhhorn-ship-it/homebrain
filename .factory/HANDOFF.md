@@ -9,6 +9,10 @@ Dan asked for a cinematic "Noise in, calm out" second-brain visual on the landin
 - Reference mock (v2, the look to match): https://claude.ai/artifact/Lggyy3dXeEcpX5FkgFxbmT ; local copy /tmp/claude-0/-home-user-homebrain/f7c95b60-d4bb-5691-b89f-6536e0314ca6/scratchpad/parentos-second-brain-mock.html (scratchpad may be wiped). Mode B (scroll section) in the mock is out of scope.
 - Build: delegated to a `developer` subagent (landing/public: hero.js + CSS, self-hosted fonts, NL/EN labels, dark-only tokens). Verify its commit, `node --test landing/test/*.test.js`, screenshots NL/EN 360 + 1280 + reduced motion.
 
+## Update (later)
+- LP-2 built: 794bd9d + polish 6b1033c + phone reorder (visual above form <900px). Tests 14/14. check.sh fails only on pre-existing docs/INDEX.md doc budget (fix before done).
+- Dan asked for top tabs: PRD revised (criteria 14-21), Status draft revision, waiting for Dan's re-approval. Then build tabs, then offer PR to main.
+
 ## Next steps
 1. Verify developer result against PRD criteria 1–13; send Dan screenshots (SendUserFile) and Dutch wording.
 2. check.sh + metrics test; push branch; Dan opens/merges PR to main (agents never merge to main). Fast track L1.

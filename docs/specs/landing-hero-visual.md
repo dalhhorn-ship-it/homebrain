@@ -1,6 +1,6 @@
 # PRD: Landing hero visual ("Noise in, calm out")
 
-> Status: approved · 2026-11-29 · by user in chat · Owner: product-manager · Backlog: M3 LP-2 · Parent: docs/specs/landing-page.md (LP-1, approved)
+> Status: draft (revision 2026-11-29: top tabs; first version approved 2026-11-29 by user in chat) · Owner: product-manager · Backlog: M3 LP-2 · Parent: docs/specs/landing-page.md (LP-1, approved)
 
 ## Problem
 The hero is words and a form. A visitor has to read to get what Parent OS does: it takes the mess of school and BSO mail and gives back a few clear things. Dan wants that shown in one glance. Goal link: "a visitor understands in under 30 seconds what the system does" (landing-page.md, Goal).
@@ -23,12 +23,17 @@ An animated picture in the hero that shows noise going in and calm coming out. M
 7. Dark only: the whole landing site (both pages, privacy and thank-you pages) becomes dark, using the existing dark tokens. The visual is dark-native, and a dark card on a light page looks wrong. Remove the light palette; set `theme-color` to the dark background.
 8. Fonts: self-host Geist and Geist Mono (woff2, Latin subset, `font-display: swap`) from the landing Worker. No Google Fonts: LP-1 promises no trackers, and a third-party font request leaks every visitor's IP.
 9. Plain JS file and CSS in `landing/public`, no libraries, no external scripts.
+10. (Revision) Top tab bar on `/` and `/en/` to ease browsing: logo left, tabs, the existing language switch right. Tabs are anchors to sections: EN "How it works" (#h-how), "Calendar" (#h-demo), "Privacy" (#h-quiet), "For kids" (#h-kids), plus a "Join" button tab (#h-cta, the waitlist form). NL: "Hoe het werkt", "Agenda", "Privacy", "Voor kids", "Aanmelden". Labels to be confirmed in build.
+11. (Revision) Bar is sticky, dark surface, 1px bottom hairline, at most 56 px tall, safe-area aware. Active tab gets a beacon underline while scrolling. Tabs work without JS; JS only adds the highlight. Smooth scroll unless reduced motion; sections get scroll-margin-top so the bar never covers a heading.
+12. (Revision) On phones the tab row scrolls sideways inside itself (chosen as simplest; no collapsing), touch targets at least 44 px.
 
 ## Non-goals
 - The "How it works" scroll section (mock mode B).
 - A light-theme version of the visual.
 - Any change to sign-up, the Worker, KV, or the calendar demo logic.
 - Real data, real screenshots, real names.
+- Separate pages per tab (it stays one page with anchors).
+- Tabs on privacy and thank-you pages (they keep their current header).
 
 ## Acceptance criteria
 1. Given `/` and `/en/` at 1280 px, when loaded, then the stage card sits right of the headline and form, and the headline and form are still visible without scrolling.
@@ -44,6 +49,14 @@ An animated picture in the hero that shows noise going in and calm coming out. M
 11. Given the visual's own files, then JS plus CSS is under 15 KB gzipped, and fonts add at most 60 KB (woff2, two files).
 12. Given the change, then the existing tests in `landing/test` pass and the sign-up form, calendar demo and privacy pages work as before.
 13. Given the build is done, then one screenshot each of NL and EN at 360 px and 1280 px, plus one reduced-motion screenshot, are attached for Dan.
+14. (Revision) Given `/` or `/en/`, when loaded, then a `<nav aria-label>` bar sits at the top with logo, 4 section tabs, a "Join" tab and the language switch, in that page's language.
+15. Given the user scrolls, then the bar stays at the top, is at most 56 px tall, has a dark surface with a 1px bottom hairline, and respects the safe-area inset.
+16. Given the user scrolls into a section, then its tab shows a beacon underline and `aria-current="true"`; other tabs have neither.
+17. Given a tab is clicked, then the page goes to that section (smooth unless reduced motion), the heading is not hidden under the bar, and "Join" lands on the waitlist form.
+18. Given JavaScript is off, then all tabs still jump to their sections; only the highlight is missing.
+19. Given 360 px width, then the tab row scrolls sideways inside itself, the page has no horizontal scroll, each tab is at least 44 px high, and the bar stays at most 56 px.
+20. Given keyboard use, then every tab shows a visible focus ring, and tab order is logo, tabs, language switch.
+21. Given the tab feature, then no new dependency is added, the extra JS is under 2 KB gzipped, and criterion 10 (fonts)'s no-other-host rule still holds.
 
 ## UX / behaviour notes
 - Dutch label ideas (copy to be confirmed in build): "Studiedag", "Toestemmingsformulier museumbezoek", status "6 nieuw · wachten", "6 gelezen · 4 bewaard".
@@ -57,7 +70,7 @@ An animated picture in the hero that shows noise going in and calm coming out. M
 - Self-hosting adds a few tens of KB; fixed by the budget in criterion 11.
 
 ## Effort and sequencing
-M. Value lane, after LP-1 is live. Rigor stays fast track L1: no acceptance suite, node tests stay green, screenshot check as in criterion 13. One slice: both pages together, since the CSS and JS are shared.
+M (unchanged after the tabs revision: a small bar, ~2 KB JS, no new files of note). Value lane, after LP-1 is live. Rigor stays fast track L1: no acceptance suite, node tests stay green, screenshot check as in criterion 13. One slice: both pages together, since the CSS and JS are shared.
 
 ## Open questions
 1. Fonts: self-host. Settled at approval (default taken, no objection).
