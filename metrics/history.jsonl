@@ -6,3 +6,4 @@
 {"ts": "2026-11-29T11:13:42+00:00", "kind": "test", "scope": "full", "sha": "fe82f26", "command": "bash tools/with-deps.sh npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 0.89, "passed": 23, "coverage_pct": 86.61}
 {"ts": "2026-11-29T12:57:46+00:00", "kind": "test", "scope": "full", "sha": "78c37c5", "command": "bash tools/with-deps.sh npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 3.03, "passed": 236, "coverage_pct": 88.2}
 {"ts": "2026-11-29T13:10:36+00:00", "kind": "test", "scope": "full", "sha": "6ea4400", "command": "bash tools/with-deps.sh npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 3.83, "passed": 269, "coverage_pct": 88.94}
+{"ts": "2026-11-29T16:07:25+00:00", "kind": "test", "scope": "full", "sha": "7503f50", "command": "bash tools/with-deps.sh npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 4.57, "passed": 285, "coverage_pct": 89.21}
