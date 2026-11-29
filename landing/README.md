@@ -1,6 +1,6 @@
 # Parent OS landing page
 
-A separate, self-contained page with a waitlist form. It has its own Cloudflare Worker (`parentos-landing`) and its own KV namespace. It has no access to the app, its database or any family data. Everything in the demo is invented. Spec: `docs/specs/landing-page.md`.
+A separate, self-contained page with a waitlist form. It has its own Cloudflare Worker (`copilothome`) and its own KV namespace. It has no access to the app, its database or any family data. Everything in the demo is invented. Spec: `docs/specs/landing-page.md`.
 
 - `public/` static pages (Dutch, English under `en/`): index, privacy, thank-you, CSS, demo script.
 - `src/worker.js` the `POST /api/waitlist` endpoint (honeypot, duplicate check, KV). All other requests go to the static assets.
@@ -19,7 +19,7 @@ Optional: `npx wrangler dev` inside `landing/` serves the page and endpoint (KV 
 ## One-time Cloudflare setup (Dan)
 
 1. Create a KV namespace named `parentos-waitlist` (Cloudflare dashboard: Storage & databases, then KV). Paste its id in `landing/wrangler.jsonc` in place of `REPLACE_WITH_KV_NAMESPACE_ID`, or send the id to Claude.
-2. Workers & Pages, Create, Import a repository: `dalhhorn-ship-it/homebrain`. Project name `parentos-landing`, root directory `landing`, production branch `main`, build watch paths include `landing/**`, deploy command `npx wrangler deploy`.
+2. Workers & Pages, Create, Import a repository: `dalhhorn-ship-it/homebrain`. Project name `copilothome`, root directory `landing`, production branch `main`, build watch paths include `landing/**`, deploy command `npx wrangler deploy`.
 3. Merge the PR that contains only the landing work. The page goes live on the workers.dev URL.
 
 ## Seeing and removing the list

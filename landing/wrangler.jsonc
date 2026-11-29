@@ -1,6 +1,6 @@
 {
   // Separate from the app: own Worker, own KV, no D1, no secrets, no access to family data.
-  "name": "parentos-landing",
+  "name": "copilothome",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
   "assets": {
