@@ -317,3 +317,32 @@ describe("prompt injection fixture", () => {
     expect((await submitMail(deps, runId, mail("evil2", {}, [{ type: "date", title: "x", when: {}, confidence: 1, sendEmail: "all" }]))).kind).toBe("invalid");
   });
 });
+
+describe("Drive files (HC-20c)", () => {
+  const drive = (id: string, over: Record<string, unknown> = {}) => mail(id, { from: "drive", sentAt: "2026-11-28T09:00:00Z", ...over }, [testItem("Toets rekenen", 10, 12)]);
+  it("the same drive id twice creates nothing new; a changed modifiedTime is processed", async () => {
+    const { store, db, deps, runId } = await run();
+    const a = await submitMail(deps, runId, drive("drive:f1@2026-11-28T09:00:00Z"));
+    expect(a).toMatchObject({ kind: "ok", body: { outcome: "processed" } });
+    const count = async () => (await store.listDates()).length;
+    expect(await count()).toBe(1);
+    const b = await submitMail(deps, runId, drive("drive:f1@2026-11-28T09:00:00Z"));
+    expect(b).toMatchObject({ kind: "ok", body: { outcome: "already_processed" } });
+    expect(await count()).toBe(1);
+    expect((await summaries(db)).length).toBe(1);
+    const c = await submitMail(deps, runId, drive("drive:f1@2026-11-29T08:00:00Z", { sentAt: "2026-11-29T08:00:00Z" }));
+    expect(c).toMatchObject({ kind: "ok", body: { outcome: "processed" } });
+    expect((await summaries(db)).length).toBe(2);
+  });
+  it("needs no allowlisted sender, uses source kind import and always goes to review", async () => {
+    const { store, db, deps, runId } = await run();
+    await submitMail(deps, runId, drive("drive:f2@2026-11-28T09:00:00Z"));
+    const [d] = await store.listDates();
+    expect(await store.sourceLinks("date", d!.id)).toEqual([{ kind: "import", ref: "drive:f2@2026-11-28T09:00:00Z" }]);
+    const r = await db.prepare("SELECT reason FROM review_items WHERE target_id = ?").bind(d!.id).all<{ reason: string }>();
+    expect(r.results.map((x) => x.reason)).toEqual(["drive_source"]);
+    // a mail from a non-allowlisted sender is still skipped
+    const m = await submitMail(deps, runId, mail("gm1", { from: "x@evil.test" }, [testItem("T", 10, 12)]));
+    expect(m).toMatchObject({ body: { outcome: "skipped" } });
+  });
+});

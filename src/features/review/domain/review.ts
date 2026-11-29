@@ -43,6 +43,7 @@ export function shiftEnd(d: { start: string; end: string | null; all_day: boolea
 
 // Noise budget / "held back" for the Family calendar (PRD criterion 5) is owned by HC-11 (invite publisher), not this queue.
 export function reasonLabel(reason: string): string {
+  if (reason === "drive_source") return "Uit Drive-map, graag controleren";
   if (reason === "low_confidence") return "Onzeker, graag controleren";
   if (reason === "ambiguous_date") return "Datum of jaar onduidelijk";
   if (reason === "unknown_group") return "Onbekende groep: kies een kind";

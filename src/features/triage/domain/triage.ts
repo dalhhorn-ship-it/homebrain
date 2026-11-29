@@ -124,6 +124,9 @@ export function whatWeDid(c: { dates: number; cards: number; review: number; dro
   return `Wat we ermee deden: ${c.dates} ${c.dates === 1 ? "Date" : "Dates"}, ${c.cards} ${c.cards === 1 ? "Card" : "Cards"}, ${c.review} voor controle, ${tail}.`;
 }
 
+/** Drive files (ADR 0007) arrive as `drive:<fileId>@<modifiedTime>`: no sender allowlist, source kind import, always reviewed. */
+export const isDriveId = (id: string): boolean => id.startsWith("drive:");
+
 export async function submitMail(deps: TriageDeps, runId: string, input: unknown): Promise<SubmitResult> {
   const { store, processed, clock } = deps;
   const parsed = mailSchema.safeParse(input);
@@ -133,7 +136,7 @@ export async function submitMail(deps: TriageDeps, runId: string, input: unknown
   if (!run || run.status !== "running") return { kind: "no_run" };
 
   if (await processed.isProcessed(mail.messageId)) return { kind: "ok", body: zero("already_processed") };
-  if (!isAllowedSender(deps.allowlist, mail.from)) {
+  if (!isDriveId(mail.messageId) && !isAllowedSender(deps.allowlist, mail.from)) {
     await bumpCounts(deps.db, runId, { skipped: 1 });
     return { kind: "ok", body: zero("skipped") };
   }
@@ -158,7 +161,8 @@ export async function submitMail(deps: TriageDeps, runId: string, input: unknown
 
 async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchema>): Promise<MailResult> {
   const { store, clock } = deps;
-  const source = { kind: "mail" as const, ref: mail.messageId };
+  const drive = isDriveId(mail.messageId);
+  const source = { kind: drive ? "import" as const : "mail" as const, ref: mail.messageId };
   const today = todayLocal(clock);
   const res = zero("processed");
   const links: { type: "date" | "card"; id: string }[] = [];
@@ -176,7 +180,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
     const lowConf = item.confidence < REVIEW_CONFIDENCE;
 
     if (item.type === "change") {
-      await handleChange(store, item, r, kidId, mail, res, pendingReview);
+      await handleChange(store, item, r, kidId, mail, res, pendingReview, source.kind);
       continue;
     }
 
@@ -208,6 +212,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
     if (created) {
       res.created.dates++;
       if (lowConf) { flag("date", date.id, "low_confidence", item.confidence); }
+      else if (drive) flag("date", date.id, "drive_source", item.confidence);
       if (r.status === "ambiguous") flag("date", date.id, "ambiguous_date", item.confidence);
       if (group && !kid) flag("date", date.id, "unknown_group", item.confidence);
     } else res.duplicates++;
@@ -231,6 +236,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
     if (!created) { res.duplicates++; return; }
     res.created.cards++;
     if (lowConf) flag("card", card.id, "low_confidence", item.confidence);
+    else if (drive) flag("card", card.id, "drive_source", item.confidence);
     if (ambiguous) flag("card", card.id, "ambiguous_date", item.confidence);
     if (group && !kidId) flag("card", card.id, "unknown_group", item.confidence);
   }
@@ -248,7 +254,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
 
 async function handleChange(
   store: Store, item: z.output<typeof itemSchema>, r: ReturnType<typeof resolveWhen>, kidId: string | null,
-  mail: z.output<typeof mailSchema>, res: MailResult, pendingReview: { reason: string; confidence: number | null }[],
+  mail: z.output<typeof mailSchema>, res: MailResult, pendingReview: { reason: string; confidence: number | null }[], sourceKind: "mail" | "import",
 ): Promise<void> {
   const label = item.change!.action === "moved" ? "Verplaatst?" : "Geannuleerd?";
   const key = normaliseTitle(item.title);
@@ -258,7 +264,7 @@ async function handleChange(
     && (!kidId || !d.kid_id || d.kid_id === kidId));
   if (match) {
     await store.createReviewItem({ targetType: "date", targetId: match.id, reason: label, confidence: item.confidence });
-    await store.addSourceLink("date", match.id, { kind: "mail", ref: mail.messageId });
+    await store.addSourceLink("date", match.id, { kind: sourceKind, ref: mail.messageId });
   } else {
     pendingReview.push({ reason: `${label} (geen Date gevonden): ${item.title}`.slice(0, 200), confidence: item.confidence });
   }
