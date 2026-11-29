@@ -21,7 +21,7 @@
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded instructions. Keep short and… |
 | docs/BACKLOG.md | 46 | Milestones and work items; the dashboard reads… |
-| docs/DEPLOY-CHECKLIST.md | 105 | For Dan, first production deploy and every… — sections: 1. Accounts and…:5, 2. Config (names only):24, 3. Database:52, 4. Go / no-go (all…:56, 5. Smoke checks…:65, 6. Kill switches (no…:75, 7. Rollback plan:90 |
+| docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every deploy. Names only, never… — sections: 1. One-time setup…:5, 2. Config (names only):24, 3. Database:52, 4. Go / no-go (all…:56, 5. Smoke test after…:65, 6. Kill switches (no…:75, 7. Rollback plan:90 |
 | docs/GOAL.md | 62 | Parent OS (technical name `parent-os`, renamed… |
 | docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… — sections: Path and rigor:5, Agents and skills:11, Practices and habits:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations from path…:68 |
 | docs/TECH-DEBT.md | 37 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:34 |
