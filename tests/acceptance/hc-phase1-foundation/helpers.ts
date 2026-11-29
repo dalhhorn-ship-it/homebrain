@@ -1,4 +1,4 @@
-// Shared helpers for hc-phase1-foundation acceptance tests. Public surface only: createTestApp(), HTTP, SQL schema of ADR 0004.
+// Shared helpers for hc-phase1-foundation acceptance tests. Public surface only: createTestApp(), HTTP, src/core store API.
 import { createTestApp } from "../../../src/platform/testing";
 
 export { createTestApp };
@@ -6,13 +6,6 @@ export { createTestApp };
 export const PARENT_A = "parent-a@example.test";
 export const PARENT_B = "parent-b@example.test";
 export const OUTSIDER = "stranger@example.test";
-
-export async function run(db: any, sql: string, ...args: unknown[]) {
-  return db.prepare(sql).bind(...args).run();
-}
-export async function all<T = any>(db: any, sql: string, ...args: unknown[]): Promise<T[]> {
-  return (await db.prepare(sql).bind(...args).all()).results as T[];
-}
 
 /** Registered features plus a probe route inside the parent zone (so "protected route returns 200" is checkable). */
 export async function probeApp(opts: Parameters<typeof createTestApp>[0] = {}) {

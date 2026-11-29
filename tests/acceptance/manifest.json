@@ -1,20 +1,76 @@
 {
   "admitted": {
-    "hc-phase1-foundation/foundation.test::HC-3 data foundation (SQL schema contract of ADR 0004) > c7: the group mapping holds Groep 6B -> Loui and Groep 1/2B -> Edial": {
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c4: a Card without owner is Unassigned; owner Mum or two owners is rejected": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
+    },
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c5: a Date with an invalid visibility is rejected; default is cockpit": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
+    },
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c6: equal kind, normalised title, start date and child merge into one row holding both source links": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
+    },
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c7: group tags resolve to Loui and Edial; an unknown group resolves to no child and raises a review item": {
       "before": "fail",
       "criterion": "7",
       "date": "2026-11-29",
       "prd": "hc-phase1-foundation",
       "reference": "reference",
-      "sha": "4c9ac96"
+      "sha": "8d59a85"
     },
-    "hc-phase1-foundation/foundation.test::HC-3 data foundation (SQL schema contract of ADR 0004) > c8: the 1 Aug rollover job creates exactly one open 'Bevestig nieuwe groepen' card, once per year": {
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c8: the 1 Aug rollover job creates exactly one open 'Bevestig nieuwe groepen' card for Dan, once per year": {
       "before": "fail",
       "criterion": "8",
       "date": "2026-11-29",
       "prd": "hc-phase1-foundation",
       "reference": "reference",
-      "sha": "4c9ac96"
+      "sha": "8d59a85"
+    },
+    "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c9: Summary, Review item and Run report round-trip, error list is kept": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
+    },
+    "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: an allowlisted parent signs in and protected routes return 200": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
+    },
+    "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: sign-in is case-insensitive and trims whitespace on the address": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
+    },
+    "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: sign-out ends the session": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-foundation",
+      "reference": "reference",
+      "sha": "8d59a85"
     },
     "hc-phase1-foundation/foundation.test::HC-4 sign-in > c11: an address outside the allowlist gets no session and a generic denied page": {
       "before": "fail",
@@ -22,15 +78,12 @@
       "date": "2026-11-29",
       "prd": "hc-phase1-foundation",
       "reference": "reference",
-      "sha": "4c9ac96"
+      "sha": "8d59a85"
     }
   },
   "prds": {
     "hc-phase1-foundation": {
       "criteria": {
-        "1": [
-          "hc-phase1-foundation/foundation.test::HC-1 skeleton > c1: the documented test command exits 0 and prints one summary line"
-        ],
         "10": [
           "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: an allowlisted parent signs in and protected routes return 200",
           "hc-phase1-foundation/foundation.test::HC-4 sign-in > c10: sign-in is case-insensitive and trims whitespace on the address",
@@ -39,50 +92,34 @@
         "11": [
           "hc-phase1-foundation/foundation.test::HC-4 sign-in > c11: an address outside the allowlist gets no session and a generic denied page"
         ],
-        "12": [
-          "hc-phase1-foundation/foundation.test::HC-4 sign-in > c12: empty or missing allowlist denies everyone (fail closed)"
-        ],
-        "13": [
-          "hc-phase1-foundation/foundation.test::repo hygiene and API protection > c13: no real email address, secret or child data in tracked files"
-        ],
-        "14": [
-          "hc-phase1-foundation/foundation.test::repo hygiene and API protection > c14: protected API routes without a session return 401 and no data"
-        ],
-        "2": [
-          "hc-phase1-foundation/foundation.test::HC-1 skeleton > c2: GET /health without session is 200 with status ok, a version and no data"
-        ],
-        "3": [
-          "hc-phase1-foundation/foundation.test::HC-1 skeleton > c3: CI runs on push and executes lint and tests"
-        ],
         "4": [
-          "hc-phase1-foundation/foundation.test::HC-3 data foundation (SQL schema contract of ADR 0004) > c4: a Card without owner is Unassigned; owner Mum is rejected"
+          "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c4: a Card without owner is Unassigned; owner Mum or two owners is rejected"
         ],
         "5": [
-          "hc-phase1-foundation/foundation.test::HC-3 data foundation (SQL schema contract of ADR 0004) > c5: a Date with an invalid visibility is rejected; default is cockpit"
+          "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c5: a Date with an invalid visibility is rejected; default is cockpit"
         ],
         "6": [
-          "hc-phase1-foundation/foundation.test::HC-3 data foundation (SQL schema contract of ADR 0004) > c6: the de-dup key is unique per Date row (a second row with the same key cannot be inserted)"
+          "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c6: equal kind, normalised title, start date and child merge into one row holding both source links"
         ],
         "7": [
-          "hc-phase1-foundation/foundation.test::HC-3 data foundation (SQL schema contract of ADR 0004) > c7: the group mapping holds Groep 6B -> Loui and Groep 1/2B -> Edial"
+          "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c7: group tags resolve to Loui and Edial; an unknown group resolves to no child and raises a review item"
         ],
         "8": [
-          "hc-phase1-foundation/foundation.test::HC-3 data foundation (SQL schema contract of ADR 0004) > c8: the 1 Aug rollover job creates exactly one open 'Bevestig nieuwe groepen' card, once per year"
+          "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c8: the 1 Aug rollover job creates exactly one open 'Bevestig nieuwe groepen' card for Dan, once per year"
         ],
         "9": [
-          "hc-phase1-foundation/foundation.test::HC-3 data foundation (SQL schema contract of ADR 0004) > c9: Summary, Review item and Run report round-trip, error list is kept"
+          "hc-phase1-foundation/foundation.test::HC-3 data foundation (public store API of src/core) > c9: Summary, Review item and Run report round-trip, error list is kept"
         ]
       },
-      "prd": "docs/specs/hc-phase1-foundation.md"
+      "prd": "docs/specs/hc-phase1-foundation.md",
+      "note": "Criteria 1, 2, 3, 12, 13, 14 existed or passed without new behaviour when the suite was written; they are not in the locked suite and stay covered by unit tests (src/platform, src/features/auth) and check scripts (scripts/check.sh, gate)."
     }
   },
   "questions": {
     "hc-phase1-foundation": [
-      "Storage/service function names are unspecified: c4-c9 test the ADR 0004 SQL schema (columns title/owner/visibility/dedup_key/state/errors, tables kids/groups/cards/dates/review_items/run_reports) instead of functions; merge-of-source-links (c6) and group-tag resolution plus review item for unknown group (c7) are NOT tested.",
-      "Sign-in routes unspecified: tests assume GET /auth/login completes the stand-in sign-in (following redirects/cookies), POST /auth/logout signs out, GET /auth/denied is the Dutch 'Geen toegang' page.",
-      "Rollover job is found by running every registered feature job at 2026-08-01 Amsterdam time; the job name and the hour it fires are unspecified.",
-      "c3: 'a failing test makes the run fail' is checked only by CI config/gate wiring, not by executing CI.",
-      "c13: 'check script' is unnamed; tests scan tracked files for non-reserved email domains and secret patterns."
+      "Sign-in routes unspecified: tests assume GET /auth/login completes the stand-in sign-in (following redirects/cookies), POST /auth/logout (same-origin Origin header, JSON content type) signs out, GET /auth/denied is the Dutch 'Geen toegang' page.",
+      "Store function names are not in the PRD: c4-c9 use the public store API exported from src/core (createStore: createCard, createDate, sourceLinks, resolveGroup, listReviewItems, createSummary, createReviewItem, createRunReport/updateRunReport), as built in HC-3.",
+      "Rollover job is found by running every registered feature job at 2026-08-01 Amsterdam time; the job name and the hour it fires are unspecified."
     ]
   }
 }
