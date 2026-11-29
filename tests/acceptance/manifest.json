@@ -535,6 +535,238 @@
       "prd": "hc-phase1-triage",
       "reference": "reference",
       "sha": "9f53227"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c1: a study day gives one free event for the work address with a neutral title": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c2: a school holiday period gives exactly one free all-day event covering the period, not one per day": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c3: an attended weekday 10:00 event whose attend card is owned by Dan gives a busy neutral event for the work address": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c4: a Dan-owned practise card linked to a test Date with no attend key creates no busy work event": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c4: when the attend card is owned by the partner, or there is no owner or card, the work address gets nothing": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c5: attended events at 19:00 on a weekday or on a weekend create no work invite": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c6: moving a Date updates the same work event, cancelling it cancels the work event, never a duplicate": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c7: a repeated run creates no new work event": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c8: a to-do or a test creates no work event": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c9: a work event goes to the configured work address only, never to a parent address": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-invites",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c1: the week data has Loui's 2 tests with empty practise boxes (print), no Edial test, parent card or owner name": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c2: a meenemen item on Thursday appears under Thursday; a school event shows with its time": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c3: the print page is A4 and says 'Geen toetsen of afspraken deze week' when the week is empty": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c4: with no session, the week API and the print page refuse access and leak no data": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-15 wall mode > c10: the wall page requests a screen wake lock and guards for browsers without support": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-15 wall mode > c11: neither the wall page source nor the API response contains an email address, card owner or summary text": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-15 wall mode > c5: with a created link the token returns the next 3-5 key dates sorted by date and nothing else; the token is header-only": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-15 wall mode > c6: a revoked, wrong or missing token gets 401 and no data; the token is stored hashed only": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-15 wall mode > c7: any non-GET request with the token is rejected with 403 and changes nothing": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-15 wall mode > c8: 'Alleen Loui' hides Edial items but keeps family-wide dates; 'Hele gezin' shows both": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-15 wall mode > c9: a Date added in the app shows on the next wall data request; the static page refreshes on a timer": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-loui",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-release/release.test::HC-16 TD-003 fail-closed stand-in guard > c1: stand-in adapters are refused when ENVIRONMENT is unset, empty or unrecognised; still allowed in test/development": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-release",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-release/release.test::HC-16 TD-003 fail-closed stand-in guard > c2: in production (or unset) with a stand-in adapter a static-asset request fails before the asset is served": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-release",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c1: Herfst, Voorjaar and Zomer 2026-27 start and end on the school's dates, all-day, holiday, work": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-school-dates",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c3: exactly 7 study-day Dates on the listed dates, work, applying to both kids": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-school-dates",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c5: running the import again creates 0 and updates 0": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-school-dates",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c6: one Run report per job run, counts are the sum of the holiday and school-calendar parts": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-school-dates",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c8: data files validate: start<=end, no overlap, five periods per year, no study day inside a holiday, 2027-28 unverified": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-school-dates",
+      "reference": "reference",
+      "sha": "9a170d3"
+    },
+    "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c9: the data files contain no child name, address or personal data": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-school-dates",
+      "reference": "reference",
+      "sha": "9a170d3"
     }
   },
   "prds": {
@@ -759,6 +991,134 @@
         ]
       },
       "prd": "docs/specs/hc-phase1-triage.md"
+    },
+    "hc-phase1b-invites": {
+      "criteria": {
+        "1": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c1: a study day gives one free event for the work address with a neutral title"
+        ],
+        "2": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c2: a school holiday period gives exactly one free all-day event covering the period, not one per day"
+        ],
+        "3": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c3: an attended weekday 10:00 event whose attend card is owned by Dan gives a busy neutral event for the work address"
+        ],
+        "4": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c4: a Dan-owned practise card linked to a test Date with no attend key creates no busy work event",
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c4: when the attend card is owned by the partner, or there is no owner or card, the work address gets nothing"
+        ],
+        "5": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c5: attended events at 19:00 on a weekday or on a weekend create no work invite"
+        ],
+        "6": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c6: moving a Date updates the same work event, cancelling it cancels the work event, never a duplicate"
+        ],
+        "7": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c7: a repeated run creates no new work event"
+        ],
+        "8": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c8: a to-do or a test creates no work event"
+        ],
+        "9": [
+          "hc-phase1b-invites/work-invites.test::HC-12 work calendar (stand-in adapter) > c9: a work event goes to the configured work address only, never to a parent address"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1b-invites.md"
+    },
+    "hc-phase1b-loui": {
+      "criteria": {
+        "1": [
+          "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c1: the week data has Loui's 2 tests with empty practise boxes (print), no Edial test, parent card or owner name"
+        ],
+        "10": [
+          "hc-phase1b-loui/loui.test::HC-15 wall mode > c10: the wall page requests a screen wake lock and guards for browsers without support"
+        ],
+        "11": [
+          "hc-phase1b-loui/loui.test::HC-15 wall mode > c11: neither the wall page source nor the API response contains an email address, card owner or summary text"
+        ],
+        "2": [
+          "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c2: a meenemen item on Thursday appears under Thursday; a school event shows with its time"
+        ],
+        "3": [
+          "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c3: the print page is A4 and says 'Geen toetsen of afspraken deze week' when the week is empty"
+        ],
+        "4": [
+          "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c4: with no session, the week API and the print page refuse access and leak no data"
+        ],
+        "5": [
+          "hc-phase1b-loui/loui.test::HC-15 wall mode > c5: with a created link the token returns the next 3-5 key dates sorted by date and nothing else; the token is header-only"
+        ],
+        "6": [
+          "hc-phase1b-loui/loui.test::HC-15 wall mode > c6: a revoked, wrong or missing token gets 401 and no data; the token is stored hashed only"
+        ],
+        "7": [
+          "hc-phase1b-loui/loui.test::HC-15 wall mode > c7: any non-GET request with the token is rejected with 403 and changes nothing"
+        ],
+        "8": [
+          "hc-phase1b-loui/loui.test::HC-15 wall mode > c8: 'Alleen Loui' hides Edial items but keeps family-wide dates; 'Hele gezin' shows both"
+        ],
+        "9": [
+          "hc-phase1b-loui/loui.test::HC-15 wall mode > c9: a Date added in the app shows on the next wall data request; the static page refreshes on a timer"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1b-loui.md"
+    },
+    "hc-phase1b-rebrand": {
+      "criteria": {
+        "1": [
+          "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c1: no user-facing 'Home Copilot' / 'HomeCopilot' string remains in src/ and public/"
+        ],
+        "2": [
+          "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c2: the Sunday digest subject and body contain 'Parent OS' and not 'Home Copilot'"
+        ],
+        "3": [
+          "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c3: invites built for the family and work calendars carry no 'Home Copilot' and no child details in work invites"
+        ],
+        "4": [
+          "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c4: the app shell, manifest and wall page are titled 'Parent OS'"
+        ],
+        "5": [
+          "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c5: existing routes still answer: sign-in, review, runs, views"
+        ],
+        "6": [
+          "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c6: docs/reference and the ADRs are not modified relative to the mission base"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1b-rebrand.md"
+    },
+    "hc-phase1b-release": {
+      "criteria": {
+        "1": [
+          "hc-phase1b-release/release.test::HC-16 TD-003 fail-closed stand-in guard > c1: stand-in adapters are refused when ENVIRONMENT is unset, empty or unrecognised; still allowed in test/development"
+        ],
+        "2": [
+          "hc-phase1b-release/release.test::HC-16 TD-003 fail-closed stand-in guard > c2: in production (or unset) with a stand-in adapter a static-asset request fails before the asset is served"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1b-release.md"
+    },
+    "hc-phase1b-school-dates": {
+      "criteria": {
+        "1": [
+          "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c1: Herfst, Voorjaar and Zomer 2026-27 start and end on the school's dates, all-day, holiday, work"
+        ],
+        "3": [
+          "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c3: exactly 7 study-day Dates on the listed dates, work, applying to both kids"
+        ],
+        "5": [
+          "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c5: running the import again creates 0 and updates 0"
+        ],
+        "6": [
+          "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c6: one Run report per job run, counts are the sum of the holiday and school-calendar parts"
+        ],
+        "8": [
+          "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c8: data files validate: start<=end, no overlap, five periods per year, no study day inside a holiday, 2027-28 unverified"
+        ],
+        "9": [
+          "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c9: the data files contain no child name, address or personal data"
+        ]
+      },
+      "prd": "docs/specs/hc-phase1b-school-dates.md"
     }
   },
   "questions": {
@@ -817,6 +1177,37 @@
       "HC-7 c12: 'changed closing days' is modelled as a low-confidence date (kind other, goes to review); the PRD does not say which kind or whether a draft Date exists before review. Tests only cap Dates at 5 and require >=1 review item.",
       "HC-7 c12: the PRD gives no way to read .eml attachments in tests; tests replay proposals per attachment as messageId 'batch-1#n' with their own sentAt, with synthetic .eml text generated in the test.",
       "c12 (backfill) uses the public HC-7 domain exports parseBatch (eml.ts) and runBackfill (backfill.ts) with a recorded proposal per Message-ID, on a generated synthetic 40-attachment MIME batch; the PRD names no command or route for backfill. Splitting 40 mails over >= 2 backfill runs follows the 30-per-run limit (c11)."
+    ],
+    "hc-phase1b-invites": [
+      "c7 second half (a failure on one work invite does not block others, only it is retried) not tested: no way to break the stand-in adapter.",
+      "c9 'no address appears in repo or logs' not tested; only recipient = work address (no parent address in work events).",
+      "Work address assumed env WORK_EMAIL_DAN; free/busy recognised by free|transparent vs busy|opaque in event JSON; study-day work event for a Date with visibility work; holiday period is one Date with start..end; cancel = Date status rejected.",
+      "Stand-in event shape: free/busy is read from the boolean `busy` field when present, else from free|transparent / busy|opaque text."
+    ],
+    "hc-phase1b-loui": [
+      "c3 'fits one A4 page for up to 4 tests and 6 events' and no-split are layout: only @page A4 and the empty text are asserted.",
+      "c4 week picker: the query parameter is not named, so choosing another week is not tested; only the no-session refusal.",
+      "c5 token never in a server log is not testable; asserted: header-only (?t= and path forms refused) and token not echoed in the response.",
+      "c9 injected short interval, offline hint, c10 font size at 1024x768/1920x1080: browser behaviour (ui-comprehensive-tester); only source checks of public/wall.html (timer, location.hash, wakeLock guard).",
+      "Wall mode (Hele gezin/Alleen Loui) assumed per link via POST body {mode}; /api/wall/dates response shape unspecified (searched as text); 429 rate limit not tested; c1 'empty practise boxes' read from /print HTML checkboxes. Old hc-phase1-loui wall tests (c7-c13) are superseded by this slug.",
+      "PRD says '/print' without naming the zone; tests accept /print or /api/app/loui-week/print (implementation serves the latter). Decide the intended public path."
+    ],
+    "hc-phase1b-rebrand": [
+      "c4 print page title not tested: where /print is served (worker static vs app route) is unspecified; app shell, manifest and public/wall.html asserted.",
+      "c5 'none changed' is a route smoke (sign-in, review, runs, views), not an exhaustive route list.",
+      "c6 asserted as: no modified/deleted file under docs/reference or docs/decisions versus mission base 9a170d3.",
+      "c7 (metrics test and check.sh pass) is a process gate, not a test. c1 allowlist is empty (comment lines are skipped); legitimate identifier matches need an allowlist entry added by the test-writer.",
+      "Conflict: locked tests hc-phase1-digest c1 and others assert the subject /^Home Copilot: week van / and hc-phase1-invites may assert the old name; they contradict c2 and must be superseded/updated by the user."
+    ],
+    "hc-phase1b-release": [
+      "Only TD-003 c1 and c2 are tested (standinInProduction in src/env.ts; worker default export fetch with an ASSETS binding stub). c3 not tested: src/dev/server.ts exports no containment function. c4-c8 are docs/process.",
+      "c1: unrecognised ENVIRONMENT values assumed to count as production-like for stand-ins (only 'test' and 'development' allow them); c2 'fails' = status >=400 or thrown."
+    ],
+    "hc-phase1b-school-dates": [
+      "c4 not tested: no way to seed a store with the old government dates (de-dup key of imported holidays and the old file are not supplied to a test).",
+      "c7 not tested: no way to inject a bad row into school-calendar.json from a test.",
+      "school-calendar.json: the rows array key is not named (test takes the first array property); holiday end inclusive or exclusive accepted; run-report count keys read/created/updated assumed, 'error' key not asserted; c8 'verified' read per row or from the file top level.",
+      "c2 not tested: Kerst and Mei dates were already imported before 1b, so any test of them passes without the 1b change (no 'before' fail possible); covered by existing holiday tests."
     ]
   }
 }
