@@ -41,8 +41,17 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [ ] HC-18 Partner's work calendar invites, if wanted (S)
 - [ ] HC-23 Per-parent calendar categories: each parent picks which event types land in their calendar (e.g. tests) — PRD to write (M). Today: a fixed list `CALENDAR_KINDS = study_day, holiday, birthday, event` decides (src/features/invites/domain/targets.ts:28, used by isCalendarLevel at :29 and familyTarget at :47); test, deadline, other never reach the calendar; DATE_KINDS at src/core/model.ts:6.
 
+## Milestone: M4 — iPad layout and kanban (mission ipad-kanban)
+> Sequence: layout shell first (every tab sits in it), then the kanban (needs task column/order), agenda cards on the new Overview, mail data last so the screens show it.
+- [ ] HC-24 iPad layout: top bar + sub-bar, viewport-locked panes, Overview 60/40 split, School News drawer (L) (docs/specs/ipad-kanban-layout.md)
+- [ ] HC-25 Kanban board in Taken: columns, inspector drawer, drag, inline create (L) (after: HC-24) (docs/specs/ipad-kanban-board.md)
+- [ ] HC-26 Better agenda cards (S) (after: HC-24) (docs/specs/ipad-kanban-agenda-cards.md)
+- [ ] HC-27 First data from the school mail into the live database, add-only (M) (docs/specs/ipad-kanban-mail-data.md)
+
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.
 
 - [~] LP-1 Landing page as its own deploy (landing/, own Workers project + KV waitlist, fast track L1): Parent OS as a second brain that runs the household, with a "choose what lands in your calendar" demo (docs/specs/landing-page.md) (M)
 - [~] LP-2 Landing hero visual "Noise in, calm out": animated second-brain picture in the hero, NL and EN, whole site dark only, self-hosted fonts (docs/specs/landing-hero-visual.md) (M)
+
+## Milestone: M4 — iPad layout, kanban Tasks, agenda cards, mail data (mission: ipad-kanban)
