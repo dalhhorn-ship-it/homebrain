@@ -84,7 +84,7 @@ describe("components", () => {
     expect(squash(text(<OverviewView data={overview()} />))).toContain("Je hebt niets open staan");
     expect(squash(text(<CalendarView data={{ today: "2026-09-21", kids, dates: [] }} />))).toContain("Geen afspraken op deze dag");
     expect(squash(text(<TestsView data={{ kids, tests: [] }} onTick={() => undefined} />))).toContain("Geen toetsen in zicht");
-    expect(squash(text(<TasksView data={{ me: "Dan", kids, cards: [] }} actions={{ move() {}, assign() {} }} />))).toContain("Nog geen taken");
+    expect(squash(text(<TasksView data={{ me: "Dan", kids, cards: [] }} actions={{ patch() {}, create() {} }} />))).toContain("Nog geen taken");
     expect(squash(text(<NewsArchiveView data={{ kids, news: [] }} />))).toContain("Nog geen Schoolnieuws");
     expect(squash(text(<MoreView sections={[]} me="Dan" onLogout={() => undefined} />))).toContain("Instellingen");
   });
@@ -112,10 +112,10 @@ describe("components", () => {
     expect(text(<KidTag kids={kids} id={null} />)).toBe("");
   });
 
-  it("renders the kanban with four columns and move/owner controls", () => {
+  it("renders the kanban with sub-bar, four columns and add buttons", () => {
     const cards = [cardRow({ id: "1", column: "inbox" }), cardRow({ id: "2", title: "Klus", column: "doing", owner: "Dan" })].map(toCardView);
-    const s = squash(text(<TasksView data={{ me: "Dan", kids, cards }} actions={{ move() {}, assign() {} }} />));
-    for (const c of ["Triage", "Te doen", "Bezig", "Klaar", "Zwemspullen", "Klus", "Verplaats Klus", "Eigenaar van Klus"]) expect(s).toContain(c);
+    const s = squash(text(<TasksView data={{ me: "Dan", kids, cards }} actions={{ patch() {}, create() {} }} />));
+    for (const c of ["Triage", "Te doen", "Bezig", "Klaar", "Mijn taken 1", "Bord", "Lijst", "Klaar tonen", "Klus"]) expect(s).toContain(c);
   });
 
   it("renders tests with tickable practise moments", () => {

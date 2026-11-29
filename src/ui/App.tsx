@@ -11,7 +11,7 @@ import { buildRegistry, type TabId, type UiRegistry } from "./registry";
 import { CalendarTab } from "./tabs/Calendar";
 import { MoreView } from "./tabs/More";
 import { OverviewTab } from "./tabs/Overview";
-import { TasksTab } from "./tabs/Tasks";
+import { TasksTab, type TasksViewMode } from "./tabs/Tasks";
 import { TestsTab } from "./tabs/Tests";
 
 export function useLayout(): Layout {
@@ -62,6 +62,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
   const [calMode, setCalMode] = useState<CalMode>("maand");
   const [focusDay, setFocusDay] = useState<string | null>(null);
   const [openCard, setOpenCard] = useState<string | null>(null);
+  const [tasksView, setTasksView] = useState<TasksViewMode>("bord"); // Bord|Lijst survives tab switches
   const [newsOpen, setNewsOpen] = useState<boolean | null>(null); // null: default (open when there is news); survives tab switches
   const extra = registry.tabSections(tab);
   const phone = layout === "phone";
@@ -100,7 +101,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
         {tab === "overzicht" ? <OverviewTab onUnauthorized={onUnauthorized} range={ovRange} shifted={ovOffset !== 0} newsOpen={newsOpen} onNewsToggle={setNewsOpen} onPlan={() => openPlan()} onOpenReview={() => { setMeerStart("review"); setTab("meer"); }} /> : null}
         {tab === "kalender" ? <CalendarTab onUnauthorized={onUnauthorized} anchor={calAnchor} mode={calMode} onMode={setCalMode} focusDay={focusDay} onPlanDay={(d) => openPlan(d)} /> : null}
         {tab === "toetsen" ? <TestsTab onUnauthorized={onUnauthorized} /> : null}
-        {tab === "taken" ? <TasksTab onUnauthorized={onUnauthorized} openCardId={openCard} /> : null}
+        {tab === "taken" ? <TasksTab onUnauthorized={onUnauthorized} openCardId={openCard} view={tasksView} onView={setTasksView} /> : null}
         {tab === "meer" ? <MoreView key={meerStart ?? "root"} sections={registry.meerSections} me={me} onLogout={onLogout} onUnauthorized={onUnauthorized} initial={meerStart} /> : null}
         {extra.length ? <div class="extras">{extra.map((s) => { const C = s.component; return <C key={s.id} onUnauthorized={onUnauthorized} />; })}</div> : null}
       </main>
