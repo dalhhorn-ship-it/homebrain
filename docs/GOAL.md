@@ -1,15 +1,16 @@
 # Goal
 
-> Parent OS (technical name `parent-os`, renamed from Home Copilot on 2026-11-29): a quiet family assistant that keeps school dates and family tasks in view without flooding calendars or phones. Agreed with Dan 2026-11-29. Inspiration (not a spec): docs/reference/copilothome/.
+> Parent OS (`parent-os`, formerly Home Copilot): a quiet family assistant that keeps school dates and family tasks in view without flooding calendars or phones. Agreed with Dan 2026-11-29. Inspiration (not a spec): docs/reference/copilothome/.
 
 ## Outcome
-- A daily Claude run reads school and BSO email (full newsletter text arrives in the assistant Gmail inbox), plus the school year calendar, school holidays (region **north**) and national holidays, and sorts them into **Dates**, **Cards** (tasks with one owner), a short Dutch **summary** per email, and a **review queue** for anything uncertain.
-- Fixed dates reach us as **calendar invites** from the assistant account: to **both personal calendars** (Dan's and the partner's Gmail), and the work-relevant ones to **work calendars**. A shared **Family** calendar on the assistant account is the master copy that either of us can also open.
-- Calendars hold only fixed points: study days, holidays, birthdays, family events, school events we attend. Work calendars get only study days and school holidays (free) and events we attend in office hours (busy). Tests and to-dos never go in a calendar.
-- A **web app** (responsive PWA, Dutch) that works on phone, tablet and laptop, for both parents, with tabs **Overzicht · Kalender · Toetsen · Taken · Meer** and a "+ Plan" button. Toetsen lists every test with 2–3 practise moments. Schoolnieuws summaries show on Overzicht and in Meer.
-- **For Loui:** a printable weekly page ("Loui's week": his tests, practise boxes to tick by pen, things to bring) and a **wall mode** (full-screen page with the next 3–5 key dates, screen stays on).
+- A daily Claude run reads school and BSO email (full newsletters, in the assistant Gmail), plus the school year calendar, school holidays (region **north**) and national holidays, and sorts them into **Dates**, **Cards** (tasks with one owner), a short Dutch **summary** per email, and a **review queue** for anything uncertain.
+- Fixed dates reach us as **calendar invites** from the assistant account: to **both personal calendars** (Dan's and the partner's Gmail), and the work-relevant ones to **work calendars**. A shared **Family** calendar on the assistant account is the master copy.
+- Calendars hold only fixed points (study days, holidays, birthdays, family and school events we attend). Work calendars get only study days and school holidays (free) and events we attend in office hours (busy). Tests and to-dos never go in a calendar.
+- A **web app** (responsive Dutch PWA: phone, tablet, laptop) for both parents, with tabs **Overzicht · Kalender · Toetsen · Taken · Meer** and a "+ Plan" button. Toetsen lists every test with 2–3 practise moments. Schoolnieuws summaries: Overzicht and Meer.
+- **For Loui:** a printable weekly page ("Loui's week": his tests, practise boxes to tick by pen, things to bring) and a **wall mode** (full screen, next 3–5 key dates).
 - Every automation run leaves a **run report** (what it read, made, skipped, sent on, cost, errors) under Meer → Automatisering and as one line per automation in the digest.
 - A **Sunday digest** email replaces reading newsletters. Push only to a card's owner, only when due within 24h and not done.
+- Validate interest from other parents (waitlist only): a separate public landing page (docs/specs/landing-page.md) that promises nothing; no other family's data enters the system.
 - What changes: no surprise study days or tests, birthdays prepared in time, no debate over who owns what, and Loui sees what's coming.
 
 ## Users

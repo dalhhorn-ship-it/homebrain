@@ -47,7 +47,7 @@ Feature list (cap 3): `hc-connectors-delivery`, `hc-connectors-access`, `hc-conn
 
 ## For Dan: before go-live
 Built and tested with fakes only; nothing real was sent and no real calendar was changed (one test event was created and deleted, one draft created and deleted).
-- **Digest time:** your brief said "Sunday morning", but the approved digest spec says Sunday 19:00. I kept 19:00; the delivery run goes just after it (19:30). Say if you want it moved.
+- **Digest time (superseded by HC-22: now Sunday 07:00, delivery 07:15):** your brief said "Sunday morning", but the approved digest spec says Sunday 19:00. I kept 19:00; the delivery run goes just after it (19:30). Say if you want it moved.
 - **G1:** check that the Gmail connector can really send (not only draft). If not, the digest falls back to Apps Script or Cloudflare Email Routing (ADR 0007).
 - **G2:** create the scheduled delivery task with only the tools in `automation/delivery/config.json`, and confirm the exact connector tool names (TD-025). If a task can't be limited to those tools, delivery moves to Apps Script.
 - **G3, your setup steps** (docs/DEPLOY-CHECKLIST.md): two dedicated calendars, share the Family/personal/work calendars with the assistant account, fill the `REPLACE_WITH_*` values in both `config.json` files (the runs refuse to start until then), create the Cloudflare Access app (two parent emails, one-time PIN, bypass paths), set `DELIVERY_TOKEN`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, and create the "Parent OS input" Drive folder (the only folder in the assistant's Drive).

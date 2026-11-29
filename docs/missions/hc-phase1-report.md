@@ -8,19 +8,19 @@ Mission: Home Copilot Phase 1 (milestone M1, branch `mission/hc-phase1`).
 
 ## Shipped
 
-- [x] HC-1 Walking skeleton: empty app on preview URL, CI green, test command (S) #foundation (maps to SET-3) (docs/specs/hc-phase1-foundation.md)
-- [x] HC-2 Threat model, L3: mail ingest, prompt injection, OAuth scopes, kids' data (S) #security (after: HC-1) (docs/decisions/0003-threat-model.md)
-- [x] HC-3 Data foundation: Dates, Cards, summaries, review queue schema, kids and group mapping (M) #foundation (after: HC-1) (docs/specs/hc-phase1-foundation.md)
-- [x] HC-4 Google sign-in for the two parents, allowlist (S) (after: HC-1) (docs/specs/hc-phase1-foundation.md)
-- [x] HC-5 Yearly import: school holidays (north), national holidays, school year calendar (M) (after: HC-3) (docs/specs/hc-phase1-holidays.md)
-- [x] HC-6 Daily triage on Klassenbrief 4: anonymised fixtures, injection fixture, Dates/Cards/summaries out (L) (after: HC-3, HC-2) (docs/specs/hc-phase1-triage.md)
-- [x] HC-7 Forwarded batch of ~40 emails triaged as first data (M) (after: HC-6) (docs/specs/hc-phase1-triage.md)
-- [x] HC-8 Review queue: approve, edit, reject low-confidence items (M) (after: HC-6) (docs/specs/hc-phase1-review-runs.md)
-- [x]  HC-8b Run reports: every automation run writes what it read, made, skipped, sent on, cost and errors; shown under Meer → Automatisering and in the digest (S) (after: HC-6) (docs/specs/hc-phase1-review-runs.md)
-- [x] HC-9 Responsive app shell (phone, tablet, laptop): Overzicht, Kalender, Toetsen, Taken, Meer (L) (after: HC-4, HC-3) (docs/specs/hc-phase1-app.md)
-- [x] HC-10 + Plan: add a date, task or note by hand (S) (after: HC-9) (docs/specs/hc-phase1-app.md)
-- [x] HC-11 Invites to Family calendar (master) and both personal Gmail calendars (M) (after: HC-8) (docs/specs/hc-phase1-invites.md)
-- [x] HC-13 Sunday digest email (S) (after: HC-9) (docs/specs/hc-phase1-digest.md)
+- [x] HC-1 Walking skeleton: empty app on preview URL, CI green, test command
+- [x] HC-2 Threat model, L3: mail ingest, prompt injection, OAuth scopes, kids' data
+- [x] HC-3 Data foundation: Dates, Cards, summaries, review queue schema, kids and group mapping
+- [x] HC-4 Google sign-in for the two parents, allowlist
+- [x] HC-5 Yearly import: school holidays (north), national holidays, school year calendar
+- [x] HC-6 Daily triage on Klassenbrief 4: anonymised fixtures, injection fixture, Dates/Cards/summaries out
+- [x] HC-7 Forwarded batch of ~40 emails triaged as first data
+- [x] HC-8 Review queue: approve, edit, reject low-confidence items
+- [x] HC-8b Run reports: every automation run writes what it read, made, skipped, sent on, cost and errors; shown under Meer → Automatisering and in the digest
+- [x] HC-9 Responsive app shell (phone, tablet, laptop): Overzicht, Kalender, Toetsen, Taken, Meer
+- [x] HC-10 + Plan: add a date, task or note by hand
+- [x] HC-11 Invites to Family calendar (master) and both personal Gmail calendars
+- [x] HC-13 Sunday digest email
 
 Feature list (PM's choice, cap 10): `hc-phase1-foundation`, `hc-phase1-holidays`, `hc-phase1-triage`, `hc-phase1-review-runs`, `hc-phase1-app`, `hc-phase1-invites`, `hc-phase1-digest`, `hc-phase1-loui`
 

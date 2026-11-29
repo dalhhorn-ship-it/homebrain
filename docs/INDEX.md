@@ -8,8 +8,8 @@
 | Question | Go to |
 |---|---|
 | Goal / how we work / path | docs/GOAL.md, docs/OPERATING-MODEL.md |
-| Saving tokens, budgets | docs/policies/token-economy.md, factory.json budgets |
-| Status / plan / debt | docs/BACKLOG.md, docs/TECH-DEBT.md |
+| Tokens, budgets | docs/policies/token-economy.md, factory.json budgets |
+| Plan, debt | docs/BACKLOG.md, docs/TECH-DEBT.md |
 | May I build? (PRD, mission) | docs/policies/prd-approval.md, docs/policies/mission.md |
 | Deploys, rollback, audits | docs/DEPLOY-CHECKLIST.md, docs/security/ |
 <!-- curated:end -->
@@ -19,11 +19,11 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded instructions. Keep short and… |
-| docs/BACKLOG.md | 47 | Milestones and work items; the dashboard reads… |
+| docs/BACKLOG.md | 48 | Milestones and work items; the dashboard reads… |
 | docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every deploy. Names only, never… — sections: 1. One-time setup…:5, 2. Config (names only):24, 3. Database:52, 4. Go / no-go (all…:56, 5. Smoke test after…:65, 6. Kill switches (no…:75, 7. Rollback plan:90 |
-| docs/GOAL.md | 62 | Parent OS (technical name `parent-os`, renamed… |
+| docs/GOAL.md | 63 | Parent OS (`parent-os`, formerly Home… |
 | docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… — sections: Path and rigor:5, Agents and skills:11, Practices and habits:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations from path…:68 |
-| docs/TECH-DEBT.md | 38 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:35 |
+| docs/TECH-DEBT.md | 39 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:36 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting Claude Code projects.… — sections: Start a new project:5, Adopt an existing…:18, The flow:38, What's inside:69, Guard rails, in…:84, Autonomy pack:91, Commands:111, Maintaining the…:128, License:132 |
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the danfactory template |
@@ -36,7 +36,7 @@
 | docs/missions/_TEMPLATE.md | 23 | Copy to docs/missions/<slug>.md with `python3… |
 | docs/missions/hc-connectors-report.md | 56 | Mission report: hc-connectors |
 | docs/missions/hc-connectors.md | 30 | Mission: Real delivery via Claude connectors… — sections: Brief:17, Decision log:20 |
-| docs/missions/hc-phase1-report.md | 79 | Mission report: hc-phase1 — sections: Shipped:9, Assumptions:27, Parked:43, Cost:47, Time:53, Gate verdicts:59, Not done (mission…:69, Notes for Dan:75 |
+| docs/missions/hc-phase1-report.md | 79 | Mission report: hc-phase1 |
 | docs/missions/hc-phase1.md | 40 | Mission: Home Copilot Phase 1 |
 | docs/missions/hc-phase1b-report.md | 63 | Mission report: hc-phase1b |
 | docs/missions/hc-phase1b.md | 31 | Mission: Parent OS Phase 1 part 2 |
@@ -67,7 +67,7 @@
 | docs/policies/template-maintenance.md | 11 | How a checkout is recognised as the template… |
 | docs/policies/testing-and-metrics.md | 28 | Fast feedback is a feature. Measure test time,… |
 | docs/policies/token-economy.md | 35 | Spend tokens on decisions, not on moving… |
-| docs/proposed-automations.md | 60 | Proposed Claude automations — sections: A. In the product…:12, Run results (every…:29, B. For building…:45, Setup this needs…:56 |
+| docs/proposed-automations.md | 60 | Proposed Claude automations |
 | docs/reference/copilothome/GOAL.md | 71 | Goal |
 | docs/reference/copilothome/README.md | 8 | Reference: copilothome (inspiration only) |
 | docs/reference/copilothome/design-system/README.md | 76 | docs/reference/copilothome/design-system/README… — sections: Principles:3, Content fundamentals:10, Color:21, Typography:32, Spacing and layout:42, Shape and depth:49, Motion:55, Iconography:61, Using the components:69 |
@@ -106,5 +106,6 @@
 | docs/specs/hc-phase1b-rebrand.md | 43 | PRD: Rebrand product text to "Parent OS" |
 | docs/specs/hc-phase1b-release.md | 47 | PRD: Security audit, TD-003 fix and deploy… |
 | docs/specs/hc-phase1b-school-dates.md | 50 | PRD: Real school calendar (Ter Cleeff 2026-27) |
-| docs/specs/landing-page.md | 79 | PRD: Landing page — sections: Problem:7, Goal and success…:10, Users and user stories:14, Scope:20, Non-goals:38, Acceptance criteria:45, UX / behaviour notes:57, Risks and assumptions:63, Effort and sequencing:71, Open questions:74 |
+| docs/specs/landing-hero-visual.md | 77 | PRD: Landing hero visual ("Noise in, calm out") — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:16, Non-goals:30, Acceptance criteria:38, UX / behaviour notes:61, Risks and assumptions:66, Effort and sequencing:72, Open questions:75 |
+| docs/specs/landing-page.md | 90 | PRD: Landing page — sections: Problem:7, Goal and success…:10, Users:14, Scope:21, Non-goals:37, Hosting and delivery:45, Acceptance criteria:54, UX notes:68, Risks:74, Effort:81, Open questions…:84 |
 | docs/specs/morning-schedule.md | 42 | PRD: Morning schedule (digest 07:00, triage… |

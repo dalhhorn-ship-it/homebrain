@@ -39,4 +39,4 @@ The digest at 07:00 reads triage output from 06:30; delivery at 07:15 sends it.
 S. One slice: tests c1/c2, schedule config, docs. No dependencies.
 
 ## Open questions
-- Does "week ahead" still start on the coming Monday when sent Sunday morning? Recommendation: yes, keep Mon-Sun of the coming week, so criterion 5 and the current content stay unchanged.
+- Resolved (Dan approved the recommendation, 2026-11-29): a Sunday-morning digest still covers Monday-Sunday of the coming week.

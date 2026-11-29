@@ -2,10 +2,7 @@
 
 > Milestones and work items; the dashboard reads this file. Seeded by `choose-path`, ticked off as part of every task's definition of done.
 
-Format: one `## Milestone: <name>` heading per milestone (optional `(target: YYYY-MM-DD)`), then items:
-`- [ ]` todo · `- [~]` in progress · `- [x]` done · `- [!]` blocked · `- [-]` dropped. Optional `(S|M|L)` size and `#tags`. Optional item ID right after the checkbox (`ABC-n`, e.g. `- [ ] OBS-1 Title`); commits then carry a `Refs: ABC-n` trailer so the Traceability tab can link them.
-Optional markers: `(release: vX.Y)` on an item or milestone heading (planned release, Releases view) and `(after: ABC-n)` on an item (Gantt dependency); the dashboard strips them from titles.
-Roadmap tab: item order here is the proposed sequence (numbered 1..N across both lanes); an optional `> Sequence: <why>` line under a milestone heading explains it, and a `docs/specs/<slug>.md` link on an item shows its PRD status. Tag technical work `#foundation` (or `#arch`, `#infra`, `#runway`, `#debt`, `#quality`, `#ci`, `#security`, `#process`) to put it in the technical-foundation lane; everything else counts as user value.
+Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` doing, `[x]` done, `[!]` blocked, `[-]` dropped, an ID (`HC-n`, commits carry `Refs: HC-n`), optional `(S|M|L)`, `#tags` (`#foundation`, `#security` … go to the foundation lane), `(after: ID)`, `(release: vX.Y)`, a `docs/specs/<slug>.md` link. Item order is the proposed sequence; `> Sequence:` says why.
 
 ## Milestone: M0 — Project set up (target: )
 - [x] SET-1 Goal agreed (docs/GOAL.md) #process
@@ -42,6 +39,10 @@ Roadmap tab: item order here is the proposed sequence (numbered 1..N across both
 ## Milestone: M2 — After Phase 1
 - [ ] HC-17 Push notifications: owner only, due within 24h, quiet hours, iPhone home-screen onboarding (M)
 - [ ] HC-18 Partner's work calendar invites, if wanted (S)
+- [ ] HC-23 Per-parent calendar categories: each parent picks which event types land in their calendar (e.g. tests) — PRD to write (M). Today: a fixed list `CALENDAR_KINDS = study_day, holiday, birthday, event` decides (src/features/invites/domain/targets.ts:28, used by isCalendarLevel at :29 and familyTarget at :47); test, deadline, other never reach the calendar; DATE_KINDS at src/core/model.ts:6.
 
 ## Milestone: M3 — Landing page
-- [ ] LP-1 Landing page: Parent OS as a second brain that runs the household so busy dads can be present (docs/specs/landing-page.md) (S)
+> Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.
+
+- [~] LP-1 Landing page as its own deploy (landing/, own Workers project + KV waitlist, fast track L1): Parent OS as a second brain that runs the household, with a "choose what lands in your calendar" demo (docs/specs/landing-page.md) (M)
+- [~] LP-2 Landing hero visual "Noise in, calm out": animated second-brain picture in the hero, NL and EN, whole site dark only, self-hosted fonts (docs/specs/landing-hero-visual.md) (M)
