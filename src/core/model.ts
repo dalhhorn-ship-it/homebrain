@@ -97,6 +97,8 @@ export const cardInput = z.object({
   source: source.optional(),
 }).strict();
 export type CardInput = z.input<typeof cardInput>;
+export const cardPatch = cardInput.pick({ title: true, due: true, kidId: true, owner: true, column: true }).partial().strict();
+export type CardPatch = z.input<typeof cardPatch>;
 
 export function parse<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {
   const r = schema.safeParse(input);

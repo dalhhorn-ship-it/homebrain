@@ -4,8 +4,8 @@ import type { Db } from "../platform/db";
 import { dedupKey } from "./dedup";
 import { normaliseGroup } from "./groups";
 import {
-  cardInput, dateInput, parse, ValidationError,
-  type CardInput, type CardRow, type DateInput, type DateRow, type ItemType, type Kid,
+  cardInput, cardPatch, dateInput, parse, ValidationError,
+  type CardInput, type CardPatch, type CardRow, type DateInput, type DateRow, type ItemType, type Kid,
   type ReviewItemRow, type ReviewState, type RunReportRow, type SourceLink, type SummaryRow,
 } from "./model";
 
@@ -119,6 +119,21 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       const card = (await (created ? one<CardRow>("SELECT * FROM cards WHERE id = ?", id) : one<CardRow>("SELECT * FROM cards WHERE system_key = ?", v.systemKey)))!;
       if (v.source) await addSourceLink("card", card.id, v.source);
       return { card, created };
+    },
+    async updateCard(id: string, patch: CardPatch): Promise<CardRow> {
+      const v = parse(cardPatch, patch);
+      if (!(await one("SELECT id FROM cards WHERE id = ?", id))) throw new ValidationError("unknown card");
+      if (v.kidId !== undefined) await assertKid(v.kidId);
+      const cols: [string, unknown][] = [];
+      if (v.title !== undefined) cols.push(["title", v.title]);
+      if (v.due !== undefined) cols.push(["due", v.due]);
+      if (v.kidId !== undefined) cols.push(["kid_id", v.kidId ?? null]);
+      if (v.owner !== undefined) cols.push(["owner", v.owner]);
+      if (v.column !== undefined) cols.push(['"column"', v.column]);
+      if (cols.length) {
+        await db.prepare(`UPDATE cards SET ${cols.map(([c]) => `${c} = ?`).join(", ")} WHERE id = ?`).bind(...cols.map(([, x]) => x ?? null), id).run();
+      }
+      return (await one<CardRow>("SELECT * FROM cards WHERE id = ?", id))!;
     },
     getCard: (id: string) => one<CardRow>("SELECT * FROM cards WHERE id = ?", id),
     listCards: () => many<CardRow>("SELECT * FROM cards ORDER BY created_at, id"),

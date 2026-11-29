@@ -169,4 +169,20 @@ describe("hardening", () => {
     expect(b.created).toBe(true);
     expect(a.date.id).not.toBe(b.date.id);
   });
+
+describe("updateCard", () => {
+  it("patches validated fields and rejects bad input", async () => {
+    const { card } = await store.createCard({ title: "Oud", kidId: "loui" });
+    const u = await store.updateCard(card.id, { title: "Nieuw", due: "2026-12-01", owner: "Dan", column: "doing", kidId: null });
+    expect(u).toMatchObject({ title: "Nieuw", due: "2026-12-01", owner: "Dan", column: "doing", kid_id: null });
+    expect((await store.updateCard(card.id, { due: null })).due).toBeNull();
+    expect((await store.updateCard(card.id, {})).title).toBe("Nieuw");
+    await expect(store.updateCard(card.id, { title: " " })).rejects.toBeInstanceOf(ValidationError);
+    await expect(store.updateCard(card.id, { title: "x".repeat(501) })).rejects.toBeInstanceOf(ValidationError);
+    await expect(store.updateCard(card.id, { due: "2026-02-30" })).rejects.toBeInstanceOf(ValidationError);
+    await expect(store.updateCard(card.id, { kidId: "nobody" })).rejects.toThrow("unknown kid");
+    await expect(store.updateCard("nope", { title: "x" })).rejects.toBeInstanceOf(ValidationError);
+    expect((await store.getCard(card.id))!.title).toBe("Nieuw");
+  });
+});
 });
