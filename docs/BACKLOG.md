@@ -22,6 +22,7 @@ Roadmap tab: item order here is the proposed sequence (numbered 1..N across both
 - [ ] HC-6 Daily triage on Klassenbrief 4: anonymised fixtures, injection fixture, Dates/Cards/summaries out (L) (after: HC-3, HC-2)
 - [ ] HC-7 Forwarded batch of ~40 emails triaged as first data (M) (after: HC-6)
 - [ ] HC-8 Review queue: approve, edit, reject low-confidence items (M) (after: HC-6)
+- [ ] HC-8b Run reports: every automation run writes what it read, made, skipped, sent on, cost and errors; shown under Meer → Automatisering and in the digest (S) (after: HC-6)
 - [ ] HC-9 Responsive app shell (phone, tablet, laptop): Overzicht, Kalender, Toetsen, Taken, Meer (L) (after: HC-4, HC-3)
 - [ ] HC-10 + Plan: add a date, task or note by hand (S) (after: HC-9)
 - [ ] HC-11 Invites to Family calendar (master) and both personal Gmail calendars (M) (after: HC-8)

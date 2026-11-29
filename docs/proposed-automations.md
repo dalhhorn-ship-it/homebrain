@@ -26,6 +26,22 @@ Ground rules for every automation that reads email (PRD §11):
 
 Not Claude, on purpose: the **weekly digest** (Sunday 19:00) and **push notifications** are sent by the backend from data that already exists, so they cost no tokens and can't be steered by an email. The backend is also the **only writer to Google Calendar** (PRD §10), so Claude never creates calendar entries directly.
 
+## Run results (every automation)
+
+Every run of A1–A10 ends by writing a **run report** to the cockpit API, so you can see what it did without opening a log:
+- When it ran, how long it took, and whether it succeeded, partly failed or failed (with the reason in plain Dutch).
+- What it read: emails processed and skipped (not allowlisted, already processed), per sender.
+- What it made: Dates, Cards, summaries and review items, each linked to its source email, plus what it dropped (past items, boilerplate).
+- What it sent on: calendar invites the app created from it (Family, personal, work), and anything held back by a noise budget.
+- Its cost: tokens used against the run cap.
+
+Where you see it:
+- In the app under **Meer → Automatisering**: a list of runs, newest first, each expandable to the items above. A failed or missing run shows a warning on Overzicht (A6).
+- In the Sunday digest: one line per automation for the week ("Triage: 6 runs, 14 mails, 3 data, 5 taken, 1 te controleren").
+- For the build side (B1–B6): results land in the factory dashboard and the mission's morning report.
+
+Run reports hold counts, titles and links only, never email bodies, so the report itself adds no child data beyond what the app already stores.
+
 ## B. For building homebrain (the factory)
 
 | # | Automation | When | What it does | Priority |
