@@ -29,8 +29,8 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded instructions. Keep short and… |
-| docs/BACKLOG.md | 13 | Milestones and work items; the dashboard reads… |
-| docs/GOAL.md | 30 | The agreed goal for this project. Written by… |
+| docs/BACKLOG.md | 23 | Milestones and work items; the dashboard reads… |
+| docs/GOAL.md | 61 | Home Copilot: a quiet family assistant that… |
 | docs/OPERATING-MODEL.md | 35 | How this project is built: chosen path(s),… |
 | docs/TECH-DEBT.md | 10 | Known shortcuts and their cost; the dashboard… |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting Claude Code projects.… — sections: Start a new project:5, Adopt an existing…:18, The flow:38, What's inside:69, Guard rails, in…:84, Autonomy pack:91, Commands:111, Maintaining the…:128, License:132 |

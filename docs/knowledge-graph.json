@@ -1,8 +1,8 @@
 {"generated_by": "scripts/docs_index.py", "code_graph": "codegraph (docs/CODEMAP.md)",
  "nodes": [
   {"id": "CLAUDE.md", "title": "CLAUDE.md", "lines": 42, "summary": "Always-loaded instructions. Keep short and stable (it is paid every turn). Details live\u2026"},
-  {"id": "docs/BACKLOG.md", "title": "Backlog", "lines": 13, "summary": "Milestones and work items; the dashboard reads this file. Seeded by `choose-path`,\u2026"},
-  {"id": "docs/GOAL.md", "title": "Goal", "lines": 30, "summary": "The agreed goal for this project. Written by the `brainstorm` skill after the user\u2026"},
+  {"id": "docs/BACKLOG.md", "title": "Backlog", "lines": 23, "summary": "Milestones and work items; the dashboard reads this file. Seeded by `choose-path`,\u2026"},
+  {"id": "docs/GOAL.md", "title": "Goal", "lines": 61, "summary": "Home Copilot: a quiet family assistant that keeps school dates and family tasks in view\u2026"},
   {"id": "docs/OPERATING-MODEL.md", "title": "Operating model", "lines": 35, "summary": "How this project is built: chosen path(s), rigor, agents, practices, gates, budgets.\u2026"},
   {"id": "docs/TECH-DEBT.md", "title": "Tech debt register", "lines": 10, "summary": "Known shortcuts and their cost; the dashboard reads this file plus automated signals\u2026"},
   {"id": "docs/TEMPLATE-GUIDE.md", "title": "danfactory", "lines": 134, "summary": "A template for starting Claude Code projects. It gives you a guided start (brainstorm \u2192\u2026"},
