@@ -131,14 +131,16 @@ def loose_trailers(message):
 
 
 def all_trailers(message):
-    """trailers() plus `Review:`/`Acceptance-Change:` lines from anywhere below the subject line (ADR 0013), so
-    a co-author paragraph cannot hide them. A subject line never counts."""
+    """trailers() plus `Review:`/`Acceptance-Change:` lines from anywhere below the subject line (ADR 0006), so
+    a co-author paragraph cannot hide them. A subject line never counts. Values are in message order with the
+    final-paragraph trailers last, so the last line in the message wins (consumers read the last value)."""
     out = trailers(message)
     body = message.strip().split("\n", 1)[1] if "\n" in message.strip() else ""
+    early = {}
     for m in BODY_RE.finditer(body):
-        vals = out.setdefault(m.group(1).lower(), [])
-        if m.group(2) not in vals:
-            vals.append(m.group(2))
+        early.setdefault(m.group(1).lower(), []).append(m.group(2))
+    for k, vals in early.items():
+        out[k] = vals + out.get(k, [])
     return out
 
 

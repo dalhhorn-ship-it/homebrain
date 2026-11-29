@@ -416,7 +416,7 @@ class LooseTrailers(Base):
         self.assertEqual(r.check("prd")["codes"], ["no-approved-prd"])
         r2 = self.repo({"commands": {}, "gate": {"review": "required"}})
         r2.g("commit", "-q", "--allow-empty", "-m", "x", "-m", "Review: ship", "-m", "Co-Authored-By: A <a@b.c>")
-        self.assertEqual(r2.check("review")["status"], "pass")  # HC-21: Review: is read from anywhere too
+        self.assertEqual(r2.check("review")["status"], "pass")  # HC-21: reverses the old last-block-only behaviour (Review: now read from anywhere) per the spec
 
     def test_trailers_above_coauthor_paragraph_are_recognised(self):  # HC-21 criterion 2
         r = self.repo()
@@ -426,6 +426,13 @@ class LooseTrailers(Base):
         self.assertEqual(r.check("protected")["status"], "pass")
         self.assertEqual(gate.all_trailers("s\n\nReview: ship\n\nCo-Authored-By: A <a@b.c>")["review"], ["ship"])
         self.assertEqual(gate.all_trailers("Review: ship"), {})  # subject never counts
+
+    def test_final_paragraph_trailer_wins_over_earlier_body_line(self):
+        v = gate.all_trailers("s\n\nReview: ship\n\nmore text\n\nReview: fix-first\nRefs: X")["review"]
+        self.assertEqual(v[-1], "fix-first")
+        r = self.repo({"commands": {}, "gate": {"review": "required"}})
+        r.g("commit", "-q", "--allow-empty", "-m", "x", "-m", "Review: ship", "-m", "Review: fix-first")
+        self.assertEqual(r.check("review")["codes"], ["review-fix-first"])
 
     def test_protected_change_without_trailer_still_fails_with_coauthor(self):  # HC-21 criterion 3
         r = self.repo()

@@ -6,7 +6,7 @@
 The first CI run on PR #1 (claude/confident-maxwell-mcc7n6 to main, 124 commits) fails the gate although every landing passed locally.
 1. `scripts/gate.py:126` reads `Review:` and `Acceptance-Change:` only from git's last trailer paragraph. Our commits put them above a blank line and the Co-Authored-By/Claude-Session lines, so they read as missing (Acceptance-Change: ed010fb, 2d35e38, 7616d7e; Review: c048efc). `PRD-Exempt` and `Refs` are already read from anywhere.
 2. 78c37c5 (retired never-admitted tests, manifest edit) has no Acceptance-Change.
-3. Security false positive: `tests/acceptance/hc-phase1-triage/triage.test.ts:184` (`const secret = "GEHEIME-MAILTEKST-7731";`, a fixture) matches the secret-assignment rule (`scripts/gate_checks.py:50-67`).
+3. Security false positive: `tests/acceptance/hc-phase1-triage/triage.test.ts:184` (a fixture string assigned to a variable named `secret`) matches the secret-assignment rule (`scripts/gate_checks.py:50-67`).
 
 ## Goal and success measure
 Trustworthy merge gate (tooling, no GOAL change). Success: gate `--base 2763975` passes on the PR head with no check loosened.
