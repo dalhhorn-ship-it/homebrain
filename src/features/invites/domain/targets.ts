@@ -6,6 +6,7 @@ import { startDateOf } from "../../../core/dedup";
 import { addDays } from "../../../platform/clock";
 import type { Db } from "../../../platform/db";
 import type { Env } from "../../../env";
+import { canReachWorkCalendar } from "../../../core/model";
 
 export interface Parent { email: string; owner: "Dan" | "Partner" }
 export interface DesiredEvent {
@@ -56,3 +57,68 @@ export const familyTarget: CalendarTarget = {
       });
   },
 };
+
+// ---- Work calendar (HC-12): Dan's work address only, neutral titles, no child detail (ADR 0004, PRD hc-phase1b-invites).
+import { localParts } from "../../../platform/clock";
+import { DEFAULT_OFFICE_HOURS } from "../../../env";
+
+export const WORK_FREE_TARGET = "work-free";
+export const WORK_BUSY_TARGET = "work-busy";
+
+const workAddress = (ctx: PlanContext): string[] => (ctx.env.WORK_EMAIL_DAN ? [ctx.env.WORK_EMAIL_DAN] : []);
+
+/** "HH:MM-HH:MM" in minutes since midnight; a broken value falls back to the default. */
+export function parseOfficeHours(v: string | undefined): [number, number] {
+  const m = /^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/.exec((v ?? "").trim()) ?? /^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/.exec(DEFAULT_OFFICE_HOURS)!;
+  return [Number(m[1]) * 60 + Number(m[2]), Number(m[3]) * 60 + Number(m[4])];
+}
+
+/** Weekday (Mon-Fri) and local start time inside office hours. All-day Dates are never "busy". */
+export function inOfficeHours(d: DateRow, officeHours: string | undefined): boolean {
+  if (d.all_day) return false;
+  const [open, close] = parseOfficeHours(officeHours);
+  const p = localParts(new Date(d.start));
+  const mins = p.hour * 60 + p.minute;
+  return p.weekday <= 5 && mins >= open && mins < close;
+}
+
+/** Study days and school holiday periods (one event per holiday Date, i.e. per period) as free, neutral all-day events. */
+export const workFreeTarget: CalendarTarget = {
+  id: WORK_FREE_TARGET,
+  budgetKey: "work",
+  async desired(dates, ctx) {
+    const to = workAddress(ctx);
+    if (!to.length) return [];
+    return dates
+      .filter((d) => d.status === "confirmed" && canReachWorkCalendar(d.visibility) && (d.kind === "study_day" || d.kind === "holiday"))
+      .map((d) => ({
+        key: d.id, dateId: d.id,
+        event: {
+          calendar: "work", title: d.kind === "study_day" ? "Vrij: studiedag" : "Vrij: schoolvakantie",
+          ...eventTimes({ ...d, all_day: true }), attendees: to, busy: false,
+        },
+      }));
+  },
+};
+
+/** Attended events in office hours as busy, only while the "Wie gaat er?" card (attend|<dateId>) is owned by Dan. */
+export const workBusyTarget: CalendarTarget = {
+  id: WORK_BUSY_TARGET,
+  budgetKey: "work",
+  async desired(dates, ctx) {
+    const to = workAddress(ctx);
+    if (!to.length) return [];
+    const out: DesiredItem[] = [];
+    for (const d of dates) {
+      if (!(d.status === "confirmed" && d.kind === "event" && d.attend && canReachWorkCalendar(d.visibility) && inOfficeHours(d, ctx.env.OFFICE_HOURS))) continue;
+      // Card is found by its system key; a card linked through test_date_id counts too (cards made before the key existed).
+      const card = await ctx.db.prepare("SELECT owner FROM cards WHERE system_key = ? OR test_date_id = ? ORDER BY system_key = ? DESC LIMIT 1")
+        .bind(`attend|${d.id}`, d.id, `attend|${d.id}`).first<{ owner: string }>();
+      if (card?.owner !== "Dan") continue;
+      out.push({ key: d.id, dateId: d.id, event: { calendar: "work", title: "Afspraak", ...eventTimes(d), attendees: to, busy: true } });
+    }
+    return out;
+  },
+};
+
+export const workTargets: CalendarTarget[] = [workFreeTarget, workBusyTarget];

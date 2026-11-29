@@ -7,7 +7,7 @@ import type { Db } from "../../platform/db";
 import type { AppEnv, Feature, JobContext } from "../../platform/feature";
 import { ConfigError, createAdapter, standinCalendar, type CalendarAdapter } from "./domain/adapter";
 import { BUDGETS, inviteStates, monthToDate, publish } from "./domain/publisher";
-import { familyTarget, type CalendarTarget } from "./domain/targets";
+import { familyTarget, workTargets, type CalendarTarget } from "./domain/targets";
 
 /** Targets from every feature that exports `calendarTargets` (HC-12 adds the work targets this way). */
 async function registeredTargets(): Promise<CalendarTarget[]> {
@@ -57,6 +57,6 @@ app.get("/invites", async (c) => {
 export const feature: Feature = {
   routes: { app },
   jobs: [{ name: "invites", run: (ctx: JobContext) => runPublisher(ctx).then(() => undefined) }],
-  calendarTargets: [familyTarget],
+  calendarTargets: [familyTarget, ...workTargets],
   standins: { calendar: standinCalendar },
 };
