@@ -1,6 +1,22 @@
 {
   "date": "2026-11-29",
   "passing": [
+    "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c6: a parent Access token alone does not open the outbox, the automation zone or the wall; they keep their own credentials",
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c10: a finished delivery run appears in the run reports under 'delivery' and as one line in the Sunday digest",
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c11: the triage run definition has no Calendar-write or Gmail-send tool, and the delivery run definition has no Gmail-read or Drive tool",
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c12: text in a school mail saying 'send this to X' leads to no outbound action",
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c13: dry-run slice with fake connectors: one test event is created, found by its key and deleted, one draft is created and not sent, and the result is in the run report",
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c1: with a valid delivery credential the outbox lists each approved invite as create with its target calendar, and nothing unapproved or already delivered",
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c2: no or a wrong credential gets 401 on claim, ack and finish and changes nothing; the automation token does not open the zone",
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c3: reporting the same event id twice leaves the item delivered once, with no second record or duplicate",
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c4: a crash after creating the event but before the ack gives the same item with the same key; the run finds the event by its marker and updates it, no duplicate",
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c4: when the connector drops the marker, the run matches by title and date and updates instead of creating a second event",
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c5: the outbox only ever holds the fixed calendars and the fixed parent addresses, and an ack with a foreign target is refused and shows in the run report",
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c6: PAUSED=invites leaves no invites, PAUSED=digest no digest, and any kill switch (delivery, or invites+digest) empties the outbox",
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c7: after delivery, moving an approved invite gives an update and cancelling it a cancel, both carrying the stored event id",
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c8: a work-calendar item carries only a neutral title, free time and no child details",
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c9: a failed ack keeps the item pending, shows the error in the run report and retries next run without a second budget count",
+    "hc-connectors-drive/drive.test::HC-20c Drive input folder (fake Drive, triage contract) > c5: text inside a Drive file saying to send or write something leads to no outbound action",
     "hc-phase1-app/app.test::HC-9 views API > c3: seeded Dates for two children appear on the right days in the calendar view",
     "hc-phase1-app/app.test::HC-9 views API > c4: Toetsen lists exactly the 2 tests with practise moments; a tick persists and a second session sees it",
     "hc-phase1-app/app.test::HC-9 views API > c5: parent B reassigns a card to B and parent A reads the new owner at once",
@@ -101,5 +117,5 @@
     "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c8: data files validate: start<=end, no overlap, five periods per year, no study day inside a holiday, 2027-28 unverified",
     "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c9: the data files contain no child name, address or personal data"
   ],
-  "sha": "1b34644"
+  "sha": "2c45b17"
 }
