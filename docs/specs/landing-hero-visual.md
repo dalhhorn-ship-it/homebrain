@@ -1,6 +1,6 @@
 # PRD: Landing hero visual ("Noise in, calm out")
 
-> Status: draft · Owner: product-manager · Backlog: M3 LP-2 · Parent: docs/specs/landing-page.md (LP-1, approved)
+> Status: approved · 2026-11-29 · by user in chat · Owner: product-manager · Backlog: M3 LP-2 · Parent: docs/specs/landing-page.md (LP-1, approved)
 
 ## Problem
 The hero is words and a form. A visitor has to read to get what Parent OS does: it takes the mess of school and BSO mail and gives back a few clear things. Dan wants that shown in one glance. Goal link: "a visitor understands in under 30 seconds what the system does" (landing-page.md, Goal).
@@ -60,5 +60,5 @@ An animated picture in the hero that shows noise going in and calm coming out. M
 M. Value lane, after LP-1 is live. Rigor stays fast track L1: no acceptance suite, node tests stay green, screenshot check as in criterion 13. One slice: both pages together, since the CSS and JS are shared.
 
 ## Open questions
-1. Fonts: self-host (recommended, my default) or accept system fonts to save the 60 KB. Self-host unless you say otherwise.
-2. Dutch wording of the example cards: fine to propose in build, you review in the screenshots?
+1. Fonts: self-host. Settled at approval (default taken, no objection).
+2. Dutch wording of the example cards: proposed in build, reviewed by Dan in the screenshots. Settled at approval.
