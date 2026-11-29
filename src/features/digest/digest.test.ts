@@ -3,7 +3,7 @@ import { createStore } from "../../core/store";
 import { createTestApp } from "../../platform/testing";
 import { runDigest } from "./server";
 
-const SUN = "2026-12-06T18:00:00Z"; // 19:00 Amsterdam
+const SUN = "2026-12-06T06:00:00Z"; // 07:00 Amsterdam
 const TOKEN = "m".repeat(40);
 const A = "parent-a@example.test";
 const B = "parent-b@example.test";
@@ -31,19 +31,19 @@ function setup(now = SUN, env = {}) {
 }
 
 describe("runDigest (queues; the delivery run sends; the ack records digests_sent)", () => {
-  it("queues one per parent at Sunday 19:00, nothing at 17:59 or other days, and is idempotent", async () => {
-    const s = setup("2026-12-06T17:59:00Z");
+  it("queues one per parent at Sunday 07:00, nothing at 05:59 or other days, and is idempotent", async () => {
+    const s = setup("2026-12-06T05:59:00Z");
     expect(await runDigest(s.ctx)).toBe(0);
-    s.t.clock.set("2026-12-07T18:00:00Z");
+    s.t.clock.set("2026-12-07T06:00:00Z");
     expect(await runDigest(s.ctx)).toBe(0);
     s.t.clock.set(SUN);
     expect(await runDigest(s.ctx)).toBe(2);
-    s.t.clock.set("2026-12-06T18:15:00Z");
+    s.t.clock.set("2026-12-06T06:15:00Z");
     expect(await runDigest(s.ctx)).toBe(0); // still waiting in the outbox
     const sent = await s.deliver();
     expect(sent.map((m) => m.to).sort()).toEqual([A, B]);
     expect(await s.sentRows()).toEqual([A, B]);
-    s.t.clock.set("2026-12-06T18:30:00Z");
+    s.t.clock.set("2026-12-06T06:30:00Z");
     expect(await runDigest(s.ctx)).toBe(0);
     expect(await s.deliver()).toHaveLength(0);
   });
@@ -89,10 +89,10 @@ describe("runDigest (queues; the delivery run sends; the ack records digests_sen
     expect(await runDigest(s.ctx)).toBe(2);
     await s.deliver({ fail: true, code: "not_allowlisted" });
     expect(await s.sentRows()).toEqual([]);
-    s.t.clock.set("2026-12-06T18:15:00Z");
+    s.t.clock.set("2026-12-06T06:15:00Z");
     expect(await runDigest(s.ctx)).toBe(2);
     await s.deliver({ fail: true }); // send_error: may have been sent
-    s.t.clock.set("2026-12-06T18:30:00Z");
+    s.t.clock.set("2026-12-06T06:30:00Z");
     expect(await runDigest(s.ctx)).toBe(0);
     expect(await s.deliver()).toHaveLength(0);
     expect(await s.sentRows()).toEqual([]);
@@ -165,7 +165,7 @@ describe("review fixes", () => {
       if (ok) bodies.push(i.payload);
       await s.t.request(`/api/delivery/v1/outbox/${i.id}/ack`, { method: "POST", headers: { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" }, body: JSON.stringify({ idemKey: i.idemKey, result: ok ? "done" : "failed", code: ok ? undefined : "not_allowlisted", externalId: ok ? "m" : undefined, echo: { to: i.payload.to } }) });
     }
-    s.t.clock.set("2026-12-06T18:15:00Z");
+    s.t.clock.set("2026-12-06T06:15:00Z");
     expect(await runDigest(s.ctx)).toBe(1);
     bodies.push(...(await s.deliver()));
     expect(bodies.find((m) => m.to === A)!.text).toContain("Nieuwsbrief kop.");

@@ -32,8 +32,8 @@
     "hc-phase1-app/plan.test::HC-10 + Plan > c10: the verjaardag template offers prefilled prep cards, and saving them creates cards",
     "hc-phase1-app/plan.test::HC-10 + Plan > c12: free text with no date or owner is stored as a draft, offered to the next triage run, and is not a Date",
     "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c10: instructions inside a newsletter are shown only as inert text and add no recipient",
-    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c1: Sunday 19:00 Amsterdam queues exactly one digest per parent; 18:59 and a weekday queue nothing",
-    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c2: the digest fires once at 19:00 local on the DST change Sundays (spring 2027-03-28, autumn 2026-10-25)",
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c1: Sunday 07:00 Amsterdam queues exactly one digest per parent; 06:59, 19:00 and a weekday queue nothing",
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c2: the digest fires once at 07:00 local on the DST change Sundays (spring 2027-03-28, autumn 2026-10-25)",
     "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c3: a second run in the same Sunday sends nothing",
     "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c4: each digest lists the recipient's own cards before the other parent's, with owner name and title",
     "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c5: with nothing planned the week section is the single line 'Rustige week, niets bijzonders'",
@@ -121,7 +121,9 @@
     "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c5: running the import again creates 0 and updates 0",
     "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c6: one Run report per job run, counts are the sum of the holiday and school-calendar parts",
     "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c8: data files validate: start<=end, no overlap, five periods per year, no study day inside a holiday, 2027-28 unverified",
-    "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c9: the data files contain no child name, address or personal data"
+    "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c9: the data files contain no child name, address or personal data",
+    "morning-schedule/schedule.test::morning-schedule > c3: triage RUNBOOK states 06:30 daily and delivery RUNBOOK 07:15 daily, Europe/Amsterdam",
+    "morning-schedule/schedule.test::morning-schedule > c4: hc-phase1-digest, hc-connectors-delivery Scope 3 and DEPLOY-CHECKLIST no longer mention 19:00 or a post-19:00 delivery run"
   ],
-  "sha": "13e52c3"
+  "sha": "eb41403"
 }

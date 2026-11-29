@@ -10,7 +10,7 @@ import { setup as triageSetup, klassenbrief4 } from "../hc-phase1-triage/helpers
 import { CAL_IDS, DELIVERY_TOKEN, FakeCalendar, FakeGmail, PARENTS, drainOutbox, runDelivery } from "./fakes";
 
 const WORK = "dan-work@example.test";
-const SUNDAY_1900 = "2026-12-06T19:00:00+01:00";
+const SUNDAY_1900 = "2026-12-06T07:00:00+01:00";
 
 async function setup(now = "2026-11-29T10:00:00+01:00", env: Record<string, string> = {}) {
   const t = createTestApp({ now, env: { DELIVERY_TOKEN, WORK_EMAIL_DAN: WORK, ...env } as any });

@@ -37,7 +37,7 @@ Roadmap tab: item order here is the proposed sequence (numbered 1..N across both
 - [x] HC-20b Parent sign-in via Cloudflare Access, fail closed (S) (after: HC-20a) (docs/specs/hc-connectors-access.md)
 - [x] HC-20c Drive "Parent OS input" folder read-only into the review queue (S) (after: HC-20a) (docs/specs/hc-connectors-drive.md)
 - [x] HC-21 Merge gate reads review and acceptance trailers from the whole commit message (S) #tooling (docs/specs/gate-trailer-parsing.md)
-- [~] HC-22 Morning schedule: digest Sunday 07:00, triage 06:30, delivery 07:15 (S) (docs/specs/morning-schedule.md)
+- [x] HC-22 Morning schedule: digest Sunday 07:00, triage 06:30, delivery 07:15 (S) (docs/specs/morning-schedule.md)
 
 ## Milestone: M2 — After Phase 1
 - [ ] HC-17 Push notifications: owner only, due within 24h, quiet hours, iPhone home-screen onboarding (M)

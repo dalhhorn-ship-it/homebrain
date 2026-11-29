@@ -6,11 +6,11 @@ import { sanitiseTitle } from "../../delivery/domain/sanitise";
 
 export type Me = "Dan" | "Partner";
 export const QUIET_WEEK = "Rustige week, niets bijzonders";
-export const SEND_HOUR = 19;
+export const SEND_HOUR = 7;
 const MONTHS = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
 const DAYS = ["ma", "di", "wo", "do", "vr", "za", "zo"];
 
-/** Local Sunday date while the 19:xx Amsterdam hour is running (DST-safe: wall clock, not UTC), else null. */
+/** Local Sunday date while the 07:xx Amsterdam hour is running (DST-safe: wall clock, not UTC), else null. */
 export function digestSlot(now: Date): string | null {
   const p = localParts(now);
   return p.weekday === 7 && p.hour === SEND_HOUR ? p.date : null;

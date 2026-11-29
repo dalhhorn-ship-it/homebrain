@@ -14,16 +14,16 @@ const sum = (o: Partial<SummaryRow>): SummaryRow => ({ id: "s", text: "Tekst.", 
 const base: DigestInput = { me: "Dan", slotDate: "2026-12-06", cards: [], dates: [], summaries: [], reviewOpen: 0, runs: [], appUrl: "https://app.test/" };
 
 describe("digestSlot", () => {
-  it("fires in Sunday 19:xx Amsterdam only", () => {
-    expect(digestSlot(new Date("2026-12-06T18:00:00Z"))).toBe("2026-12-06");
-    expect(digestSlot(new Date("2026-12-06T17:59:00Z"))).toBeNull();
-    expect(digestSlot(new Date("2026-12-07T18:00:00Z"))).toBeNull();
+  it("fires in Sunday 07:xx Amsterdam only", () => {
+    expect(digestSlot(new Date("2026-12-06T06:00:00Z"))).toBe("2026-12-06");
+    expect(digestSlot(new Date("2026-12-06T05:59:00Z"))).toBeNull();
+    expect(digestSlot(new Date("2026-12-07T06:00:00Z"))).toBeNull();
   });
-  it("stays 19:00 local across DST changes", () => {
-    expect(digestSlot(new Date("2026-03-29T17:00:00Z"))).toBe("2026-03-29"); // CEST
-    expect(digestSlot(new Date("2026-03-29T18:00:00Z"))).toBeNull();
-    expect(digestSlot(new Date("2026-10-25T18:00:00Z"))).toBe("2026-10-25"); // CET
-    expect(digestSlot(new Date("2026-10-25T17:00:00Z"))).toBeNull();
+  it("stays 07:00 local across DST changes", () => {
+    expect(digestSlot(new Date("2026-03-29T05:00:00Z"))).toBe("2026-03-29"); // CEST
+    expect(digestSlot(new Date("2026-03-29T06:00:00Z"))).toBeNull();
+    expect(digestSlot(new Date("2026-10-25T06:00:00Z"))).toBe("2026-10-25"); // CET
+    expect(digestSlot(new Date("2026-10-25T05:00:00Z"))).toBeNull();
   });
 });
 

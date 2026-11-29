@@ -24,7 +24,7 @@ Ground rules for every automation that reads email (PRD §11):
 | A9 | **Holiday ideas** | Only in the 3 weeks before a school holiday, at most twice | Web search for up to 5 ideas within the travel radius and the kids' ages, shown under Ideas. Never a calendar entry. | Web search | P1 |
 | A10 | **Learning from corrections** | Monthly, with A5 | Reads which auto-created items you discarded or edited and proposes a rule change ("stop creating Cards for theme weeks"). You approve it; it is never applied silently. | Cockpit API (read) | P2 |
 
-Not Claude, on purpose: the **weekly digest** (Sunday 19:00) and **push notifications** are sent by the backend from data that already exists, so they cost no tokens and can't be steered by an email. The backend is also the **only writer to Google Calendar** (PRD §10), so Claude never creates calendar entries directly.
+Not Claude, on purpose: the **weekly digest** (Sunday 07:00) and **push notifications** are sent by the backend from data that already exists, so they cost no tokens and can't be steered by an email. The backend is also the **only writer to Google Calendar** (PRD §10), so Claude never creates calendar entries directly.
 
 ## Run results (every automation)
 

@@ -1,6 +1,6 @@
 # Triage runbook
 
-Schedule: daily, scheduled Claude run with Gmail read tools and shell access for `post-proposals.mjs` only. Env: `APP_URL`, `AUTOMATION_TOKEN` (secret; never printed).
+Schedule: daily at 06:30 Europe/Amsterdam, scheduled Claude run with Gmail read tools and shell access for `post-proposals.mjs` only. Env: `APP_URL`, `AUTOMATION_TOKEN` (secret; never printed).
 
 1. `node automation/triage/post-proposals.mjs start triage` gives `runId` (limit 30).
 2. List new mail, then `check <ids...>`; skip those returned as processed.

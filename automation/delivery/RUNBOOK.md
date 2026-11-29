@@ -1,6 +1,6 @@
 # Delivery runbook
 
-Schedule: a scheduled Claude run, separate from triage. Daily after the triage run, plus once just after the Sunday 19:00 digest job (the digest queues at 19:00; the run sends it, so schedule it around 19:30). Env: `APP_URL`, `DELIVERY_TOKEN` (secret; never printed). Instructions: `automation/delivery/PROMPT.md`. Tools: exactly `tools` in `config.json` (G2: deny every other tool by permission, and check it).
+Schedule: a scheduled Claude run, separate from triage, daily at 07:15 Europe/Amsterdam (also sends the Sunday 07:00 digest). Env: `APP_URL`, `DELIVERY_TOKEN` (secret; never printed). Instructions: `automation/delivery/PROMPT.md`. Tools: exactly `tools` in `config.json` (G2: deny every other tool by permission, and check it).
 
 Contract (ADR 0007): `claim` -> per item do the connector call -> `ack` with an `echo` -> `finish`. Items carry a stable `idemKey`; events carry the marker `[parent-os:key=<idemKey>]` in the description. Retries are safe for events (marker lookup in a window of the event date plus or minus one day on the target calendar, then title and date, then create). Mail is at-most-once: if a run dies after sending but before the ack, the digest shows as "uncertain" in Meer, Automatisering and is not resent.
 

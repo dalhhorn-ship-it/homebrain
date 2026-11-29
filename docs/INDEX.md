@@ -91,10 +91,10 @@
 | docs/specs/_TEMPLATE.md | 33 | PRD: <feature name> |
 | docs/specs/gate-trailer-parsing.md | 45 | PRD: Merge gate reads trailers from the whole… |
 | docs/specs/hc-connectors-access.md | 47 | PRD: Parent sign-in via Cloudflare Access |
-| docs/specs/hc-connectors-delivery.md | 60 | PRD: Real delivery via Claude connectors (app… |
+| docs/specs/hc-connectors-delivery.md | 61 | PRD: Real delivery via Claude connectors (app… |
 | docs/specs/hc-connectors-drive.md | 44 | PRD: Drive input folder in the import path |
 | docs/specs/hc-phase1-app.md | 63 | PRD: Parent OS responsive app and + Plan — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:18, Non-goals:24, Acceptance criteria:29, UX / behaviour notes:46, Risks and assumptions:52, Effort and sequencing:59, Open questions:62 |
-| docs/specs/hc-phase1-digest.md | 55 | PRD: Sunday digest email |
+| docs/specs/hc-phase1-digest.md | 56 | PRD: Sunday digest email |
 | docs/specs/hc-phase1-foundation.md | 78 | PRD: Phase 1 foundation (walking skeleton,… — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:17, Non-goals:37, Acceptance criteria:44, UX / behaviour notes:60, Risks and assumptions:65, Effort and sequencing:74, Open questions:77 |
 | docs/specs/hc-phase1-holidays.md | 62 | PRD: Yearly import of holidays and school… — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:16, Non-goals:25, Acceptance criteria:31, UX / behaviour notes:45, Risks and assumptions:50, Effort and sequencing:58, Open questions:61 |
 | docs/specs/hc-phase1-invites.md | 62 | PRD: Calendar invites (Family master, personal… |

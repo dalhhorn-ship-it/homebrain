@@ -1,4 +1,4 @@
-// Sunday digest job (HC-13): every 15 min tick, queues the digest at Sunday 19:xx Amsterdam, once per parent per week.
+// Sunday digest job (HC-13): every 15 min tick, queues the digest at Sunday 07:xx Amsterdam, once per parent per week.
 // Since ADR 0007 the job writes one mail item per parent to the outbox; the delivery run sends it, and the ack records digests_sent.
 import { paused, type Env } from "../../env";
 import type { SummaryRow } from "../../core/model";

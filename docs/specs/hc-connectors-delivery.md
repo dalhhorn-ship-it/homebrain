@@ -1,6 +1,7 @@
 # PRD: Real delivery via Claude connectors (app outbox + delivery run)
 
 > Status: approved · 2026-11-29 · by mission hc-connectors · Owner: product-manager · Backlog: M1 / HC-20a · ADR: docs/decisions/0007-connector-delivery.md
+> Timing revised by docs/specs/morning-schedule.md (delivery now daily 07:15).
 
 ## Problem
 The app only has stand-in adapters for calendar invites and the digest send, so nothing real leaves the app and go-live has to run with `PAUSED=invites,digest`. Dan does not want the Google OAuth client ADR 0003 T14 planned; Claude already has the assistant's Calendar and Gmail connectors.
@@ -17,7 +18,7 @@ Done when, on the first live week: approved invites show on the right calendars 
 ## Scope
 1. **Outbox.** The app stays the single source of truth (validation, review, budgets, idempotency, fixed recipients). It offers a narrow authenticated outbox API: approved invites (create, update, cancel) and the weekly digest, plus a report-back endpoint.
 2. **Delivery run.** A separate scheduled Claude run, distinct from the triage run, holds only Calendar and Gmail-send tools plus the outbox API. It pulls the outbox, writes to the fixed calendars (Family, both personal, Dan's work), sends the digest to the two fixed parent addresses, and reports event ids and message id back. The app marks items delivered. It never reads mail bodies.
-3. **Timing.** Once a day after the triage run, plus a run just after the Sunday 19:00 digest job (HC-13).
+3. **Timing.** One run daily at 07:15 Europe/Amsterdam, which also sends the Sunday 07:00 digest (HC-13).
 4. **Safety.** Kill switches (ADR 0005) and `PAUSED=invites,digest` apply through the outbox. Allowlists for calendars and addresses are enforced by the app.
 5. **Run report.** The delivery run appears in run reports (HC-8b).
 6. **Dry-run slice (first, riskiest).** One test event on the assistant calendar (created, found by key, deleted) and one unsent Gmail draft, before the rest is built.
@@ -47,12 +48,12 @@ Done when, on the first live week: approved invites show on the right calendars 
 
 ## UX / behaviour notes
 - Parents see delivered/pending on invites; failures show in Meer → Automatisering.
-- Invites arrive at the next daily run; the digest at the run just after Sunday 19:00.
+- Invites arrive at the next daily run; the digest at the 07:15 run on Sunday.
 - A missed run only delays.
 
 ## Risks and assumptions
 - Riskiest: an unattended scheduled run calling the connectors and the outbox API; dry run first (criterion 13).
-- Assumption: delivery runs daily after triage (Dan's go) plus just after the Sunday 19:00 digest; the brief said "Sunday morning", but HC-13 fixes 19:00, so 19:00 stands (mission decision log).
+- Assumption: delivery runs daily at 07:15 (Dan's go), which also covers the Sunday 07:00 digest.
 - Assumption (Dan's go): item key in a description marker (live check: no extendedProperties); fallback match by title + date.
 - The run is an LLM and could misroute: the outbox holds only allowed items, the app refuses unknown targets on ack, and the run copies content, never composes it.
 

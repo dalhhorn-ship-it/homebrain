@@ -32,7 +32,7 @@ describe("HC-19 rebrand to Parent OS", () => {
   });
 
   it("c2: the Sunday digest subject and body contain 'Parent OS' and not 'Home Copilot'", async () => {
-    const t = createTestApp({ now: "2026-12-06T19:00:00+01:00" });
+    const t = createTestApp({ now: "2026-12-06T07:00:00+01:00" });
     t.standins.outbox.sent.length = 0;
     const { features } = await import("../../../src/generated/features.server");
     const jobs = Object.entries(features).flatMap(([name, f]: [string, any]) => (f.jobs ?? []).map((j: any) => ({ feature: name, ...j })));
