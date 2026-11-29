@@ -976,6 +976,350 @@
       "reference": "reference",
       "sha": "9a170d3"
     },
+    "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c10: attend shows the Ga ik chip, and only then": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-agenda-cards",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c11: the Kalender day list renders the same card (data-kind, status chip, date block) as Overzicht": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-agenda-cards",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c1: the date block of 2026-12-03 reads do, 3 and dec": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-agenda-cards",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c2: each of the seven kinds has data-kind, an icon element and its Dutch accessible label": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-agenda-cards",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c3: the kid name shows for a kid item and not for a family item": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-agenda-cards",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c4: a timed date shows 14:30 (Amsterdam), an all-day date shows no time": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-agenda-cards",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c5: status chip Voorstel for proposed, Bevestigd for confirmed; rejected is not rendered": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-agenda-cards",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c6: the title element carries the full text in its title attribute and a 2-line clamp": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-agenda-cards",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c7: Vandaag with data-today for today, Morgen for tomorrow, neither for other days": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-agenda-cards",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c8: a multi-day date shows t/m with the end day and month": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-agenda-cards",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.api.test::HC-25 kanban API > c12: placeAfter orders cards inside a column (null = top); GET returns position, notes and source": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.api.test::HC-25 kanban API > c18: PATCH validates keys and values, 404 for an unknown id, and returns column, done and position": {
+      "before": "fail",
+      "criterion": "18",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.api.test::HC-25 kanban API > c18: POST /views/cards creates a card at the top of its column and validates input": {
+      "before": "fail",
+      "criterion": "18",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.api.test::HC-25 kanban API > c19: moves, reassignment and edits are still there when tasks are fetched through a fresh app on the same database": {
+      "before": "fail",
+      "criterion": "19",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.api.test::HC-25 kanban API > c20: cards has a position column and the existing tick endpoint and card creation keep working": {
+      "before": "fail",
+      "criterion": "20",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c10: Sluiten closes the inspector; editing the title saves with PATCH on blur": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c11: dropping a card on Klaar sends PATCH with column done and a placement": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c13: a contextmenu event opens a menu with Verplaats naar, Wijs toe aan and Deadline instellen": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c14: a failed save reverts and shows Opslaan mislukt as a status": {
+      "before": "fail",
+      "criterion": "14",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c16: Lijst shows the same cards as rows, and the choice survives a tab switch": {
+      "before": "fail",
+      "criterion": "16",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c1: sub-bar has scope tabs (one pressed), Bord/Lijst, filter pills and Klaar tonen; defaults Mijn taken and Bord": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c2: scope tabs filter the board by owner": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c3: four columns in order, each with count label and a + button named per column": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c4: cards land in the column matching their data, unknown column in Te doen, done in Klaar": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c5: Klaar tonen off hides the Klaar column entirely": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c6: card shows kind label, kid, due date, owner initial, and Wijs toe only when unassigned": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c7: Wijs toe opens a Dan/Partner menu; choosing sends PATCH with the owner": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c8: + in a column opens an input; Enter with a title POSTs it in that column with owner me; Esc sends nothing": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c9: clicking a card opens a Taakdetails inspector with title, notes, due and the Bron line": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-board",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c10: --row-h is between 36px and 40px": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-layout",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c11: phone layout has a bottom tab bar, every tab reachable, agenda then tasks then news": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-layout",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c12: Zoeken dialog filters dates and open tasks case-insensitively (min 2 chars) and shows Niets gevonden": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-layout",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c13: selecting a task opens Taken with its inspector; selecting a date opens Kalender": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-layout",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c1: no h1 and no sidebar: the main menu lives in a bar that holds no content pane": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-layout",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c2: Hoofdmenu lists the five tabs in order; clicking moves aria-current and switches content": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-layout",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c3: + Plan is the last control of the top bar, Zoeken just before it; + Plan opens the Plan dialog": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-layout",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c4: range switcher on Overzicht and Kalender moves forward by its step; none on Taken, Toetsen, Meer": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-layout",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c5: the shell root is data-locked and Agenda and tasks are separate panes": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-layout",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c6: Agenda precedes tasks in the DOM": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-layout",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c7: task pane toggle shows live counts, Mijn taken by default, one list at a time": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-layout",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c8: Schoolnieuws is expanded when there is news, collapsed when none; the toggle works and the state survives a tab switch": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-layout",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c9: no dashed borders anywhere in the stylesheet": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-layout",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
+    "ipad-kanban-mail-data/hygiene.test::HC-27 import hygiene > c12: tracked fixtures and docs hold only example.* addresses, and the local payload folder is gitignored": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-29",
+      "prd": "ipad-kanban-mail-data",
+      "reference": null,
+      "sha": "9b3e95f"
+    },
     "morning-schedule/schedule.test::morning-schedule > c3: triage RUNBOOK states 06:30 daily and delivery RUNBOOK 07:15 daily, Europe/Amsterdam": {
       "before": "fail",
       "criterion": "3",
@@ -1429,6 +1773,153 @@
       },
       "prd": "docs/specs/hc-phase1b-school-dates.md"
     },
+    "ipad-kanban-agenda-cards": {
+      "criteria": {
+        "1": [
+          "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c1: the date block of 2026-12-03 reads do, 3 and dec"
+        ],
+        "10": [
+          "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c10: attend shows the Ga ik chip, and only then"
+        ],
+        "11": [
+          "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c11: the Kalender day list renders the same card (data-kind, status chip, date block) as Overzicht"
+        ],
+        "2": [
+          "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c2: each of the seven kinds has data-kind, an icon element and its Dutch accessible label"
+        ],
+        "3": [
+          "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c3: the kid name shows for a kid item and not for a family item"
+        ],
+        "4": [
+          "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c4: a timed date shows 14:30 (Amsterdam), an all-day date shows no time"
+        ],
+        "5": [
+          "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c5: status chip Voorstel for proposed, Bevestigd for confirmed; rejected is not rendered"
+        ],
+        "6": [
+          "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c6: the title element carries the full text in its title attribute and a 2-line clamp"
+        ],
+        "7": [
+          "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c7: Vandaag with data-today for today, Morgen for tomorrow, neither for other days"
+        ],
+        "8": [
+          "ipad-kanban-agenda-cards/agenda.test::HC-26 agenda cards > c8: a multi-day date shows t/m with the end day and month"
+        ]
+      },
+      "prd": "docs/specs/ipad-kanban-agenda-cards.md"
+    },
+    "ipad-kanban-board": {
+      "criteria": {
+        "1": [
+          "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c1: sub-bar has scope tabs (one pressed), Bord/Lijst, filter pills and Klaar tonen; defaults Mijn taken and Bord"
+        ],
+        "10": [
+          "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c10: Sluiten closes the inspector; editing the title saves with PATCH on blur"
+        ],
+        "11": [
+          "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c11: dropping a card on Klaar sends PATCH with column done and a placement"
+        ],
+        "12": [
+          "ipad-kanban-board/board.api.test::HC-25 kanban API > c12: placeAfter orders cards inside a column (null = top); GET returns position, notes and source"
+        ],
+        "13": [
+          "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c13: a contextmenu event opens a menu with Verplaats naar, Wijs toe aan and Deadline instellen"
+        ],
+        "14": [
+          "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c14: a failed save reverts and shows Opslaan mislukt as a status"
+        ],
+        "16": [
+          "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c16: Lijst shows the same cards as rows, and the choice survives a tab switch"
+        ],
+        "18": [
+          "ipad-kanban-board/board.api.test::HC-25 kanban API > c18: PATCH validates keys and values, 404 for an unknown id, and returns column, done and position",
+          "ipad-kanban-board/board.api.test::HC-25 kanban API > c18: POST /views/cards creates a card at the top of its column and validates input"
+        ],
+        "19": [
+          "ipad-kanban-board/board.api.test::HC-25 kanban API > c19: moves, reassignment and edits are still there when tasks are fetched through a fresh app on the same database"
+        ],
+        "2": [
+          "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c2: scope tabs filter the board by owner"
+        ],
+        "20": [
+          "ipad-kanban-board/board.api.test::HC-25 kanban API > c20: cards has a position column and the existing tick endpoint and card creation keep working"
+        ],
+        "3": [
+          "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c3: four columns in order, each with count label and a + button named per column"
+        ],
+        "4": [
+          "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c4: cards land in the column matching their data, unknown column in Te doen, done in Klaar"
+        ],
+        "5": [
+          "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c5: Klaar tonen off hides the Klaar column entirely"
+        ],
+        "6": [
+          "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c6: card shows kind label, kid, due date, owner initial, and Wijs toe only when unassigned"
+        ],
+        "7": [
+          "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c7: Wijs toe opens a Dan/Partner menu; choosing sends PATCH with the owner"
+        ],
+        "8": [
+          "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c8: + in a column opens an input; Enter with a title POSTs it in that column with owner me; Esc sends nothing"
+        ],
+        "9": [
+          "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c9: clicking a card opens a Taakdetails inspector with title, notes, due and the Bron line"
+        ]
+      },
+      "prd": "docs/specs/ipad-kanban-board.md"
+    },
+    "ipad-kanban-layout": {
+      "criteria": {
+        "1": [
+          "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c1: no h1 and no sidebar: the main menu lives in a bar that holds no content pane"
+        ],
+        "10": [
+          "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c10: --row-h is between 36px and 40px"
+        ],
+        "11": [
+          "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c11: phone layout has a bottom tab bar, every tab reachable, agenda then tasks then news"
+        ],
+        "12": [
+          "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c12: Zoeken dialog filters dates and open tasks case-insensitively (min 2 chars) and shows Niets gevonden"
+        ],
+        "13": [
+          "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c13: selecting a task opens Taken with its inspector; selecting a date opens Kalender"
+        ],
+        "2": [
+          "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c2: Hoofdmenu lists the five tabs in order; clicking moves aria-current and switches content"
+        ],
+        "3": [
+          "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c3: + Plan is the last control of the top bar, Zoeken just before it; + Plan opens the Plan dialog"
+        ],
+        "4": [
+          "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c4: range switcher on Overzicht and Kalender moves forward by its step; none on Taken, Toetsen, Meer"
+        ],
+        "5": [
+          "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c5: the shell root is data-locked and Agenda and tasks are separate panes"
+        ],
+        "6": [
+          "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c6: Agenda precedes tasks in the DOM"
+        ],
+        "7": [
+          "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c7: task pane toggle shows live counts, Mijn taken by default, one list at a time"
+        ],
+        "8": [
+          "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c8: Schoolnieuws is expanded when there is news, collapsed when none; the toggle works and the state survives a tab switch"
+        ],
+        "9": [
+          "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c9: no dashed borders anywhere in the stylesheet"
+        ]
+      },
+      "prd": "docs/specs/ipad-kanban-layout.md"
+    },
+    "ipad-kanban-mail-data": {
+      "criteria": {
+        "12": [
+          "ipad-kanban-mail-data/hygiene.test::HC-27 import hygiene > c12: tracked fixtures and docs hold only example.* addresses, and the local payload folder is gitignored"
+        ]
+      },
+      "prd": "docs/specs/ipad-kanban-mail-data.md"
+    },
     "morning-schedule": {
       "criteria": {
         "3": [
@@ -1550,6 +2041,29 @@
       "c7 not tested: no way to inject a bad row into school-calendar.json from a test.",
       "school-calendar.json: the rows array key is not named (test takes the first array property); holiday end inclusive or exclusive accepted; run-report count keys read/created/updated assumed, 'error' key not asserted; c8 'verified' read per row or from the file top level.",
       "c2 not tested: Kerst and Mei dates were already imported before 1b, so any test of them passes without the 1b change (no 'before' fail possible); covered by existing holiday tests."
+    ],
+    "ipad-kanban-agenda-cards": [
+      "c2: the seven icon+colour combinations are 'pairwise distinct' but no markup hook (data-icon value, token attribute) is named; only presence of an icon element is tested.",
+      "c9: which agenda lists card items (Overzicht agenda shows dates only today) and how the avatar/empty assign slot is marked is not stated; not tested.",
+      "c12: pixel heights need a real browser (manual/Playwright). c6 clamp is checked as inline style or a line-clamp: 2 rule in public/app.css."
+    ],
+    "ipad-kanban-board": [
+      "c5: what is the accessible name of the Klaar collapse button (the PRD says only 'its collapse button')? Collapse/expand and data-collapsed are not tested; only 'Klaar tonen' off.",
+      "c1/c2: is the count shown in the scope tab names ('Mijn taken (3)') and do counts include done cards? Only 'a digit is present' is asserted.",
+      "c3: default of the 'Klaar tonen' switch is not stated; tests assume on (four columns render by default). Singular wording ('1 taak') not asserted.",
+      "c9: option values of the status and owner selects are not specified, so changing them is not tested; title edit on blur is.",
+      "c15: how the Kind and Deadline pills open and select a value (popover/menu markup) is not specified; not tested (manual/Playwright). c17 (empty column look) is manual.",
+      "c18: HTTP status of POST /views/cards (200 vs 201) and response key (assumed {card}) are not stated; tests accept 200 or 201 and read the board via GET /views/tasks."
+    ],
+    "ipad-kanban-layout": [
+      "c6: where is the 60/40 grid template (3fr 2fr) specified for assertion: inline style on the Overzicht grid, or CSS only? Not tested (manual/Playwright).",
+      "c12/c13: Cmd+K / Ctrl+K and Esc-with-focus-return depend on document listeners and focus; not testable without a real browser (manual). Selection by click is tested.",
+      "c13: which kind label is listed for a task in the Zoeken dialog (c12 says 'listed with their kind')? Not asserted."
+    ],
+    "ipad-kanban-mail-data": [
+      "The import command's name, CLI (flags, dry-run, allowlist input, payload path) and module path are not stated, so c1-c11 and c13-c14 cannot be written against a public interface. Please add them to the PRD (for example scripts/mail-import.ts with exported planImport(payloads, env) and a --dry-run flag).",
+      "c12: only 'a gitignore entry for the local payload folder' is required; the test assumes the 'e.g.' path .local/mail-import/. The address scan treats example.* and voorbeeld.nl (a placeholder in docs/specs/landing-page.md) as allowed.",
+      "c13: the existing demo seed (src/features/views/demo.ts) already shows summaries and a review item, so a test would pass before the build; fixture-based seeding needs a stated fixture name to be testable."
     ],
     "morning-schedule": [
       "c5 and the digest c3-c11 setups: the locked tests ran at Sunday 19:00; they now run at 07:00 (clock constant and c3 re-run times only). Recommend this reading of 'unchanged'.",
