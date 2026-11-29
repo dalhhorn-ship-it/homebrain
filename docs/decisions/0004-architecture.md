@@ -107,6 +107,12 @@ Hono is acceptable as the router. One Worker serves the app, the API and the ass
 | HC-12 Work-calendar targets (neutral, free/busy, office hours) | `src/features/work-invites/`, `migrations/0012_*.sql` | 6 | HC-11 |
 | HC-14 Loui's printable week | `src/features/loui-week/`, `migrations/0014_*.sql` | 6 | HC-9 |
 | HC-15 Wall mode + link tokens | `src/features/wall/`, `migrations/0015_*.sql` | 6 | HC-9 |
+| HC-20a Outbox core + invites to outbox, results API | `src/features/invites/`, `src/platform/feature.ts`, `migrations/0017_*.sql` | 1 | - |
+| HC-20b Drive input import endpoint | `src/features/holidays/` | 1 | - |
+| HC-20c Digest to outbox | `src/features/digest/`, `migrations/0018_*.sql` | 2 | HC-20a |
+| HC-20d Delivery run prompt + runbook + stand-in runner script | `automation/delivery/` | 2 | HC-20a, HC-20b |
+| HC-20e Access JWT sign-in, env cleanup, fail-closed guard | `src/features/auth/`, `src/env.ts` | 3 | HC-20a, HC-20c |
+| HC-20f Docs and deploy checklist (main agent) | `docs/DEPLOY-CHECKLIST.md`, `docs/decisions/0007-*.md` | 3 | HC-20a, HC-20b, HC-20c, HC-20d, HC-20e |
 
 HC-16 (audit and deploy checklist) follows wave 6 as main-agent and security work, not a slice.
 
