@@ -9,7 +9,7 @@ const when = (iso: string) => new Intl.DateTimeFormat("nl-NL", { timeZone: "Euro
 const tone = (s: string) => (s === "ok" ? "clear" : s === "error" ? "caution" : "advisory");
 
 export function RunRow({ run }: { run: RunView }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(run.expandedByDefault);
   return (
     <li>
       <button type="button" class="grow" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -17,12 +17,14 @@ export function RunRow({ run }: { run: RunView }) {
       </button>
       {open ? (
         <dl class="muted">
-          <dt>Gelezen</dt><dd>{run.read} mails, {run.skipped} overgeslagen</dd>
-          <dt>Gemaakt</dt><dd>{run.made.dates} data, {run.made.cards} taken, {run.made.review} te controleren{run.made.created ? `, ${run.made.created} nieuw` : ""}</dd>
-          <dt>Weggelaten</dt><dd>{run.dropped}</dd>
-          <dt>Doorgestuurd</dt><dd>{run.sentOn} uitnodigingen, {run.heldBack} vastgehouden</dd>
+          <dt>Gelezen</dt><dd>{run.read} mails, {run.skipped} overgeslagen{run.senders.length ? ` (${run.senders.map((x) => `${x.sender}: ${x.count}`).join(", ")})` : ""}</dd>
+          <dt>Gemaakt</dt>
+          <dd>{run.made.dates} data, {run.made.cards} taken, {run.made.review} te controleren{run.made.created ? `, ${run.made.created} nieuw` : ""}
+            <ul>{run.items.map((i, k) => <li key={k}>{i.title}{i.source ? <span class="mono muted"> mail {i.source}</span> : null}</li>)}</ul></dd>
+          <dt>Weggelaten</dt><dd>{run.dropSplit.past} verleden, {run.dropSplit.boilerplate} standaardtekst</dd>
+          <dt>Doorgestuurd</dt><dd>{run.sentOn} uitnodigingen; tegengehouden door budget: {run.heldBackActive ? run.heldBack : "nog niet actief"}</dd>
           <dt>Kosten</dt><dd>{run.tokensIn} in, {run.tokensOut} uit (tokens){run.durationSeconds !== null ? `, ${run.durationSeconds} s` : ""}</dd>
-          <dt>Fouten</dt><dd>{run.errors.length ? run.errors.join(", ") : "geen"}</dd>
+          <dt>Fouten</dt><dd>{run.errorReasons.length ? run.errorReasons.join(" ") : "geen"}</dd>
         </dl>
       ) : null}
     </li>

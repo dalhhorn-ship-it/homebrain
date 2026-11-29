@@ -39,7 +39,7 @@ describe("runs API", () => {
     const res = await t.request("/api/app/runs", { headers: { Cookie: c } });
     const { runs } = await res.json() as { runs: ReturnType<typeof buildRunList> };
     expect(runs.map((r) => r.automation)).toEqual(["holiday-import", "triage"]);
-    expect(runs[1]).toMatchObject({ read: 4, skipped: 1, made: { dates: 2, cards: 1, review: 1 }, dropped: 3, durationSeconds: 90, statusLabel: "deels gelukt", tokensIn: 100, errors: ["bad_json"] });
+    expect(runs[1]).toMatchObject({ read: 4, skipped: 1, made: { dates: 2, cards: 1, review: 1 }, dropped: 3, durationSeconds: 90, statusLabel: "gedeeltelijk mislukt", tokensIn: 100, errors: ["bad_json"], errorReasons: ["Het antwoord van Claude was geen geldige JSON."], expandedByDefault: true, heldBackActive: false, dropSplit: { past: 3, boilerplate: 0 } });
     expect(runs[0]).toMatchObject({ read: 12, made: { created: 3 }, label: "Feestdagen" });
   });
 
@@ -52,7 +52,7 @@ describe("runs API", () => {
     t.clock.set("2026-09-22T00:00:00Z"); // 42 h
     const w = await get();
     expect(w.warning).toBe("missed");
-    expect(w.message).toContain("niet gedraaid");
+    expect(w.message).toBe("Triage heeft al meer dan 36 uur niet gedraaid.");
   });
 });
 
@@ -97,10 +97,46 @@ describe("weekly summary", () => {
   });
 });
 
+describe("run details", () => {
+  const BODY = "Geachte ouders, het geheime mailbody-fragment 12345";
+  it("lists what a run made with titles and sources, senders, and never a mail body", async () => {
+    const t = createTestApp({ now: "2026-09-21T10:00:00Z" });
+    const store = createStore(t.db, t.clock);
+    const runId = await addRun(t, "triage", "2026-09-21T06:00:00Z", "2026-09-21T06:01:00Z", "ok", { mails: 1, dates: 1, cards: 1, review: 1, droppedBoilerplate: 2, dropped: 5, heldBack: 0 });
+    await t.db.prepare("ALTER TABLE processed_mail ADD COLUMN sender TEXT").run();
+    await t.db.prepare("INSERT INTO processed_mail (message_id, run_id, outcome, processed_at, sender) VALUES ('m1', ?, 'processed', 'x', 'school@example.test')").bind(runId).run();
+    const { date } = await store.createDate({ title: "Toets Frans", start: "2026-10-01", kind: "test", allDay: true, source: { kind: "mail", ref: "m1" } });
+    await store.createCard({ title: "Oefenen woordjes", type: "oefenen", systemKey: "k1", source: { kind: "mail", ref: "m1" } });
+    await store.createReviewItem({ targetType: "date", targetId: date.id, reason: "unknown_group" });
+    await store.createSummary({ text: "Bullet one", groupName: "Klas 4", source: { kind: "mail", ref: "m1" } });
+    const c = await signIn(t);
+    const text = await (await t.request("/api/app/runs", { headers: { Cookie: c } })).text();
+    expect(text).not.toContain(BODY);
+    const run = (JSON.parse(text) as { runs: ReturnType<typeof buildRunList> }).runs[0]!;
+    expect(run.items).toEqual(expect.arrayContaining([
+      { type: "date", title: "Toets Frans", source: "m1" }, { type: "card", title: "Oefenen woordjes", source: "m1" },
+      { type: "summary", title: "Klas 4", source: "m1" }, { type: "review", title: "Toets Frans (unknown_group)", source: "m1" },
+    ]));
+    expect(run.senders).toEqual([{ sender: "school@example.test", count: 1 }]);
+    expect(run.dropSplit).toEqual({ past: 3, boilerplate: 2 });
+    expect(run.heldBackActive).toBe(true);
+    expect(run.expandedByDefault).toBe(false);
+  });
+  it("falls back gracefully without sender column; unknown codes and free text get Dutch fallback", async () => {
+    const t = createTestApp();
+    await addRun(t, "triage", "2026-09-21T06:00:00Z", "2026-09-21T06:01:00Z", "error", {}, ["m:weird_code", "free text with body: " + BODY]);
+    const c = await signIn(t);
+    const run = (await (await t.request("/api/app/runs", { headers: { Cookie: c } })).json() as { runs: ReturnType<typeof buildRunList> }).runs[0]!;
+    expect(run.senders).toEqual([]);
+    expect(run.errorReasons).toEqual(["Onbekende fout", "Onbekende fout"]);
+    expect(JSON.stringify(run)).not.toContain(BODY);
+  });
+});
+
 describe("cleanError", () => {
   it("keeps codes only and caps length", () => {
     expect(cleanError("abc123:bad_json")).toBe("bad_json");
-    expect(cleanError("x".repeat(500))).toHaveLength(120);
+    expect(cleanError("x".repeat(500))).toBe("unknown");
   });
 });
 

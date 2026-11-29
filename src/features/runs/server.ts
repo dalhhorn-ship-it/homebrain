@@ -3,13 +3,17 @@ import { Hono } from "hono";
 import { createStore } from "../../core/store";
 import { localParts } from "../../platform/clock";
 import type { AppEnv, Feature } from "../../platform/feature";
-import { buildRunList, watchStatus } from "./domain/runs";
+import { runExtras } from "./details";
+import { buildRunList, watchStatus, type RunExtras } from "./domain/runs";
 
 const app = new Hono<AppEnv>();
 
 app.get("/runs", async (c) => {
   const rows = await createStore(c.get("db"), c.get("clock")).listRunReports();
-  return c.json({ runs: buildRunList(rows) });
+  const newest = buildRunList(rows).map((r) => r.id);
+  const extras: Record<string, RunExtras> = {};
+  for (const id of newest) extras[id] = await runExtras(c.get("db"), id);
+  return c.json({ runs: buildRunList(rows, extras) });
 });
 
 app.get("/runs/watch", async (c) => {

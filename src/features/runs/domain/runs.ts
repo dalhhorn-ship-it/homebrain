@@ -6,26 +6,42 @@ export const LIST_LIMIT = 50;
 const HOUR = 3_600_000;
 
 export const AUTOMATION_LABELS: Record<string, string> = { triage: "Triage", backfill: "Backfill", "holiday-import": "Feestdagen" };
-export const STATUS_LABELS: Record<string, string> = { ok: "gelukt", partial: "deels gelukt", error: "mislukt", running: "bezig" };
+export const STATUS_LABELS: Record<string, string> = { ok: "gelukt", partial: "gedeeltelijk mislukt", error: "mislukt", running: "bezig" };
 export const labelOf = (automation: string): string => AUTOMATION_LABELS[automation] ?? automation;
+
+export const ERROR_REASONS: Record<string, string> = {
+  bad_json: "Het antwoord van Claude was geen geldige JSON.",
+  parse_failed: "De mail kon niet worden gelezen.",
+  fetch_failed: "De mail kon niet worden opgehaald.",
+  timeout: "De verwerking duurde te lang.",
+  too_long: "De mail was te lang om te verwerken.",
+  rate_limited: "Er waren te veel verzoeken tegelijk.",
+  token_cap: "De tokenlimiet van de run was bereikt.",
+};
+export const reasonOf = (code: string): string => ERROR_REASONS[code] ?? "Onbekende fout";
+
+export interface MadeItem { type: "date" | "card" | "summary" | "review"; title: string; source: string | null }
+export interface SenderCount { sender: string; count: number }
+export interface RunExtras { items: MadeItem[]; senders: SenderCount[] }
 
 export interface RunView {
   id: string; automation: string; label: string; startedAt: string; finishedAt: string | null;
   durationSeconds: number | null; status: string; statusLabel: string;
   read: number; skipped: number; made: { dates: number; cards: number; review: number; created: number };
-  dropped: number; sentOn: number; heldBack: number; counts: Record<string, number>;
+  dropped: number; dropSplit: { past: number; boilerplate: number }; sentOn: number; heldBack: number; heldBackActive: boolean;
+  items: MadeItem[]; senders: SenderCount[]; expandedByDefault: boolean; errorReasons: string[]; counts: Record<string, number>;
   tokensIn: number; tokensOut: number; errors: string[];
 }
 
 const n = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
-/** Triage errors are stored as `<messageId>:<code>`; show the code only. Everything is length capped. */
+/** Triage errors are stored as `<messageId>:<code>`; show the code only. Free text never leaves the server. */
 export function cleanError(e: string): string {
-  const m = /^[^\s:]+:([A-Za-z_]+)$/.exec(e);
-  return (m ? m[1]! : e).slice(0, 120);
+  const m = /^[^\s:]+:([a-z0-9_]{1,40})$/.exec(e);
+  return m ? m[1]! : "unknown";
 }
 
-export function toRunView(r: RunReportRow): RunView {
+export function toRunView(r: RunReportRow, extras: RunExtras = { items: [], senders: [] }): RunView {
   const c = r.counts;
   const dur = r.finished_at ? Math.max(0, Math.round((Date.parse(r.finished_at) - Date.parse(r.started_at)) / 1000)) : null;
   return {
@@ -33,15 +49,18 @@ export function toRunView(r: RunReportRow): RunView {
     durationSeconds: dur, status: r.status, statusLabel: STATUS_LABELS[r.status] ?? r.status,
     read: n(c.mails) + n(c.read), skipped: n(c.skipped),
     made: { dates: n(c.dates), cards: n(c.cards), review: n(c.review), created: n(c.created) },
-    dropped: n(c.dropped), sentOn: n(c.sent), heldBack: n(c.heldBack),
+    dropped: n(c.dropped), dropSplit: { boilerplate: n(c.droppedBoilerplate), past: n(c.droppedPast) || Math.max(0, n(c.dropped) - n(c.droppedBoilerplate)) },
+    sentOn: n(c.sent), heldBack: n(c.heldBack), heldBackActive: "heldBack" in c,
+    items: extras.items, senders: extras.senders, expandedByDefault: r.status === "error" || r.status === "partial",
+    errorReasons: r.errors.slice(0, 20).map((e) => reasonOf(cleanError(e))),
     counts: Object.fromEntries(Object.entries(c).filter(([, v]) => typeof v === "number")),
     tokensIn: r.tokens_in, tokensOut: r.tokens_out, errors: r.errors.slice(0, 20).map(cleanError),
   };
 }
 
 /** Newest first, capped. */
-export function buildRunList(rows: RunReportRow[]): RunView[] {
-  return [...rows].sort((a, b) => b.started_at.localeCompare(a.started_at) || b.id.localeCompare(a.id)).slice(0, LIST_LIMIT).map(toRunView);
+export function buildRunList(rows: RunReportRow[], extras: Record<string, RunExtras> = {}): RunView[] {
+  return [...rows].sort((a, b) => b.started_at.localeCompare(a.started_at) || b.id.localeCompare(a.id)).slice(0, LIST_LIMIT).map((r) => toRunView(r, extras[r.id]));
 }
 
 export interface Watch { warning: "missed" | "failed" | null; message: string | null; lastFinishedAt: string | null; hoursSince: number | null }
@@ -56,7 +75,7 @@ export function watchStatus(rows: RunReportRow[], now: Date): Watch {
   if (!last) return { warning: null, message: null, lastFinishedAt: null, hoursSince: null };
   const hours = (now.getTime() - Date.parse(last.finished_at!)) / HOUR;
   const base = { lastFinishedAt: last.finished_at, hoursSince: Math.floor(hours) };
-  if (hours > WATCH_HOURS) return { ...base, warning: "missed", message: `Triage is al ${Math.floor(hours)} uur niet gedraaid. Controleer de geplande taak.` };
+  if (hours > WATCH_HOURS) return { ...base, warning: "missed", message: "Triage heeft al meer dan 36 uur niet gedraaid." };
   if (last.status === "error") return { ...base, warning: "failed", message: "De laatste triage-run is mislukt. Zie Meer, Automatisering." };
   return { ...base, warning: null, message: null };
 }
