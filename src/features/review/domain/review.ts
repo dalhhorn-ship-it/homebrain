@@ -1,7 +1,7 @@
 // Review queue domain: turns open review_items into displayable entries and applies accept / discard.
 // Accepting follows the normal rules: proposed Dates become confirmed via the core store (visibility stays as chosen, default cockpit).
 import { z } from "zod";
-import { DATE_KINDS, VISIBILITIES, ValidationError, type CardRow, type DateRow, type ReviewItemRow, type SourceLink } from "../../../core/model";
+import { DATE_KINDS, VISIBILITIES, ValidationError, isRealCivil, type CardRow, type DateRow, type ReviewItemRow, type SourceLink } from "../../../core/model";
 import type { Store } from "../../../core/store";
 import type { Db } from "../../../platform/db";
 
@@ -31,6 +31,17 @@ const edit = z.object({
 export const acceptBody = z.object({ edit: edit.optional() }).strict();
 export type Edit = z.infer<typeof edit>;
 
+const asMs = (s: string) => new Date(/^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s}T00:00:00Z` : s).getTime();
+/** Keeps the duration when a Date moves: end shifts by the same delta as start, in the Date's own format (civil or UTC). */
+export function shiftEnd(d: { start: string; end: string | null; all_day: boolean }, newStart: string): string | undefined {
+  if (!d.end) return undefined;
+  const ms = asMs(d.end) + (asMs(newStart) - asMs(d.start));
+  if (Number.isNaN(ms)) return undefined; // invalid start: updateDate rejects it
+  const iso = new Date(ms).toISOString();
+  return d.all_day ? iso.slice(0, 10) : iso.replace(".000Z", "Z");
+}
+
+// Noise budget / "held back" for the Family calendar (PRD criterion 5) is owned by HC-11 (invite publisher), not this queue.
 export function reasonLabel(reason: string): string {
   if (reason === "low_confidence") return "Onzeker, graag controleren";
   if (reason === "ambiguous_date") return "Datum of jaar onduidelijk";
@@ -109,12 +120,14 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
       if (it.reason.startsWith(CANCELLED)) { await deleteDate(t.date.id); return; }
       if (it.reason.startsWith(MOVED) && !e.start) throw new ValidationError("new start required");
       if (it.reason === "unknown_group" && !(kidId ?? t.date.kid_id)) throw new ValidationError("kid required");
-      await store.updateDate(t.date.id, clean({ title: e.title, start: e.start, end: e.end, kidId, visibility: e.visibility, status: "confirmed" }));
+      const end = e.end !== undefined || !e.start ? e.end : shiftEnd(t.date, e.start);
+      await store.updateDate(t.date.id, clean({ title: e.title, start: e.start, end, kidId, visibility: e.visibility, status: "confirmed" }));
       return;
     }
     if (t.card) {
       if (it.reason === "unknown_group" && !(kidId ?? t.card.kid_id)) throw new ValidationError("kid required");
-      if (e.due && !/^\d{4}-\d{2}-\d{2}$/.test(e.due)) throw new ValidationError("invalid due");
+      if (e.due && !isRealCivil(e.due)) throw new ValidationError("invalid due");
+      if (e.title !== undefined && (!e.title.trim() || e.title.length > 500)) throw new ValidationError("invalid title");
       if (kidId && !(await store.kids()).some((k) => k.id === kidId)) throw new ValidationError("unknown kid");
       await db.prepare("UPDATE cards SET title = ?, kid_id = ?, due = ? WHERE id = ?")
         .bind(e.title ?? t.card.title, kidId === undefined ? t.card.kid_id : kidId, e.due === undefined ? t.card.due : e.due, t.card.id).run();

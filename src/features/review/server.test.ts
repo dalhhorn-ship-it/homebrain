@@ -16,7 +16,7 @@ const get = (t: T, c: string, p: string) => t.request(`/api/app/review${p}`, { h
 const post = (t: T, c: string, p: string, body: unknown, origin = "http://localhost") =>
   t.request(`/api/app/review${p}`, { method: "POST", body: JSON.stringify(body), headers: { Cookie: c, "Content-Type": "application/json", Origin: origin } });
 type Item = { id: string; title: string; needs: string | null; targetMissing: boolean; reasonLabel: string };
-const list = async (t: T, c: string) => ((await (await get(t, c, "")).json()) as { items: Item[] }).items;
+const list = async (t: T, c: string) => ((await (await get(t, c, "")).json()) as { items: Item[] }).items.sort((x, y) => x.title.localeCompare(y.title) || x.reasonLabel.localeCompare(y.reasonLabel));
 
 beforeEach(() => { standinAuth.signedInAs = null; });
 
@@ -180,5 +180,22 @@ describe("review queue API", () => {
     expect(await ov()).toBe(1);
     await post(t, c, `/${it.id}/discard`, {});
     expect(await ov()).toBe(0);
+  });
+
+  it("moved keeps the duration for all-day and timed Dates; card edits need real dates and titles", async () => {
+    const { t, c, s } = await setup();
+    const a = (await s.createDate({ title: "Kamp", start: "2026-12-10", end: "2026-12-12", allDay: true, kind: "event", status: "confirmed" })).date;
+    const b = (await s.createDate({ title: "Avond", start: "2026-12-10T18:00:00Z", end: "2026-12-10T20:30:00Z", kind: "event", status: "confirmed" })).date;
+    const ia = await s.createReviewItem({ targetType: "date", targetId: a.id, reason: "Verplaatst?" });
+    const ib = await s.createReviewItem({ targetType: "date", targetId: b.id, reason: "Verplaatst?" });
+    expect((await post(t, c, `/${ia.id}/accept`, { edit: { start: "2026-12-10T10:00:00Z" } })).status).toBe(400);
+    expect((await post(t, c, `/${ia.id}/accept`, { edit: { start: "2026-12-20" } })).status).toBe(200);
+    expect((await post(t, c, `/${ib.id}/accept`, { edit: { start: "2026-12-11T19:00:00Z" } })).status).toBe(200);
+    expect(await s.getDate(a.id)).toMatchObject({ start: "2026-12-20", end: "2026-12-22", all_day: true });
+    expect(await s.getDate(b.id)).toMatchObject({ start: "2026-12-11T19:00:00Z", end: "2026-12-11T21:30:00Z", all_day: false });
+    const card = (await s.createCard({ title: "K", systemKey: "kk" })).card;
+    const ic = await s.createReviewItem({ targetType: "card", targetId: card.id, reason: "ambiguous_date" });
+    expect((await post(t, c, `/${ic.id}/accept`, { edit: { due: "2026-13-45" } })).status).toBe(400);
+    expect((await post(t, c, `/${ic.id}/accept`, { edit: { title: "  " } })).status).toBe(400);
   });
 });
