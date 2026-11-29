@@ -12,11 +12,16 @@
 <link rel="stylesheet" href="/style.css">
 <script src="/demo.js" defer></script>
 <script src="/hero.js" defer></script>
+<script src="/tabs.js" defer></script>
 </head>
 <body>
-<div class="wrap hero-wrap">
-  <header class="top"><img src="/icon.svg" alt="" width="24" height="24"> Parent OS <a class="langsw" href="/en/" hreflang="en" lang="en">English</a></header>
-</div>
+<nav class="tabbar" aria-label="Hoofdmenu">
+  <div class="wrap hero-wrap tabbar-in">
+    <span class="brand"><img src="/icon.svg" alt="" width="24" height="24"> Parent OS</span>
+    <ul class="tabs"><li><a href="#h-how">Hoe het werkt</a></li><li><a href="#h-demo">Agenda</a></li><li><a href="#h-quiet">Privacy</a></li><li><a href="#h-kids">Voor kids</a></li><li><a class="join" href="#h-cta">Aanmelden</a></li></ul>
+    <a class="langsw" href="/en/" hreflang="en" lang="en">English</a>
+  </div>
+</nav>
 <main>
 <div class="wrap hero-wrap">
     <section class="hero" aria-labelledby="h-hero">

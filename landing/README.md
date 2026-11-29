@@ -2,7 +2,7 @@
 
 A separate, self-contained page with a waitlist form. It has its own Cloudflare Worker (`copilothome`) and its own KV namespace. It has no access to the app, its database or any family data. Everything in the demo is invented. Spec: `docs/specs/landing-page.md`.
 
-- `public/` static pages (Dutch, English under `en/`): index, privacy, thank-you, CSS, demo script, `hero.js` (hero animation "Noise in, calm out"; labels follow `html lang`; still frame for reduced motion and no JS) and `fonts/` (Geist and Geist Mono, Latin subset, OFL licence; no third-party requests). The site is dark only. Spec: `docs/specs/landing-hero-visual.md`.
+- `public/` static pages (Dutch, English under `en/`): index, privacy, thank-you, CSS, demo script, `tabs.js` (sticky top tab bar: anchors to sections, script only sets `aria-current` on the section in view), `hero.js` (hero animation "Noise in, calm out"; labels follow `html lang`; still frame for reduced motion and no JS) and `fonts/` (Geist and Geist Mono, Latin subset, OFL licence; no third-party requests). The site is dark only. Spec: `docs/specs/landing-hero-visual.md`.
 - `src/worker.js` the `POST /api/waitlist` endpoint (honeypot, duplicate check, KV). All other requests go to the static assets.
 - `test/worker.test.js` unit tests. No dependencies.
 

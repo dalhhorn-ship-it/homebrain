@@ -20,8 +20,6 @@ a { color: var(--beacon-strong); text-underline-offset: 3px; }
 :focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 6px; }
 .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
 .wide { max-width: 1040px; }
-header.top { padding: 16px 0 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-header.top img { width: 24px; height: 24px; }
 section { padding: 32px 0; border-top: 1px solid var(--line); }
 section.hero { border-top: 0; padding: 8px 0 24px; }
 h1 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; font-weight: 600; letter-spacing: -0.025em; margin: 16px 0 8px; text-wrap: balance; }
@@ -81,7 +79,7 @@ footer { padding: 24px 0 40px; border-top: 1px solid var(--line); font-size: 14p
   .day { min-height: 140px; padding: 8px; }
   .ev { font-size: 13px; line-height: 18px; padding: 4px 6px; }
 }
-header.top .langsw { margin-left: auto; font-weight: 500; font-size: 14px; display: inline-flex; align-items: center; min-height: 44px; }
+.tabbar .langsw { margin-left: auto; font-weight: 500; font-size: 14px; display: inline-flex; align-items: center; min-height: 44px; }
 ul.listens { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
 ul.listens li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
 .tag { display: inline-block; font-size: 12px; line-height: 16px; font-weight: 500; padding: 0 8px; border-radius: 9999px; background: var(--beacon-soft); color: var(--beacon-strong); vertical-align: 1px; margin-left: 4px; }
@@ -168,3 +166,21 @@ ol.gives p { margin: 0; }
 .stage.n .col-label { font-size: 9px; }
 input[type=email]::placeholder { color: var(--ink-faint); font-size: 14px; }
 @media (max-width: 743px) { .hero form.signup input[type=email] { padding: 8px 10px; } .hero button.primary { padding: 8px 12px; font-size: 15px; } }
+
+/* Top tab bar (LP-2): sticky, tabs are anchors; tabs.js only adds aria-current. */
+.tabbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabbar-in { display: flex; align-items: center; gap: 8px; height: 55px; font-weight: 600; }
+.brand { display: inline-flex; align-items: center; gap: 8px; flex: none; white-space: nowrap; }
+.brand img { width: 24px; height: 24px; }
+.tabs { display: flex; gap: 4px; list-style: none; margin: 0 0 0 8px; padding: 0; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs li { flex: none; }
+.tabs a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 12px; font-size: 14px; font-weight: 500; color: var(--ink-muted); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; box-sizing: border-box; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--beacon); }
+.tabs a.join { color: var(--ink); border: 1px solid var(--line-strong); border-radius: 9999px; min-height: 44px; margin-left: 4px; }
+.tabs a.join[aria-current="true"] { border-color: var(--beacon); }
+.tabbar a:focus-visible { outline: 2px solid var(--beacon); outline-offset: -2px; border-radius: 6px; }
+.tabbar .langsw { flex: none; }
+h2[id] { scroll-margin-top: 72px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
