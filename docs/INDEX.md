@@ -110,5 +110,5 @@
 | docs/specs/hc-phase1b-rebrand.md | 43 | PRD: Rebrand product text to "Parent OS" |
 | docs/specs/hc-phase1b-release.md | 47 | PRD: Security audit, TD-003 fix and deploy… |
 | docs/specs/hc-phase1b-school-dates.md | 50 | PRD: Real school calendar (Ter Cleeff 2026-27) |
-| docs/specs/landing-hero-visual.md | 64 | PRD: Landing hero visual ("Noise in, calm out") — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:16, Non-goals:27, Acceptance criteria:33, UX / behaviour notes:48, Risks and assumptions:53, Effort and sequencing:59, Open questions:62 |
+| docs/specs/landing-hero-visual.md | 77 | PRD: Landing hero visual ("Noise in, calm out") — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:16, Non-goals:30, Acceptance criteria:38, UX / behaviour notes:61, Risks and assumptions:66, Effort and sequencing:72, Open questions:75 |
 | docs/specs/landing-page.md | 90 | PRD: Landing page — sections: Problem:7, Goal and success…:10, Users:14, Scope:21, Non-goals:37, Hosting and delivery:45, Acceptance criteria:54, UX notes:68, Risks:74, Effort:81, Open questions…:84 |
