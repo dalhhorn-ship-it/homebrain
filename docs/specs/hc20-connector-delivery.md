@@ -60,7 +60,7 @@ All testable with stand-ins and fixtures; no real Google calls in CI.
 ## Size
 M-L. Slices: (1) Access JWT provider, (2) outbox API + report-back for invites, (3) digest outbox, (4) Drive import contract, (5) checklist and ADR. Depends on HC-11, HC-12, digest and triage (all done).
 
-## Open questions (resolved as assumptions at approval, 2026-11-29)
-- Run frequency: one daily run to start; the schedule is configurable, and a second (evening) run can be added without code changes if invites feel late.
-- Sender: the assistant account. Dan connected Claude to "the assistant gmail and calendar", so invites and the digest come from the assistant mailbox/calendar, not Dan's own.
-- Input files: the Drive folder Dan shared (owned by the assistant account, holding e.g. tercleeff-praktische-informatie.md); file types Markdown, plain text, Google Docs and PDF; other files are ignored and listed in the run report.
+## Open questions (answered by Dan, 2026-11-29)
+- Run frequency: Dan: "One run a day is enough". One daily run; on Sundays the digest goes out in that run (no extra Sunday run), so the run's daily time sets the digest time.
+- Sender: Dan: the assistant Gmail "is fully yours i have set this up for you". Invites and the digest come from the assistant account (address set as config at deploy, not committed).
+- Input files: Dan confirmed the shared Drive folder (assistant-owned; folder id in the run's config, not in code). File types Markdown, plain text, Google Docs and PDF; other files are ignored and listed in the run report.
