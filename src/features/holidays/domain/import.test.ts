@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import data from "../../../../data/holidays/holidays.json";
+import calendarFile from "../../../../data/holidays/school-calendar.json";
 import fixture from "../fixtures/school-calendar.json";
 import { createStore } from "../../../core";
 import { fixedClock } from "../../../platform/clock";
 import { applyMigrations } from "../../../platform/migrate";
 import { NodeSqliteDb } from "../../../platform/node-sqlite";
-import { feature } from "../server";
+import { feature, runImport } from "../server";
 import { fixtureSource, holidayFile, importHolidays, importSchoolCalendar, validateHolidayFile } from "./import";
 
 function setup() {
@@ -21,6 +22,44 @@ describe("holiday data file", () => {
     expect(validateHolidayFile(file)).toEqual([]);
     expect(file.source).toMatch(/^https:\/\/www\.rijksoverheid\.nl/);
     expect(file.retrieved).toBe("2026-11-29");
+  });
+  it("has the exact verified 2026-27 holiday dates, and stays unverified for 2027-28", () => {
+    const y = file.schoolHolidays.filter((h) => h.schoolYear === "2026-27").map((h) => [h.id, h.start, h.end]);
+    expect(y).toEqual([
+      ["2026-27:herfst", "2026-10-10", "2026-10-18"], ["2026-27:kerst", "2026-12-19", "2027-01-03"],
+      ["2026-27:voorjaar", "2027-02-19", "2027-02-28"], ["2026-27:mei", "2027-04-24", "2027-05-09"],
+      ["2026-27:zomer", "2027-07-10", "2027-08-22"],
+    ]);
+    expect(file.verified).toBe(false);
+  });
+  it("has the 7 study days, none inside a holiday period", () => {
+    const days = calendarFile.rows.map((r) => r.date);
+    expect(days).toEqual(["2026-09-16", "2026-11-17", "2027-01-04", "2027-02-18", "2027-03-30", "2027-04-23", "2027-06-11"]);
+    for (const d of days) {
+      expect(file.schoolHolidays.filter((h) => d >= h.start && d <= h.end).map((h) => h.id)).toEqual([]);
+    }
+  });
+  it("updates moved holidays in place when the real file follows an older one", async () => {
+    const { store, db } = setup();
+    const old: Record<string, { start?: string; end?: string }> = {
+      "2026-27:herfst": { start: "2026-10-17", end: "2026-10-25" },
+      "2026-27:voorjaar": { start: "2027-02-20", end: "2027-02-28" },
+      "2026-27:zomer": { start: "2027-07-17", end: "2027-08-29" },
+    };
+    const older = { ...file, schoolHolidays: file.schoolHolidays.map((h) => ({ ...h, ...(old[h.id] ?? {}) })) };
+    await importHolidays(store, db, older);
+    const before = (await store.listDates()).filter((d) => ["Herfstvakantie", "Voorjaarsvakantie", "Zomervakantie"].includes(d.title) && d.start < "2027-09-01");
+    const r = await importHolidays(store, db, file);
+    expect(r).toMatchObject({ updated: 3, created: 0, errors: [] });
+    const after = await store.listDates();
+    expect(after).toHaveLength(43);
+    for (const [id, name, start, end] of [["2026-27:herfst", "Herfstvakantie", "2026-10-10", "2026-10-18"], ["2026-27:voorjaar", "Voorjaarsvakantie", "2027-02-19", "2027-02-28"], ["2026-27:zomer", "Zomervakantie", "2027-07-10", "2027-08-22"]] as const) {
+      const was = before.find((d) => d.title === name && d.start === old[id]!.start)!;
+      const now = after.filter((d) => d.title === name && d.start === start);
+      expect(now).toHaveLength(1);
+      expect(now[0]).toMatchObject({ id: was.id, end });
+      expect(after.filter((d) => d.title === name && d.start === old[id]!.start)).toHaveLength(0);
+    }
   });
   it("detects bad ranges, overlaps and wrong counts", () => {
     const bad = { ...file, schoolHolidays: [
@@ -108,8 +147,8 @@ describe("importSchoolCalendar", () => {
     expect(r.created).toBe(1);
     expect(r.errors).toHaveLength(4);
     expect(r.errors[3]).toContain("bad row 5");
-    expect(r.errors[0]).toContain("bad row 1");
-    expect(r.errors[1]).toContain("bad row 2");
+    expect(r.errors[0]).toContain("bad row a");
+    expect(r.errors[1]).toContain("bad row b");
   });
   it("proposes a Date for an unknown group and raises one review item", async () => {
     const { store, db } = setup();
@@ -141,9 +180,21 @@ describe("holiday-import job", () => {
     const { db, clock, store } = setup();
     const log = { info() {}, warn() {}, error() {} } as never;
     await feature.jobs![0]!.run({ env: {} as never, db, clock, log });
+    const firstId = (await store.listRunReports())[0]!.id;
     const n = (await store.listDates()).length;
     await feature.jobs![0]!.run({ env: {} as never, db, clock, log });
     expect((await store.listDates()).length).toBe(n);
+    const reports = await store.listRunReports();
+    expect(reports).toHaveLength(2);
+    const latest = reports.find((r) => r.id !== firstId)!;
+    expect(latest.counts).toMatchObject({ created: 0, updated: 0 });
+  });
+  it("a bad school-calendar row surfaces in the run report without zeroing holiday counts", async () => {
+    const { db, store } = setup();
+    const res = await runImport(store, db, data, { schoolYear: "bad", rows: [{ id: "x1", date: "2026-13-45" }, { id: "ok", date: "2026-11-18" }] });
+    expect(res.created).toBe(44);
+    expect(res.errors).toHaveLength(1);
+    expect(res.errors[0]).toContain("school-bad row x1");
   });
   it("imports and writes a Run report; carries no personal data", async () => {
     const { db, clock, store } = setup();

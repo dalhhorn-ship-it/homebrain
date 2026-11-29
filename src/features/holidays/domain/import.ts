@@ -106,7 +106,8 @@ export async function importSchoolCalendar(store: Store, db: Db, source: SchoolC
   const rows = await source.read();
   for (const [i, raw] of rows.entries()) {
     r.read++;
-    const label = `${source.name} row ${i + 1}`;
+    const rawId = typeof raw === "object" && raw !== null ? (raw as { id?: unknown }).id : undefined;
+    const label = `${source.name} ${typeof rawId === "string" && rawId ? `row ${rawId}` : `row ${i + 1}`}`;
     const p = calendarRow.safeParse(raw);
     if (!p.success) { r.errors.push(`${label}: ${p.error.issues.map((x) => `${x.path.join(".")} ${x.message}`).join("; ")}`); continue; }
     const row = p.data;
