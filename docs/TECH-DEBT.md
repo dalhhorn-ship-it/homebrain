@@ -6,5 +6,6 @@ Format: `- [ ] TD-NNN Title — impact: high|medium|low · effort: S|M|L · area
 
 ## Open
 - [ ] TD-001 Template self-test `.factory/tests/test_size.py::TestOnThisRepo::test_criterion_5_print_has_a_size_row_and_alerts` fails in a bootstrapped project: it expects the template's own size alerts and its skip guard doesn't detect a project copy. Fix upstream in danfactory (skip unless template mode) — impact: low · effort: S · area: template
+- [ ] TD-002 More template self-tests fail in this cloud project copy (test_pack.Bootstrap, test_guard_security.Secrets, test_guard_security.DeployBypasses, test_template.BashPolicy); they test the template's guards and bootstrap, not homebrain code. Check upstream in danfactory — impact: low · effort: S · area: template
 
 ## Resolved

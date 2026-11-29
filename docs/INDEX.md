@@ -32,7 +32,7 @@
 | docs/BACKLOG.md | 40 | Milestones and work items; the dashboard reads… |
 | docs/GOAL.md | 62 | Home Copilot: a quiet family assistant that… |
 | docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… — sections: Path and rigor:5, Agents and skills:11, Practices and habits:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations from path…:68 |
-| docs/TECH-DEBT.md | 10 | Known shortcuts and their cost; the dashboard… |
+| docs/TECH-DEBT.md | 11 | Known shortcuts and their cost; the dashboard… |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting Claude Code projects.… — sections: Start a new project:5, Adopt an existing…:18, The flow:38, What's inside:69, Guard rails, in…:84, Autonomy pack:91, Commands:111, Maintaining the…:128, License:132 |
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the danfactory template |
@@ -88,7 +88,6 @@
 | docs/reference/copilothome/design-system/components/TabletShell/README.md | 8 | TabletShell |
 | docs/reference/copilothome/design-system/components/TextField/README.md | 9 | TextField |
 | docs/reference/copilothome/design-system/platforms.md | 37 | Platforms |
-| docs/reference/copilothome/home-copilot-prd.md | 389 | Home Copilot — Product Requirements Document — sections: 1. Problem statement:7, 2. Users:15, 3. Guiding…:34, 4. Goals:49, 5. Non-goals (v1):59, 6. System overview:75, 7. Inputs:92, 8. Outputs:152, 9. Requirements and…:248, 10. Approaches…:322, 11. Constraints and…:347, 12. Success metrics:356, 13. Open questions:368, 14. Phasing:383 |
 | docs/specs/_TEMPLATE.md | 33 | PRD: <feature name> |
 | docs/specs/hc-phase1-app.md | 63 | PRD: Home Copilot responsive app and + Plan — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:18, Non-goals:24, Acceptance criteria:29, UX / behaviour notes:46, Risks and assumptions:52, Effort and sequencing:59, Open questions:62 |
 | docs/specs/hc-phase1-digest.md | 55 | PRD: Sunday digest email |
