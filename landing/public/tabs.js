@@ -12,7 +12,7 @@
     var on = null, k;
     for (k in map) if (seen[k]) on = k; // last visible section in document order wins
     for (k in map) {
-      if (k === on) map[k].setAttribute("aria-current", "true");
+      if (k === on) { map[k].setAttribute("aria-current", "true"); var ul = map[k].closest("ul"), r = map[k].getBoundingClientRect(), u = ul.getBoundingClientRect(); if (r.left < u.left || r.right > u.right) ul.scrollLeft += r.left - u.left - 8; }
       else map[k].removeAttribute("aria-current");
     }
   }

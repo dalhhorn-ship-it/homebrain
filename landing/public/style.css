@@ -184,3 +184,9 @@ input[type=email]::placeholder { color: var(--ink-faint); font-size: 14px; }
 .tabbar .langsw { flex: none; }
 h2[id] { scroll-margin-top: 72px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+.tabbar .ls-s { display: none; }
+@media (max-width: 599px) {
+  .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tabbar .ls-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tabbar .ls-s { display: inline; }
+}
