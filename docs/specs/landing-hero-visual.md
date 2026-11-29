@@ -16,7 +16,7 @@ An animated picture in the hero that shows noise going in and calm coming out. M
 ## Scope
 1. A stage card in the hero, next to the headline and form. It matches Dan's approved mock (https://claude.ai/artifact/Lggyy3dXeEcpX5FkgFxbmT; copy in the session scratchpad, mode "How it works" excluded).
 2. Content, as in the mock: 6 input cards drift on thin curved lines into a core (orb, rings, clock 06:59 to 07:00, status line "6 new · waiting", then "reading n of 6", then "6 read · 4 kept"). Two are noise ("lice check" reply, "photo album link") and produce nothing. Four outputs snap in on the right: Calendar (green pill), Task (one owner), Test practice (3 practice days), Sunday digest (cyan pill).
-3. Layout: right of the headline from 980 px; under the hero text below that; vertical (inputs, core, outputs) under 600 px.
+3. Layout: compact hero. From 900 px the card sits right of the headline and is about 330 px tall; below that it sits under the hero text. Things always flow left to right (inputs, core, outputs), also on phones, where the card is about 250 px tall and output cards show only their type and title.
 4. Motion: about 18 s loop, slow easing, no flashes. Pauses when off-screen. Reduced motion: one still frame, all connected, outputs shown.
 5. Language: NL page has Dutch labels and status line; EN page English. Role description translated.
 6. Small caption on both pages: the examples are invented.
@@ -32,7 +32,7 @@ An animated picture in the hero that shows noise going in and calm coming out. M
 
 ## Acceptance criteria
 1. Given `/` and `/en/` at 1280 px, when loaded, then the stage card sits right of the headline and form, and the headline and form are still visible without scrolling.
-2. Given 360 px width, then the layout is vertical, there is no horizontal scroll, and no layout shift when the animation starts (card height is fixed before JS runs).
+2. Given 360 px width, then the flow is still left to right, the card is at most 280 px tall, there is no horizontal scroll, and no layout shift when the animation starts (card height is fixed before JS runs).
 3. Given the page is open, when the loop plays, then the sequence matches the mock: items drift in, noise items produce nothing, clock goes 06:59 to 07:00, status line goes through its 3 states, 4 outputs appear, loop is about 18 s, no flashing.
 4. Given the visual is scrolled out of view or the tab is hidden, then the animation is paused.
 5. Given `prefers-reduced-motion: reduce`, then a single still frame is shown with all items connected and all 4 outputs visible, and nothing moves.
@@ -53,7 +53,7 @@ An animated picture in the hero that shows noise going in and calm coming out. M
 ## Risks and assumptions
 - Riskiest: dark-only on a page that was light and dark. Assumed fine: it is Dan's call and it removes a second theme to test. Cheap check: Dan sees the screenshots.
 - Motion may distract from the form. Mitigation: slow, quiet, pauses off-screen; the form keeps its place.
-- Small phones: the vertical layout is the tight spot; criterion 2 and the 360 px screenshot cover it.
+- Small phones: the left-to-right flow is tight at 360 px; output cards drop their pill and detail there. Criterion 2 and the 360 px screenshot cover it.
 - Self-hosting adds a few tens of KB; fixed by the budget in criterion 11.
 
 ## Effort and sequencing
