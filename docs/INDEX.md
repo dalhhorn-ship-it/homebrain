@@ -29,8 +29,8 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded instructions. Keep short and… |
-| docs/BACKLOG.md | 36 | Milestones and work items; the dashboard reads… |
-| docs/GOAL.md | 61 | Home Copilot: a quiet family assistant that… |
+| docs/BACKLOG.md | 40 | Milestones and work items; the dashboard reads… |
+| docs/GOAL.md | 62 | Home Copilot: a quiet family assistant that… |
 | docs/OPERATING-MODEL.md | 68 | How this project is built: chosen path(s),… |
 | docs/TECH-DEBT.md | 10 | Known shortcuts and their cost; the dashboard… |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting Claude Code projects.… — sections: Start a new project:5, Adopt an existing…:18, The flow:38, What's inside:69, Guard rails, in…:84, Autonomy pack:91, Commands:111, Maintaining the…:128, License:132 |
@@ -38,6 +38,7 @@
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the danfactory template |
 | docs/decisions/0002-operating-model.md | 17 | 0002 — Operating model: software-product +… |
 | docs/missions/_TEMPLATE.md | 23 | Copy to docs/missions/<slug>.md with `python3… |
+| docs/missions/hc-phase1.md | 24 | Mission: Home Copilot Phase 1 |
 | docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets involved when. The main agent… — sections: Principles:5, By moment:12, Verification ladder…:45, Tie-breakers…:56, Path rosters…:69, Parallel build:85, Changelog:93 |
 | docs/operating-model/DECISION-TREE.md | 78 | Picks the operating model for a goal. Version… |
 | docs/operating-model/LEARNINGS.md | 14 | Append-only log written by `retro`. Each entry… |
@@ -65,7 +66,7 @@
 | docs/policies/template-maintenance.md | 11 | How a checkout is recognised as the template… |
 | docs/policies/testing-and-metrics.md | 28 | Fast feedback is a feature. Measure test time,… |
 | docs/policies/token-economy.md | 35 | Spend tokens on decisions, not on moving… |
-| docs/proposed-automations.md | 44 | Proposed Claude automations |
+| docs/proposed-automations.md | 60 | Proposed Claude automations — sections: A. In the product…:12, Run results (every…:29, B. For building…:45, Setup this needs…:56 |
 | docs/reference/copilothome/GOAL.md | 71 | Goal |
 | docs/reference/copilothome/README.md | 8 | Reference: copilothome (inspiration only) |
 | docs/reference/copilothome/design-system/README.md | 76 | docs/reference/copilothome/design-system/README… — sections: Principles:3, Content fundamentals:10, Color:21, Typography:32, Spacing and layout:42, Shape and depth:49, Motion:55, Iconography:61, Using the components:69 |
@@ -87,3 +88,7 @@
 | docs/reference/copilothome/design-system/platforms.md | 37 | Platforms |
 | docs/reference/copilothome/home-copilot-prd.md | 389 | Home Copilot — Product Requirements Document — sections: 1. Problem statement:7, 2. Users:15, 3. Guiding…:34, 4. Goals:49, 5. Non-goals (v1):59, 6. System overview:75, 7. Inputs:92, 8. Outputs:152, 9. Requirements and…:248, 10. Approaches…:322, 11. Constraints and…:347, 12. Success metrics:356, 13. Open questions:368, 14. Phasing:383 |
 | docs/specs/_TEMPLATE.md | 33 | PRD: <feature name> |
+| docs/specs/hc-phase1-app.md | 63 | PRD: Home Copilot responsive app and + Plan — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:18, Non-goals:24, Acceptance criteria:29, UX / behaviour notes:46, Risks and assumptions:52, Effort and sequencing:59, Open questions:62 |
+| docs/specs/hc-phase1-foundation.md | 78 | PRD: Phase 1 foundation (walking skeleton,… — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:17, Non-goals:37, Acceptance criteria:44, UX / behaviour notes:60, Risks and assumptions:65, Effort and sequencing:74, Open questions:77 |
+| docs/specs/hc-phase1-invites.md | 62 | PRD: Calendar invites (Family master, personal… |
+| docs/specs/hc-phase1-triage.md | 72 | PRD: Daily triage and forwarded-batch backfill — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:17, Non-goals:32, Acceptance criteria:38, UX / behaviour notes:53, Risks and assumptions:59, Effort and sequencing:68, Open questions:71 |
