@@ -29,13 +29,14 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded instructions. Keep short and… |
-| docs/BACKLOG.md | 23 | Milestones and work items; the dashboard reads… |
+| docs/BACKLOG.md | 36 | Milestones and work items; the dashboard reads… |
 | docs/GOAL.md | 61 | Home Copilot: a quiet family assistant that… |
-| docs/OPERATING-MODEL.md | 35 | How this project is built: chosen path(s),… |
+| docs/OPERATING-MODEL.md | 68 | How this project is built: chosen path(s),… |
 | docs/TECH-DEBT.md | 10 | Known shortcuts and their cost; the dashboard… |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting Claude Code projects.… — sections: Start a new project:5, Adopt an existing…:18, The flow:38, What's inside:69, Guard rails, in…:84, Autonomy pack:91, Commands:111, Maintaining the…:128, License:132 |
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the danfactory template |
+| docs/decisions/0002-operating-model.md | 17 | 0002 — Operating model: software-product +… |
 | docs/missions/_TEMPLATE.md | 23 | Copy to docs/missions/<slug>.md with `python3… |
 | docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets involved when. The main agent… — sections: Principles:5, By moment:12, Verification ladder…:45, Tie-breakers…:56, Path rosters…:69, Parallel build:85, Changelog:93 |
 | docs/operating-model/DECISION-TREE.md | 78 | Picks the operating model for a goal. Version… |

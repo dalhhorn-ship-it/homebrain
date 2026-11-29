@@ -9,15 +9,28 @@ Roadmap tab: item order here is the proposed sequence (numbered 1..N across both
 
 ## Milestone: M0 — Project set up (target: )
 - [x] SET-1 Goal agreed (docs/GOAL.md) #process
-- [ ] SET-2 Operating model chosen (docs/OPERATING-MODEL.md) #process
+- [x] SET-2 Operating model chosen (docs/OPERATING-MODEL.md) #process
 - [ ] SET-3 Test command and CI green (S) #quality
 
 ## Milestone: M1 — Phase 1: quiet family copilot live (target: 2026-12-18)
-> Sequence: items are known scope from docs/GOAL.md; PRDs and order come from product-manager after choose-path.
-- [ ] HC-1 Data foundation: Dates, Cards, summaries, review queue, kids and group mapping #foundation
-- [ ] HC-2 Yearly import: school holidays (north), national holidays, school year calendar
-- [ ] HC-3 Daily triage of school and BSO mail, incl. the forwarded batch of ~40 emails
-- [ ] HC-4 Calendar invites to both personal calendars and Dan's work calendar, Family calendar as master
-- [ ] HC-5 Phone app: Overzicht, Kalender, Toetsen, Taken, Meer, + Plan, login for both parents
-- [ ] HC-6 Sunday digest email
-- [ ] HC-7 Loui's printable week and wall mode
+> Sequence: walking skeleton and threat model first (deploy path and mail/injection risks are the biggest unknowns); then data model and login; triage is the riskiest value slice so it comes before the UI, fed by anonymised fixtures; the app shell then shows real data; calendar OAuth (3 calendars) next; digest, print and wall are cheap read-only views on the same data; audit gates release. Push notifications (P1) are moved to M2: they need a PWA/permission stack and are not in the First milestone.
+- [ ] HC-1 Walking skeleton: empty app on preview URL, CI green, test command (S) #foundation (maps to SET-3)
+- [ ] HC-2 Threat model, L3: mail ingest, prompt injection, OAuth scopes, kids' data (S) #security (after: HC-1)
+- [ ] HC-3 Data foundation: Dates, Cards, summaries, review queue schema, kids and group mapping (M) #foundation (after: HC-1)
+- [ ] HC-4 Google sign-in for the two parents, allowlist (S) (after: HC-1)
+- [ ] HC-5 Yearly import: school holidays (north), national holidays, school year calendar (M) (after: HC-3)
+- [ ] HC-6 Daily triage on Klassenbrief 4: anonymised fixtures, injection fixture, Dates/Cards/summaries out (L) (after: HC-3, HC-2)
+- [ ] HC-7 Forwarded batch of ~40 emails triaged as first data (M) (after: HC-6)
+- [ ] HC-8 Review queue: approve, edit, reject low-confidence items (M) (after: HC-6)
+- [ ] HC-9 Responsive app shell (phone, tablet, laptop): Overzicht, Kalender, Toetsen, Taken, Meer (L) (after: HC-4, HC-3)
+- [ ] HC-10 + Plan: add a date, task or note by hand (S) (after: HC-9)
+- [ ] HC-11 Invites to Family calendar (master) and both personal Gmail calendars (M) (after: HC-8)
+- [ ] HC-12 Invites to Dan's work calendar (S) (after: HC-11)
+- [ ] HC-13 Sunday digest email (S) (after: HC-9)
+- [ ] HC-14 Loui's printable week (S) (after: HC-9)
+- [ ] HC-15 Wall mode (S) (after: HC-9)
+- [ ] HC-16 Security audit and deploy checklist before release (M) #security (after: HC-12, HC-15)
+
+## Milestone: M2 — After Phase 1
+- [ ] HC-17 Push notifications: owner only, due within 24h, quiet hours, iPhone home-screen onboarding (M)
+- [ ] HC-18 Partner's work calendar invites, if wanted (S)

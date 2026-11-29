@@ -13,13 +13,32 @@
     "name": "homebrain",
     "one_liner": "Home Copilot: a quiet family assistant that keeps school dates and family tasks in view without flooding calendars or phones"
   },
-  "phase": "operating-model",
+  "phase": "build",
   "paths": {
-    "primary": "",
-    "secondary": []
+    "primary": "software-product",
+    "secondary": [
+      "automation-script"
+    ]
   },
   "agents": {
-    "roster": [],
+    "roster": [
+      "product-manager",
+      "software-architect",
+      "test-writer",
+      "developer",
+      "code-writer",
+      "test-runner",
+      "finder",
+      "reviewer",
+      "task-completion-validator",
+      "ui-comprehensive-tester",
+      "karen",
+      "jenny",
+      "deploy-watcher",
+      "doc-keeper",
+      "code-quality-pragmatist",
+      "claude-md-compliance-checker"
+    ],
     "routing": "docs/operating-model/AGENT-ROUTING.md"
   },
   "commands": {
@@ -61,7 +80,7 @@
     "protected": [
       "tests/acceptance/**"
     ],
-    "review": "advisory",
+    "review": "required",
     "prd": "advisory",
     "security_ignore": [
       ".factory/tests/**",
@@ -81,7 +100,7 @@
     "max_turns": 30
   },
   "autonomy": {
-    "enabled": false,
+    "enabled": true,
     "staging_branch": "staging",
     "max_attempts": 3,
     "daily_budget_usd": 5,
@@ -94,7 +113,7 @@
     "learn_threshold": 3
   },
   "dashboard": {
-    "github_repo": "",
+    "github_repo": "dalhhorn-ship-it/homebrain",
     "changelog_file": "CHANGELOG.md",
     "roadmap_view": "sequence",
     "size_days": {
@@ -139,5 +158,6 @@
       }
     },
     "dashboard_url": "https://claude.ai/artifact/26kZii7ybp45ynQBB47X8D"
-  }
+  },
+  "dashboard_url": ""
 }
