@@ -256,6 +256,14 @@
       "reference": "reference",
       "sha": "21a6719"
     },
+    "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c1: Sunday 07:00 Amsterdam queues exactly one digest per parent; 06:59, 19:00 and a weekday queue nothing": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1-digest",
+      "reference": null,
+      "sha": "b5e0ee5"
+    },
     "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c2: the digest fires once at 07:00 local on the DST change Sundays (spring 2027-03-28, autumn 2026-10-25)": {
       "before": "fail",
       "criterion": "2",
