@@ -20,13 +20,15 @@ export function useLayout(): Layout {
   return layoutFor(w);
 }
 
+const isLocal = () => typeof location !== "undefined" && (location.hostname === "localhost" || location.hostname === "127.0.0.1");
+
 export function LoginScreen() {
-  const local = typeof location !== "undefined" && (location.hostname === "localhost" || location.hostname === "127.0.0.1");
+  const local = isLocal();
   return (
     <main class="main" style={{ maxWidth: "420px", margin: "0 auto", paddingTop: "20vh" }}>
       <h1 class="title">Parent OS</h1>
       <p class="muted" style={{ margin: "var(--space-3) 0 var(--space-5)" }}>Log in om het weekoverzicht van het gezin te zien.</p>
-      <a class="plan" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href="/auth/login">Inloggen met Google</a>
+      <a class="plan" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={local ? "/auth/login" : "/"}>Inloggen met Google</a>
       {local ? <p style={{ marginTop: "var(--space-4)" }}><a href="/auth/dev-login">Demo-account (alleen lokaal)</a></p> : null}
     </main>
   );
@@ -84,6 +86,7 @@ export function App({ registry }: { registry: UiRegistry }) {
     api<{ owner: string }>("/me").then((r) => setMe(r.owner)).catch(() => setMe(null));
   }, []);
   const logout = async () => {
+    if (!isLocal()) { location.href = "/cdn-cgi/access/logout"; return; } // Cloudflare Access sign-out
     await fetch("/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
     setMe(null);
   };

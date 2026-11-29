@@ -6,7 +6,9 @@ export interface Env {
   ASSETS?: { fetch(request: Request): Promise<Response> };
   ENVIRONMENT?: string; // "production" | "development" | "test"
   ADAPTERS?: string; // "standin" | "google"
-  AUTH_PROVIDER?: string; // "standin" | "google"
+  AUTH_PROVIDER?: string; // "access" | "standin" ("google" is retired, kept unused)
+  ACCESS_TEAM_DOMAIN?: string; // Cloudflare Access team domain, e.g. team.cloudflareaccess.com
+  ACCESS_AUD?: string; // Access application AUD tag
   PARENTS?: string; // JSON [{email, owner}]
   SENDER_ALLOWLIST?: string;
   AUTOMATION_TOKEN?: string;
@@ -26,6 +28,7 @@ export const DEFAULT_OFFICE_HOURS = "08:30-17:30";
  * "development"/"test" ENVIRONMENT may use stand-ins; unset or unknown ENVIRONMENT is treated as production. */
 export function standinInProduction(env: Env): boolean {
   if (env.ENVIRONMENT === "development" || env.ENVIRONMENT === "test") return false;
+  if (env.AUTH_PROVIDER === "access") return false; // real sign-in; delivery goes through the outbox (ADR 0007)
   return env.ADAPTERS !== "google" || env.AUTH_PROVIDER !== "google";
 }
 

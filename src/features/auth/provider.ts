@@ -41,7 +41,7 @@ export function googleProvider(env: Env): AuthProvider {
 }
 
 export function selectProvider(env: Env): AuthProvider | null {
-  if (env.AUTH_PROVIDER === "standin") return standinProvider;
+  if (env.AUTH_PROVIDER === "standin" && (env.ENVIRONMENT === "development" || env.ENVIRONMENT === "test")) return standinProvider;
   if (env.AUTH_PROVIDER === "google" && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) return googleProvider(env);
   return null; // unset or missing secrets: sign-in unavailable (fail closed)
 }

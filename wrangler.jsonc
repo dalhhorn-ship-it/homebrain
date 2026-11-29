@@ -13,5 +13,5 @@
   // Fail-safe defaults: real adapters. The stand-in refuses to run when ENVIRONMENT=production (ADR 0003 T15).
   // Secrets (AUTOMATION_TOKEN, GOOGLE_*, PARENTS, SENDER_ALLOWLIST, WORK_EMAIL_DAN, APP_URL; optional PAUSED kill switch, ADR 0005)
   // are set with `wrangler secret`, never here. Full list: docs/DEPLOY-CHECKLIST.md.
-  "vars": { "ENVIRONMENT": "production", "ADAPTERS": "google", "AUTH_PROVIDER": "google", "OFFICE_HOURS": "08:30-17:30" }
+  "vars": { "ENVIRONMENT": "production", "ADAPTERS": "google", "AUTH_PROVIDER": "access", "OFFICE_HOURS": "08:30-17:30" }
 }

@@ -5,7 +5,12 @@
 ## 1. Accounts and one-time setup (Dan)
 - [ ] Cloudflare account exists (confirmed 2026-11-29).
 - [ ] D1 database: `npx wrangler d1 create homebrain`, then put the returned id in wrangler.jsonc `database_id`. It is still the placeholder `00000000-...`. Commit this through a PR.
-- [ ] Google Cloud OAuth client (web) for sign-in: scopes `openid email`, redirect URI `<APP_URL>/auth/callback`.
+- [ ] **Cloudflare Access application (HC-20b, ADR 0007; replaces the Google OAuth client, which is no longer needed):** Zero Trust -> Access -> Applications -> self-hosted, on the app hostname.
+  - Policy "Allow": include emails = the two parent addresses only. Login method: one-time PIN. Session duration 30 days.
+  - Bypass policies (Bypass, everyone) for these paths only: `/health`, `/wall` and its assets, `/api/wall/*`, `/api/automation/v1/*`, `/api/delivery/v1/*`. They keep their own credentials (wall link token, `AUTOMATION_TOKEN`, `DELIVERY_TOKEN`).
+  - Enable Access on the workers.dev URL and on preview URLs (Workers -> homebrain -> Settings -> Domains & Routes), or they serve 401 for everything under `/api/app/*`.
+  - Copy the team domain (`<team>.cloudflareaccess.com`) into `ACCESS_TEAM_DOMAIN` and the application's AUD tag into `ACCESS_AUD`. Missing either means every sign-in answers 401.
+  - Check: a signed-in parent sees the app; a stranger's email gets the Access block page; `curl <APP_URL>/api/app/me` without Access answers 401.
 - [ ] **Delivery run (ADR 0007, replaces the refresh token):** the assistant account has the Google Calendar and Gmail connectors. Create the scheduled task "Parent OS delivery" with the instructions in `automation/delivery/PROMPT.md`, the tools in `automation/delivery/config.json`, and `APP_URL` + `DELIVERY_TOKEN` as its secrets. Schedule: daily after the triage run, plus once around 19:30 on Sunday (after the 19:00 digest job).
 - [ ] **G1 Gmail send check:** from the delivery task, send one mail to yourself with the Gmail send tool (the dry run only makes a draft). If send is missing, delivery moves to ADR 0007 option 4 (Apps Script) or Email Routing for the digest.
 - [ ] **G2 tool restriction check:** open the scheduled task and confirm it can use only the tools in `automation/delivery/config.json` (Calendar list/get/create/update/delete, Gmail send and draft, the outbox script). Ask it to read a mail and to search Drive: both must fail. Same for the triage task: no Calendar write, no send. If the tools cannot be restricted per task, delivery moves to option 4. Confirm the exact tool names while doing this and fix `config.json`.
@@ -21,7 +26,7 @@ Plain vars, already in wrangler.jsonc. Check them, don't change them:
 |---|---|---|
 | `ENVIRONMENT` | `production` | Anything other than `development`/`test` counts as production (fail closed, TD-003) |
 | `ADAPTERS` | `google` | `standin` in production makes every request answer 503 (T15). Nothing reads it for delivery any more (ADR 0007), but the guard still checks it until TD-023 is done |
-| `AUTH_PROVIDER` | `google` | Same |
+| `AUTH_PROVIDER` | `access` | Cloudflare Access sign-in. `standin` works only when `ENVIRONMENT` is development or test |
 | `OFFICE_HOURS` | `08:30-17:30` | Work-calendar busy check |
 
 Secrets: set with `npx wrangler secret put <NAME>` (or the dashboard). Never in wrangler.jsonc, never in git:
@@ -32,8 +37,9 @@ Secrets: set with `npx wrangler secret put <NAME>` (or the dashboard). Never in 
 | `SENDER_ALLOWLIST` | yes | Comma list of school sender addresses or `@domain`. Empty means every mail is skipped |
 | `DELIVERY_TOKEN` | yes | `openssl rand -base64 32` (32+ characters, different from `AUTOMATION_TOKEN`; equal or short means the delivery API answers 401 to everything). The same value goes in the scheduled delivery run's secret store (ADR 0007) |
 | `AUTOMATION_TOKEN` | yes | `openssl rand -base64 32`. The same value goes in the scheduled triage run's secret store. Missing means the automation API answers 401 to everything |
-| `GOOGLE_CLIENT_ID` | until HC-20b | OAuth client id. Without it, `/auth/login` answers 503 |
-| `GOOGLE_CLIENT_SECRET` | yes | OAuth client secret |
+| `ACCESS_TEAM_DOMAIN` | yes | Access team domain, e.g. `<team>.cloudflareaccess.com` (a plain var is fine, it is not secret). Missing means 401 |
+| `ACCESS_AUD` | yes | AUD tag of the Access application. Missing means 401 |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | Retired by HC-20b: kept unused in the code, do not set them |
 | `GOOGLE_ASSISTANT_REFRESH_TOKEN` | no | Retired by ADR 0007: invites and the digest go through the outbox and the delivery run, not through a refresh token. Do not set it |
 | `WORK_EMAIL_DAN` | yes, for work invites | Dan's work address, the only extra allowed invite recipient (T9, T10) |
 | `APP_URL` | yes | `https://<host>`, no trailing slash. Used for the OAuth redirect, the Origin check and links in the digest and invites |
