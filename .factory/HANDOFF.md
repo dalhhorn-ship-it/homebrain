@@ -1,21 +1,20 @@
-# Handoff — 2026-11-29 ~15:00 — mission hc-phase1b COMPLETE (all items closed; HC-20 parked), retro done (branch mission/hc-phase1b → origin claude/confident-maxwell-mcc7n6)
+# Handoff — 2026-11-29 ~15:30 — mission hc20 ACTIVE (branch mission/hc20 → push to origin claude/confident-maxwell-mcc7n6)
 
 ## Task
-Dan (PM, plain words, one recommendation) builds Parent OS in homebrain. Mission hc-phase1b runs autonomously (go: "go, with the school dates"; caps $150, 10 h until 22:37Z, 60 cont., features 5). Never ask Dan; assumptions → PRDs + docs/missions/hc-phase1b.md Decision log; park blocked [!].
+Dan (PM, plain words, one recommendation) builds Parent OS in homebrain. Mission hc20 runs autonomously: go typed by Dan in chat: "ok - move on with the normal build of brief hc20". Caps $100, 8 h (until 23:22Z), 50 continuations, features 1. Never ask Dan mid-mission; assumptions → PRD + docs/missions/hc20.md Decision log; park blocked [!]. Never push/merge to main (PR #1 already merged; new work needs a new PR later, only if Dan asks).
 
 ## State
-- All landed + pushed: HC-5b, TD-003, HC-12, HC-14, HC-15, HC-19, HC-16; acceptance baseline 99; check.sh 639/639 ok. HC-20 (real Google / connectors) parked [!]. Worktrees under .claude/worktrees/ and /home/user/wt-hc-5b can be removed.
-- Dan's notes: Cloudflare account exists; Claude is connected to assistant Gmail + Calendar (logged; app still needs Google OAuth client per ADR 0003 T14).
-- Dashboard artifact: https://claude.ai/artifact/26kZii7ybp45ynQBB47X8D (stale; republish at end: `python3 scripts/dashboard.py`, read live version, publish dashboard/index.html to same url).
+- PRD docs/specs/hc20-connector-delivery.md approved by Dan (answers: one daily run; sender = assistant account; Drive folder confirmed, id in run config not code). ADR docs/decisions/0007-connector-delivery-and-access.md; slice rows in ADR 0004: HC-20a outbox+invites+results API (src/features/invites/, src/platform/feature.ts outboxSources hook, migrations/0017_*), HC-20b Drive import endpoint (src/features/holidays/), wave 2: HC-20c digest outbox (src/features/digest/, migrations/0018_*), HC-20d run prompt+runbook+stand-in runner (automation/delivery/), wave 3: HC-20e Access sign-in (src/features/auth/, src/env.ts; removes GOOGLE_*/ADAPTERS), HC-20f main agent: docs/DEPLOY-CHECKLIST.md.
+- Brief picks: keep link-scrubbed summaries in digest (parents only); Drive-sourced dates arrive proposed → review queue; no extra Sunday run; wall gets its own Access bypass (/wall, /api/wall/*).
+- HC-20 marked [~]. Acceptance baseline 99. CI on GitHub works now (gate + tests); gate reads trailers anywhere (HC-21).
+- danfactory PR #2 (learnings PRD) awaits Dan's approve in session_01JD4gekYsv8mQNgihA15aHh.
 
 ## Next steps
-0. PR #1 MERGED into main (merge 6095bd8, 2026-11-29) after CI green (YAML fix c048efc, HC-21 gate trailer fix, smoke step removed c18da07 with Dan's ok). Commits after this need a new PR. danfactory PR #2 (learnings PRD, parts G/H/I urgent) awaits Dan's approve in session_01JD4gekYsv8mQNgihA15aHh.
-1. Mission hc-phase1b complete: report docs/missions/hc-phase1b-report.md (section "For Dan: before go-live"). Retro done (LEARNINGS + docs/policies/mission.md "Learned").
-2. HC-20: PRD docs/specs/hc20-connector-delivery.md APPROVED by Dan (answers recorded: one daily run, sender = assistant account, Drive folder confirmed); ADR 0007 written with slices HC-20a..f (rows in ADR 0004). Mission brief 'hc20' posted ($100, 8 h, 50 cont., features 1; picks: keep link-scrubbed summaries in digest, Drive-sourced dates go to review queue, no extra Sunday run — Dan said one run a day, wall gets its own Access bypass). WAITING for Dan's go typed in chat; then `python3 scripts/mission.py start hc20 --go "<his words>" ...` on a new branch from this tip.
-3. Republish dashboard to https://claude.ai/artifact/26kZii7ybp45ynQBB47X8D (read live version first; dashboard/index.html is regenerated).
-4. Open debt worth doing soon: TD-022 (dev server jobs/PAUSED), TD-021 (untested criteria), TD-008 (attend card producer).
+1. Wave 1: test-writer (tests/acceptance/hc20-connector-delivery/) + developers HC-20a, HC-20b in worktrees → reviewers → fixes → land with `slices.py land --slice HC-20a|HC-20b` (gate ~2.5 min) → push.
+2. Wave 2: HC-20c, HC-20d. Wave 3: HC-20e. Then HC-20f checklist, admit acceptance tests, karen + jenny, `python3 scripts/mission_report.py hc20`, short summary for Dan.
 
 ## Watch out
-- Don't write PRD-exemption/waiver lines yourself. Never push/merge to main.
-- Code edits need a [~] backlog item linked to an hc-phase1b-* PRD (write guard).
-- Waiting: use foreground `timeout 570 bash -c 'until …; do sleep 15; done'` instead of ending turns (each stop costs a continuation).
+- Commit trailers in ONE final paragraph. Use `git commit -F <file>` for messages with quotes.
+- Don't write PRD-exemption/waiver lines or remove CI checks yourself (classifier blocks; ask Dan).
+- Wait with foreground `timeout 570 bash -c 'until …; do sleep 15; done'`, not by ending turns.
+- Before the mission stops: admit or retire pending acceptance tests.
