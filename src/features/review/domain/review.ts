@@ -129,8 +129,7 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
       if (e.due && !isRealCivil(e.due)) throw new ValidationError("invalid due");
       if (e.title !== undefined && (!e.title.trim() || e.title.length > 500)) throw new ValidationError("invalid title");
       if (kidId && !(await store.kids()).some((k) => k.id === kidId)) throw new ValidationError("unknown kid");
-      await db.prepare("UPDATE cards SET title = ?, kid_id = ?, due = ? WHERE id = ?")
-        .bind(e.title ?? t.card.title, kidId === undefined ? t.card.kid_id : kidId, e.due === undefined ? t.card.due : e.due, t.card.id).run();
+      await store.updateCard(t.card.id, clean({ title: e.title, kidId, due: e.due }));
     }
   }
 
