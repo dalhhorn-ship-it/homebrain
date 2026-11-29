@@ -12,6 +12,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/") || url.pathname === "/health") return;
+  if (url.pathname === "/wall" || url.pathname === "/wall.html" || url.pathname === "/wall.js" || url.pathname === "/wall.css") return; // wall page: never use the app-shell fallback
   // Network first, fall back to the cached copy; refresh the cache on success.
   e.respondWith(
     fetch(e.request).then((res) => {

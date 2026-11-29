@@ -28,7 +28,7 @@ const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".j
 const PLACEHOLDER = '<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home Copilot</title><body><main><h1>Home Copilot</h1><p>De app-shell komt met HC-9.</p></main></body></html>';
 
 function staticResponse(path: string): Response {
-  const rel = normalize(path === "/" ? "/index.html" : path).replace(/^(\.\.[/\\])+/, "");
+  const rel = normalize(path === "/" ? "/index.html" : path === "/wall" ? "/wall.html" : path).replace(/^(\.\.[/\\])+/, "");
   const file = join(PUBLIC, rel);
   let res: Response;
   const inside = relative(PUBLIC, file);
