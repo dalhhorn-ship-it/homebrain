@@ -9,17 +9,17 @@ import { createProcessedStore } from "./store";
 
 const auto = new Hono<AppEnv>();
 
+// Cap by real bytes of the body (Content-Length is only an early hint). Cloudflare also caps request bodies at the platform level.
 async function body(c: Context<AppEnv>): Promise<unknown> {
-  const len = Number(c.req.header("Content-Length") ?? 0);
-  if (len > MAX_BODY_BYTES) return undefined;
-  const raw = await c.req.text();
-  if (raw.length > MAX_BODY_BYTES) return undefined;
-  try { return JSON.parse(raw); } catch { return undefined; }
+  if (Number(c.req.header("Content-Length") ?? 0) > MAX_BODY_BYTES) return undefined;
+  const buf = await c.req.arrayBuffer();
+  if (buf.byteLength > MAX_BODY_BYTES) return undefined;
+  try { return JSON.parse(new TextDecoder().decode(buf)); } catch { return undefined; }
 }
 const bad = (c: Context<AppEnv>, message = "invalid") => c.json({ error: "invalid", message }, 400);
 const ctx = (c: Context<AppEnv>) => {
   const store = createStore(c.get("db"), c.get("clock"));
-  return { store, processed: createProcessedStore(c.get("db")), clock: c.get("clock"), allowlist: c.get("env").SENDER_ALLOWLIST };
+  return { db: c.get("db"), store, processed: createProcessedStore(c.get("db")), clock: c.get("clock"), allowlist: c.get("env").SENDER_ALLOWLIST };
 };
 
 const startSchema = z.object({ automation: z.enum(["triage", "backfill"]) }).strict();

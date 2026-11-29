@@ -3,8 +3,9 @@
 // routes doubt to review and builds the Dutch summary. Mail content is data: nothing here executes or sends it.
 import { z } from "zod";
 import { normaliseTitle, startDateOf, type DateKind, type Store } from "../../../core";
+import type { Db } from "../../../platform/db";
 import { addDays, todayLocal, type Clock } from "../../../platform/clock";
-import type { ProcessedStore } from "../store";
+import { bumpCounts, type ProcessedStore } from "../store";
 import { amsterdamToUtc, resolveWhen, whenSchema } from "./when";
 
 export const MAX_MAILS_PER_RUN = 30;
@@ -48,8 +49,10 @@ export type MailInput = z.input<typeof mailSchema>;
 export function isAllowedSender(raw: string | undefined, from: string): boolean {
   const list = (raw ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
   if (!list.length) return false;
-  const m = /<([^<>\s]+@[^<>\s]+)>/.exec(from);
-  const addr = (m ? m[1]! : from).trim().toLowerCase();
+  // Strict: exactly one distinct address anywhere in the (model-supplied) header, else reject as ambiguous.
+  const found = [...new Set((from.match(/[^\s<>"',;()]+@[^\s<>"',;()]+/g) ?? []).map((a) => a.toLowerCase()))];
+  if (found.length !== 1) return false;
+  const addr = found[0]!;
   return list.some((e) => (e.startsWith("@") ? addr.endsWith(e) && addr.length > e.length : addr === e));
 }
 
@@ -67,7 +70,7 @@ export type SubmitResult =
   | { kind: "no_run" }
   | { kind: "invalid"; message: string };
 
-export interface TriageDeps { store: Store; processed: ProcessedStore; clock: Clock; allowlist: string | undefined }
+export interface TriageDeps { db: Db; store: Store; processed: ProcessedStore; clock: Clock; allowlist: string | undefined }
 
 const zero = (outcome: MailResult["outcome"]): MailResult => ({ outcome, created: { dates: 0, cards: 0 }, dropped: 0, review: 0, duplicates: 0 });
 
@@ -109,25 +112,25 @@ export async function submitMail(deps: TriageDeps, runId: string, input: unknown
   if (!run || run.status !== "running") return { kind: "no_run" };
 
   if (await processed.isProcessed(mail.messageId)) return { kind: "ok", body: zero("already_processed") };
-  const counts = run.counts;
   if (!isAllowedSender(deps.allowlist, mail.from)) {
-    await store.updateRunReport(runId, { counts: { ...counts, skipped: (counts.skipped ?? 0) + 1 } });
+    await bumpCounts(deps.db, runId, { skipped: 1 });
     return { kind: "ok", body: zero("skipped") };
   }
-  if ((counts.mails ?? 0) >= MAX_MAILS_PER_RUN) return { kind: "limit" };
+  if ((run.counts.mails ?? 0) >= MAX_MAILS_PER_RUN) return { kind: "limit" };
 
-  const res = await processProposal(deps, mail);
+  // Claim the message first (atomic insert-or-ignore): a concurrent run that lost the race creates nothing.
   if (!(await processed.mark(mail.messageId, runId, "processed", clock.now().toISOString()))) {
-    // Another run marked it between our check and now: it wins, we report nothing new.
     return { kind: "ok", body: zero("already_processed") };
   }
-  await store.updateRunReport(runId, {
-    counts: {
-      ...counts, mails: (counts.mails ?? 0) + 1,
-      dates: (counts.dates ?? 0) + res.created.dates, cards: (counts.cards ?? 0) + res.created.cards,
-      review: (counts.review ?? 0) + res.review, dropped: (counts.dropped ?? 0) + res.dropped,
-      duplicates: (counts.duplicates ?? 0) + res.duplicates,
-    },
+  let res: MailResult;
+  try {
+    res = await processProposal(deps, mail);
+  } catch (e) {
+    await processed.unmark(mail.messageId); // retried next run
+    throw e;
+  }
+  await bumpCounts(deps.db, runId, {
+    mails: 1, dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped, duplicates: res.duplicates,
   });
   return { kind: "ok", body: res };
 }

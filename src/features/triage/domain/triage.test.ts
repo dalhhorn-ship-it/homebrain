@@ -17,7 +17,7 @@ function setup(now = "2026-11-29T10:00:00Z") {
   const clock = fixedClock(now);
   const store = createStore(db, clock);
   const processed = createProcessedStore(db);
-  const deps = { store, processed, clock, allowlist: "school@example.test, @bso.example.test" };
+  const deps = { db, store, processed, clock, allowlist: "school@example.test, @bso.example.test" };
   return { db, store, deps };
 }
 async function run() {
@@ -89,6 +89,11 @@ describe("allowlist", () => {
     expect(isAllowedSender(l, "x@bso.example.test")).toBe(true);
     expect(isAllowedSender(l, "x@evilbso.example.test")).toBe(false);
     expect(isAllowedSender(l, "other@example.test")).toBe(false);
+    expect(isAllowedSender(l, '"<school@example.test>" <evil@x.test>')).toBe(false);
+    expect(isAllowedSender(l, '<evil@x.test> school@example.test')).toBe(false);
+    expect(isAllowedSender(l, "school@example.test, other@example.test")).toBe(false);
+    expect(isAllowedSender(l, "Juf <school@example.test> (school@example.test)")).toBe(true);
+    expect(isAllowedSender(l, "no address here")).toBe(false);
     expect(isAllowedSender(undefined, "school@example.test")).toBe(false);
     expect(isAllowedSender(" , ", "school@example.test")).toBe(false);
   });
@@ -251,6 +256,18 @@ describe("rules", () => {
     expect(await submitMail(deps, runId, mail("m0", {}, []))).toMatchObject({ kind: "ok", body: { outcome: "already_processed" } });
     const next = await startRun(store, "triage");
     expect(await submitMail(deps, next.runId, mail("m30", {}, []))).toMatchObject({ kind: "ok", body: { outcome: "processed" } });
+  });
+  it("claims the message before processing: a concurrent duplicate creates nothing, a crash releases the claim", async () => {
+    const { db, store, deps, runId } = await run();
+    const m = mail("race", {}, [testItem("Toets", 7, 12)]);
+    const [a, b] = await Promise.all([submitMail(deps, runId, m), submitMail(deps, runId, m)]);
+    const outcomes = [a, b].map((r) => (r.kind === "ok" ? r.body.outcome : r.kind)).sort();
+    expect(outcomes).toEqual(["already_processed", "processed"]);
+    expect(await summaries(db)).toHaveLength(1);
+    expect((await store.getRunReport(runId))!.counts).toMatchObject({ mails: 1, dates: 1 });
+    const boom = { ...deps, store: { ...store, createSummary: async () => { throw new Error("boom"); } } as unknown as typeof store };
+    await expect(submitMail(boom, runId, mail("crash", {}, []))).rejects.toThrow("boom");
+    expect(await deps.processed.isProcessed("crash")).toBe(false);
   });
   it("rejects malformed input and unknown or finished runs", async () => {
     const { store, deps, runId } = await run();
