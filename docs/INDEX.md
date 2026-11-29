@@ -7,21 +7,21 @@
 <!-- curated:start -->
 | Question | Go to |
 |---|---|
-| What are we building and why? | docs/GOAL.md |
-| How do we work on this project? | docs/OPERATING-MODEL.md |
-| How do I save tokens? | docs/policies/token-economy.md |
-| What are the test/deploy budgets? | factory.json -> budgets |
-| Where are we / project status? | `python3 scripts/dashboard.py --print` |
-| What's planned / in progress? | docs/BACKLOG.md |
-| Can I start building this feature? | only with an approved PRD: docs/policies/prd-approval.md |
-| What shortcuts are we carrying? | docs/TECH-DEBT.md |
-| How not to wait on deploys? | docs/policies/async-delivery.md |
-| Which agent should do this? | docs/operating-model/AGENT-ROUTING.md |
+| Goal? | docs/GOAL.md |
+| How we work? | docs/OPERATING-MODEL.md |
+| Save tokens? | docs/policies/token-economy.md |
+| Budgets? | factory.json -> budgets |
+| Status? | `python3 scripts/dashboard.py --print` |
+| Plan? | docs/BACKLOG.md |
+| Can I build it? | approved PRD: docs/policies/prd-approval.md |
+| Shortcuts? | docs/TECH-DEBT.md |
+| Deploy waits? | docs/policies/async-delivery.md |
+| Which agent? | docs/operating-model/AGENT-ROUTING.md |
 | Where did we stop? | .factory/HANDOFF.md (handoff skill) |
-| How do I let it build overnight on one approval? | docs/policies/mission.md |
-| How do I run the evals? | docs/policies/evals.md (`python3 scripts/evals.py`) |
-| How do I deploy, smoke-test or roll back? | docs/DEPLOY-CHECKLIST.md |
-| What did the last security audit find? | docs/security/audit-2026-11-29.md |
+| Overnight build? | docs/policies/mission.md |
+| Evals? | docs/policies/evals.md (`python3 scripts/evals.py`) |
+| Deploy / rollback? | docs/DEPLOY-CHECKLIST.md |
+| Last security audit? | docs/security/audit-2026-11-29.md |
 <!-- curated:end -->
 
 ## Documents
