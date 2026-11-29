@@ -68,5 +68,5 @@
     "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c8: items for Groep 6B carry the mapped kid; an unmapped group goes to review without a kid",
     "hc-phase1-triage/triage.test::HC-6 daily triage (automation API, replayed proposals, store API) > c9: a mail saying an existing Date is moved creates a 'Verplaatst?' review item linked to it and leaves the Date unchanged"
   ],
-  "sha": "cb2951f"
+  "sha": "9465f3e"
 }
