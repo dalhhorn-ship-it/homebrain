@@ -86,7 +86,7 @@
       "date": "2026-11-29",
       "prd": "hc-phase1-digest",
       "reference": "reference",
-      "sha": "21a6719"
+      "sha": "5909be2"
     },
     "hc-phase1-digest/digest.test::HC-13 Sunday digest (outbox stand-in, injectable clock) > c2: the digest fires once at 19:00 local on the DST change Sundays (spring 2027-03-28, autumn 2026-10-25)": {
       "before": "fail",
@@ -704,6 +704,38 @@
       "reference": "reference",
       "sha": "9a170d3"
     },
+    "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c1: no user-facing 'Home Copilot' / 'HomeCopilot' string remains in src/ and public/": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-rebrand",
+      "reference": "reference",
+      "sha": "5909be2"
+    },
+    "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c2: the Sunday digest subject and body contain 'Parent OS' and not 'Home Copilot'": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-rebrand",
+      "reference": "reference",
+      "sha": "5909be2"
+    },
+    "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c3: invites built for the family and work calendars carry no 'Home Copilot' and no child details in work invites": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-rebrand",
+      "reference": "reference",
+      "sha": "5909be2"
+    },
+    "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c4: the app shell and manifest are titled 'Parent OS'": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-phase1b-rebrand",
+      "reference": "reference",
+      "sha": "5909be2"
+    },
     "hc-phase1b-release/release.test::HC-16 TD-003 fail-closed stand-in guard > c1: stand-in adapters are refused when ENVIRONMENT is unset, empty or unrecognised; still allowed in test/development": {
       "before": "fail",
       "criterion": "1",
@@ -1075,7 +1107,7 @@
           "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c3: invites built for the family and work calendars carry no 'Home Copilot' and no child details in work invites"
         ],
         "4": [
-          "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c4: the app shell, manifest and wall page are titled 'Parent OS'"
+          "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c4: the app shell and manifest are titled 'Parent OS'"
         ],
         "5": [
           "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c5: existing routes still answer: sign-in, review, runs, views"
@@ -1197,7 +1229,8 @@
       "c5 'none changed' is a route smoke (sign-in, review, runs, views), not an exhaustive route list.",
       "c6 asserted as: no modified/deleted file under docs/reference or docs/decisions versus mission base 9a170d3.",
       "c7 (metrics test and check.sh pass) is a process gate, not a test. c1 allowlist is empty (comment lines are skipped); legitimate identifier matches need an allowlist entry added by the test-writer.",
-      "Conflict: locked tests hc-phase1-digest c1 and others assert the subject /^Home Copilot: week van / and hc-phase1-invites may assert the old name; they contradict c2 and must be superseded/updated by the user."
+      "Conflict: locked tests hc-phase1-digest c1 and others assert the subject /^Home Copilot: week van / and hc-phase1-invites may assert the old name; they contradict c2 and must be superseded/updated by the user.",
+      "c4 wall page not asserted: PRD says wall/print follow the rebrand 'once built' (assumption), but public/wall.html is titled 'Wandscherm'; should its visible title read 'Parent OS' (or 'Parent OS - Wandscherm')? Left to the user."
     ],
     "hc-phase1b-release": [
       "Only TD-003 c1 and c2 are tested (standinInProduction in src/env.ts; worker default export fetch with an ASSETS binding stub). c3 not tested: src/dev/server.ts exports no containment function. c4-c8 are docs/process.",

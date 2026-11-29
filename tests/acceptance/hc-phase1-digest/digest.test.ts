@@ -37,7 +37,7 @@ describe("HC-13 Sunday digest (outbox stand-in, injectable clock)", () => {
     s.t.clock.set(SUNDAY_1900);
     await s.run();
     expect(s.sent().map((m) => m.to).sort()).toEqual([A, B]);
-    expect(s.sent()[0].subject).toMatch(/^Home Copilot: week van /);
+    expect(s.sent()[0].subject).toMatch(/^Parent OS: week van /);
   });
 
   it("c2: the digest fires once at 19:00 local on the DST change Sundays (spring 2027-03-28, autumn 2026-10-25)", async () => {
