@@ -12,6 +12,13 @@ Format: `- [ ] TD-NNN Title — impact: high|medium|low · effort: S|M|L · area
 - [ ] TD-007 HC-10 added projects/project_cards tables and routes beyond the PRD (inside its paths); keep or trim after Phase 1 — impact: low · effort: S · area: scope
 - [ ] TD-008 Nothing creates the "Wie gaat er?" attend card (system_key attend|<dateId>) yet, so workBusyTarget never fires in production until a producer exists (HC-12) — impact: medium · effort: S · area: scope
 - [ ] TD-009 workBusyTarget checks the start time only: an event starting before close but running past it is busy; one starting at/after close is not (HC-12) — impact: low · effort: S · area: scope
+- [ ] TD-010 Wall failed-attempt rate limit (src/features/wall/server.ts:15-30) lives in isolate memory, so it resets per isolate; the 192-bit token makes guessing infeasible anyway. Move to a Cloudflare rate-limit binding if the wall ever gets more surface (HC-16 audit) — impact: low · effort: S · area: security
+- [ ] TD-011 App sets no Strict-Transport-Security header (src/platform/app.ts:17); relies on the Cloudflare zone HTTPS/HSTS setting. Check after first deploy, add the header if the zone does not set it (HC-16 audit) — impact: low · effort: S · area: security
+- [ ] TD-012 CSP keeps `style-src 'unsafe-inline'` (inline style attributes in the UI, inline `<style>` in the loui-week print page). Scripts stay `'self'` only, so this is style-injection only (HC-16 audit) — impact: low · effort: M · area: security
+- [ ] TD-013 AUTOMATION_TOKEN strength is not enforced in code (ADR 0003 T4 says 32+ random bytes); a short token would be accepted. Refuse tokens under 32 chars at the automation guard (HC-16 audit; DEPLOY-CHECKLIST says `openssl rand -base64 32`) — impact: low · effort: S · area: security
+- [ ] TD-014 ADR 0003 drift: T4 says automation bodies <= 32 KB (code MAX_BODY_BYTES 100 KB), T2 says <= 10 items per mail and bullets <= 160 chars (code 40 items, 300 chars). Align code or ADR (HC-16 audit) — impact: low · effort: S · area: security
+- [ ] TD-015 /auth/dev-login (src/features/views/server.ts:87) only checks ENVIRONMENT=development; with ENVIRONMENT=development and AUTH_PROVIDER=standin on a deployed Worker anyone could sign in as parent A. Also require AUTH_PROVIDER=standin and a localhost host (HC-16 audit) — impact: low · effort: S · area: security
+- [ ] TD-016 App-zone JSON bodies (plan, review, views, wall link) are read with c.req.json() without a size cap; only signed-in parents can send them (HC-16 audit) — impact: low · effort: S · area: security
 
 ## Resolved
 - [x] TD-001 Template self-test test_size criterion 5 expected template size alerts. Resolved: asserts alerts only when factory.json has no project name (template mode).

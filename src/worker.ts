@@ -1,6 +1,6 @@
 // Worker entry: fetch = Hono app, falling through to static PWA assets; scheduled = registered jobs every 15 min.
 import { features } from "./generated/features.server";
-import { standinInProduction, type Env } from "./env";
+import { jobPaused, standinInProduction, type Env } from "./env";
 import { applySecurityHeaders, createApp } from "./platform/app";
 import { systemClock } from "./platform/clock";
 import { createLogger } from "./platform/logger";
@@ -36,6 +36,7 @@ export default {
     const ctx = { env, db: env.DB, clock: systemClock, log };
     for (const f of Object.values(features)) {
       for (const job of f.jobs ?? []) {
+        if (jobPaused(env, job.name)) { log.info("job_paused", { id: job.name }); continue; } // kill switch (PAUSED)
         try { await job.run(ctx); } catch (e) { log.error("job_failed", { code: e instanceof Error ? e.name : "error", id: job.name }); }
       }
     }

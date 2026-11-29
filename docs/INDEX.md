@@ -22,6 +22,8 @@
 | Where did we stop? | .factory/HANDOFF.md (handoff skill) |
 | How do I let it build overnight on one approval? | docs/policies/mission.md |
 | How do I run the evals? | docs/policies/evals.md (`python3 scripts/evals.py`) |
+| How do I deploy, smoke-test or roll back? | docs/DEPLOY-CHECKLIST.md |
+| What did the last security audit find? | docs/security/audit-2026-11-29.md |
 <!-- curated:end -->
 
 ## Documents
@@ -30,15 +32,17 @@
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded instructions. Keep short and… |
 | docs/BACKLOG.md | 42 | Milestones and work items; the dashboard reads… |
+| docs/DEPLOY-CHECKLIST.md | 87 | For Dan, first production deploy and every… — sections: 1. Accounts and…:5, 2. Config (names only):13, 3. Database:39, 4. Go / no-go (all…:43, 5. Smoke checks…:52, 6. Kill switches (no…:62, 7. Rollback plan:74 |
 | docs/GOAL.md | 62 | Parent OS (technical name `parent-os`, renamed… |
 | docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… — sections: Path and rigor:5, Agents and skills:11, Practices and habits:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations from path…:68 |
-| docs/TECH-DEBT.md | 18 | Known shortcuts and their cost; the dashboard… |
+| docs/TECH-DEBT.md | 25 | Known shortcuts and their cost; the dashboard… |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting Claude Code projects.… — sections: Start a new project:5, Adopt an existing…:18, The flow:38, What's inside:69, Guard rails, in…:84, Autonomy pack:91, Commands:111, Maintaining the…:128, License:132 |
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the danfactory template |
 | docs/decisions/0002-operating-model.md | 17 | 0002 — Operating model: software-product +… |
 | docs/decisions/0003-threat-model.md | 75 | 0003 — Threat model (HC-2, rigor L3) — sections: Context:5, Assets:8, Trust boundaries:18, Threats and…:36, Options considered:56, Decision:61, Assumptions (mission…:64, Residual risks:70, Consequences:74 |
 | docs/decisions/0004-architecture.md | 114 | 0004 — Architecture: one TypeScript Worker +… — sections: Context:5, Options:8, Decision:14, Components and…:17, Data model (D1;…:36, Triage runner…:39, Test strategy:60, Commands…:66, Folder layout:79, Secrets and bindings…:82, Risks and spikes:85, Assumptions:89, Build order (slices;…:92, Consequences:113 |
+| docs/decisions/0005-kill-switches.md | 24 | 0005 — Kill switches via the PAUSED variable… |
 | docs/missions/_TEMPLATE.md | 23 | Copy to docs/missions/<slug>.md with `python3… |
 | docs/missions/hc-phase1-report.md | 79 | Mission report: hc-phase1 — sections: Shipped:9, Assumptions:27, Parked:43, Cost:47, Time:53, Gate verdicts:59, Not done (mission…:69, Notes for Dan:75 |
 | docs/missions/hc-phase1.md | 40 | Mission: Home Copilot Phase 1 |
@@ -90,6 +94,7 @@
 | docs/reference/copilothome/design-system/components/TabletShell/README.md | 8 | TabletShell |
 | docs/reference/copilothome/design-system/components/TextField/README.md | 9 | TextField |
 | docs/reference/copilothome/design-system/platforms.md | 37 | Platforms |
+| docs/security/audit-2026-11-29.md | 60 | Skill: `security-audit-run` -> Cloudflare… — sections: Summary for Dan:5, Method and limits:11, Coverage:14, Findings:32, Accepted by design…:57 |
 | docs/specs/_TEMPLATE.md | 33 | PRD: <feature name> |
 | docs/specs/hc-phase1-app.md | 63 | PRD: Parent OS responsive app and + Plan — sections: Problem:5, Goal and success…:8, Users and user stories:11, Scope:18, Non-goals:24, Acceptance criteria:29, UX / behaviour notes:46, Risks and assumptions:52, Effort and sequencing:59, Open questions:62 |
 | docs/specs/hc-phase1-digest.md | 55 | PRD: Sunday digest email |

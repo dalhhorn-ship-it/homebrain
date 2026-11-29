@@ -2,7 +2,7 @@
 // Features can only mount routes inside a zone (see Feature.routes); there is no other way in.
 import { Hono } from "hono";
 import pkg from "../../package.json";
-import { standinInProduction, type Env } from "../env";
+import { paused, standinInProduction, type Env } from "../env";
 import type { Clock } from "./clock";
 import type { Db } from "./db";
 import type { AppEnv, Feature } from "./feature";
@@ -62,6 +62,7 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
     return g ? g(c, next) : c.json({ error: "unauthorized" }, 401);
   });
   app.use("/api/wall/*", async (c, next) => {
+    if (paused(env, "wall")) return c.json({ error: "paused" }, 503); // kill switch (PAUSED)
     const g = guard("wall");
     return g ? g(c, next) : c.json({ error: "unauthorized" }, 401);
   });
@@ -69,6 +70,7 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
     const token = env.AUTOMATION_TOKEN;
     const m = /^Bearer (.+)$/.exec(c.req.header("Authorization") ?? "");
     if (!token || !m || !(await safeEqual(m[1]!, token))) return c.json({ error: "unauthorized" }, 401);
+    if (paused(env, "ingest")) return c.json({ error: "paused" }, 503); // kill switch (PAUSED), after auth
     await next();
   });
 

@@ -16,6 +16,7 @@ export interface Env {
   WORK_EMAIL_DAN?: string;
   APP_URL?: string;
   OFFICE_HOURS?: string; // default 08:30-17:30
+  PAUSED?: string; // kill switches, comma-separated: invites, digest, ingest, wall (HC-16 rollback plan)
 }
 
 export const DEFAULT_OFFICE_HOURS = "08:30-17:30";
@@ -25,4 +26,18 @@ export const DEFAULT_OFFICE_HOURS = "08:30-17:30";
 export function standinInProduction(env: Env): boolean {
   if (env.ENVIRONMENT === "development" || env.ENVIRONMENT === "test") return false;
   return env.ADAPTERS !== "google" || env.AUTH_PROVIDER !== "google";
+}
+
+/** Kill switches (HC-16 rollback plan). PAUSED="invites,digest,ingest,wall" stops those parts without deleting secrets:
+ * invites = calendar publisher job, digest = Sunday digest job, ingest = the whole automation API (503), wall = wall API (503). */
+export const SWITCHES = ["invites", "digest", "ingest", "wall"] as const;
+export type Switch = (typeof SWITCHES)[number];
+const JOB_SWITCH: Record<string, Switch> = { invites: "invites", "sunday-digest": "digest" };
+
+export function paused(env: Env, what: Switch): boolean {
+  return (env.PAUSED ?? "").split(",").map((s) => s.trim().toLowerCase()).includes(what);
+}
+export function jobPaused(env: Env, jobName: string): boolean {
+  const sw = JOB_SWITCH[jobName];
+  return !!sw && paused(env, sw);
 }

@@ -15,9 +15,26 @@ export const MAX_BODY_BYTES = 100_000;
 
 const str = (max: number) => z.string().trim().min(1).max(max);
 
+/** ADR 0003 T2 (HC-16 audit): mail-derived text reaches calendar invites and the digest, where clients turn links into
+ * clickable ones. Remove URLs, email addresses and bare web domains so injected mail cannot plant phishing links. */
+export const LINK_REMOVED = "[link verwijderd]";
+const LINKS = [
+  /\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, // any scheme://...
+  /\bwww\.\S+/gi,
+  /[^\s<>"'(),;:]+@[^\s<>"'(),;:]+\.[a-z]{2,}/gi, // email addresses
+  /\b(?:[a-z0-9-]+\.)+(?:nl|com|org|net|eu|be|de|info|io|app|link|ly|me|co|uk|biz|xyz|site|online|shop|top|click)\b(?:\/\S*)?/gi, // bare domains
+];
+// Must run after the length cap (str(max) before transform): the regexes can backtrack quadratically on long input.
+export function scrubLinks(s: string): string {
+  let out = s;
+  for (const re of LINKS) out = out.replace(re, LINK_REMOVED);
+  return out.replace(/\s{2,}/g, " ").trim();
+}
+const text = (max: number) => str(max).transform(scrubLinks);
+
 const itemSchema = z.object({
   type: z.enum(["date", "test", "card", "bring", "change"]),
-  title: str(200),
+  title: text(200),
   when: whenSchema.default({}),
   group: str(60).optional(),
   kind: z.enum(["study_day", "holiday", "birthday", "event", "deadline", "test", "other"]).optional(),
@@ -27,7 +44,7 @@ const itemSchema = z.object({
 }).strict();
 
 export const proposalSchema = z.object({
-  summary: z.array(str(300)).max(5),
+  summary: z.array(text(300)).max(5),
   group: str(60).optional(),
   items: z.array(itemSchema).max(40),
 }).strict().superRefine((p, ctx) => {
