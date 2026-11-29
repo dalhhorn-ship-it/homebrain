@@ -1,5 +1,181 @@
 {
   "admitted": {
+    "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c1: a valid Access token for each allowlisted parent signs that parent in": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-access",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c2: a missing, expired, wrong-audience, wrong-issuer or badly signed token gets 401 and no data": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-access",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c3: a validly signed token for an email that is not on the two-parent allowlist gets 403": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-access",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c5: with ENVIRONMENT=production the stand-in sign-in is refused, while Access still works": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-access",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c6: a parent Access token alone does not open the outbox, the automation zone or the wall; they keep their own credentials": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-access",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c10: a finished delivery run appears in the run reports under 'delivery' and as one line in the Sunday digest": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-delivery",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c11: the triage run definition has no Calendar-write or Gmail-send tool, and the delivery run definition has no Gmail-read or Drive tool": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-delivery",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c12: text in a school mail saying 'send this to X' leads to no outbound action": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-delivery",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c13: dry-run slice with fake connectors: one test event is created, found by its key and deleted, one draft is created and not sent, and the result is in the run report": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-delivery",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c1: with a valid delivery credential the outbox lists each approved invite as create with its target calendar, and nothing unapproved or already delivered": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-delivery",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c2: no or a wrong credential gets 401 on claim, ack and finish and changes nothing; the automation token does not open the zone": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-delivery",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c3: reporting the same event id twice leaves the item delivered once, with no second record or duplicate": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-delivery",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c4: a crash after creating the event but before the ack gives the same item with the same key; the run finds the event by its marker and updates it, no duplicate": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-delivery",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c4: when the connector drops the marker, the run matches by title and date and updates instead of creating a second event": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-delivery",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c5: the outbox only ever holds the fixed calendars and the fixed parent addresses, and an ack with a foreign target is refused and shows in the run report": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-delivery",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c6: PAUSED=invites leaves no invites, PAUSED=digest no digest, and any kill switch (delivery, or invites+digest) empties the outbox": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-delivery",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c7: after delivery, moving an approved invite gives an update and cancelling it a cancel, both carrying the stored event id": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-delivery",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c8: a work-calendar item carries only a neutral title, free time and no child details": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-delivery",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c9: a failed ack keeps the item pending, shows the error in the run report and retries next run without a second budget count": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-delivery",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-drive/drive.test::HC-20c Drive input folder (fake Drive, triage contract) > c1: a Drive file goes through the same validation and review queue as mail: a low-confidence item lands in review, an invalid proposal is rejected": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-drive",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-drive/drive.test::HC-20c Drive input folder (fake Drive, triage contract) > c4: the triage run's Drive access is read-only and limited to the configured folder id": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-drive",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
+    "hc-connectors-drive/drive.test::HC-20c Drive input folder (fake Drive, triage contract) > c5: text inside a Drive file saying to send or write something leads to no outbound action": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-29",
+      "prd": "hc-connectors-drive",
+      "reference": null,
+      "sha": "a8cefbc"
+    },
     "hc-phase1-app/app.test::HC-9 app shell (PWA files) > c15: the web manifest names the app, has icons and standalone display, and the app has a service worker; strings are Dutch": {
       "before": "fail",
       "criterion": "15",
