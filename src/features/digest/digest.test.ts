@@ -73,3 +73,36 @@ describe("runDigest", () => {
     expect(await runDigest(ok.ctx)).toBe(2);
   });
 });
+
+describe("review fixes", () => {
+  it("keeps the newsletter window for a retrying parent after the other succeeded", async () => {
+    const s = setup();
+    s.t.clock.set("2026-12-03T10:00:00Z");
+    await s.store.createSummary({ text: "Nieuwsbrief kop." });
+    s.t.clock.set(SUN);
+    let failB = true;
+    const bodies: { to: string; text: string }[] = [];
+    const snd = { send: async (m: { to: string; subject: string; text: string; html: string }) => {
+      if (m.to === "parent-b@example.test" && failB) throw new Error("x");
+      bodies.push(m);
+    } };
+    await runDigest(s.ctx, snd);
+    failB = false;
+    s.t.clock.set("2026-12-06T18:15:00Z");
+    await runDigest(s.ctx, snd);
+    const a = bodies.find((m) => m.to === "parent-a@example.test")!.text;
+    const b = bodies.find((m) => m.to === "parent-b@example.test")!.text;
+    expect(a).toContain("Nieuwsbrief kop.");
+    expect(b).toContain("Nieuwsbrief kop.");
+  });
+
+  it("finishes the run report when building throws", async () => {
+    const s = setup();
+    const orig = s.t.db.prepare.bind(s.t.db);
+    s.t.db.prepare = ((sql: string) => { if (sql.includes("FROM summaries")) throw new Error("boom"); return orig(sql); }) as never;
+    await expect(runDigest(s.ctx, s.sender)).rejects.toThrow("boom");
+    const r = (await s.store.listRunReports()).find((x) => x.automation === "digest")!;
+    expect(r.finished_at).not.toBeNull();
+    expect(r.status).toBe("error");
+  });
+});

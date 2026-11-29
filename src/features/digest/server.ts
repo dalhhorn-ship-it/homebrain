@@ -26,8 +26,13 @@ export async function runDigest(ctx: { env: Env; db: Db; clock: Clock }, sender?
   const todo = parents.filter((p) => !sent.has(p.email));
   if (todo.length === 0) return 0;
 
+  const report = await store.createRunReport({ automation: "digest" });
+  const errors: string[] = [];
+  let n = 0;
+  try {
   const now = ctx.clock.now();
-  const last = await ctx.db.prepare("SELECT MAX(sent_at) AS t FROM digests_sent").bind().first<{ t: string | null }>();
+  // Window starts at the previous week's digest, so a retrying parent sees the same newsletters as the first.
+  const last = await ctx.db.prepare("SELECT MAX(sent_at) AS t FROM digests_sent WHERE week_start < ?").bind(week).first<{ t: string | null }>();
   const since = last?.t ?? new Date(now.getTime() - 7 * DAY).toISOString();
   const [cards, dates, summaries, review, reports, lines] = await Promise.all([
     store.listCards(), store.listDates(),
@@ -45,9 +50,6 @@ export async function runDigest(ctx: { env: Env; db: Db; clock: Clock }, sender?
     };
   });
 
-  const report = await store.createRunReport({ automation: "digest" });
-  const errors: string[] = [];
-  let n = 0;
   for (const p of todo) {
     const d = buildDigest({ me: p.owner, slotDate: slot, cards, dates, summaries: summaries.results, reviewOpen: review.length, runs, appUrl: ctx.env.APP_URL ?? "" });
     try {
@@ -58,7 +60,12 @@ export async function runDigest(ctx: { env: Env; db: Db; clock: Clock }, sender?
       errors.push(`${p.owner}:send_failed`); // retried on the next tick within the hour
     }
   }
-  await store.updateRunReport(report.id, { finishedAt: ctx.clock.now().toISOString(), status: errors.length ? "error" : "ok", counts: { sent: n }, errors });
+  } catch (e) {
+    errors.push("digest:build_failed");
+    throw e;
+  } finally {
+    await store.updateRunReport(report.id, { finishedAt: ctx.clock.now().toISOString(), status: errors.length ? "error" : "ok", counts: { sent: n }, errors });
+  }
   return n;
 }
 
