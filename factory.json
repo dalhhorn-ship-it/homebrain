@@ -85,6 +85,56 @@
         "sha": "78c37c5c56adfb7d58056ef01f0f6f013cdc5f71",
         "date": "2026-11-29",
         "reason": "retired never-admitted superseded tests"
+      },
+      {
+        "sha": "5ba922d8c6955554624c327bec35e1092aa94b48",
+        "date": "2026-11-29",
+        "reason": "Dan approved allow-listing in chat (PR #6): planned test-writer edit/admission/baseline, reviewed; trailer lacked the PRD slug — morning-schedule c3/c4 tolerate a bootstrapped copy without project do"
+      },
+      {
+        "sha": "22851aa5931eac2c321c8cba64cad9cd5f162268",
+        "date": "2026-11-29",
+        "reason": "Dan approved allow-listing in chat (PR #6): planned test-writer edit/admission/baseline, reviewed; trailer lacked the PRD slug — HC-22 morning schedule: digest Sunday 07:00, triage 06:30, delivery 07"
+      },
+      {
+        "sha": "eb4140365a39f3519a8583b5bdfed4da98224be0",
+        "date": "2026-11-29",
+        "reason": "Dan approved allow-listing in chat (PR #6): planned test-writer edit/admission/baseline, reviewed; trailer lacked the PRD slug — Re-admit digest c1 (07:00)"
+      },
+      {
+        "sha": "b5e0ee5b86928281927779253aa046bf62dd5cb1",
+        "date": "2026-11-29",
+        "reason": "Dan approved allow-listing in chat (PR #6): planned test-writer edit/admission/baseline, reviewed; trailer lacked the PRD slug — HC-22 acceptance: digest c1/c2 move to Sunday 07:00; morning-schedule "
+      },
+      {
+        "sha": "8ed065c2f79c48e5a3ffded0992bbf26a48a33c9",
+        "date": "2026-11-29",
+        "reason": "Dan approved allow-listing in chat (PR #6): planned test-writer edit/admission/baseline, reviewed; trailer lacked the PRD slug — Acceptance baseline after HC-20b/c (121)"
+      },
+      {
+        "sha": "3d9499989173fa0e7f16dd5bdf8d10564f843767",
+        "date": "2026-11-29",
+        "reason": "Dan approved allow-listing in chat (PR #6): planned test-writer edit/admission/baseline, reviewed; trailer lacked the PRD slug — Acceptance baseline after HC-20a (115)"
+      },
+      {
+        "sha": "1b2331aff04e205f34519fe43edac1133b2fc0da",
+        "date": "2026-11-29",
+        "reason": "Dan approved allow-listing in chat (PR #6): planned test-writer edit/admission/baseline, reviewed; trailer lacked the PRD slug — Retire access c4 and drive c2 (passed before the build)"
+      },
+      {
+        "sha": "568e160cb47c0a1379c93eaf29b1f44041f6dc4f",
+        "date": "2026-11-29",
+        "reason": "Dan approved allow-listing in chat (PR #6): planned test-writer edit/admission/baseline, reviewed; trailer lacked the PRD slug — Admit hc-connectors acceptance tests (22 of 24)"
+      },
+      {
+        "sha": "a8cefbc14e1184f12c9ba6d2f95745ae7c25d800",
+        "date": "2026-11-29",
+        "reason": "Dan approved allow-listing in chat (PR #6): planned test-writer edit/admission/baseline, reviewed; trailer lacked the PRD slug — Delivery tests: match titles by containment, Dutch digest line, isolat"
+      },
+      {
+        "sha": "2ca2c837b0d1180c4f7fb2a4005ccf8ab3845ca8",
+        "date": "2026-11-29",
+        "reason": "Dan approved allow-listing in chat (PR #6): planned test-writer edit/admission/baseline, reviewed; trailer lacked the PRD slug — Acceptance tests (pending admission) for hc-connectors-delivery/access"
       }
     ],
     "review": "required",
