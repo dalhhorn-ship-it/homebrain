@@ -9,7 +9,6 @@
 |---|---|
 | What are we building and why? | docs/GOAL.md |
 | How do we work on this project? | docs/OPERATING-MODEL.md |
-| Which path fits a new goal? | docs/operating-model/DECISION-TREE.md |
 | How do I save tokens? | docs/policies/token-economy.md |
 | What are the test/deploy budgets? | factory.json -> budgets |
 | Where are we / project status? | `python3 scripts/dashboard.py --print` |
@@ -18,7 +17,6 @@
 | What shortcuts are we carrying? | docs/TECH-DEBT.md |
 | How not to wait on deploys? | docs/policies/async-delivery.md |
 | Which agent should do this? | docs/operating-model/AGENT-ROUTING.md |
-| How to bring in an existing build? | docs/operating-model/paths/adopt-existing.md |
 | Where did we stop? | .factory/HANDOFF.md (handoff skill) |
 | How do I let it build overnight on one approval? | docs/policies/mission.md |
 | How do I run the evals? | docs/policies/evals.md (`python3 scripts/evals.py`) |
@@ -33,7 +31,7 @@
 | CLAUDE.md | 42 | Always-loaded instructions. Keep short and… |
 | docs/BACKLOG.md | 47 | Milestones and work items; the dashboard reads… |
 | docs/DEPLOY-CHECKLIST.md | 89 | For Dan, first production deploy and every… — sections: 1. Accounts and…:5, 2. Config (names only):13, 3. Database:39, 4. Go / no-go (all…:43, 5. Smoke checks…:52, 6. Kill switches (no…:62, 7. Rollback plan:76 |
-| docs/GOAL.md | 62 | Parent OS (technical name `parent-os`, renamed… |
+| docs/GOAL.md | 63 | Parent OS (technical name `parent-os`, renamed… — sections: Outcome:5, Users:16, Artifact type:22, Constraints:25, Risk profile:32, Acceptance criteria:39, Non-goals:48, First milestone:55, Open questions:58 |
 | docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… — sections: Path and rigor:5, Agents and skills:11, Practices and habits:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations from path…:68 |
 | docs/TECH-DEBT.md | 31 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:28 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting Claude Code projects.… — sections: Start a new project:5, Adopt an existing…:18, The flow:38, What's inside:69, Guard rails, in…:84, Autonomy pack:91, Commands:111, Maintaining the…:128, License:132 |
@@ -112,4 +110,4 @@
 | docs/specs/hc-phase1b-rebrand.md | 43 | PRD: Rebrand product text to "Parent OS" |
 | docs/specs/hc-phase1b-release.md | 47 | PRD: Security audit, TD-003 fix and deploy… |
 | docs/specs/hc-phase1b-school-dates.md | 50 | PRD: Real school calendar (Ter Cleeff 2026-27) |
-| docs/specs/landing-page.md | 89 | PRD: Landing page — sections: Problem:7, Goal and success…:10, Users and user stories:14, Scope:21, Non-goals:37, Hosting and delivery:45, Acceptance criteria:54, UX / behaviour notes:67, Risks and assumptions:73, Effort and sequencing:80, Open questions…:83 |
+| docs/specs/landing-page.md | 90 | PRD: Landing page — sections: Problem:7, Goal and success…:10, Users:14, Scope:21, Non-goals:37, Hosting and delivery:45, Acceptance criteria:54, UX notes:68, Risks:74, Effort:81, Open questions…:84 |

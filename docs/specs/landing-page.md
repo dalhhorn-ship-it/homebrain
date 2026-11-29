@@ -1,6 +1,6 @@
 # PRD: Landing page
 
-> Status: approved · 2026-11-29 · by user in chat · Owner: product-manager · Backlog: M3 LP-1
+> Status: approved · 2026-11-29 · by user in chat (scope revision 2026-11-29: English by browser preference, Dan in chat) · Owner: product-manager · Backlog: M3 LP-1
 
 Not part of mission hc-phase1. Needs the user's approval in chat before any build. Revised 2026-11-29 after Dan's input: separate deploy, fast track, calendar-choice demo.
 
@@ -11,7 +11,7 @@ Dan wants a public page that sells Parent OS as "a second brain that runs the ho
 Outcome: a visitor understands in under 30 seconds what the system does and leaves an email to hear more. Purpose: gauge interest only. Waitlist only, promises nothing. Selling to others is NOT in GOAL.md today, so approval of this PRD also adds the GOAL.md line "Validate interest from other parents (waitlist only)."
 Success measure: 25 valid waitlist sign-ups within 6 weeks of going public, from Dan's own network.
 
-## Users and user stories
+## Users
 - As a busy dad (visitor), I want to see quickly what it takes off my plate so that I can decide whether it is for me.
 - As a visitor, I want to choose what lands in my calendar so that it fits how my family works.
 - As a visitor, I want to see that my kids' data is treated carefully so that I trust it.
@@ -63,25 +63,26 @@ Voice and look: reuse the design system (docs/reference/copilothome/design-syste
 9. Given a bot spams the form, when requests arrive, then a honeypot field filters them and nothing is stored for them.
 10. Given the page is checked for accessibility, then headings are in order, contrast meets AA and the form is usable by keyboard.
 11. Given the calendar-choice demo, when a visitor flips a switch, then events of that type show or hide in the week view at once; every switch and the week view work by keyboard; and with JavaScript off the default week is shown. Nothing is stored or sent.
+12. Given a visitor opens `/`, when their browser prefers Dutch, then they get the Dutch page; otherwise the English page (`/en/`). Both pages carry a visible NL/EN switch, the English page has the same seven sections, demo, privacy notice and form, and form messages and the thank-you page come in the page's language. English error text: "Enter an email address, like name@example.com."
 
-## UX / behaviour notes
-- Dutch only at launch; keep copy in one place so an English toggle can be added.
+## UX notes
+- Dutch and English at launch (Dan in chat, 2026-11-29: "also have an english version based on browser preferences"). `/` picks the language from the browser (Dutch if preferred, else English); `/nl/`-style links are not needed: Dutch stays at `/`, English at `/en/`, with a manual switch. No cookie.
 - "Ai-present" means "present for your family because AI handles the admin". No hype words; say concretely what it does.
 - Network error: "That did not work. Try again in a minute."
 - Status line near the form: "Parent OS is a private project that runs in our own home today. Join the list to hear if it opens up."
 
-## Risks and assumptions
+## Risks
 1. Riskiest: selling a single-household tool to others is a goal change. Waitlist-only keeps it a cheap interest test. If interest is real, a separate goal and PRD covers multi-household, other families' children's data, support and cost. Until then no one else's data enters the system.
 2. Storing emails makes Dan a data controller (GDPR): privacy notice, consent line and removal route are required. Email only.
 3. Fast track means weaker test coverage; mitigated by the small surface (one page, one endpoint, no family data) and the separate deploy.
 4. The demo could read as a promise of the feature; the copy says it is a preview and the status line stays near the form.
 5. Cost: Cloudflare free tier only; no confirmation email at launch.
 
-## Effort and sequencing
-Slice 1 (fast track, live), size M: page, calendar-choice demo, privacy notice, waitlist form, endpoint, KV, honeypot. Slice 2 (later), S: English toggle. Value lane; not required for Phase 1.
+## Effort
+Slice 1 (fast track, live), size M: page, calendar-choice demo, privacy notice, waitlist form, endpoint, KV, honeypot. English version by browser preference added to slice 1 at Dan's request (2026-11-29). Value lane; not required for Phase 1.
 
 ## Open questions (defaults apply if you say go)
-1. Dutch only at launch.
+1. Dutch and English at launch, chosen by browser language (decided by Dan).
 2. Bar: 25 sign-ups in 6 weeks.
 3. Name: "Parent OS".
 4. Start on the workers.dev URL; custom domain later.
