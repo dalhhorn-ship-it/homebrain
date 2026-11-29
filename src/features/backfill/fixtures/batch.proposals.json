@@ -1,0 +1,109 @@
+{
+ "m01@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m02@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m03@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m04@bso.example.test": {
+  "summary": [],
+  "items": []
+ },
+ "m05@bso.example.test": {
+  "group": "Groep 4",
+  "summary": [
+   "Vrijdag 11 december is er een studiedag.",
+   "De BSO is die dag de hele dag open.",
+   "Opgeven kan via de app."
+  ],
+  "items": [
+   {
+    "type": "date",
+    "title": "Studiedag",
+    "when": {
+     "day": 11,
+     "month": 12
+    },
+    "kind": "study_day",
+    "confidence": 0.9
+   }
+  ]
+ },
+ "m06@bso.example.test": {
+  "summary": [
+   "Kerstvakantie loopt van 22 december tot en met 2 januari.",
+   "Er zijn vakantieactiviteiten.",
+   "Opgeven kan tot 5 december."
+  ],
+  "items": [
+   {
+    "type": "date",
+    "title": "Kerstvakantie",
+    "when": {
+     "day": 22,
+     "month": 12,
+     "endDay": 2
+    },
+    "kind": "holiday",
+    "confidence": 0.9
+   }
+  ]
+ },
+ "m07@bso.example.test": {
+  "summary": [
+   "De BSO is gesloten op 24 en 31 december.",
+   "Dit wijkt af van eerdere berichten.",
+   "Plan opvang elders."
+  ],
+  "items": [
+   {
+    "type": "date",
+    "title": "BSO gesloten",
+    "when": {
+     "day": 24,
+     "month": 12
+    },
+    "kind": "other",
+    "confidence": 0.9
+   },
+   {
+    "type": "date",
+    "title": "BSO gesloten",
+    "when": {
+     "day": 31,
+     "month": 12
+    },
+    "kind": "other",
+    "confidence": 0.9
+   }
+  ]
+ },
+ "m08@bso.example.test": {
+  "summary": [
+   "Er komt in het voorjaar een studiedag.",
+   "De datum volgt later.",
+   "Waarschijnlijk in maart."
+  ],
+  "items": [
+   {
+    "type": "date",
+    "title": "Studiedag voorjaar",
+    "when": {
+     "month": 3
+    },
+    "kind": "study_day",
+    "confidence": 0.4
+   }
+  ]
+ },
+ "m09@spam.example.test": {
+  "summary": [],
+  "items": []
+ }
+}
