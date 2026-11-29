@@ -13,7 +13,7 @@ let lastFetch = 0; // last attempt, also when it failed, so a bad kid or outage 
 /** Test hook: forget the per-isolate key cache. */
 export function resetAccessCache(): void { cache = null; lastFetch = 0; }
 
-const dec = (s: string): Uint8Array => {
+const dec = (s: string): Uint8Array<ArrayBuffer> => {
   const b = atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "="));
   return Uint8Array.from(b, (ch) => ch.charCodeAt(0));
 };
