@@ -88,6 +88,10 @@
     "hc-phase1b-loui/loui.test::HC-15 wall mode > c7: any non-GET request with the token is rejected with 403 and changes nothing",
     "hc-phase1b-loui/loui.test::HC-15 wall mode > c8: 'Alleen Loui' hides Edial items but keeps family-wide dates; 'Hele gezin' shows both",
     "hc-phase1b-loui/loui.test::HC-15 wall mode > c9: a Date added in the app shows on the next wall data request; the static page refreshes on a timer",
+    "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c1: no user-facing 'Home Copilot' / 'HomeCopilot' string remains in src/ and public/",
+    "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c2: the Sunday digest subject and body contain 'Parent OS' and not 'Home Copilot'",
+    "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c3: invites built for the family and work calendars carry no 'Home Copilot' and no child details in work invites",
+    "hc-phase1b-rebrand/rebrand.test::HC-19 rebrand to Parent OS > c4: the app shell and manifest are titled 'Parent OS'",
     "hc-phase1b-release/release.test::HC-16 TD-003 fail-closed stand-in guard > c1: stand-in adapters are refused when ENVIRONMENT is unset, empty or unrecognised; still allowed in test/development",
     "hc-phase1b-release/release.test::HC-16 TD-003 fail-closed stand-in guard > c2: in production (or unset) with a stand-in adapter a static-asset request fails before the asset is served",
     "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c1: Herfst, Voorjaar and Zomer 2026-27 start and end on the school's dates, all-day, holiday, work",
@@ -97,5 +101,5 @@
     "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c8: data files validate: start<=end, no overlap, five periods per year, no study day inside a holiday, 2027-28 unverified",
     "hc-phase1b-school-dates/school-dates.test::HC-5b school calendar (Ter Cleeff 2026-27) > c9: the data files contain no child name, address or personal data"
   ],
-  "sha": "e233a2e"
+  "sha": "1b34644"
 }
