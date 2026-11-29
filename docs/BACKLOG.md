@@ -33,7 +33,7 @@ Roadmap tab: item order here is the proposed sequence (numbered 1..N across both
 - [x] HC-15 Wall mode (S) (after: HC-9) (docs/specs/hc-phase1b-loui.md)
 - [x] HC-19 Rebrand product text in app, digest and invites to Parent OS (S) (docs/specs/hc-phase1b-rebrand.md)
 - [x] HC-16 Security audit and deploy checklist before release (M) #security (after: HC-12, HC-15) (docs/specs/hc-phase1b-release.md)
-- [!] HC-20 Real Google wiring (sign-in, calendar invites, digest send): stand-in adapters only so far (M) parked: Dan wants Claude connectors (Gmail, Calendar, Drive) instead of an OAuth client; needs a new PRD + ADR and a new mission go
+- [ ] HC-20 Real delivery via Claude connectors (calendar invites, digest send, Drive input files) + parent sign-in via Cloudflare Access (L) (docs/specs/hc-connectors-delivery.md)
 - [x] HC-21 Merge gate reads review and acceptance trailers from the whole commit message (S) #tooling (docs/specs/gate-trailer-parsing.md)
 
 ## Milestone: M2 — After Phase 1
