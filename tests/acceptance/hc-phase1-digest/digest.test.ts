@@ -3,6 +3,7 @@
 // Not locked (see manifest questions): c11 (no real data to search), and the exact outbox body field name.
 import { describe, expect, it } from "vitest";
 import { createTestApp } from "../../../src/platform/testing";
+import { drainOutbox } from "../hc-connectors-delivery/fakes";
 
 const A = "parent-a@example.test"; // Dan
 const B = "parent-b@example.test"; // Partner
@@ -19,6 +20,7 @@ async function setup(now: string, env: Record<string, string> = {}) {
   const run = async () => {
     if (digest.length === 0) throw new Error("no registered feature job whose name contains 'digest'");
     for (const j of digest) await j.run(ctx as any);
+    await drainOutbox(t); // delivery is asynchronous (ADR 0007)
   };
   const sent = () => t.standins.outbox.sent as any[];
   const to = (addr: string) => sent().find((m) => m.to === addr);

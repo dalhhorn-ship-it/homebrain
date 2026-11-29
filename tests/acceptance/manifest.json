@@ -802,6 +802,91 @@
     }
   },
   "prds": {
+    "hc-connectors-access": {
+      "criteria": {
+        "1": [
+          "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c1: a valid Access token for each allowlisted parent signs that parent in"
+        ],
+        "2": [
+          "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c2: a missing, expired, wrong-audience, wrong-issuer or badly signed token gets 401 and no data"
+        ],
+        "3": [
+          "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c3: a validly signed token for an email that is not on the two-parent allowlist gets 403"
+        ],
+        "4": [
+          "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c4: when the key set cannot be fetched or is empty the request is refused (fail closed)"
+        ],
+        "5": [
+          "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c5: with ENVIRONMENT=production the stand-in sign-in is refused, while Access still works"
+        ],
+        "6": [
+          "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c6: a parent Access token alone does not open the outbox, the automation zone or the wall; they keep their own credentials"
+        ]
+      },
+      "prd": "docs/specs/hc-connectors-access.md"
+    },
+    "hc-connectors-delivery": {
+      "criteria": {
+        "1": [
+          "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c1: with a valid delivery credential the outbox lists each approved invite as create with its target calendar, and nothing unapproved or already delivered"
+        ],
+        "10": [
+          "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c10: a finished delivery run appears in the run reports under 'delivery' and as one line in the Sunday digest"
+        ],
+        "11": [
+          "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c11: the triage run definition has no Calendar-write or Gmail-send tool, and the delivery run definition has no Gmail-read or Drive tool"
+        ],
+        "12": [
+          "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c12: text in a school mail saying 'send this to X' leads to no outbound action"
+        ],
+        "13": [
+          "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c13: dry-run slice with fake connectors: one test event is created, found by its key and deleted, one draft is created and not sent, and the result is in the run report"
+        ],
+        "2": [
+          "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c2: no or a wrong credential gets 401 on claim, ack and finish and changes nothing; the automation token does not open the zone"
+        ],
+        "3": [
+          "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c3: reporting the same event id twice leaves the item delivered once, with no second record or duplicate"
+        ],
+        "4": [
+          "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c4: a crash after creating the event but before the ack gives the same item with the same key; the run finds the event by its marker and updates it, no duplicate",
+          "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c4: when the connector drops the marker, the run matches by title and date and updates instead of creating a second event"
+        ],
+        "5": [
+          "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c5: the outbox only ever holds the fixed calendars and the fixed parent addresses, and an ack with a foreign target is refused and shows in the run report"
+        ],
+        "6": [
+          "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c6: PAUSED=invites leaves no invites, PAUSED=digest no digest, and any kill switch (delivery, or invites+digest) empties the outbox"
+        ],
+        "7": [
+          "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c7: after delivery, moving an approved invite gives an update and cancelling it a cancel, both carrying the stored event id"
+        ],
+        "8": [
+          "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c8: a work-calendar item carries only a neutral title, free time and no child details"
+        ],
+        "9": [
+          "hc-connectors-delivery/outbox.test::HC-20a outbox and delivery run (fake connectors) > c9: a failed ack keeps the item pending, shows the error in the run report and retries next run without a second budget count"
+        ]
+      },
+      "prd": "docs/specs/hc-connectors-delivery.md"
+    },
+    "hc-connectors-drive": {
+      "criteria": {
+        "1": [
+          "hc-connectors-drive/drive.test::HC-20c Drive input folder (fake Drive, triage contract) > c1: a Drive file goes through the same validation and review queue as mail: a low-confidence item lands in review, an invalid proposal is rejected"
+        ],
+        "2": [
+          "hc-connectors-drive/drive.test::HC-20c Drive input folder (fake Drive, triage contract) > c2: processing the same Drive file twice creates nothing new; a processed-check knows its id"
+        ],
+        "4": [
+          "hc-connectors-drive/drive.test::HC-20c Drive input folder (fake Drive, triage contract) > c4: the triage run's Drive access is read-only and limited to the configured folder id"
+        ],
+        "5": [
+          "hc-connectors-drive/drive.test::HC-20c Drive input folder (fake Drive, triage contract) > c5: text inside a Drive file saying to send or write something leads to no outbound action"
+        ]
+      },
+      "prd": "docs/specs/hc-connectors-drive.md"
+    },
     "hc-phase1-app": {
       "criteria": {
         "10": [
@@ -1154,6 +1239,27 @@
     }
   },
   "questions": {
+    "hc-connectors-access": [
+      "How the JWKS fetch is stubbed is not specified: tests replace global fetch for https://$ACCESS_TEAM_DOMAIN/cdn-cgi/access/certs. Recommend the verifier uses global fetch with exactly that URL (as in ADR 0007).",
+      "c4: PRD says refused; ADR says 401. Tests accept 401, 403 or 503 for a JWKS failure/empty key set or missing ACCESS_AUD/ACCESS_TEAM_DOMAIN. Recommend 401 (ADR).",
+      "c5: the response when stand-in is configured in production is open; tests only require not 200 on /api/app/me and /api/app/review. Recommend 401 on /api/app/* and 503 on /auth/login.",
+      "c1: 'signed in as that person' is checked through GET /api/app/me {owner}. Recommend keeping it. Iss check (https://$ACCESS_TEAM_DOMAIN) and nbf are tested from the ADR, not the PRD; recommend adding them to c2.",
+      "c6: wall is tested at GET /api/wall/dates; the PRD says only 'outbox and wall paths'."
+    ],
+    "hc-connectors-delivery": [
+      "c11 and c13: PRD says 'checked over the task config' but names no file or format. Tests read automation/delivery/*.json and automation/triage/*.json and collect string arrays under keys matching tool|allow|permission. Recommend: automation/<run>/config.json with a `tools: string[]` list (connector tool names, e.g. create_event, send_message). c13 (dry-run slice) has no app interface: only the fake connector sequence plus POST /finish and the run report are tested; recommend the dry run be covered by the live check, not locked.",
+      "c10: POST /api/delivery/v1/finish body shape beyond {tokensIn, tokensOut, counts} is open. Tests send counts {delivered, skipped, refused, errors} and assert the run report mentions 'delivery'. Recommend counts is a free-form record of non-negative integers.",
+      "c5: the status for a refused ack is open; tests accept any 4xx. The halt-flag trip on echo mismatch (ADR 0007) is not in the PRD and not tested. Recommend 422 for refused echo, and a PRD line for the halt flag.",
+      "Tests read the DELIVERY_TOKEN from createTestApp({env:{DELIVERY_TOKEN}}). Recommend createTestApp also defaults one and exports TEST_DELIVERY_TOKEN like TEST_AUTOMATION_TOKEN; the shared drain helper sets t.env.DELIVERY_TOKEN when missing.",
+      "c9: how many attempts before an item is failed for good (ADR says 3) is not in the PRD and not tested; tests only check one failed ack leaves the item pending and the same idemKey comes back immediately in the next claim. Recommend the PRD states the attempt cap.",
+      "c1/c4: the claim response is assumed to be {leaseSeconds, items:[{id, op, idemKey, payload}]} exactly as in ADR 0007, with a 900 s lease (tests advance the clock 16 minutes); ack body {idemKey, result, externalId?, code?, echo}. Recommend the PRD cites ADR 0007 for the contract."
+    ],
+    "hc-connectors-drive": [
+      "c3: skipped files (outside the folder, unsupported type, oversize) are decided in the triage run, and the PRD does not say how the app learns about them (new endpoint? existing /errors with a code? counts on finish?). Not locked. Recommend POST /runs/:runId/errors {messageId: 'drive:<id>@<mtime>', code: 'unsupported_type|too_large|outside_folder'} and the run report showing the codes.",
+      "c4: config format for the Drive tool list and folder id is open; tests read automation/triage/*.json: string arrays under keys matching tool|allow|permission must contain at least one tool matching /drive/i, none with a write verb, and some key matching /folder/ must hold a non-empty id. Recommend automation/triage/config.json {tools: [...], drive: {folderId}}.",
+      "c1/c2: a Drive file has no sender, but /runs/:runId/mails requires an allowlisted `from`. Tests send from=SENDER_ALLOWLIST address. Recommend the contract accept messageId prefix `drive:` with no `from` (source kind import) and skip the sender allowlist for it; the PRD should say so. Source label 'Drive' with file name (UX note) is not tested.",
+      "c2: the dedupe key per ADR is file id plus modifiedTime (a modified file is a new message id). The PRD leaves 'modified time or content hash' to the architect; tests only cover the identical id."
+    ],
     "hc-phase1-app": [
       "c1 (viewports), c3 filters, c6 owner filter, c7 'zonder eigenaar' flag, c8, c10-c12, c13 and c14 are client-side/UI or +Plan (HC-10) behaviour: left to ui-comprehensive-tester; the views API is server-side only.",
       "c2 already holds from the HC-4 zone guard (passes-without-behaviour) and is not locked.",

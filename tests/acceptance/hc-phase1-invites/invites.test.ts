@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { createTestApp } from "../../../src/platform/testing";
 import { signIn } from "../hc-phase1-foundation/helpers";
+import { drainOutbox } from "../hc-connectors-delivery/fakes";
 
 const PARENTS = ["parent-a@example.test", "parent-b@example.test"];
 
@@ -17,6 +18,7 @@ async function setup(now = "2026-11-29T10:00:00+01:00") {
   const publish = async () => {
     if (pub.length === 0) throw new Error("no registered feature job whose name contains invite/publish/calendar");
     for (const j of pub) await j.run(ctx as any);
+    await drainOutbox(t); // delivery is asynchronous (ADR 0007): a fake delivery run drains the outbox into the stand-in
   };
   const events = (title: string) => (t.standins.calendar.events as any[]).filter((e) => JSON.stringify(e).includes(title));
   const addr = (e: unknown) => [...new Set(JSON.stringify(e).match(/[\w.+-]+@[\w-]+\.[\w.]+/g) ?? [])].sort();

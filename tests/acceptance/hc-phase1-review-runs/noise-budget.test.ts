@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { createTestApp } from "../../../src/platform/testing";
 import { signIn } from "../hc-phase1-foundation/helpers";
 import { findKey, num, runsOf } from "./helpers";
+import { drainOutbox } from "../hc-connectors-delivery/fakes";
 
 describe("HC-8b noise budget", () => {
   it("c5: an item over the Family noise budget is delivered anyway, one 'ruisbudget overschreden' review item is raised, and the run report counts it as over budget", async () => {
@@ -16,7 +17,7 @@ describe("HC-8b noise budget", () => {
     const pub = jobs.filter((j) => /invite|publish|calendar/i.test(`${j.feature} ${j.name}`));
     expect(pub.length).toBeGreaterThan(0);
     const ctx = { env: t.env, db: t.db, clock: t.clock, log: { info() {}, error() {} } };
-    const publish = async () => { for (const j of pub) await j.run(ctx as any); };
+    const publish = async () => { for (const j of pub) await j.run(ctx as any); await drainOutbox(t); /* ADR 0007 */ };
     const events = (title: string) => (t.standins.calendar.events as any[]).filter((e) => JSON.stringify(e).includes(title));
     for (let i = 1; i <= 9; i++) await store.createDate({ title: `Gezinsdag ${i}`, start: `2026-12-${String(i + 10).padStart(2, "0")}`, allDay: true, kind: "event", visibility: "family", status: "confirmed" });
     await publish();

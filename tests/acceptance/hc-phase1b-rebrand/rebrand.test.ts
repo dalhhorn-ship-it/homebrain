@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createTestApp } from "../../../src/platform/testing";
 import { signIn } from "../hc-phase1-foundation/helpers";
+import { drainOutbox } from "../hc-connectors-delivery/fakes";
 
 const OLD = /home[\s_-]?copilot/i;
 // Allowlist: identifiers only, each with a reason. Comment lines are skipped (not user-facing).
@@ -37,6 +38,7 @@ describe("HC-19 rebrand to Parent OS", () => {
     const jobs = Object.entries(features).flatMap(([name, f]: [string, any]) => (f.jobs ?? []).map((j: any) => ({ feature: name, ...j })));
     const ctx = { env: t.env, db: t.db, clock: t.clock, log: { info() {}, error() {} } };
     for (const j of jobs.filter((j) => /digest/i.test(`${j.feature} ${j.name}`))) await j.run(ctx as any);
+    await drainOutbox(t); // ADR 0007
     const sent = t.standins.outbox.sent as any[];
     expect(sent.length).toBeGreaterThan(0);
     for (const m of sent) {
@@ -57,6 +59,7 @@ describe("HC-19 rebrand to Parent OS", () => {
     const jobs = Object.entries(features).flatMap(([name, f]: [string, any]) => (f.jobs ?? []).map((j: any) => ({ feature: name, ...j })));
     const ctx = { env: t.env, db: t.db, clock: t.clock, log: { info() {}, error() {} } };
     for (const j of jobs.filter((j) => /invite|publish|calendar/i.test(`${j.feature} ${j.name}`))) await j.run(ctx as any);
+    await drainOutbox(t); // ADR 0007
     const events = t.standins.calendar.events as any[];
     expect(events.length).toBeGreaterThan(0);
     for (const e of events) expect(JSON.stringify(e)).not.toMatch(OLD);
