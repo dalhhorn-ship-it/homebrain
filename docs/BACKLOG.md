@@ -45,7 +45,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 > Sequence: layout shell first (every tab sits in it), then the kanban (needs task column/order), agenda cards on the new Overview, mail data last so the screens show it.
 - [x] HC-24 iPad layout: top bar + sub-bar, viewport-locked panes, Overview 60/40 split, School News drawer (L) (docs/specs/ipad-kanban-layout.md)
 - [x] HC-25 Kanban board in Taken: columns, inspector drawer, drag, inline create (L) (after: HC-24) (docs/specs/ipad-kanban-board.md)
-- [ ] HC-26 Better agenda cards (S) (after: HC-24) (docs/specs/ipad-kanban-agenda-cards.md)
+- [x] HC-26 Better agenda cards (S) (after: HC-24) (docs/specs/ipad-kanban-agenda-cards.md)
 - [x] HC-27 First data from the school mail into the live database, add-only (M; slice 1 command built, slices 2-3 operator/agent-run pending) (docs/specs/ipad-kanban-mail-data.md)
 
 ## Milestone: M3 — Landing page
