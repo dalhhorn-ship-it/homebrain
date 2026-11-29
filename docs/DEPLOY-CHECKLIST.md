@@ -4,7 +4,7 @@
 
 ## 1. One-time setup (Dan)
 - [ ] Cloudflare account exists.
-- [ ] D1: `npx wrangler d1 create homebrain`; put the id in wrangler.jsonc `database_id` (still placeholder `00000000-...`). Commit via PR.
+- [x] D1 database `homebrain` created (2026-11-29); its id is in wrangler.jsonc `database_id`. Still to do: apply migrations (section 3).
 - [ ] **Cloudflare Access app (HC-20b, ADR 0007; replaces the Google OAuth client):** Zero Trust -> Access -> Applications -> self-hosted, on the app hostname.
   - Policy "Allow": the two parent addresses only. Login: one-time PIN. Session 30 days.
   - Bypass (everyone) for these paths only: `/health`, `/wall` and assets, `/api/wall/*`, `/api/automation/v1/*`, `/api/delivery/v1/*`. They keep their own credentials (wall link token, `AUTOMATION_TOKEN`, `DELIVERY_TOKEN`).
