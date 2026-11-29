@@ -105,7 +105,7 @@ describe("delivery zone", () => {
   });
 
   it("fails closed when the token is unset, short, or equal to the automation token", async () => {
-    for (const env of [{ DELIVERY_TOKEN: "" }, { DELIVERY_TOKEN: "short" }, { DELIVERY_TOKEN: "t".repeat(40), AUTOMATION_TOKEN: "t".repeat(40) }]) {
+    for (const env of [{ DELIVERY_TOKEN: "" }, { DELIVERY_TOKEN: "short" }, { DELIVERY_TOKEN: "t".repeat(40), AUTOMATION_TOKEN: "t".repeat(40) }] as Record<string, string>[]) {
       const s = setup(env);
       const tok = env.DELIVERY_TOKEN;
       expect((await s.post("/outbox/claim", { limit: 1 }, tok || "x")).status).toBe(401);

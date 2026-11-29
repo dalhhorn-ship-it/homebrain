@@ -1,0 +1,22 @@
+{
+  "$comment": "Delivery run (ADR 0007). `tools` is the whole tool list of the scheduled task: Calendar write on the two dedicated calendars (by id), Gmail send, and shell for outbox-client.mjs only. No Gmail read, no Drive, no search_events (it covers the primary calendar), no other web. Tool names follow the connector names in the scheduled-task setup; confirm them at the G2 check (docs/DEPLOY-CHECKLIST.md).",
+  "tools": [
+    "mcp__Google_Calendar__list_events",
+    "mcp__Google_Calendar__get_event",
+    "mcp__Google_Calendar__create_event",
+    "mcp__Google_Calendar__update_event",
+    "mcp__Google_Calendar__delete_event",
+    "mcp__Gmail__send_message",
+    "mcp__Gmail__create_draft",
+    "Bash(node automation/delivery/outbox-client.mjs:*)"
+  ],
+  "calendars": {
+    "family": "REPLACE_WITH_FAMILY_CALENDAR_ID",
+    "work": "REPLACE_WITH_WORK_INVITES_CALENDAR_ID"
+  },
+  "recipients": [
+    "REPLACE_WITH_PARENT_A_ADDRESS",
+    "REPLACE_WITH_PARENT_B_ADDRESS"
+  ],
+  "workAttendee": "REPLACE_WITH_DAN_WORK_ADDRESS"
+}
