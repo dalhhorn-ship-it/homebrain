@@ -1,21 +1,23 @@
-# Handoff — 2026-11-29 ~15:00 — mission hc-phase1b COMPLETE (all items closed; HC-20 parked), retro done (branch mission/hc-phase1b → origin claude/confident-maxwell-mcc7n6)
+# Handoff — 2026-11-29 ~17:30 — LP-1 landing page: built, English in progress, going live separately
 
 ## Task
-Dan (PM, plain words, one recommendation) builds Parent OS in homebrain. Mission hc-phase1b runs autonomously (go: "go, with the school dates"; caps $150, 10 h until 22:37Z, 60 cont., features 5). Never ask Dan; assumptions → PRDs + docs/missions/hc-phase1b.md Decision log; park blocked [!].
+Dan: "separate progress the landing page and bring it live separately ... fast track, skip rigorous testing. bring live to cloudflare." Plus a "choose what lands in your calendar" demo (switches), and "also have an english version based on browser preferences". Dan approved the PRD in chat ("approve").
 
 ## State
-- All landed + pushed: HC-5b, TD-003, HC-12, HC-14, HC-15, HC-19, HC-16; acceptance baseline 99; check.sh 639/639 ok. HC-20 (real Google / connectors) parked [!]. Worktrees under .claude/worktrees/ and /home/user/wt-hc-5b can be removed.
-- Dan's notes: Cloudflare account exists; Claude is connected to assistant Gmail + Calendar (logged; app still needs Google OAuth client per ADR 0003 T14).
-- Dashboard artifact: https://claude.ai/artifact/26kZii7ybp45ynQBB47X8D (stale; republish at end: `python3 scripts/dashboard.py`, read live version, publish dashboard/index.html to same url).
+- PRD docs/specs/landing-page.md approved (+ scope revision: English by browser language, criterion 12). GOAL.md line added. BACKLOG LP-1 [~]; HC-22 (per-parent calendar categories in the app) added, PRD to write.
+- Built in landing/ (own Workers project "parentos-landing", KV binding WAITLIST, placeholder id): commits 9d56ca8, copy trim after it. Tests: `node --test landing/test/*.test.js` (8 pass before English).
+- English version (en/ pages, pickLang Accept-Language, per-language messages): being built by a developer subagent; verify its commit, tests, screenshot lp-en-360-fold.png in scratchpad.
+- check.sh: doc budget fixed (498efef); rerun after English lands.
+- Branch claude/adoring-knuth-5w7u7r (has all Phase 1 work; PR #1 to main still pending Dan).
 
 ## Next steps
-0. PR #1 → main: CI gate PASSES (after c048efc YAML fix + HC-21 gate trailer fix, 91e427d); only the template-only 'New-project smoke' CI step fails (bootstrap.sh deletes its test). Removing that step was blocked by the permission classifier; asked Dan: merge / remove the smoke step / wait. Comment posted on PR #1. danfactory session_01JD4gekYsv8mQNgihA15aHh has PR danfactory#2 with learnings PRD (needs Dan's approve there), told about YAML bug, HC-21 and the smoke step.
-1. Mission hc-phase1b complete: report docs/missions/hc-phase1b-report.md (section "For Dan: before go-live"). Retro done (LEARNINGS + docs/policies/mission.md "Learned").
-2. Next brief to propose to Dan: HC-20 connector-based delivery (Claude run uses Calendar/Gmail/Drive connectors; parent sign-in via Cloudflare Access) — PRD + ADR, then a new mission go typed by Dan in that session.
-3. Republish dashboard to https://claude.ai/artifact/26kZii7ybp45ynQBB47X8D (read live version first; dashboard/index.html is regenerated).
-4. Open debt worth doing soon: TD-022 (dev server jobs/PAUSED), TD-021 (untested criteria), TD-008 (attend card producer).
+1. Verify English build; run check.sh; push branch.
+2. Make a landing-only branch off origin/main (e.g. claude/landing-page) with just landing/ (+ PRD), push, open PR to main — Dan merges (agents never merge to main). Approved plan says "a small PR to main containing only the landing work".
+3. Send Dan the Cloudflare steps (landing/README.md): create KV "parentos-waitlist" → id into landing/wrangler.jsonc; Workers & Pages → import repo, root `landing`, prod branch main, watch path `landing/**`; merge PR. Then deploy-watcher in background once a URL exists.
+4. Tick LP-1 when live. Republish dashboard artifact (see old handoff: https://claude.ai/artifact/26kZii7ybp45ynQBB47X8D).
 
 ## Watch out
-- Don't write PRD-exemption/waiver lines yourself. Never push/merge to main.
-- Code edits need a [~] backlog item linked to an hc-phase1b-* PRD (write guard).
-- Waiting: use foreground `timeout 570 bash -c 'until …; do sleep 15; done'` instead of ending turns (each stop costs a continuation).
+- Dan: plain words, one recommendation. Fast track = L1 (no acceptance suite).
+- Error texts are Dutch on NL page (PRD criterion 4 English text applies to /en/).
+- No Cloudflare credentials in this container; deploy only via git integration.
+- Code writes need [~] item with approved PRD (LP-1 is fine).
