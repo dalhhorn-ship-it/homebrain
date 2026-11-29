@@ -150,3 +150,14 @@ test("a Dutch form error stays Dutch even when the browser prefers English", asy
   );
   assert.equal(res.status, 200);
 });
+
+test("hero visual: both home pages load hero.js, fonts are self-hosted, no third-party hosts", () => {
+  for (const p of ["index.html", "en/index.html"]) {
+    const html = readFileSync(new URL(`../public/${p}`, import.meta.url), "utf8");
+    assert.ok(html.includes('src="/hero.js"') && html.includes('id="hero-stage"') && html.includes('role="img"'));
+    assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(html));
+  }
+  const css = readFileSync(new URL("../public/style.css", import.meta.url), "utf8");
+  assert.ok(!/https?:\/\//.test(css) && !css.includes("prefers-color-scheme"));
+  for (const f of ["fonts/Geist-Variable.woff2", "fonts/GeistMono-Variable.woff2", "fonts/LICENSE.txt", "hero.js"]) readFileSync(new URL(`../public/${f}`, import.meta.url));
+});

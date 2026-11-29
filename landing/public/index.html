@@ -5,25 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parent OS: je tweede brein voor school en BSO</title>
 <meta name="description" content="Parent OS leest de mail van school en BSO en zet alleen de datums die tellen in je agenda. Zet je op de wachtlijst.">
-<meta name="theme-color" content="#4651d6">
+<meta name="theme-color" content="#0b0c0e">
 <link rel="alternate" hreflang="nl" href="/">
 <link rel="alternate" hreflang="en" href="/en/">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <script src="/demo.js" defer></script>
+<script src="/hero.js" defer></script>
+<script src="/tabs.js" defer></script>
 </head>
 <body>
-<div class="wrap">
-  <header class="top"><img src="/icon.svg" alt="" width="24" height="24"> Parent OS <a class="langsw" href="/en/" hreflang="en" lang="en">English</a></header>
-</div>
+<nav class="tabbar" aria-label="Hoofdmenu">
+  <div class="wrap hero-wrap tabbar-in">
+    <span class="brand"><img src="/icon.svg" alt="" width="24" height="24"> <span class="brand-name">Parent OS</span></span>
+    <ul class="tabs"><li><a href="#h-how">Hoe het werkt</a></li><li><a href="#h-demo">Agenda</a></li><li><a href="#h-quiet">Privacy</a></li><li><a href="#h-kids">Voor kids</a></li><li><a class="join" href="#h-cta">Aanmelden</a></li></ul>
+    <a class="langsw" href="/en/" hreflang="en" lang="en"><span class="ls-l">English</span><span class="ls-s" aria-hidden="true">EN</span></a>
+  </div>
+</nav>
 <main>
-<div class="wrap">
+<div class="wrap hero-wrap">
     <section class="hero" aria-labelledby="h-hero">
+      <div class="hero-grid">
+      <div class="hero-text">
       <h1 id="h-hero">Wees er voor je gezin. Je tweede brein regelt de rest.</h1>
       <p class="lead">Parent OS leest de mail van school, BSO, sport en clubs en maakt er je agenda, je taken en een weekoverzicht van.</p>
       <form class="signup" method="post" action="/api/waitlist" novalidate>
         <label class="f" for="email1">Je e-mailadres</label>
-        <input id="email1" name="email" type="email" inputmode="email" autocomplete="email" placeholder="naam@voorbeeld.nl" required>
+        <input id="email1" name="email" type="email" inputmode="email" autocomplete="email" placeholder="naam@mail.nl" required>
         <div class="hp" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
         <input type="hidden" name="lang" value="nl">
         <button class="primary" type="submit">Zet me op de wachtlijst</button>
@@ -31,8 +39,16 @@
         <p class="consent">Ik geef toestemming dat Parent OS mijn e-mailadres bewaart om me te laten weten of de lijst opent. <a href="/privacy.html">Privacyverklaring</a></p>
       </form>
       <p class="status-line">Parent OS is een privéproject dat nu in ons eigen huis draait. Zet je op de lijst om te horen of het opengaat.</p>
+      </div>
+      <div class="slot">
+        <div class="stage" id="hero-stage" role="img" aria-label="Zes berichten van school en BSO stromen Parent OS binnen. Twee zijn ruis en worden weggelaten. Vier worden een agendapunt, een taak, oefendagen voor een toets en een zondagoverzicht."><ul class="still"><li style="--c:var(--clear)"><span>Agenda</span>vr 11 dec · Studiedag</li><li style="--c:var(--kid-1)"><span>Taak</span>Museumformulier</li><li style="--c:var(--beacon)"><span>Toets oefenen</span>Spelling oefenen · do</li><li style="--c:var(--advisory)"><span>Zondagoverzicht</span>2 brieven samengevat</li></ul></div>
+        <p class="caption">Verzonnen voorbeeldgegevens · draait elke ochtend om 07:00</p>
+      </div>
+      </div>
     </section>
+</div>
 
+<div class="wrap">
     <section aria-labelledby="h-problem">
       <h2 id="h-problem">Je hoort het te laat</h2>
       <p>Mail van school, BSO, sport en clubs stroomt de hele week binnen. Een studiedag, een toets, een ouderavond, een training die verschuift. Wie regelt de opvang? Wie oefent met de toets? Vaak merk je het pas als het al bijna zover is.</p>
@@ -120,7 +136,7 @@
       <p>Laat je e-mailadres achter. Meer vragen we niet.</p>
       <form class="signup" method="post" action="/api/waitlist" novalidate>
         <label class="f" for="email2">Je e-mailadres</label>
-        <input id="email2" name="email" type="email" inputmode="email" autocomplete="email" placeholder="naam@voorbeeld.nl" required>
+        <input id="email2" name="email" type="email" inputmode="email" autocomplete="email" placeholder="naam@mail.nl" required>
         <div class="hp" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
         <input type="hidden" name="lang" value="nl">
         <button class="primary" type="submit">Zet me op de wachtlijst</button>
