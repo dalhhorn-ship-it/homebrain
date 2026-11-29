@@ -131,7 +131,7 @@ describe("drafts and the triage run", () => {
     expect(((await (await get("/drafts")).json()) as { drafts: unknown[] }).drafts).toHaveLength(1);
 
     expect((await t.request("/api/automation/v1/drafts")).status).toBe(401);
-    expect(await agetDrafts()).toMatchObject([{ id, text: "iets met oma en een cadeau" }]);
+    expect(await agetDrafts()).toEqual([{ id, text: "iets met oma en een cadeau" }]);
 
     const prop = (body: unknown, did = id) => t.request(`/api/automation/v1/drafts/${did}/proposal`, { method: "POST", headers: auto, body: JSON.stringify(body) });
     expect((await prop({ title: "", date: "2026-12-05" })).status).toBe(400);

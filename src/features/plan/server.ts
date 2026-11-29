@@ -67,7 +67,7 @@ app.post("/plan/projects/:id/cards", async (c) => {
 });
 
 const auto = new Hono<AppEnv>();
-auto.get("/drafts", async (c) => c.json({ drafts: await svc(c).openDrafts() }));
+auto.get("/drafts", async (c) => c.json({ drafts: (await svc(c).openDrafts()).map(({ id, text }) => ({ id, text })) }));
 auto.post("/drafts/:id/proposal", async (c) => {
   const r = await svc(c).submitProposal(c.req.param("id"), await readJson(c));
   if (r.kind === "invalid") return bad(c, r.message);
