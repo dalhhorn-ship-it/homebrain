@@ -30,6 +30,7 @@ Roadmap tab: item order here is the proposed sequence (numbered 1..N across both
 - [x] HC-13 Sunday digest email (S) (after: HC-9) (docs/specs/hc-phase1-digest.md)
 - [ ] HC-14 Loui's printable week (S) (after: HC-9) (docs/specs/hc-phase1-loui.md)
 - [ ] HC-15 Wall mode (S) (after: HC-9) (docs/specs/hc-phase1-loui.md)
+- [ ] HC-19 Rebrand product text in app, digest and invites to Parent OS (S) (docs/specs/hc-phase1b-rebrand.md)
 - [ ] HC-16 Security audit and deploy checklist before release (M) #security (after: HC-12, HC-15)
 
 ## Milestone: M2 — After Phase 1
