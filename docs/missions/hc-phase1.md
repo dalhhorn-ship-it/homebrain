@@ -29,3 +29,7 @@ Reply go to start.
 - 2026-11-29 Assumption: Klassenbrief 4 "Maandag" resolves against sent date 18-09-2026 (dropped as past); one practise card per test, 2 days before.
 - 2026-11-29 Assumption: cross-device refresh by polling ≤5 s; wall mode via revocable read-only link, default "Hele gezin"; office hours 08:30–17:30.
 - 2026-11-29 HC-1 assumption: public feature routes mount under /auth, app under /api/app, automation under /api/automation/v1, wall under /api/wall; no preview URL (no Cloudflare account), HC-1 runs locally via `npm run dev`. Added @types/node (node:sqlite typings) beyond ADR 0004's dep list. The app page placeholder lives in the dev server; the real shell (public/, src/ui/) is HC-9.
+- 2026-11-29 Assumption: acceptance tests written after a feature already exists (HC-1 c1–c3, c12–c14 pass without new behaviour) are removed from the locked suite; those criteria stay covered by unit tests and check scripts.
+- 2026-11-29 Assumption: acceptance tests must use public interfaces (HTTP API, createTestApp, store API), not raw SQL inserts; test-writer rewrites c4–c9.
+- 2026-11-29 Assumption: the auth stand-in reaches tests through the feature registry (HC-4 cross-slice request), applied by the coordinator as an HC-1 harness fix.
+- 2026-11-29 Assumption: HC-3/HC-4 assumptions as reported by their developers (date kinds incl. test; card types taak/oefenen/meenemen; rollover in August idempotent per year; PARENTS allowlist fails closed; /auth/login 503 without provider; session cookie __Host-hc_session, SHA-256 in D1, 30 days).
