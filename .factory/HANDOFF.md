@@ -8,7 +8,7 @@ Dan (PM, plain words, one recommendation) builds Home Copilot in homebrain. Dan:
 - docs/OPERATING-MODEL.md + ADR 0002 agreed ("ok"): software-product + automation-script, L3, autonomy on, gate review required, Cloudflare Workers + D1 default. phase = build.
 - BACKLOG M1 HC-1..16 sequenced and sized (42 human-days, target 2026-12-18, tight); M2 HC-17 push, HC-18 partner work calendar. No PRDs yet.
 - First data: Gmail msg 1a226adff85ed405 (~40 forwarded .eml, mostly BSO). Real child data: never commit.
-- Open: Cloudflare account (ask at first deploy); wall-mode tablet/location; design-system wording.
+- Open: Cloudflare account: Dan says it is set up (2026-11-29); connect Git integration at first deploy; wall-mode tablet/location; design-system wording.
 
 ## Next steps
 1. Mission hc-phase1 STOPPED at budget cap (report docs/missions/hc-phase1-report.md). Landed + reviewed: HC-1..HC-11, HC-8b, HC-13 (acceptance baseline 66). Product renamed to Parent OS (parent-os) in docs.
