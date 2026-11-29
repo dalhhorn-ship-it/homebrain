@@ -173,3 +173,22 @@ ul { list-style: none; margin: 0; padding: 0; }
 [data-layout="tablet"] .sheet, [data-layout="laptop"] .sheet { border-radius: var(--radius-lg); }
 
 @media (prefers-reduced-motion: no-preference) { .btn, .nav button, .chip, .icon-btn { transition: background-color 120ms; } }
+
+/* ---- Agenda cards (HC-26): shared by Overzicht and Kalender. Kind colour = icon + date-block accent only. ---- */
+.rows > li.agenda-card { min-height: 56px; max-height: 80px; padding: var(--space-2) var(--space-2); align-items: center; overflow: hidden; --kind: var(--ink-muted); }
+.agenda-card[data-kind="study_day"] { --kind: var(--beacon-strong); } .agenda-card[data-kind="holiday"] { --kind: var(--clear); }
+.agenda-card[data-kind="birthday"] { --kind: var(--kid-3); } .agenda-card[data-kind="event"] { --kind: var(--advisory); }
+.agenda-card[data-kind="deadline"] { --kind: var(--caution); } .agenda-card[data-kind="test"] { --kind: var(--kid-2); }
+.date-block { flex: none; width: 44px; display: flex; flex-direction: column; align-items: center; line-height: 14px; padding: 2px 0; border-radius: var(--radius-sm); border-left: 3px solid var(--kind); background: var(--surface-inset); color: var(--ink); }
+.date-block .wd, .date-block .mo { font-size: 11px; text-transform: lowercase; color: var(--ink-muted); }
+.date-block .dn { font-size: 18px; line-height: 20px; font-weight: 600; }
+.date-block[data-today="true"] { background: var(--beacon-soft); }
+.date-block[data-today="true"] .wd, .date-block[data-today="true"] .mo { color: var(--beacon-strong); }
+.kind-icon { flex: none; width: 24px; text-align: center; color: var(--kind); font-size: 16px; }
+.agenda-main { display: flex; flex-direction: column; gap: 2px; }
+.agenda-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 20px; }
+.agenda-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: 12px; line-height: 20px; }
+.agenda-chips { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1); max-width: 40%; }
+[data-layout="phone"] .rows > li.agenda-card { max-height: none; flex-wrap: wrap; }
+[data-layout="phone"] .agenda-chips { max-width: none; flex-basis: 100%; justify-content: flex-start; }
+/* ---- end agenda cards ---- */

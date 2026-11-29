@@ -232,6 +232,15 @@ describe("iPad shell (HC-24)", () => {
     expect(css).toMatch(/--row-h: 40px/);
   });
 
+  it("agenda card shows date block, kind, kid, status, attend and today/tomorrow (HC-26)", () => {
+    const d = toDateView(dateRow({ start: "2026-12-03", end: "2026-12-05", kind: "test", kid_id: "loui", status: "proposed", attend: true, title: "Toets rekenen" }));
+    const t = squash(text(<DateItem date={d} kids={kids} today="2026-12-02" />));
+    expect(t).toMatch(/do 3 dec/); expect(t).toContain("t/m 5 dec"); expect(t).toContain("Toets"); expect(t).toContain("Loui");
+    expect(t).toContain("Voorstel"); expect(t).toContain("Ga ik"); expect(t).toContain("Morgen");
+    expect(squash(text(<DateItem date={d} kids={kids} today="2026-12-03" />))).toContain("Vandaag");
+    expect(squash(text(<DateItem date={d} kids={kids} today="2026-11-01" />))).not.toMatch(/Vandaag|Morgen/);
+  });
+
   it("task rows have right-aligned tick and avatar buttons that act", () => {
     const onTick = vi.fn(); const onAssign = vi.fn();
     const tree = <TaskRow card={toCardView(cardRow({ owner: "Unassigned" }))} kids={kids} me="Dan" onTick={onTick} onAssign={onAssign} />;

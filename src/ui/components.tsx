@@ -40,17 +40,42 @@ export const KidTag = (p: { kids: Kid[]; id: string | null }) => {
   return name ? <span class="pill"><span class={`dot ${kidClass(p.kids, p.id)}`} aria-hidden="true" />{name}</span> : null;
 };
 
-export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean }) => (
-  <li>
-    <span class="mono muted" style={{ minWidth: "5.5em" }}>{p.showDay === false ? whenLabel(p.date.time) : formatDay(p.date.day)}</span>
-    <span class="grow">
-      <span>{p.date.title}</span>
-      {p.showDay !== false && p.date.time ? <span class="mono muted"> {p.date.time}</span> : null}
-    </span>
-    <KidTag kids={p.kids} id={p.date.kidId} />
-    <Pill tone={p.date.status === "proposed" ? "caution" : undefined}>{p.date.status === "proposed" ? "Voorstel" : KIND_LABELS[p.date.kind] ?? p.date.kind}</Pill>
-  </li>
-);
+/** Kind -> icon glyph (colour is set in the agenda CSS section via data-kind; the icon plus label carry the meaning). */
+export const KIND_ICONS: Record<string, string> = { study_day: "✎", holiday: "☀", birthday: "♥", event: "◆", deadline: "⚑", test: "✱", other: "○" };
+
+const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+
+/** Agenda card (HC-26): date block, kind icon, title (2-line clamp), kid, time, status, attend and today/tomorrow markers. */
+export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; today?: string }) => {
+  const { date: d } = p;
+  const [wd = "", dn = "", mo = ""] = formatDay(d.day).split(" ");
+  const isToday = p.today !== undefined && d.day === p.today;
+  const isTomorrow = p.today !== undefined && d.day === addDays(p.today, 1);
+  const kind = KIND_LABELS[d.kind] ?? d.kind;
+  const multi = d.endDay && d.endDay > d.day ? formatDay(d.endDay).split(" ") : null;
+  return (
+    <li class="agenda-card" data-kind={d.kind} data-today={isToday ? "true" : "false"} data-status={d.status}>
+      <div class="date-block" data-today={isToday ? "true" : "false"}>
+        <span class="wd">{wd}</span><span class="dn">{dn}</span><span class="mo">{mo}</span>
+      </div>
+      <span class="kind-icon" role="img" aria-label={kind} title={kind}>{KIND_ICONS[d.kind] ?? "○"}</span>
+      <div class="grow agenda-main">
+        <span class="agenda-title" title={d.title}>{d.title}</span>
+        <span class="agenda-meta">
+          {d.time ? <span class="mono">{d.time}</span> : null}
+          {multi ? <span class="muted">t/m {multi.slice(1).join(" ")}</span> : null}
+          <span class="muted">{kind}</span>
+          <KidTag kids={p.kids} id={d.kidId} />
+        </span>
+      </div>
+      <span class="agenda-chips">
+        {isToday ? <Pill tone="beacon">Vandaag</Pill> : isTomorrow ? <Pill tone="advisory">Morgen</Pill> : null}
+        {d.attend ? <Pill tone="clear">Ga ik</Pill> : null}
+        <Pill tone={d.status === "proposed" ? "caution" : "clear"}>{d.status === "proposed" ? "Voorstel" : "Bevestigd"}</Pill>
+      </span>
+    </li>
+  );
+};
 
 export const CardItem = (p: { card: CardView; kids: Kid[]; me: Me }) => (
   <li>
