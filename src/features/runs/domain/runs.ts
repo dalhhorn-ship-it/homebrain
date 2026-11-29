@@ -5,7 +5,7 @@ export const WATCH_HOURS = 36;
 export const LIST_LIMIT = 50;
 const HOUR = 3_600_000;
 
-export const AUTOMATION_LABELS: Record<string, string> = { triage: "Triage", invites: "Uitnodigingen", digest: "Weekoverzicht", backfill: "Backfill", "holiday-import": "Feestdagen" };
+export const AUTOMATION_LABELS: Record<string, string> = { triage: "Triage", invites: "Uitnodigingen", digest: "Weekoverzicht", backfill: "Backfill", "holiday-import": "Feestdagen", delivery: "Delivery" };
 export const STATUS_LABELS: Record<string, string> = { ok: "gelukt", partial: "gedeeltelijk mislukt", error: "mislukt", running: "bezig" };
 export const labelOf = (automation: string): string => AUTOMATION_LABELS[automation] ?? automation;
 
@@ -97,6 +97,9 @@ export function weeklyLines(rows: RunReportRow[], now: Date, days = 7): string[]
     const parts = [count(v.length, "run", "runs")];
     if (a === "holiday-import") {
       parts.push(`${sum((r) => r.read)} gelezen`, `${sum((r) => r.made.created)} nieuw`);
+    } else if (a === "delivery") {
+      const k = (key: string) => sum((r) => r.counts[key] ?? 0);
+      parts.push(`${k("delivered")} bezorgd`, `${k("refused")} geweigerd`);
     } else {
       parts.push(count(sum((r) => r.read), "mail", "mails"), `${sum((r) => r.made.dates)} data`, count(sum((r) => r.made.cards), "taak", "taken"), `${sum((r) => r.made.review)} te controleren`);
     }

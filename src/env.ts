@@ -10,13 +10,14 @@ export interface Env {
   PARENTS?: string; // JSON [{email, owner}]
   SENDER_ALLOWLIST?: string;
   AUTOMATION_TOKEN?: string;
+  DELIVERY_TOKEN?: string; // ADR 0007: bearer for /api/delivery/v1 only, separate from AUTOMATION_TOKEN
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   GOOGLE_ASSISTANT_REFRESH_TOKEN?: string;
   WORK_EMAIL_DAN?: string;
   APP_URL?: string;
   OFFICE_HOURS?: string; // default 08:30-17:30
-  PAUSED?: string; // kill switches, comma-separated: invites, digest, ingest, wall (HC-16 rollback plan)
+  PAUSED?: string; // kill switches, comma-separated: invites, digest, ingest, wall, delivery (HC-16 rollback plan, ADR 0007)
 }
 
 export const DEFAULT_OFFICE_HOURS = "08:30-17:30";
@@ -29,8 +30,9 @@ export function standinInProduction(env: Env): boolean {
 }
 
 /** Kill switches (HC-16 rollback plan). PAUSED="invites,digest,ingest,wall" stops those parts without deleting secrets:
- * invites = calendar publisher job, digest = Sunday digest job, ingest = the whole automation API (503), wall = wall API (503). */
-export const SWITCHES = ["invites", "digest", "ingest", "wall"] as const;
+ * invites = calendar publisher job, digest = Sunday digest job, ingest = the whole automation API (503), wall = wall API (503),
+ * delivery = the outbox serves nothing (claim returns an empty list; acks are still accepted so in-flight items settle). */
+export const SWITCHES = ["invites", "digest", "ingest", "wall", "delivery"] as const;
 export type Switch = (typeof SWITCHES)[number];
 const JOB_SWITCH: Record<string, Switch> = { invites: "invites", "sunday-digest": "digest" };
 
