@@ -10,6 +10,7 @@
   - Bypass policies (Bypass, everyone) for these paths only: `/health`, `/wall` and its assets, `/api/wall/*`, `/api/automation/v1/*`, `/api/delivery/v1/*`. They keep their own credentials (wall link token, `AUTOMATION_TOKEN`, `DELIVERY_TOKEN`).
   - Enable Access on the workers.dev URL and on preview URLs (Workers -> homebrain -> Settings -> Domains & Routes), or they serve 401 for everything under `/api/app/*`.
   - Copy the team domain (`<team>.cloudflareaccess.com`) into `ACCESS_TEAM_DOMAIN` and the application's AUD tag into `ACCESS_AUD`. Missing either means every sign-in answers 401.
+  - The SPA shell (static assets) is protected by Access at the edge only; the Worker does not verify it. Only `/api/app/*` is verified by the Worker.
   - Check: a signed-in parent sees the app; a stranger's email gets the Access block page; `curl <APP_URL>/api/app/me` without Access answers 401.
 - [ ] **Delivery run (ADR 0007, replaces the refresh token):** the assistant account has the Google Calendar and Gmail connectors. Create the scheduled task "Parent OS delivery" with the instructions in `automation/delivery/PROMPT.md`, the tools in `automation/delivery/config.json`, and `APP_URL` + `DELIVERY_TOKEN` as its secrets. Schedule: daily after the triage run, plus once around 19:30 on Sunday (after the 19:00 digest job).
 - [ ] **G1 Gmail send check:** from the delivery task, send one mail to yourself with the Gmail send tool (the dry run only makes a draft). If send is missing, delivery moves to ADR 0007 option 4 (Apps Script) or Email Routing for the digest.

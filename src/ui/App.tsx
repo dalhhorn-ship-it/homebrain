@@ -28,7 +28,7 @@ export function LoginScreen() {
     <main class="main" style={{ maxWidth: "420px", margin: "0 auto", paddingTop: "20vh" }}>
       <h1 class="title">Parent OS</h1>
       <p class="muted" style={{ margin: "var(--space-3) 0 var(--space-5)" }}>Log in om het weekoverzicht van het gezin te zien.</p>
-      <a class="plan" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={local ? "/auth/login" : "/"}>Inloggen met Google</a>
+      <a class="plan" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={local ? "/auth/login" : "/"}>Inloggen</a>
       {local ? <p style={{ marginTop: "var(--space-4)" }}><a href="/auth/dev-login">Demo-account (alleen lokaal)</a></p> : null}
     </main>
   );

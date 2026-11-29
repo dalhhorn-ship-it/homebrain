@@ -14,7 +14,7 @@ const parents = new WeakMap<Request, Parent>();
 /** The signed-in parent for a request that passed the app guard. */
 export const currentParent = (c: Context<AppEnv>): Parent | undefined => parents.get(c.req.raw);
 
-const DENIED_HTML = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Geen toegang</title></head><body><main><h1>Geen toegang</h1><p>Je hebt geen toegang tot deze app.</p><p><a href="/auth/login">Opnieuw inloggen</a></p></main></body></html>`;
+const DENIED_HTML = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Geen toegang</title></head><body><main><h1>Geen toegang</h1><p>Je hebt geen toegang tot deze app.</p><p><a href="/">Opnieuw inloggen</a></p></main></body></html>`;
 const denied = (c: Context<AppEnv>) => c.html(DENIED_HTML, 403);
 
 const origin = (c: Context<AppEnv>) => new URL(c.req.url).origin;

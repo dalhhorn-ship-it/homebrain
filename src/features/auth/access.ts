@@ -6,6 +6,8 @@ interface Cache { team: string; keys: Map<string, CryptoKey>; fetchedAt: number 
 
 const REFETCH_MS = 60_000;
 let cache: Cache | null = null;
+const MAX_AGE_MS = 24 * 3_600_000; // cached keys are dropped after a day
+const LEEWAY_S = 60; // clock skew allowed on nbf only: the locked acceptance test c2 expects a token expired by 10s to be refused
 let lastFetch = 0; // last attempt, also when it failed, so a bad kid or outage cannot trigger a fetch per request
 
 /** Test hook: forget the per-isolate key cache. */
@@ -35,11 +37,10 @@ async function loadKeys(team: string, now: number): Promise<Map<string, CryptoKe
 }
 
 async function keyFor(team: string, kid: string, now: number): Promise<CryptoKey | null> {
-  if (cache && cache.team === team) {
-    const hit = cache.keys.get(kid);
-    if (hit) return hit;
-    if (now - lastFetch < REFETCH_MS) return null;
-  }
+  if (cache && (cache.team !== team || now - cache.fetchedAt >= MAX_AGE_MS)) cache = null;
+  const hit = cache?.keys.get(kid);
+  if (hit) return hit;
+  if (now - lastFetch < REFETCH_MS) return null; // also when nothing is cached: no fetch per request
   return (await loadKeys(team, now)).get(kid) ?? null;
 }
 
@@ -63,7 +64,7 @@ export async function verifyAccessEmail(env: Env, token: string | undefined, now
     if (c.iss !== `https://${team}`) return null;
     const now = Math.floor(nowMs / 1000);
     if (typeof c.exp !== "number" || c.exp <= now) return null;
-    if (c.nbf !== undefined && (typeof c.nbf !== "number" || c.nbf > now)) return null;
+    if (c.nbf !== undefined && (typeof c.nbf !== "number" || c.nbf > now + LEEWAY_S)) return null;
     return typeof c.email === "string" && c.email ? c.email : null;
   } catch {
     return null;

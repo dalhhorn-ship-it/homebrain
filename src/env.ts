@@ -32,6 +32,13 @@ export function standinInProduction(env: Env): boolean {
   return env.ADAPTERS !== "google" || env.AUTH_PROVIDER !== "google";
 }
 
+/** T15 for adapters (calendar, mail sender), separate from sign-in: in production only ADAPTERS=google is allowed, so a stand-in
+ * adapter or sender is refused even when sign-in is real (AUTH_PROVIDER=access). Kept as TD-023 reads: production sets ADAPTERS=google. */
+export function standinAdaptersInProduction(env: Env): boolean {
+  if (env.ENVIRONMENT === "development" || env.ENVIRONMENT === "test") return false;
+  return env.ADAPTERS !== "google";
+}
+
 /** Kill switches (HC-16 rollback plan). PAUSED="invites,digest,ingest,wall" stops those parts without deleting secrets:
  * invites = calendar publisher job, digest = Sunday digest job, ingest = the whole automation API (503), wall = wall API (503),
  * delivery = the outbox serves nothing (claim returns an empty list; acks are still accepted so in-flight items settle). */
