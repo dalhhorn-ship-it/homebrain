@@ -92,7 +92,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
         {phone ? null : <TabNav tab={tab} bottom={false} onTab={goTab} />}
         <span class="spacer" />
         {phone ? null : switcher}
-        <button type="button" class="icon-btn search-btn" data-action="search" aria-label="Zoeken" title="⌘K" onClick={() => setSearchOpen(true)}>{"⌕"}<span class="kbd" aria-hidden="true">⌘K</span></button>
+        <button type="button" class="icon-btn search-btn" data-action="search" title="⌘K" onClick={() => setSearchOpen(true)}><span class="sr">Zoeken</span></button>
         <button type="button" class="plan" data-action="plan" onClick={() => openPlan()}>+ Plan</button>
       </header>
       {phone && switcher ? <div class="rangebar">{switcher}</div> : null}

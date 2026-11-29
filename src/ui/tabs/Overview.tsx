@@ -31,8 +31,8 @@ export function TaskPane({ data, list, onList, onPlan, actions }: { data: Overvi
     <section class="pane" data-pane="tasks" aria-label="Taken">
       <div class="pane-head">
         <div class="seg" role="group" aria-label="Taken tonen">
-          <button type="button" aria-pressed={list === "mine"} onClick={() => onList("mine")}>Mijn taken ({data.myCards.length})</button>
-          <button type="button" aria-pressed={list === "unassigned"} onClick={() => onList("unassigned")}>Niet toegewezen ({data.unassigned.length})</button>
+          <button type="button" aria-pressed={list === "mine"} onClick={() => onList("mine")}>{`Mijn taken (${data.myCards.length})`}</button>
+          <button type="button" aria-pressed={list === "unassigned"} onClick={() => onList("unassigned")}>{`Niet toegewezen (${data.unassigned.length})`}</button>
         </div>
       </div>
       <div class="pane-body">
@@ -49,7 +49,7 @@ export function NewsStrip({ data, open, onToggle }: { data: OverviewData; open: 
   return (
     <section class="news" role="region" aria-label={`Schoolnieuws (${n})`} data-open={open}>
       <button type="button" class="news-head" aria-expanded={open} onClick={() => onToggle(!open)}>
-        <span>Schoolnieuws ({n})</span><span aria-hidden="true">{open ? "▾" : "▸"}</span>
+        <span>{`Schoolnieuws (${n})`}</span><span aria-hidden="true">{open ? "▾" : "▸"}</span>
       </button>
       {open ? (
         <div class="news-body">

@@ -23,7 +23,7 @@
 | docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every deploy. Names only, never… — sections: 1. One-time setup…:5, 2. Config (names only):24, 3. Database:52, 4. Go / no-go (all…:56, 5. Smoke test after…:65, 6. Kill switches (no…:75, 7. Rollback plan:90 |
 | docs/GOAL.md | 63 | Parent OS (`parent-os`, formerly Home… |
 | docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… — sections: Path and rigor:5, Agents and skills:11, Practices and habits:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations from path…:68 |
-| docs/TECH-DEBT.md | 40 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:37 |
+| docs/TECH-DEBT.md | 41 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:38 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting Claude Code projects.… — sections: Start a new project:5, Adopt an existing…:18, The flow:38, What's inside:69, Guard rails, in…:84, Autonomy pack:91, Commands:111, Maintaining the…:128, License:132 |
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the danfactory template |

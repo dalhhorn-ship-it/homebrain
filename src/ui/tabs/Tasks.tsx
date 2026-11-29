@@ -75,7 +75,7 @@ export function TasksView({ data, actions }: { data: TasksData; actions: TaskAct
   );
 }
 
-/** `openCardId`: card selected via quick-jump; the inspector that shows it arrives with HC-25. */
+/** `openCardId`: card selected via quick-jump; a minimal read-only Taakdetails panel stands in until the HC-25 inspector. */
 export function TasksTab(p: SectionProps & { openCardId?: string | null }) {
   const { data, error, reload } = usePoll<TasksData>("/views/tasks", p.onUnauthorized);
   const [fail, setFail] = useState<string | null>(null);
@@ -84,5 +84,12 @@ export function TasksTab(p: SectionProps & { openCardId?: string | null }) {
     await reload();
   };
   const actions: TaskActions = { move: (id, column) => void patch(id, { column }), assign: (id, owner) => void patch(id, { owner }) };
-  return <div class="tab"><ErrorNote message={error ?? fail} />{data ? <TasksView data={data} actions={actions} /> : <p class="muted pad">Laden...</p>}</div>;
+  const open = data?.cards.find((c) => c.id === p.openCardId);
+  return (
+    <div class="tab">
+      <ErrorNote message={error ?? fail} />
+      {data ? <TasksView data={data} actions={actions} /> : <p class="muted pad">Laden...</p>}
+      {open ? <aside class="inspector" role="complementary" aria-label="Taakdetails"><h3>{open.title}</h3>{open.notes ? <p class="muted">{open.notes}</p> : null}</aside> : null}
+    </div>
+  );
 }

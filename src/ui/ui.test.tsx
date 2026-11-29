@@ -98,8 +98,8 @@ describe("components", () => {
     expect(s).toContain("Studiedag");
     expect(s).toContain("Zwemspullen");
     expect(s).not.toContain("Lunchgeld"); // the unassigned list is behind the toggle; never shown together
-    expect(s).toMatch(/Mijn taken \( 1 \)/);
-    expect(s).toMatch(/Niet toegewezen \( 1 \)/);
+    expect(s).toMatch(/Mijn taken \(1\)/);
+    expect(s).toMatch(/Niet toegewezen \(1\)/);
     expect(squash(text(<OverviewView data={{ ...o, kids }} list="unassigned" />))).toContain("Lunchgeld");
     expect(s).toContain("Er is een studiedag."); // news expanded by default when n > 0
     expect(s).toContain("2 voorstellen wachten");
@@ -174,7 +174,7 @@ describe("iPad shell (HC-24)", () => {
     expect(findAll(tree, (p) => p["data-locked"] !== undefined)).toHaveLength(1);
     const actions = findAll(tree, (p) => p["data-action"] !== undefined).map((p) => p["data-action"]);
     expect(actions).toEqual(["search", "plan"]);
-    expect(labels(tree)).toContain("Zoeken");
+    expect(squash(text(tree))).toContain("Zoeken");
     expect(tagNames(tree)).not.toContain("h1");
     expect(tagNames(tree)).toContain("header");
   });
