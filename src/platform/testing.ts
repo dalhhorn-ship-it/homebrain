@@ -39,10 +39,10 @@ export function createTestApp(opts: TestAppOptions = {}) {
   const featureMap = opts.features ?? registered;
   const fromRegistry: Partial<Standins> = {};
   for (const f of Object.values(featureMap)) Object.assign(fromRegistry, f.standins);
-  // A new test app is a new world: the registry's shared calendar and outbox stand-ins start empty (the fake delivery run fills them).
-  if (fromRegistry.calendar) fromRegistry.calendar.events.length = 0;
-  if (fromRegistry.outbox) fromRegistry.outbox.sent.length = 0;
-  const standins: Standins = { auth: { signedInAs: null }, calendar: { events: [] }, outbox: { sent: [] }, ...fromRegistry, ...opts.standins };
+  // A new test app is a new world: calendar and outbox stand-ins are fresh per app, never the registry's shared objects
+  // (the fake delivery run fills them). Auth stays registry-provided so the feature and the tests share one object.
+  const { calendar: _c, outbox: _o, ...shared } = fromRegistry;
+  const standins: Standins = { auth: { signedInAs: null }, calendar: { events: [] }, outbox: { sent: [] }, ...shared, ...opts.standins };
   const app = createApp({ env, db, clock, features: featureMap, log: { info() {}, error() {} } });
   const request = (path: string, init?: RequestInit) => app.request(path, init, env);
   return { app, request, db, clock, env, standins };

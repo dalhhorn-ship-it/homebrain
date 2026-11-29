@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createStore } from "../../../core/store";
 import { createTestApp } from "../../../platform/testing";
 import { runPublisher } from "../server";
-import { standinCalendar } from "./adapter";
+import { newStandinCalendar } from "./adapter";
 import { fakeDelivery } from "./fake-delivery";
 import { inOfficeHours, parseOfficeHours, workTargets } from "./targets";
 
@@ -10,9 +10,11 @@ const WORK = "dan-work@example.test";
 function setup(env: Record<string, string> = { WORK_EMAIL_DAN: WORK }) {
   const t = createTestApp({ env });
   const store = createStore(t.db, t.clock);
+  const standinCalendar = newStandinCalendar();
   const run = async () => { await runPublisher({ env: t.env, db: t.db, clock: t.clock, targets: workTargets }, store); await fakeDelivery(t, standinCalendar); };
+  const cal = standinCalendar;
   const work = () => standinCalendar.events.filter((e) => e.attendees.includes(WORK));
-  return { t, store, run, work };
+  return { t, store, run, work, cal };
 }
 const day = (title: string, start: string, extra: Record<string, unknown> = {}) =>
   ({ title, start, allDay: true, kind: "study_day" as const, visibility: "work" as const, status: "confirmed" as const, ...extra });
@@ -83,6 +85,6 @@ describe("work targets", () => {
     const s = setup({});
     await s.store.createDate(day("Studiedag", "2026-12-04"));
     await s.run();
-    expect(standinCalendar.events.filter((e) => e.calendar === "work")).toHaveLength(0);
+    expect(s.cal.events.filter((e) => e.calendar === "work")).toHaveLength(0);
   });
 });

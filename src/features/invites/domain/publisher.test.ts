@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createStore } from "../../../core/store";
 import { createTestApp } from "../../../platform/testing";
 import { feature, runPublisher } from "../server";
-import { standinCalendar } from "./adapter";
+import { newStandinCalendar } from "./adapter";
 import { fakeDelivery } from "./fake-delivery";
 import { BUDGET_REASON, inviteStates, monthToDate, parseParents } from "./publisher";
 import { familyTarget, type CalendarTarget } from "./targets";
@@ -14,8 +14,7 @@ function setup(env: Record<string, string> = {}) {
   const t = createTestApp({ env });
   const store = createStore(t.db, t.clock);
   const run = () => runPublisher({ env: t.env, db: t.db, clock: t.clock, targets: [familyTarget] }, store);
-  const cal = standinCalendar;
-  cal.failWhen = null;
+  const cal = newStandinCalendar();
   /** Publish, then a fake delivery run carries the outbox into the stand-in calendar. */
   const go = async (passes = 1) => { const r = await run(); await fakeDelivery(t, cal, passes); return r; };
   return { t, store, run, go, cal };
@@ -50,14 +49,14 @@ describe("family master + personal invites", () => {
     expect((await s.t.db.prepare("SELECT COUNT(*) AS n FROM deliveries").first<{ n: number }>())!.n).toBe(1);
   });
 
-  it("uses the plain title without a child and skips proposed, cockpit, tests and deadlines", async () => {
+  it("uses Gezin without a child and skips proposed, cockpit, tests and deadlines", async () => {
     await s.store.createDate(fam("Schoolreisje"));
     await s.store.createDate(fam("Onzeker", "2026-10-06", { status: "proposed" }));
     await s.store.createDate(fam("Prive", "2026-10-07", { visibility: "cockpit" }));
     await s.store.createDate(fam("Toets rekenen", "2026-10-08", { kind: "test" }));
     await s.store.createDate(fam("Taak", "2026-10-09", { kind: "deadline" }));
     await s.go();
-    expect(s.cal.events.map((e) => e.title)).toEqual(["Schoolreisje"]);
+    expect(s.cal.events.map((e) => e.title)).toEqual(["Gezin: Schoolreisje"]);
   });
 
   it("timed events get an end; multi-day all-day events end exclusively", async () => {
@@ -139,13 +138,13 @@ describe("family master + personal invites", () => {
     await s.store.createDate(fam("Kapot", "2026-10-06"));
     s.cal.failWhen = (e) => e.title.includes("Kapot");
     await s.go(3); // three attempts, then the item is failed for good
-    expect(s.cal.events.map((e) => e.title)).toEqual(["Goed"]);
+    expect(s.cal.events.map((e) => e.title)).toEqual(["Gezin: Goed"]);
     const row = await s.t.db.prepare("SELECT state, last_error, sent_month FROM calendar_events WHERE state = 'failed'").first<{ state: string; last_error: string; sent_month: string | null }>();
     expect(row).toMatchObject({ state: "failed", last_error: "send_failed", sent_month: null });
     s.cal.failWhen = null;
     s.t.clock.set("2026-09-21T10:15:00Z");
     expect((await s.go()).reported).toBe(true);
-    expect(s.cal.events.map((e) => e.title).sort()).toEqual(["Goed", "Kapot"]);
+    expect(s.cal.events.map((e) => e.title).sort()).toEqual(["Gezin: Goed", "Gezin: Kapot"]);
     expect((await s.store.listRunReports()).at(-1)!.counts).toMatchObject({ sent: 1, failed: 0 });
   });
 
@@ -273,10 +272,11 @@ describe("registry wiring", () => {
     await store.createDate(fam("Via job"));
     const job = feature.jobs!.find((j) => j.name === "invites")!;
     await job.run({ env: t.env, db: t.db, clock: t.clock, log: { info() {}, error() {} } });
-    await fakeDelivery(t, standinCalendar);
-    expect(standinCalendar.events.map((e) => e.title)).toEqual(["Via job"]);
-    expect(t.standins.calendar).toBe(standinCalendar);
-    expect((await t.db.prepare("SELECT state, external_id FROM calendar_events").first<{ state: string; external_id: string }>())).toMatchObject({ state: "sent", external_id: standinCalendar.events[0]!.id });
+    const cal = newStandinCalendar();
+    await fakeDelivery(t, cal);
+    expect(cal.events.map((e) => e.title)).toEqual(["Gezin: Via job"]);
+    expect((await t.db.prepare("SELECT state, external_id FROM calendar_events").first<{ state: string; external_id: string }>())).toMatchObject({ state: "sent", external_id: cal.events[0]!.id });
+    expect(createTestApp().standins.calendar).not.toBe(t.standins.calendar);
   });
 });
 
