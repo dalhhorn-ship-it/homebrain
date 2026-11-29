@@ -91,7 +91,7 @@ export function buildDigest(i: DigestInput): Digest {
     });
   }
 
-  const subject = `Home Copilot: week van ${dutchDate(monday)}`;
+  const subject = `Parent OS: week van ${dutchDate(monday)}`;
   const link = `Overzicht: ${base}/`;
   if (sections.length === 1 && !dateLines.length) {
     return { subject, text: `${QUIET_WEEK}\n\n${link}\n`, html: `<p>${QUIET_WEEK}</p><p><a href="${esc(base)}/">Overzicht</a></p>` };

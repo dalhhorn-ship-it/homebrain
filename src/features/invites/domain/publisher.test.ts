@@ -28,7 +28,7 @@ describe("family master + personal invites", () => {
     await s.run();
     expect(s.cal.events).toHaveLength(1);
     expect(s.cal.events[0]).toMatchObject({ calendar: "family", title: "Loui: Studiedag", allDay: true, start: "2026-10-05", end: "2026-10-06", attendees: [A, B] });
-    expect(s.cal.events[0]!.description).toContain("Home Copilot");
+    expect(s.cal.events[0]!.description).toContain("Parent OS");
     const rep = await s.run();
     expect(rep.reported).toBe(false);
     expect(s.cal.events).toHaveLength(1);

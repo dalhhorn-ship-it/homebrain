@@ -36,7 +36,7 @@ describe("buildDigest", () => {
     expect(d.text.indexOf("Partner: Mijn taak (voor 10 december 2026)")).toBeGreaterThan(-1);
     expect(d.text.indexOf("Mijn taak")).toBeLessThan(d.text.indexOf("Dans taak"));
     expect(d.text).toContain("Dan: Dans taak (voor 9 december 2026)");
-    expect(d.subject).toBe("Home Copilot: week van 7 december 2026");
+    expect(d.subject).toBe("Parent OS: week van 7 december 2026");
   });
   it("lists unassigned cards as nog open and skips done ones", () => {
     const d = buildDigest({ ...base, cards: [card({ title: "Los" }), card({ title: "Klaar", status: "done", owner: "Dan" })] });

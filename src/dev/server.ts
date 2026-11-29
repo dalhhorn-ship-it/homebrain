@@ -25,7 +25,7 @@ const env: Env = {
 const app = createApp({ env, db, clock: systemClock, features });
 const PUBLIC = join(process.cwd(), "public");
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
-const PLACEHOLDER = '<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home Copilot</title><body><main><h1>Home Copilot</h1><p>De app-shell komt met HC-9.</p></main></body></html>';
+const PLACEHOLDER = '<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parent OS</title><body><main><h1>Parent OS</h1><p>De app-shell komt met HC-9.</p></main></body></html>';
 
 function staticResponse(path: string): Response {
   const rel = normalize(path === "/" ? "/index.html" : path === "/wall" ? "/wall.html" : path).replace(/^(\.\.[/\\])+/, "");

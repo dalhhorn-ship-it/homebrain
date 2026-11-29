@@ -1,4 +1,4 @@
-/* Home Copilot app shell. Tokens only (tokens.css). Layouts by width: phone < 744, tablet 744-1179, laptop >= 1180. */
+/* Parent OS app shell. Tokens only (tokens.css). Layouts by width: phone < 744, tablet 744-1179, laptop >= 1180. */
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 22px; }
 button, input, select { font: inherit; color: inherit; }

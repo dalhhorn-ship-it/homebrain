@@ -50,7 +50,7 @@ export const familyTarget: CalendarTarget = {
         return {
           key: d.id, dateId: d.id,
           event: {
-            calendar: FAMILY_CALENDAR, title: `${prefix}: ${d.title}`, description: `Bekijk in Home Copilot: ${ctx.appUrl}`,
+            calendar: FAMILY_CALENDAR, title: `${prefix}: ${d.title}`, description: `Bekijk in Parent OS: ${ctx.appUrl}`,
             ...eventTimes(d), attendees: ctx.parents.map((p) => p.email), busy: false,
           },
         };
