@@ -2,7 +2,7 @@
 // /api/delivery/v1 (ADR 0007) and createTestApp(). The fake Calendar connector models the REAL surface found in the live check (S1):
 // no client-supplied event id, no extendedProperties, the item key lives in the description marker, events are listed by
 // calendarId + time window, get/delete by id, availability busy|free. The fake Gmail connector only sends or drafts.
-export const DELIVERY_TOKEN = "test-delivery-token-0123456789abcdef0123456789abcdef";
+export const DELIVERY_TOKEN = "t".repeat(52);
 export const PARENTS = ["parent-a@example.test", "parent-b@example.test"];
 export const CAL_IDS = { family: "cal-family-id", work: "cal-work-id" } as const;
 

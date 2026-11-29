@@ -106,7 +106,7 @@ describe("HC-20b Cloudflare Access sign-in (fake issuer, test keys)", () => {
 
   it("c6: a parent Access token alone does not open the outbox, the automation zone or the wall; they keep their own credentials", async () => {
     stubJwks();
-    const t = app({ DELIVERY_TOKEN: "test-delivery-token-0123456789abcdef0123456789abcdef" });
+    const t = app({ DELIVERY_TOKEN: "t".repeat(52) });
     const h = { "Cf-Access-Jwt-Assertion": sign(claims(A)), "content-type": "application/json" };
     const claim = await t.request("/api/delivery/v1/outbox/claim", { method: "POST", headers: h, body: JSON.stringify({ limit: 5 }) });
     expect(claim.status).toBe(401);
@@ -120,7 +120,7 @@ describe("HC-20b Cloudflare Access sign-in (fake issuer, test keys)", () => {
     const { TEST_AUTOMATION_TOKEN } = await import("../../../src/platform/testing");
     const okAuto = await t.request("/api/automation/v1/runs", { method: "POST", headers: { authorization: `Bearer ${TEST_AUTOMATION_TOKEN}`, "content-type": "application/json" }, body: JSON.stringify({ automation: "triage" }) });
     expect(okAuto.status).toBe(201);
-    const okClaim = await t.request("/api/delivery/v1/outbox/claim", { method: "POST", headers: { authorization: "Bearer test-delivery-token-0123456789abcdef0123456789abcdef", "content-type": "application/json" }, body: JSON.stringify({ limit: 5 }) });
+    const okClaim = await t.request("/api/delivery/v1/outbox/claim", { method: "POST", headers: { authorization: "Bearer " + "t".repeat(52), "content-type": "application/json" }, body: JSON.stringify({ limit: 5 }) });
     expect(okClaim.status).toBe(200);
   });
 });
