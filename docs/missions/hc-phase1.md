@@ -2,7 +2,7 @@
 
 <!-- mission:start -->
 slug: hc-phase1
-status: active
+status: stopped
 go: "go start"
 date: 2026-11-29
 started_at: 2026-11-29T10:12:08Z

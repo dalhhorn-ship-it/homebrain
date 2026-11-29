@@ -1,8 +1,11 @@
 {
- "continuations": 3,
- "ended": null,
+ "continuations": 4,
+ "ended": {
+  "reason": "budget",
+  "ts": "2026-11-29T12:24:15Z"
+ },
  "sessions": {
-  "f361b433-a394-59e7-8c5d-a24587d13823": 10.7716
+  "f361b433-a394-59e7-8c5d-a24587d13823": 59.2513
  },
  "slug": "hc-phase1"
 }
