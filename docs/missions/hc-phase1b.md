@@ -2,7 +2,7 @@
 
 <!-- mission:start -->
 slug: hc-phase1b
-status: active
+status: done
 go: "go, with the school dates"
 date: 2026-11-29
 started_at: 2026-11-29T12:37:16Z

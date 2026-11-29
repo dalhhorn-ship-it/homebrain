@@ -35,7 +35,7 @@
 | docs/DEPLOY-CHECKLIST.md | 89 | For Dan, first production deploy and every… — sections: 1. Accounts and…:5, 2. Config (names only):13, 3. Database:39, 4. Go / no-go (all…:43, 5. Smoke checks…:52, 6. Kill switches (no…:62, 7. Rollback plan:76 |
 | docs/GOAL.md | 62 | Parent OS (technical name `parent-os`, renamed… |
 | docs/OPERATING-MODEL.md | 71 | How this project is built: chosen path(s),… — sections: Path and rigor:5, Agents and skills:11, Practices and habits:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations from path…:68 |
-| docs/TECH-DEBT.md | 27 | Known shortcuts and their cost; the dashboard… |
+| docs/TECH-DEBT.md | 30 | Known shortcuts and their cost; the dashboard… — sections: Open:7, Resolved:27 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting Claude Code projects.… — sections: Start a new project:5, Adopt an existing…:18, The flow:38, What's inside:69, Guard rails, in…:84, Autonomy pack:91, Commands:111, Maintaining the…:128, License:132 |
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the danfactory template |
@@ -46,10 +46,11 @@
 | docs/missions/_TEMPLATE.md | 23 | Copy to docs/missions/<slug>.md with `python3… |
 | docs/missions/hc-phase1-report.md | 79 | Mission report: hc-phase1 — sections: Shipped:9, Assumptions:27, Parked:43, Cost:47, Time:53, Gate verdicts:59, Not done (mission…:69, Notes for Dan:75 |
 | docs/missions/hc-phase1.md | 40 | Mission: Home Copilot Phase 1 |
-| docs/missions/hc-phase1b.md | 28 | Mission: Parent OS Phase 1 part 2 |
+| docs/missions/hc-phase1b-report.md | 55 | Mission report: hc-phase1b |
+| docs/missions/hc-phase1b.md | 31 | Mission: Parent OS Phase 1 part 2 |
 | docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets involved when. The main agent… — sections: Principles:5, By moment:12, Verification ladder…:45, Tie-breakers…:56, Path rosters…:69, Parallel build:85, Changelog:93 |
 | docs/operating-model/DECISION-TREE.md | 78 | Picks the operating model for a goal. Version… |
-| docs/operating-model/LEARNINGS.md | 20 | Append-only log written by `retro`. Each entry… |
+| docs/operating-model/LEARNINGS.md | 35 | Append-only log written by `retro`. Each entry… |
 | docs/operating-model/paths/adopt-existing.md | 59 | Bringing an existing build (Lovable, Bolt, v0,… |
 | docs/operating-model/paths/automation-script.md | 25 | Glue code, integrations, scheduled jobs, bots,… |
 | docs/operating-model/paths/data-spreadsheet.md | 32 | Spreadsheets, financial/data models,… |
@@ -65,7 +66,7 @@
 | docs/policies/evals.md | 38 | Behavioural evals for the factory: a fixed… — sections: Why:5, How to run:8, Rules:27 |
 | docs/policies/issue-ledger.md | 24 | Failing admitted acceptance tests become… |
 | docs/policies/merge-gate.md | 68 | One command, one verdict with reason codes,… — sections: Use:5, Checks, in order:11, Reading a verdict:30, Acceptance suite…:33, Trailers:42, Config (factory.json…:47, Security scan notes:56, Issue ledger:61, Honest limits:64 |
-| docs/policies/mission.md | 37 | One approved brief lets the agent build… |
+| docs/policies/mission.md | 43 | One approved brief lets the agent build… |
 | docs/policies/prd-approval.md | 31 | No feature work starts until the… — sections: When it applies:5, Flow:14, Enforcement:22 |
 | docs/policies/runner-release.md | 20 | Part of the autonomy pack (ADR 0011). How you… |
 | docs/policies/runner-safety.md | 19 | Part of the autonomy pack (ADR 0011). The… |

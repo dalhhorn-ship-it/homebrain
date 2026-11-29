@@ -35,3 +35,9 @@ An invalid mission (header changed since the first commit, no real go, no `start
 - Commit times can be set by the committer, so the gate's historical window check makes misuse visible, not impossible.
 - `.factory/mission-state.json` is tracked and editable. The counters are monotonic only against the committed copy (HEAD): lowering a value in the working copy does not help, but a committed reset, or values never committed, are not seen.
 - Branch safety reads command text only. `git symbolic-ref` and `update-ref` are blocked by name only; scripts, aliases and `gh api` are not seen. The real protection is GitHub branch protection plus credential scoping.
+
+## Learned (retro 2026-11-29)
+- The go must be typed by the user in the session that runs `mission.py start`. A handoff note may carry the brief, never the go.
+- PRDs approved by an ended mission no longer count. Size the feature cap as new PRDs plus carried-over `<slug>-*` PRDs.
+- Before a mission stops, admit or retire its pending acceptance tests; list any left over in the report (they block every later landing).
+- To wait for subagents or gates, use a foreground bounded loop (`timeout 570 bash -c 'until <git/file condition>; do sleep 15; done'`) instead of ending the turn: each stop costs a continuation.
