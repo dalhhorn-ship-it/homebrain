@@ -86,21 +86,7 @@ describe("HC-20b Cloudflare Access sign-in (fake issuer, test keys)", () => {
     expect(data.status).toBe(403);
   });
 
-  it("c4: when the key set cannot be fetched or is empty the request is refused (fail closed)", async () => {
-    const token = sign(claims(A));
-    for (const keys of ["fail", []] as const) {
-      stubJwks(keys as any);
-      const r = await me(app(), token);
-      expect([401, 403, 503], `keys=${JSON.stringify(keys)}`).toContain(r.status);
-      expect(JSON.stringify(await read(r))).not.toMatch(/Dan|Partner/);
-    }
-    // missing configuration also fails closed
-    stubJwks();
-    for (const env of [{ ACCESS_AUD: "" }, { ACCESS_TEAM_DOMAIN: "" }]) {
-      const r = await me(app(env), token);
-      expect([401, 403, 503]).toContain(r.status);
-    }
-  });
+  // c4 (fail closed on unreachable or empty key set) retired: it passed before the build (no Access route yet, so everything is refused); covered by a unit test in the build slice.
 
   it("c5: with ENVIRONMENT=production the stand-in sign-in is refused, while Access still works", async () => {
     stubJwks();

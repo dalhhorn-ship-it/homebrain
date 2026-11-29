@@ -34,26 +34,7 @@ describe("HC-20c Drive input folder (fake Drive, triage contract)", () => {
     expect(bad.status).toBe(400);
   });
 
-  it("c2: processing the same Drive file twice creates nothing new; a processed-check knows its id", async () => {
-    const s = await setup();
-    const m = driveMail("file1", "2026-11-28T09:00:00Z", [lowConf()]);
-    await s.runTriage([m as any]);
-    const dates = async () => (await s.store.listDates()).filter((d) => d.title.includes("Ouderavond")).length;
-    expect(await dates()).toBe(1);
-    const cookie = await signIn(s.t, "parent-a@example.test");
-    const reviewBefore = JSON.stringify(await (await s.t.request("/api/app/review", { headers: { cookie } })).json());
-    await s.runTriage([m as any]);
-    await s.runTriage([m as any]);
-    expect(await dates()).toBe(1);
-    const reviewAfter = JSON.stringify(await (await s.t.request("/api/app/review", { headers: { cookie } })).json());
-    expect(reviewAfter).toBe(reviewBefore);
-    const { runId } = await s.startRun();
-    const direct = await s.postMail(runId, m as any);
-    expect(direct.status).toBe(200);
-    expect(await dates()).toBe(1);
-    const chk: any = await (await s.call("POST", "/processed-check", { messageIds: [m.messageId] })).json();
-    expect(chk.processed).toContain(m.messageId);
-  });
+  // c2 (same Drive file twice creates nothing new) retired: it passed before the build because the existing processed-mail dedupe already holds; covered by a unit test in the build slice.
 
   it("c4: the triage run's Drive access is read-only and limited to the configured folder id", () => {
     const dir = "automation/triage";
