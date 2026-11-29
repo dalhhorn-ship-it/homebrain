@@ -80,6 +80,13 @@
     "protected": [
       "tests/acceptance/**"
     ],
+    "protected_allow": [
+      {
+        "sha": "78c37c5c56adfb7d58056ef01f0f6f013cdc5f71",
+        "date": "2026-11-29",
+        "reason": "retired never-admitted superseded tests"
+      }
+    ],
     "review": "required",
     "prd": "advisory",
     "security_ignore": [
