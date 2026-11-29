@@ -33,3 +33,4 @@ Reply go to start.
 - 2026-11-29 Assumption: acceptance tests must use public interfaces (HTTP API, createTestApp, store API), not raw SQL inserts; test-writer rewrites c4–c9.
 - 2026-11-29 Assumption: the auth stand-in reaches tests through the feature registry (HC-4 cross-slice request), applied by the coordinator as an HC-1 harness fix.
 - 2026-11-29 Assumption: HC-3/HC-4 assumptions as reported by their developers (date kinds incl. test; card types taak/oefenen/meenemen; rollover in August idempotent per year; PARENTS allowlist fails closed; /auth/login 503 without provider; session cookie __Host-hc_session, SHA-256 in D1, 30 days).
+- 2026-11-29 Parked: holiday dates (data/holidays/holidays.json) are unverified (verified:false) because rijksoverheid.nl is blocked by the network; Dan should check region noord 2026–27 and 2027–28 against the official table before go-live.
