@@ -41,7 +41,7 @@
 | docs/missions/hc-phase1.md | 40 | Mission: Home Copilot Phase 1 |
 | docs/missions/hc-phase1b-report.md | 63 | Mission report: hc-phase1b |
 | docs/missions/hc-phase1b.md | 31 | Mission: Parent OS Phase 1 part 2 |
-| docs/missions/ipad-kanban.md | 42 | Mission: iPad layout, kanban Tasks, agenda… |
+| docs/missions/ipad-kanban.md | 44 | Mission: iPad layout, kanban Tasks, agenda… |
 | docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets involved when. The main agent… — sections: Principles:5, By moment:12, Verification ladder…:45, Tie-breakers…:56, Path rosters…:69, Parallel build:85, Changelog:93 |
 | docs/operating-model/DECISION-TREE.md | 78 | Picks the operating model for a goal. Version… |
 | docs/operating-model/LEARNINGS.md | 35 | Append-only log written by `retro`. Each entry… |
