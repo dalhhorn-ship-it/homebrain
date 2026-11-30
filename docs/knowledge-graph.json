@@ -121,7 +121,7 @@
   {"id": "docs/specs/top-tabs-schema-nieuws-things.md", "title": "PRD: Schema, Schoolnieuws and Things to do as top tabs", "lines": 90, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"akkoord\"; phone = hamburger menu,\u2026"},
   {"id": "docs/specs/uitjes-ideas.md", "title": "PRD: Uitjes (weekend brief in the app)", "lines": 51, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Ok\", source = Drive Key\u2026"},
   {"id": "docs/specs/wallboard-both-kids.md", "title": "PRD: Wallboard \"Allebei\" (both kids on one wall view)", "lines": 53, "summary": "Status: draft \u00b7 Owner: product-manager \u00b7 Backlog: M6 / follow-up to HC-37 (id to assign)"},
-  {"id": "docs/specs/wallboard-my-week.md", "title": "PRD: Wallboard \"Mijn week\" with tickable week tasks", "lines": 107, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Akkoord go\"; open questions settled\u2026"}
+  {"id": "docs/specs/wallboard-my-week.md", "title": "PRD: Wallboard \"Mijn week\" with tickable week tasks", "lines": 111, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Akkoord go\"; open questions settled\u2026"}
  ],
  "edges": [
   {"from": "CLAUDE.md", "to": "docs/BACKLOG.md"},
