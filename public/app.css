@@ -15,8 +15,9 @@ ul { list-style: none; margin: 0; padding: 0; }
 .shell[data-locked] { overscroll-behavior: none; }
 .topbar { flex: none; height: var(--bar-h); display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); border-bottom: 1px solid var(--line); background: var(--bg); }
 .topbar .spacer { flex: 1; }
-.nav { display: flex; gap: var(--space-1); height: 100%; }
-.nav button { white-space: nowrap; position: relative; display: flex; align-items: center; padding: 0 var(--space-3); background: none; border: 0; color: var(--ink-muted); cursor: pointer; }
+.nav { display: flex; gap: var(--space-1); height: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav button { flex: none; white-space: nowrap; position: relative; display: flex; align-items: center; padding: 0 var(--space-3); background: none; border: 0; color: var(--ink-muted); cursor: pointer; }
 .nav button:hover { color: var(--ink); background: var(--surface-hover); }
 .nav button[aria-current="page"] { color: var(--ink); font-weight: 600; }
 .nav button[aria-current="page"]::after { content: ""; position: absolute; left: var(--space-2); right: var(--space-2); bottom: 0; height: 2px; background: var(--beacon); }
@@ -57,9 +58,15 @@ ul { list-style: none; margin: 0; padding: 0; }
 .title { font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; }
 
 /* Phone: single column, bottom tab bar; the page body scrolls inside .main, panes stack. */
-[data-layout="phone"] .nav { position: static; flex: none; height: calc(var(--tabbar-height) + env(safe-area-inset-bottom)); padding: 0 var(--space-1) env(safe-area-inset-bottom); background: var(--surface-raised); border-top: 1px solid var(--line); justify-content: space-around; }
-[data-layout="phone"] .nav button { flex: 1; justify-content: center; padding: 0; font-size: 12px; line-height: 16px; }
-[data-layout="phone"] .nav button[aria-current="page"]::after { top: 0; bottom: auto; }
+/* Phone menu (ADR 0015): a fixed 44 px "Menu" button bottom-left replaces the tab bar; its panel lists every destination. */
+.phone-menu-btn { position: fixed; z-index: 4; left: var(--space-3); bottom: calc(var(--space-3) + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: var(--space-2); max-width: calc(100vw - 2 * var(--space-3)); min-height: var(--control-touch); padding: 0 var(--space-3); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-full); cursor: pointer; }
+.phone-menu-btn .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone-menu-back { position: fixed; inset: 0; z-index: 5; background: rgba(0, 0, 0, 0.3); display: flex; align-items: flex-end; justify-content: flex-start; }
+.phone-menu { display: flex; flex-direction: column; width: min(320px, 100vw); max-height: 100%; overflow-y: auto; margin: 0 0 calc(var(--space-3) + var(--control-touch) + var(--space-2) + env(safe-area-inset-bottom)) var(--space-3); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); }
+.phone-menu button { min-height: var(--control-touch); height: var(--control-touch); padding: 0 var(--space-3); text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.phone-menu button:last-child { border-bottom: 0; }
+.phone-menu button[aria-current="page"] { font-weight: 600; background: var(--surface-hover); box-shadow: inset 3px 0 0 var(--beacon); }
+[data-layout="phone"] .main { padding-bottom: calc(var(--control-touch) + var(--space-4) + env(safe-area-inset-bottom)); }
 [data-layout="phone"] .body.split { display: block; overflow-y: auto; }
 [data-layout="phone"] .pane, [data-layout="phone"] .right { display: block; min-height: auto; }
 [data-layout="phone"] .right { border-left: 0; }
@@ -337,3 +344,17 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 [data-layout="phone"] .search-input { min-height: var(--control-touch); font-size: 16px; }
 .cal + .section { margin-top: var(--space-3); }
 .subbar .filters.scroll { flex: 1 1 auto; min-width: 0; overflow-x: auto; padding: 2px; }
+
+/* ---- HC-35: Schema week, idea cards ---- */
+.schema-week section { margin-bottom: var(--space-4); }
+.schema-week .day-name { flex: none; width: 7.5em; }
+.schema-week li[aria-current="date"] .day-name { color: var(--beacon); }
+.week-item { display: block; }
+.section-title { margin: var(--space-4) 0 var(--space-2); font-size: 17px; line-height: 24px; font-weight: 600; }
+.ideas { gap: var(--space-2); }
+.idea { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); }
+.idea-text { display: block; overflow-wrap: anywhere; }
+.idea-meta { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); font-size: 13px; }
+.idea .btn { flex: none; }
+[data-layout="phone"] .idea { flex-wrap: wrap; }
+.agenda-meta .source { color: var(--beacon); }

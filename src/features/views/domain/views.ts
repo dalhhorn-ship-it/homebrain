@@ -1,7 +1,8 @@
 // View models for the app shell (pure, no I/O). The server builds these from store rows; the UI filters them.
+import { firstSafeUrl } from "../../../core/safe-url";
 import { addDays, localParts } from "../../../platform/clock";
 import { mailLinkOf, type MailLink, type MailSources } from "../../../core/mail-link";
-import { occurrences, whenLabel, type ScheduleEntry } from "../../schedule/domain/schedule";
+import { isSchoolTitle, occurrences, whenLabel, type ScheduleEntry } from "../../schedule/domain/schedule";
 import type { CardRow, DateKind, DateRow, Kid, Owner, SummaryRow, Visibility } from "../../../core/model";
 
 export type Me = "Dan" | "Partner";
@@ -13,6 +14,8 @@ export interface DateView {
   id: string; title: string; day: string; endDay: string | null; time: string | null; allDay: boolean;
   kind: DateKind; kidId: string | null; layer: Visibility; status: DateRow["status"]; attend: boolean;
   mail: MailLink | null;
+  /** First safe http/https link in the Date's notes (HC-35), shown as "Bron"; absent when there is none. */
+  source?: string;
 }
 export interface CardView {
   id: string; title: string; notes: string; due: string | null; owner: Owner; column: Column; done: boolean;
@@ -34,7 +37,9 @@ export function dayOf(iso: string, allDay: boolean): string {
 
 export function toDateView(r: DateRow, mail?: MailSources): DateView {
   const p = r.all_day ? null : localParts(new Date(r.start));
+  const source = firstSafeUrl(r.notes ?? "");
   return {
+    ...(source ? { source } : {}),
     id: r.id, title: r.title, day: dayOf(r.start, r.all_day), endDay: r.end ? dayOf(r.end, r.all_day) : null,
     time: p ? p.time : null, allDay: r.all_day, kind: r.kind, kidId: r.kid_id, layer: r.visibility, status: r.status, attend: r.attend,
     mail: mailLinkOf(mail instanceof Map ? mail.get(`date:${r.id}`) : null) // instanceof: callers may pass toDateView straight to Array.map,
@@ -72,11 +77,15 @@ export function twoWeekRange(day: string): { from: string; to: string } {
 const byWhen = (a: DateView, b: DateView) => a.day.localeCompare(b.day) || (a.time ?? "").localeCompare(b.time ?? "") || a.title.localeCompare(b.title);
 const visible = (d: DateView) => d.status !== "rejected";
 
+/** ASSUMPTION pending the user's answer (ADR 0015): the seeded School entries (10 a week) stay out of Overzicht and Kalender; they show in Schema.
+ *  Flip this one constant to `false` to list School in the agenda too. */
+export const HIDE_SCHOOL_IN_AGENDA = true;
+
 /** Schema occurrences in [from, to] as agenda rows (id "schedule:<entry>:<day>", family layer, confirmed); day-part entries carry no time. */
 export function scheduleViews(entries: ScheduleEntry[], from: string, to: string, dates: DateRow[]): DateView[] {
   const spans = dates.filter((r) => r.kind === "holiday" && r.status !== "rejected").map((r) => ({ from: dayOf(r.start, r.all_day), until: r.end ? dayOf(r.end, r.all_day) : dayOf(r.start, r.all_day) }));
   const byId = new Map(entries.map((e) => [e.id, e]));
-  return occurrences(entries, from, to, spans).map((o) => ({
+  return occurrences(entries, from, to, spans).filter((o) => !(HIDE_SCHOOL_IN_AGENDA && isSchoolTitle(o.title))).map((o) => ({
     id: `schedule:${o.entryId}:${o.date}`, title: o.dayPart ? `${o.title} - ${whenLabel(byId.get(o.entryId)!)}` : o.title, day: o.date, endDay: null,
     time: o.start, allDay: o.start === null, kind: "event" as const, kidId: o.kidId, layer: "family" as const, status: "confirmed" as const, attend: false, mail: null,
   }));

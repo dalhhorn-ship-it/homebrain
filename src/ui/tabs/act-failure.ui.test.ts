@@ -1,7 +1,8 @@
 // HC-32 review fixes: a failed tick or reassign never says "Klaar"/"Gegeven aan"; a window that loses focus does not save a half-typed task.
 // Runs through the Shell with the stateful vnode renderer of the HC-32 acceptance harness (read-only import).
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { P1, gotoTab, installEnv, isSel, loadAll, mountApp, net, textOf, typeInto, visibleName, wait, writes, doc, type Mount } from "../../../tests/acceptance/mobile-ux-act-paths/helpers";
+import { goTab as gotoTab } from "../phone-nav.testkit";
+import { P1, installEnv, isSel, loadAll, mountApp, net, textOf, typeInto, visibleName, wait, writes, doc, type Mount } from "../../../tests/acceptance/mobile-ux-act-paths/helpers";
 
 vi.mock("preact/hooks", async () => (await import("../../../tests/acceptance/mobile-ux-act-paths/helpers")).hooks);
 vi.mock("../api", async (orig) => ({ ...(await orig<any>()), usePoll: (await import("../../../tests/acceptance/mobile-ux-act-paths/helpers")).poll }));

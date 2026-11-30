@@ -251,3 +251,16 @@ describe("drafts and the triage run", () => {
     expect((await post(`/drafts/${d2.id}/discard`, {})).status).toBe(404);
   });
 });
+
+describe("notes on a planned Date (HC-35)", () => {
+  it("stores optional plain-text notes, defaults to empty, caps at 1000, and keeps the text as text", async () => {
+    const { post, s } = await setup();
+    const note = "Bron: https://www.rijksmuseum.nl/nl <b>x</b>";
+    const r = (await (await post("", { title: "Rijksmuseum", date: "2026-12-12", who: "family", type: "uitje", notes: `  ${note}  ` })).json()) as { dateId: string };
+    expect((await s.getDate(r.dateId))!.notes).toBe(note);
+    const r2 = (await (await post("", { title: "Zonder notitie", date: "2026-12-13", who: "family", type: "uitje" })).json()) as { dateId: string };
+    expect((await s.getDate(r2.dateId))!.notes).toBe("");
+    expect((await post("", { title: "Te lang", date: "2026-12-14", who: "family", type: "uitje", notes: "x".repeat(1001) })).status).toBe(400);
+    expect((await post("", { title: "Max", date: "2026-12-15", who: "family", type: "uitje", notes: "x".repeat(1000) })).status).toBe(201);
+  });
+});

@@ -2,6 +2,7 @@
 import type { ComponentChildren } from "preact";
 import type { Kid, Owner } from "../core/model";
 import { kidName, type CardView, type DateView, type Me, type SummaryView } from "../features/views/domain/views";
+import { safeHref } from "../core/safe-url";
 import { parseSummary } from "../core/summary-text";
 import { formatDay, KIND_LABELS, OWNER_LABELS } from "./format";
 
@@ -72,6 +73,7 @@ export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; to
           {multi ? <span class="muted">t/m {multi.slice(1).join(" ")}</span> : null}
           <span class="muted">{kind}</span>
           <KidTag kids={p.kids} id={d.kidId} />
+          {d.source && safeHref(d.source) ? <a class="source" href={d.source} target="_blank" rel="noopener noreferrer">Bron</a> : null}
         </span>
       </div>
       <span class="agenda-chips">

@@ -8,7 +8,7 @@ const card = (o: Partial<CardRow>): CardRow => ({
   test_date_id: null, kid_id: null, created_at: "2026-12-01T00:00:00Z", ...o,
 } as CardRow);
 const date = (o: Partial<DateRow>): DateRow => ({
-  id: "d", title: "Schoolfeest", start: "2026-12-08", end: null, all_day: true, kind: "event", kid_id: null, visibility: "family",
+  notes: "", id: "d", title: "Schoolfeest", start: "2026-12-08", end: null, all_day: true, kind: "event", kid_id: null, visibility: "family",
   dedup_key: "k", confidence: null, status: "confirmed", attend: false, created_at: "2026-12-01T00:00:00Z", ...o,
 });
 const sum = (i: number, text?: string): SummaryRow => ({ id: `s${i}`, text: text ?? `Nieuwsbericht ${String(i).padStart(2, "0")} van school.`, kid_id: null, group_name: null, created_at: "2026-12-03T10:00:00Z" });

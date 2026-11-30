@@ -2,7 +2,7 @@
 // entries and family events. Never includes parent cards, owners, summaries, mail text or other kids' items.
 import type { CardRow, DateRow, Kid } from "../../../core/model";
 import { addDays, localParts } from "../../../platform/clock";
-import { occurrences, whenLabel, type HolidaySpan, type ScheduleEntry } from "../../schedule/domain/schedule";
+import { isSchoolTitle, occurrences, whenLabel, type HolidaySpan, type ScheduleEntry } from "../../schedule/domain/schedule";
 
 export type LineType = "school" | "sport" | "bso" | "toets" | "oefenen" | "meenemen";
 /** A test sits on its own day; its practise moments are listed on the days they are due (with a tick box), never repeated here. */
@@ -87,6 +87,7 @@ export function buildLouiWeek(input: WeekInput): LouiWeek {
   const mineEntries = (input.entries ?? []).filter((e) => e.kid_id === kid);
   const byId = new Map(mineEntries.map((e) => [e.id, e]));
   for (const o of occurrences(mineEntries, monday, sun, spans)) {
+    if (isSchoolTitle(o.title)) continue; // the day's own "School" line above already says it (the seeded School entries would repeat it)
     const e = byId.get(o.entryId)!;
     const text = `${o.title}${o.place ? ` (${o.place})` : ""} - ${whenLabel(e)}`;
     at(o.date)?.schedule.push({ id: o.entryId, text, type: o.dayPart || /^bso\b/i.test(o.title) ? "bso" : "sport" });

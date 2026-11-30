@@ -80,6 +80,9 @@ export function occurrences(entries: ScheduleEntry[], from: string, to: string, 
   return out.sort((a, b) => a.date.localeCompare(b.date) || rank(a).localeCompare(rank(b)) || a.title.localeCompare(b.title));
 }
 
+/** School hours are seeded as Schema entries titled "School" (migration 0023, ADR 0015). */
+export const isSchoolTitle = (title: string): boolean => title.trim().toLowerCase() === "school";
+
 /** "doorlopend" or "t/m <date>" for the Schema list. */
 export const validityLabel = (e: Pick<ScheduleEntry, "valid_until">): string => (e.valid_until ? `t/m ${e.valid_until}` : "doorlopend");
 export const whenLabel = (e: Pick<ScheduleEntry, "start_time" | "end_time" | "day_part">): string =>

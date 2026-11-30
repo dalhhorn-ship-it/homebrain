@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { CardRow, DateRow, SummaryRow } from "../../../core/model";
 import {
   buildCalendar, buildOverview, buildTasks, buildTests, columnOf, datesOnDay, filterCards, filterDates, groupByColumn, kidName,
-  layoutFor, monthGrid, scheduleViews, statusFor, toCardView, toDateView, twoWeekRange, weekDays,
+  HIDE_SCHOOL_IN_AGENDA, layoutFor, monthGrid, scheduleViews, statusFor, toCardView, toDateView, twoWeekRange, weekDays,
 } from "./views";
 
 const date = (o: Partial<DateRow>): DateRow => ({
-  id: "d", title: "Titel", start: "2026-09-21", end: null, all_day: true, kind: "event", kid_id: null, visibility: "cockpit",
+  notes: "", id: "d", title: "Titel", start: "2026-09-21", end: null, all_day: true, kind: "event", kid_id: null, visibility: "cockpit",
   dedup_key: "k", confidence: null, status: "confirmed", attend: false, created_at: "2026-09-01T00:00:00Z", ...o,
 });
 const card = (o: Partial<CardRow>): CardRow => ({ position: 0,
@@ -146,6 +146,11 @@ describe("scheduleViews (HC-28)", () => {
     expect(v.map((x) => [x.day, x.title, x.time, x.kidId])).toEqual([["2026-12-05", "Karate", "09:45", "L"], ["2026-12-07", "BSO - middag (na school)", null, "L"]]);
     expect(v[0]).toMatchObject({ layer: "family", status: "confirmed", id: "schedule:e1:2026-12-05" });
   });
+  it("keeps seeded School entries out of the agenda while HIDE_SCHOOL_IN_AGENDA is on (one-line flip)", () => {
+    expect(HIDE_SCHOOL_IN_AGENDA).toBe(true);
+    const v = scheduleViews([entry({ id: "s", title: "School", weekday: 1, start_time: "08:30", end_time: "14:30" }), entry({ weekday: 1, title: "Judo" })], "2026-12-07", "2026-12-07", []);
+    expect(v.map((x) => x.title)).toEqual(["Judo"]);
+  });
   it("skip_school_holidays hides the occurrence inside a holiday Date", () => {
     const hol = date({ kind: "holiday", start: "2026-12-05", end: "2026-12-06" });
     expect(scheduleViews([entry({ skip_school_holidays: true })], "2026-12-05", "2026-12-12", [hol]).map((x) => x.day)).toEqual(["2026-12-12"]);
@@ -184,5 +189,13 @@ describe("testDay on card views (HC-34)", () => {
     expect(days(o.myCards)).toMatchObject(want);
     const tv = buildTests(dates, cards, "2026-11-01");
     expect(tv.find((x) => x.test.id === "t1")!.moments.map((m) => m.testDay)).toEqual(["2026-12-08", "2026-12-08"]);
+  });
+});
+
+describe("toDateView source link (HC-35)", () => {
+  it("shows the first safe http(s) link of the notes as source, nothing for other text", () => {
+    expect(toDateView(date({ notes: "Neem mee. Bron: https://www.artis.nl/nl, tot dan https://b.test" })).source).toBe("https://www.artis.nl/nl");
+    expect("source" in toDateView(date({ notes: "javascript:alert(1) of ftp://x.test" }))).toBe(false);
+    expect("source" in toDateView(date({}))).toBe(false);
   });
 });

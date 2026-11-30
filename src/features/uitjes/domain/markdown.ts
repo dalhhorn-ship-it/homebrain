@@ -1,5 +1,7 @@
 // Safe Markdown subset for the Uitjes brief (HC-31). Pure: text in, a node tree out. The UI maps nodes to elements, so nothing is ever
 // injected as HTML; anything outside the subset stays plain text. Backslash escapes (as Drive returns them) are unescaped.
+import { safeHref } from "../../../core/safe-url";
+
 export type Inline = { t: "text"; v: string } | { t: "strong"; c: Inline[] } | { t: "em"; c: Inline[] } | { t: "a"; href: string; c: Inline[] };
 export type Block =
   | { t: "h"; level: 1 | 2 | 3; c: Inline[] }
@@ -27,12 +29,7 @@ function findClose(s: string, marker: string, from: number, memo: Memo): number 
   return res;
 }
 
-export function safeHref(u: string): string | null {
-  const url = unescape(u.trim());
-  if (!/^https?:\/\/[^\s<>"']+$/i.test(url)) return null;
-  try { new URL(url); } catch { return null; }
-  return url;
-}
+export { safeHref };
 
 export function parseInline(s: string, depth = 0): Inline[] {
   if (s.length > MAX_PARA) return [...parseInline(s.slice(0, MAX_PARA), depth), { t: "text", v: s.slice(MAX_PARA) }];

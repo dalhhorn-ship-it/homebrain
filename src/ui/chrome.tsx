@@ -1,20 +1,70 @@
-// Shell chrome (HC-24): tab nav, date-range switcher and the quick-jump dialog. No sidebar, no page title.
+// Shell chrome (HC-24): tab nav, phone menu, date-range switcher and the quick-jump dialog. No sidebar, no page title.
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { CardView, DateView } from "../features/views/domain/views";
 import { usePoll } from "./api";
 import { useBackLayer } from "./history";
 import { Empty } from "./components";
 import { formatDay } from "./format";
-import { TABS, type TabId } from "./registry";
+import type { TabId, TopTab } from "./registry";
 import { MIN_QUERY, searchItems, type SearchHit } from "./search";
 
-export function TabNav({ tab, bottom, onTab }: { tab: TabId; bottom: boolean; onTab: (t: TabId) => void }) {
+/** Tablet and laptop: every top tab in the top bar (the bar may scroll within itself when they do not fit; the page never does). */
+export function TabNav({ tabs, tab, onTab }: { tabs: TopTab[]; tab: TabId; onTab: (t: TabId) => void }) {
   return (
-    <nav class="nav" aria-label="Hoofdmenu" data-tabbar={bottom ? "bottom" : "top"}>
-      {TABS.map((t) => (
+    <nav class="nav" aria-label="Hoofdmenu" data-tabbar="top">
+      {tabs.map((t) => (
         <button type="button" key={t.id} aria-current={t.id === tab ? "page" : undefined} onClick={() => onTab(t.id)}>{t.label}</button>
       ))}
     </nav>
+  );
+}
+
+const ROWS = "button[data-row]";
+
+/** The open panel of the phone menu (pure, so it can be checked without hooks): one 44 px row per destination, the current one marked. */
+export function PhoneMenuPanel({ tabs, tab, onPick, onClose, panelRef }: { tabs: TopTab[]; tab: TabId; onPick: (t: TabId) => void; onClose: () => void; panelRef?: { current: HTMLElement | null } }) {
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); onClose(); return; }
+    if (e.key !== "Tab") return;
+    const rows = Array.from((e.currentTarget as HTMLElement | null)?.querySelectorAll?.<HTMLElement>(ROWS) ?? []);
+    if (!rows.length) return;
+    const first = rows[0]!, last = rows[rows.length - 1]!;
+    const active = typeof document === "undefined" ? null : document.activeElement;
+    if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+  };
+  return (
+    <div class="phone-menu-back" data-menu="backdrop" onClick={onClose}>
+      <nav class="phone-menu" id="phone-menu-panel" aria-label="Hoofdmenu" data-menu="panel" ref={panelRef as never} onClick={(e) => e.stopPropagation()} onKeyDown={onKey}>
+        {tabs.map((t) => (
+          <button type="button" key={t.id} data-row="" aria-current={t.id === tab ? "page" : undefined} onClick={() => onPick(t.id)}>{t.label}</button>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+/** Phone (ADR 0015): replaces the bottom tab bar. One fixed 44 px "Menu" button, bottom-left, showing the current section; it opens
+ *  a panel with all destinations. Escape, a tap outside and Back close it; focus goes into the panel and returns to the button. */
+export function PhoneMenu({ tabs, tab, onTab }: { tabs: TopTab[]; tab: TabId; onTab: (t: TabId) => void }) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement | null>(null);
+  const close = () => { setOpen(false); button.current?.focus?.(); };
+  useBackLayer(open, close); // Back closes the menu without navigating
+  useEffect(() => {
+    if (!open) return;
+    const rows = Array.from(panel.current?.querySelectorAll?.<HTMLElement>(ROWS) ?? []);
+    (rows.find((r) => r.getAttribute("aria-current") === "page") ?? rows[0])?.focus?.();
+  }, [open]);
+  const label = tabs.find((t) => t.id === tab)?.label ?? "";
+  return (
+    <>
+      <button type="button" ref={button} class="phone-menu-btn" data-menu="button" aria-label="Menu" aria-expanded={open} aria-controls="phone-menu-panel" aria-haspopup="true" onClick={() => (open ? close() : setOpen(true))}>
+        <span class="burger" aria-hidden="true">{"☰"}</span><span>Menu</span><span class="muted" data-menu="current">{label}</span>
+      </button>
+      {open ? <PhoneMenuPanel tabs={tabs} tab={tab} panelRef={panel} onClose={close} onPick={(t) => { close(); onTab(t); }} /> : null}
+    </>
   );
 }
 

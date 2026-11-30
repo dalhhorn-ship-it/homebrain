@@ -1,5 +1,6 @@
 // What may enter the outbox (ADR 0007 T18): only fields the app rendered. Titles lose links, control characters and anything that
 // looks like our own marker, and are capped; descriptions are a fixed template that ends with the idempotency marker.
+import { safeHref } from "../../../core/safe-url";
 import { scrubLinks } from "../../triage/domain/triage";
 
 export const TITLE_MAX = 80;
@@ -17,8 +18,16 @@ export function sanitiseTitle(raw: string, max = TITLE_MAX): string {
   return s.length > max ? s.slice(0, max).trimEnd() : s;
 }
 
-/** Fixed description template: the link text plus the marker as the last line. */
-export function describeEvent(appUrl: string, idemKey: string): string {
+export const SOURCE_MAX = 500;
+/** The one URL a description may carry besides our own link (ADR 0015): http/https, no whitespace or control characters, max 500, no marker text. */
+export function validSource(raw: string | undefined): string | null {
+  if (!raw || raw.length > SOURCE_MAX || new RegExp(CONTROL.source).test(raw) || /\[parent-os:/i.test(raw)) return null;
+  return safeHref(raw) === raw ? raw : null;
+}
+
+/** Fixed description template: an optional `Bron: <url>` line (family calendar only, a checked URL, never free notes text), the link text, then the marker as the last line. */
+export function describeEvent(appUrl: string, idemKey: string, source?: string): string {
   const link = appUrl ? `Bekijk in Parent OS: ${appUrl.replace(CONTROL, "")}` : "Bekijk in Parent OS";
-  return `${link}\n${markerOf(idemKey)}`;
+  const src = validSource(source);
+  return `${src ? `Bron: ${src}\n` : ""}${link}\n${markerOf(idemKey)}`;
 }

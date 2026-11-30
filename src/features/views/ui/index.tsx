@@ -1,4 +1,4 @@
-// UI contribution of the views feature: the Schoolnieuws archive in the "Meer" tab.
+// UI contribution of the views feature: the Schoolnieuws archive as a top tab (ADR 0015).
 import type { Kid } from "../../../core/model";
 import { Empty, ErrorNote, Loading, SummaryCard } from "../../../ui/components";
 import { usePoll } from "../../../ui/api";
@@ -18,5 +18,5 @@ function NewsArchive(p: SectionProps) {
 }
 
 export const ui: UiContribution = {
-  meerSections: [{ id: "schoolnieuws", title: "Schoolnieuws", order: 20, component: NewsArchive }],
+  topTabs: [{ id: "schoolnieuws", label: "Schoolnieuws", order: 60, component: NewsArchive }],
 };
