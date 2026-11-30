@@ -42,6 +42,7 @@ Parents see holidays and weekly routines at a glance and can open the source mai
 12. Given the triage prompt fixture, when run, then the mail input includes the RFC Message-ID header value (prompt/runner test).
 13. Given a mail-derived URL in text (ADR 0003 T2), when sanitising, then existing URL stripping still holds; the new link is built by the app, never taken from mail text.
 14. Given the Taken tab opens (fresh load), when the board renders, then the scope "Alles" is selected and all cards show (Dan, 2026-11-30: default to all tasks; was "Mijn taken" in docs/specs/ipad-kanban-board.md).
+15. Given tests for more than one kid, when Toetsen renders, then tests are grouped under a heading per kid (kid name, in the kid's colour) in date order, and a test without a kid sits under "Onbekend kind" with a prompt to pick one (Dan, 2026-11-30: make clear which kid a test is for).
 
 ## UX / behaviour notes
 - UI is Dutch: "Open mail", "Schoolvakantie", "Studiedag", "Karate", "Judo".
