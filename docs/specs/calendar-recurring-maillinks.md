@@ -63,6 +63,8 @@ Parents and Loui see holidays, fixed routines, school days and practise moments 
 23. Given the Taken tab opens fresh, then scope "Alles" is selected and all cards show (was "Mijn taken" in docs/specs/ipad-kanban-board.md).
 24. Given tests for more than one kid, when Toetsen renders, then they are grouped under a heading per kid (name, kid colour) in date order; a test without a kid sits under "Onbekend kind" with a prompt to pick one.
 25. Given Loui's week for week W, when it renders (screen and print), then below the 7 days a block "Binnenkort" lists Loui's important items in the 2 weeks after W (tests, deadline Dates, and cards with a due date that are linked to a test or marked deadline), each with weekday + date and title, in date order; empty block shows "Niets belangrijks de 2 weken erna" (Dan, 2026-11-30). The print still fits one A4 page (the block is capped at 6 items, then "+N meer").
+26. Given a Wednesday school day, when Loui's week, Kalender or Overzicht renders it, then the school line reads "School (korte dag)".
+27. Given a Schema entry, when a parent adds an exception period (from–until, e.g. 2026-12-24..2027-01-01 for BSO), then no occurrence shows on days inside it; the seeded BSO entries carry the exception 24 Dec–1 Jan of each year (assumption: CompaNanny closes 24 Dec 17:00; Dan can edit). Exception periods are editable on the Schema screen.
 
 ## UX / behaviour notes
 - UI is Dutch: "Schema", "Open mail", "Schoolvakantie", "Studiedag", "School", "niet in schoolvakanties".
@@ -78,7 +80,7 @@ Parents and Loui see holidays, fixed routines, school days and practise moments 
 ## Effort and sequencing
 L overall, three slices in order: (1) Schema data + API + screen (M; criteria 5-7, 10); (2) Loui's week + Schema occurrences in Kalender/Overzicht + holiday tints (M; criteria 1-4, 8-9, 11-16); (3) mail links + small UI defaults (M; criteria 17-24, spike first). Value lane.
 
-## Open questions (max 3)
-1. On school days show just "School", or school hours? Recommended: just "School" (no timetable data exists; hours can come later).
-2. Wednesday short day / early finish? Recommended: no special case; "School" only, BSO entry carries the afternoon.
-3. Does BSO run during school holidays, and should Schema occurrences also be invites? Recommended: BSO shows always (flag off for all seeds), no invites (GOAL: calendars hold fixed points; display in app is enough).
+## Answered questions (Dan, 2026-11-30)
+1. School days show just "School" (no hours).
+2. Wednesday is a short school day: Loui's week, Kalender and Overzicht show "School (korte dag)" on Wednesdays.
+3. BSO runs in school holidays, except between Christmas and New Year. No invites for BSO (or any Schema entry).
