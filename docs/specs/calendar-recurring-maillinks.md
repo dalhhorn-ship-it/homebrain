@@ -1,65 +1,83 @@
-# PRD: Calendar holidays, recurring Saturday activities, "Open mail" links
+# PRD: Calendar holidays, Schema (weekly appointments), Loui's week, "Open mail" links
 
-> Status: draft · Owner: product-manager · Backlog: M5 / HC-28
+> Status: draft · Owner: product-manager · Backlog: M5 / HC-28 · Revised 2026-11-30 (Schema replaces "recurring activity"; Loui's week added)
 
 ## Problem
-Dan (2026-11-30) misses three things. School holidays are not visible in Kalender/Overzicht, so planning around them is guesswork. The boys' fixed Saturday sports (Loui karate, Edial judo, 09:45) exist nowhere because the app has no recurrence (src/core/model.ts has single/ranged Dates only). Important items from mail carry no way back to the original mail, so parents cannot check the source.
+Dan (2026-11-30) misses four things. School holidays are not visible in Kalender/Overzicht. The boys' fixed weekly appointments (BSO, karate, judo) exist nowhere because the model has only single/ranged Dates (src/core/model.ts). Loui's week (src/features/loui-week, docs/specs/hc-phase1b-loui.md) shows only "Geen toetsen of afspraken deze week" when empty, and a practise card due Sat 5 Dec for a test on Mon 7 Dec did not show in the week of 30-11. Important items carry no way back to the original mail.
 
 ## Goal and success measure
-Parents see holidays and weekly routines at a glance and can open the source mail of anything important (GOAL: one calm, trustworthy overview). Success: Dan sees all three in the live app without asking where things are.
+Parents and Loui see holidays, fixed routines, school days and practise moments at a glance, and can open the source mail (GOAL: one calm, trustworthy overview). Success: Dan sees all four in the live app without asking where things are, and edits a Schema entry himself.
 
 ## Users and user stories
-- As a parent, I want holiday days tinted in the calendar so I see free weeks immediately.
-- As a parent, I want the Saturday sports to appear every week so I don't enter them by hand.
-- As a parent, I want an "Open mail" link on important items so I can read the original in my own Gmail.
+- As a parent, I want holiday days tinted so I see free weeks immediately.
+- As a parent, I want fixed weekly appointments per kid, with an end date, that I can add/edit/end myself.
+- As Loui (9), I want to see my whole week, ma-zo, printed on one page, with school, sport, BSO, tests and things to bring.
+- As a parent, I want an "Open mail" link on important items to read the original.
 
 ## Scope
-**A. Holiday tint.** Every day inside a Date of kind `holiday` (start..end) or `study_day` gets a distinct background tint in Kalender and the Overzicht agenda; the name shows once per span (first visible day of the span in the view). Light and dark theme, text/background contrast >= 4.5:1.
+**A. Holiday tint.** Every day inside a Date of kind `holiday` or `study_day` gets a distinct background tint in Kalender and Overzicht agenda; name once per span (first visible day in the view). Light/dark, contrast >= 4.5:1.
 
-**B. Recurring activity (smallest design).** New "recurring activity" record: title, kid, weekday, start time, duration, first date, until date (optional). Occurrences are generated for display only (Kalender, Overzicht), never stored per day. Seed two records: Loui karate, Saturdays 09:45, no end; Edial judo, Saturdays 09:45, until 2027-02-27. Minimal create/edit/stop UI is NOT included; seeding via data import/migration is enough in this slice.
+**B. Schema.** New table `schedule_entries` (migration `0019_schedule.sql`): kid, title, place (optional), weekday, either start+end time or day part (`ochtend`/`middag`/`hele dag`), valid_from, valid_until (nullable = open-ended), `skip_school_holidays` (bool, default false). Occurrences are generated for display only, never stored per day. API under `/api/app/schedule` (list, create, update, delete/end), same auth as other app routes, zod-validated. UI: "Schema" screen at Meer -> Schema with a per-kid list and add/edit/end form, plus a link "Schema" from Loui's week. Occurrences show in Kalender, Overzicht agenda and Loui's week. Entries always show in holidays unless the entry's flag is on (all seeds: off; BSO also runs in holidays). Seeds (assumptions, editable in the app):
+- BSO Hoenstraat, maandag, middag (na school), Loui, from 2026-11-30, open-ended
+- BSO CompaNanny, woensdag, middag (na school), Loui, from 2026-11-30, open-ended
+- Karate, zaterdag 09:45-10:45, Loui, from 2026-11-30, open-ended
+- Judo, zaterdag 09:45-10:45, Edial, from 2026-11-30, until 2027-02-27
 
-**C. Open mail link.** Items with a `mail` source link and marked important (Dates of any kind, Cards; summaries optional) show "Open mail" on agenda cards, kanban cards and inspector, and review items. The link is a Gmail search by RFC 822 Message-ID: `https://mail.google.com/mail/u/0/#search/rfc822msgid%3A<id>` (works in any mailbox holding the mail). Needs the triage payload (`mailSchema`, src/features/triage/domain/triage.ts:56) and automation/triage/PROMPT.md to pass the RFC Message-ID, stored with processed_mail/source_links. Fallback for old items (the 47 imported mails, no RFC id): link by Gmail message id to the assistant account, labelled "Open mail (assistentaccount)" so it is clear it needs that sign-in. Mails inside a forwarded attachment (`eml:<hash>`) get the link of the carrying message if it has an id, else no link.
+**C. Loui's week.** Seven days ma-zo always visible (rows/columns), also when empty. Each school day (ma-vr, not holiday/study day/national holiday) has a "School" line; on those days the holiday/study-day name replaces it. Then Loui's Schema entries, tests, practise moments (practise cards for his tests, shown on their due date) and things to bring. The existing "Print week" stays and fits one A4 page; type readable for a 9-year-old.
+
+**D. Open mail link.** Items with a `mail` source link and marked important (Dates, Cards) show "Open mail" on agenda cards, kanban cards, inspector and review items: Gmail search `https://mail.google.com/mail/u/0/#search/rfc822msgid%3A<id>`. Needs `mailSchema` (src/features/triage/domain/triage.ts:56) and automation/triage/PROMPT.md to pass the RFC Message-ID, stored with source_links. Fallback for the 47 old mails: Gmail message id link labelled "Open mail (assistentaccount)". Mails in a forwarded attachment (`eml:<hash>`) use the carrying message's link, else none.
+
+**E. Small UI defaults.** Taken opens on "Alles"; Toetsen grouped per kid.
 
 ## Non-goals
-- Pushing recurring activities as calendar invites (see open question 2).
-- Generic recurrence (rrule, monthly, exceptions per date), editing UI for recurrences.
-- Links for non-important items or backfilling RFC ids of the 47 old mails.
+- Pushing Schema entries as calendar invites.
+- Generic recurrence (rrule, monthly, per-date exceptions); a Schema entry is one weekday, one kid.
+- Links for non-important items or backfilling RFC ids of old mails.
 - Changing which kinds reach calendars (HC-23).
+- School hours/timetable per day, lesson-level schedule, bring-list automation beyond existing data.
 - Child surnames anywhere in data, UI, or docs.
 
 ## Acceptance criteria
-1. Given a holiday Date 2026-12-19..2027-01-03, when Kalender shows December, then each day 19..31 has the holiday background (distinct from normal and from weekend/today), and the name appears exactly once for the span in that month view.
+1. Given a holiday Date 2026-12-19..2027-01-03, when Kalender shows December, then days 19..31 have the holiday tint (distinct from normal, weekend, today) and the name appears once for the span in that view.
 2. Given a `study_day` Date, when shown in Kalender or Overzicht, then that day has a tint and name.
-3. Given dark mode, when a tinted day renders, then day number and name have contrast >= 4.5:1 (checked by a unit test on the palette tokens, both themes).
+3. Given dark mode, when a tinted day renders, then day number and name have contrast >= 4.5:1 (unit test on palette tokens, both themes).
 4. Given the Overzicht agenda, when a day falls in a holiday, then its row carries the same tint and the span name once.
-5. Given the seeded activities, when Kalender shows Saturday 2027-01-09, then "Karate" and "Judo" for the respective kids appear at 09:45-10:45; on 2027-03-06 only Karate appears; 2027-02-27 still shows Judo.
-6. Given a Saturday inside a school holiday, when displayed, then the activity still appears (default; see open question 1).
-7. Given the Overzicht agenda for the next 7 days, when it contains a Saturday, then both occurrences show in time order with the other items.
-8. Given an important Date or Card with a `mail` source link whose RFC Message-ID is stored, when its agenda card, kanban card, inspector, or review item renders, then an "Open mail" anchor exists with href exactly the rfc822msgid search URL (id URL-encoded) and opens in a new tab with rel noopener.
-9. Given an item whose source link has only a Gmail message id (old import), when rendered, then the anchor points to the assistant-account link and its label states it is the assistant account.
-10. Given an item with no mail source link, or not important, when rendered, then no "Open mail" element exists.
-11. Given a triage POST with `rfcMessageId`, when processed, then it is stored with the source link and returned by the items API; given a POST without it, then it still validates (backwards compatible). A malformed RFC id (spaces, `<>` stripped, > 300 chars, non-printable) is rejected or dropped, never injected into a URL.
-12. Given the triage prompt fixture, when run, then the mail input includes the RFC Message-ID header value (prompt/runner test).
-13. Given a mail-derived URL in text (ADR 0003 T2), when sanitising, then existing URL stripping still holds; the new link is built by the app, never taken from mail text.
-14. Given the Taken tab opens (fresh load), when the board renders, then the scope "Alles" is selected and all cards show (Dan, 2026-11-30: default to all tasks; was "Mijn taken" in docs/specs/ipad-kanban-board.md).
-15. Given tests for more than one kid, when Toetsen renders, then tests are grouped under a heading per kid (kid name, in the kid's colour) in date order, and a test without a kid sits under "Onbekend kind" with a prompt to pick one (Dan, 2026-11-30: make clear which kid a test is for).
+5. Given the migration is applied, when the Schema list loads, then the four seeds exist with the values above.
+6. Given a valid create/update POST/PUT to `/api/app/schedule` by a signed-in parent, then it is stored and listed; given an unauthenticated request, then 401; given invalid input (no time and no day part, both given, valid_until before valid_from, unknown kid, weekday outside 1-7), then 400 and nothing stored.
+7. Given the Schema screen, when a parent adds, edits, or ends an entry (sets valid_until) and saves, then the list and all views reflect it on reload; entries are grouped per kid; open-ended shows "doorlopend", otherwise "t/m <date>".
+8. Given the seeds, when Kalender shows Saturday 2027-01-09, then Karate (Loui) and Judo (Edial) appear at 09:45-10:45; on 2027-03-06 only Karate; 2027-02-27 still shows Judo.
+9. Given the BSO seeds, when Kalender shows Monday 2026-12-07, then "BSO Hoenstraat - middag (na school)" shows for Loui; on Wednesday "BSO CompaNanny"; before 2026-11-30 neither.
+10. Given an entry with `skip_school_holidays` on, when its weekday falls inside a holiday, then it does not show; with the flag off (default) it shows.
+11. Given the Overzicht agenda for the next 7 days, when it contains Schema occurrences, then they show in time order with other items (day-part entries after timed ones on the same day).
+12. Given Loui's week with no tests or appointments, when it renders, then ma-zo all show as separate days and weekdays show "School"; no bare "Geen ..." empty state replaces the week.
+13. Given a week containing a holiday Date, study day, or national holiday on a weekday, when Loui's week renders, then that day shows its name instead of "School" and carries the holiday tint.
+14. Given a practise card of one of Loui's tests due Sat 2026-12-05 (test Mon 2026-12-07), when Loui's week for 2026-11-30..12-06 renders, then the card shows on Saturday; and when the week 12-07..12-13 renders, the test shows on Monday. (Regression for the live miss.)
+15. Given Loui's Schema entries, when his week renders, then they show on their day (sport with time, BSO as "middag (na school)"); Edial's entries never show there.
+16. Given Loui's week, when "Print week" is used, then the print layout is one A4 page (portrait or landscape) with all 7 days, no clipped content, font size >= 12pt body (checked by print stylesheet test or snapshot).
+17. Given an important Date or Card with a `mail` source link whose RFC Message-ID is stored, when its agenda card, kanban card, inspector, or review item renders, then an "Open mail" anchor has href exactly the rfc822msgid URL (id URL-encoded), new tab, rel noopener.
+18. Given an item whose source link has only a Gmail message id, then the anchor points to the assistant-account link and its label says so.
+19. Given an item with no mail source link, or not important, then no "Open mail" element exists.
+20. Given a triage POST with `rfcMessageId`, when processed, then it is stored and returned by the items API; without it, it still validates. A malformed id (spaces, > 300 chars, non-printable) is rejected or dropped, never injected into a URL.
+21. Given the triage prompt fixture, when run, then the mail input includes the RFC Message-ID header value.
+22. Given a mail-derived URL in text (ADR 0003 T2), when sanitising, then URL stripping still holds; the link is built by the app.
+23. Given the Taken tab opens fresh, then scope "Alles" is selected and all cards show (was "Mijn taken" in docs/specs/ipad-kanban-board.md).
+24. Given tests for more than one kid, when Toetsen renders, then they are grouped under a heading per kid (name, kid colour) in date order; a test without a kid sits under "Onbekend kind" with a prompt to pick one.
 
 ## UX / behaviour notes
-- UI is Dutch: "Open mail", "Schoolvakantie", "Studiedag", "Karate", "Judo".
-- Tint is a background only; today, weekend, and holiday must be distinguishable; do not rely on colour alone (name label present).
-- Link sits unobtrusively on the card footer; keyboard focusable.
-- Empty/old data: nothing breaks when a Date has no source link.
+- UI is Dutch: "Schema", "Open mail", "Schoolvakantie", "Studiedag", "School", "niet in schoolvakanties".
+- Tint is background only; do not rely on colour alone (name label present). Link on card footer, keyboard focusable.
+- Loui's week: large day headings, icons optional, one line per item; empty days show a quiet "Niets bijzonders".
 
 ## Risks and assumptions
-- Riskiest: the Gmail connector can expose the RFC Message-ID header to the triage run. Test first with one real mail (spike inside the slice); if not, item C ships with the fallback only and the rest stands.
-- Assumption: sessions last 1 hour (end time unknown). Edial judo last session 2027-02-27 ("tot maart"). Karate has no end date.
-- Assumption: Gmail search deep links open in the parent's currently signed-in default account (`/u/0/`); parents with several accounts may land in the wrong one.
-- Assumption: holiday import fix lands separately; this slice only renders what is in Dates.
+- Riskiest: Gmail connector exposing the RFC Message-ID to the triage run. Spike first with one real mail; if not, D ships fallback only.
+- Assumption: seed times/dates above are Dan's words plus guesses (1 hour sessions, start 2026-11-30); Dan edits them in the Schema screen.
+- Assumption: holiday import fix lands separately; this PRD only renders what is in Dates (school-day logic depends on it being correct).
+- Assumption: Gmail deep links open in the signed-in default account (`/u/0/`).
 
 ## Effort and sequencing
-M overall, three independent slices, build in this order: C spike (risk) then A (S) then B (M) then C UI. Value lane. No dependency except the holiday-import fix for real data in A.
+L overall, three slices in order: (1) Schema data + API + screen (M; criteria 5-7, 10); (2) Loui's week + Schema occurrences in Kalender/Overzicht + holiday tints (M; criteria 1-4, 8-9, 11-16); (3) mail links + small UI defaults (M; criteria 17-24, spike first). Value lane.
 
-## Open questions
-1. Do the Saturday activities continue during school holidays? Recommended: yes (shown always).
-2. Should the activities also go to the Family Google calendar as invites? Recommended: no for now (GOAL: calendars hold only fixed points; display in app is enough).
-3. Is 1 hour right for the end time, and should Edial's judo end after 2027-02-27? Recommended: 1 hour (09:45-10:45), end 2027-02-27.
+## Open questions (max 3)
+1. On school days show just "School", or school hours? Recommended: just "School" (no timetable data exists; hours can come later).
+2. Wednesday short day / early finish? Recommended: no special case; "School" only, BSO entry carries the afternoon.
+3. Does BSO run during school holidays, and should Schema occurrences also be invites? Recommended: BSO shows always (flag off for all seeds), no invites (GOAL: calendars hold fixed points; display in app is enough).
