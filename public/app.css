@@ -201,6 +201,11 @@ ul { list-style: none; margin: 0; padding: 0; }
 .agenda-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: 12px; line-height: 20px; }
 .agenda-chips { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1); max-width: 40%; }
 /* Phone (HC-32 c40): one compact row, title and meta beside the chips; "Bevestigd" is the normal state and is left out. */
+/* Tablet (HC-39): the agenda pane is narrow, so the card grows with its content (no 80px clip), the pills stack at their own width
+   instead of taking 40% of the row, and the title keeps the rest (2 lines, ellipsis); kind label and kid chip wrap onto the line below. */
+[data-layout="tablet"] .rows > li.agenda-card { max-height: none; align-items: flex-start; gap: var(--space-2); }
+[data-layout="tablet"] .agenda-main { min-width: 0; }
+[data-layout="tablet"] .agenda-chips { max-width: none; flex-direction: column; align-items: flex-end; flex-wrap: nowrap; }
 [data-layout="phone"] .rows > li.agenda-card { max-height: none; flex-wrap: nowrap; gap: var(--space-2); }
 [data-layout="phone"] .agenda-chips { width: 76px; max-width: none; flex-wrap: wrap; justify-content: flex-end; }
 [data-layout="phone"] .agenda-chips .status-ok { display: none; }
@@ -347,6 +352,9 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 @media (max-width: 800px) { .nav button { padding: 0 var(--space-2); } }
 /* every control has a 44px tap area on a phone */
 [data-layout="phone"] .icon-btn, [data-layout="phone"] .search-btn { min-width: var(--control-touch); min-height: var(--control-touch); }
+/* The "⌕" glyph is tiny in most fonts (about 8px at 15px); on the phone it is a drawn icon (24px box, about 19px ink) inside the 44px target (HC-39). */
+[data-layout="phone"] .search-btn::before { content: ""; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--search-glyph) center / contain no-repeat; mask: var(--search-glyph) center / contain no-repeat; }
+[data-layout="phone"] .search-btn { --search-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E"); }
 [data-layout="phone"] .plan, [data-layout="phone"] .range-label, [data-layout="phone"] .hit, [data-layout="phone"] .btn.slim { min-height: var(--control-touch); }
 [data-layout="phone"] .range-label { min-width: var(--control-touch); }
 [data-layout="phone"] .chip, [data-layout="phone"] .seg button { min-width: var(--control-touch); }

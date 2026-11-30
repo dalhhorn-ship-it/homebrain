@@ -4,7 +4,6 @@ import type { ScheduleEntry } from "../../schedule/domain/schedule";
 import { buildMyWeek, type MyWeek } from "./my-week";
 import { buildWeekmail, sanitiseWeek, weekmailSlot, WEEKMAIL_HOUR } from "./weekmail";
 
-const DAN = "dan@example.test";
 
 describe("weekmailSlot", () => {
   it("is one constant hour: 7", () => expect(WEEKMAIL_HOUR).toBe(7));

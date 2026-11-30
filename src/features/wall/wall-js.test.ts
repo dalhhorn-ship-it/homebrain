@@ -163,6 +163,7 @@ describe("wall.js", () => {
     await flush();
     expect(dead.els["hint"]!.textContent).toContain("Deze link werkt niet meer");
     expect(dead.els["days"]!.children).toHaveLength(0);
+    for (const id of ["tasks-h", "kids", "nav"]) expect(dead.els[id]!.hidden, id).toBe(true); // heading, kid switch and the < Vandaag > controls are gone
     const none = boot({ hash: "", respond: () => ({ status: 200, body: week() }) });
     await flush();
     expect(none.calls).toHaveLength(0);

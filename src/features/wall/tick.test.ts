@@ -91,6 +91,13 @@ describe("wall tick", () => {
     expect(await s.audit()).toHaveLength(0);
   });
 
+  it("rejects by Content-Length before reading the body", async () => {
+    const s = await ticking();
+    const r = await s.t.request(`/api/wall/cards/${s.card.id}/done`, { method: "POST", headers: { authorization: `Bearer ${s.token}`, "content-type": "application/json", "content-length": "65" }, body: JSON.stringify({ done: true }) });
+    expect(r.status).toBe(413);
+    expect(await s.audit()).toHaveLength(0);
+  });
+
   it("allows no other method or route for the wall token", async () => {
     const s = await ticking();
     const h = { authorization: `Bearer ${s.token}`, "content-type": "application/json" };
