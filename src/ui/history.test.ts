@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const effects: (() => void | (() => void))[] = [];
 vi.mock("preact/hooks", () => ({ useRef: (v: unknown) => ({ current: v }), useEffect: (f: () => void | (() => void)) => void effects.push(f) }));
-import { collapseDead, depthOf, popTo, pushLayer, releaseLayer, useBackLayer } from "./history";
+import { clearHash, collapseDead, depthOf, popTo, pushLayer, releaseLayer, useBackLayer } from "./history";
 
 function fakeBrowser() {
   const listeners = new Set<(e: any) => void>();
@@ -92,5 +92,22 @@ describe("history layers", () => {
     expect(collapseDead(s)).toBe(2);
     expect(s.entries).toBe(1);
     expect(popTo(0)).toBe(0);
+  });
+});
+
+describe("clearHash (HC-33 review point 5)", () => {
+  it("removes the handled fragment with replaceState and keeps the history state", () => {
+    const replaceState = vi.fn();
+    vi.stubGlobal("history", { state: { hbLayer: 2 }, replaceState });
+    vi.stubGlobal("location", { hash: "#meer", pathname: "/", search: "?x=1" });
+    clearHash();
+    expect(replaceState).toHaveBeenCalledWith({ hbLayer: 2 }, "", "/?x=1");
+  });
+  it("does nothing without a fragment", () => {
+    const replaceState = vi.fn();
+    vi.stubGlobal("history", { state: null, replaceState });
+    vi.stubGlobal("location", { hash: "", pathname: "/", search: "" });
+    clearHash();
+    expect(replaceState).not.toHaveBeenCalled();
   });
 });

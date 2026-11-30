@@ -1,8 +1,12 @@
 // Short confirmation with an optional "Ongedaan maken" (HC-32). One message at a time; it stays at least 5 seconds.
 import { useRef, useState } from "preact/hooks";
 
-/** `ms` = how long the message stays (default TOAST_MS). */
-export type Notify = (text: string, undo?: () => void, ms?: number) => void;
+/**
+ * `ms` = how long the message stays (default TOAST_MS). `commit` = work that waits for the undo window: it runs at once when
+ * another message replaces this one (so no undoable action stays pending without a visible undo). The result dismisses this
+ * message again (a no-op once it was replaced); a screen calls it when it leaves and withdraws the offer.
+ */
+export type Notify = (text: string, undo?: () => void, ms?: number, commit?: () => void) => () => void;
 export const TOAST_MS = 8000;
 interface ToastState { id: number; text: string; undo?: () => void }
 
@@ -11,11 +15,17 @@ export function useToast(ms = TOAST_MS) {
   const [toast, setToast] = useState<ToastState | null>(null);
   const seq = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const dismiss = () => { if (timer.current) clearTimeout(timer.current); timer.current = null; setToast(null); };
-  const notify: Notify = (text, undo, stay) => {
+  const commit = useRef<(() => void) | null>(null);
+  const dismiss = () => { if (timer.current) clearTimeout(timer.current); timer.current = null; commit.current = null; setToast(null); };
+  const notify: Notify = (text, undo, stay, onCommit) => {
     if (timer.current) clearTimeout(timer.current);
-    setToast({ id: ++seq.current, text, undo });
+    const pending = commit.current; // replaced before its window ended: do it now
+    commit.current = onCommit ?? null;
+    pending?.();
+    const id = ++seq.current;
+    setToast({ id, text, undo });
     timer.current = setTimeout(dismiss, stay ?? ms);
+    return () => { if (seq.current === id) dismiss(); };
   };
   return { toast, notify, dismiss };
 }

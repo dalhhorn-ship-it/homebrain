@@ -6,6 +6,7 @@ import { calendarLabel, overviewRange, rangeLabel, stepAnchor, type CalMode } fr
 import { RangeSwitcher, SearchDialog, TabNav } from "./chrome";
 import { Empty, NoConnection, ScreenTitle } from "./components";
 import { CAL_MODE_KEY, readPref, TASKS_VIEW_KEY, writePref } from "./prefs";
+import { clearHash } from "./history";
 import { openerOf, Sheet } from "./sheet";
 import { ToastHost, useToast, type Notify } from "./toast";
 import type { SearchHit } from "./search";
@@ -58,6 +59,7 @@ export function PlanSheet({ registry, onClose, date, opener, onNotice }: { regis
 export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: string; registry: UiRegistry; onUnauthorized: () => void; onLogout: () => void; layout: Layout }) {
   // "/#meer" (the back link of the printable week) opens on the Meer menu
   const [tab, setTab] = useState<TabId>(() => (typeof location !== "undefined" && location.hash === "#meer" ? "meer" : "overzicht"));
+  useEffect(() => { if (tab === "meer") clearHash(); }, []); // handled: a reload opens on the start screen again
   const [planOpen, setPlanOpen] = useState(false);
   const [planDate, setPlanDate] = useState<string | undefined>(undefined);
   const [planOpener, setPlanOpener] = useState<HTMLElement | null>(null);

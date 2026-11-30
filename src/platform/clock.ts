@@ -32,6 +32,30 @@ export function localParts(d: Date): LocalParts {
   };
 }
 
+/** The UTC instant of a local Amsterdam wall-clock moment (`day` = YYYY-MM-DD, `time` = HH:MM); a time skipped by DST moves forward. */
+export function localToUtc(day: string, time: string): Date {
+  const [y, mo, d] = day.split("-").map(Number);
+  const [h, mi] = time.split(":").map(Number);
+  const want = Date.UTC(y!, mo! - 1, d!, h!, mi!);
+  let guess = want;
+  for (let i = 0; i < 2; i++) {
+    const p = localParts(new Date(guess));
+    const [py, pm, pd] = p.date.split("-").map(Number);
+    guess += want - Date.UTC(py!, pm! - 1, pd!, p.hour, p.minute);
+  }
+  return new Date(guess);
+}
+
+/**
+ * Moves a timed instant (ISO string) to another local day and keeps its local wall-clock time (Europe/Amsterdam), so the
+ * time does not shift by an hour across DST or flip the day near midnight. Returns UTC ISO ("...Z", no milliseconds).
+ */
+export function moveToLocalDay(iso: string, day: string): string {
+  const t = new Date(iso);
+  if (Number.isNaN(t.getTime())) return iso;
+  return localToUtc(day, localParts(t).time).toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
 export const todayLocal = (c: Clock): string => localParts(c.now()).date;
 
 /** Civil date arithmetic (no timezone involved). */

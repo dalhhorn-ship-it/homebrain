@@ -24,6 +24,13 @@ export function collapseDead(s: Stack = stack): number {
 
 const stepBack = (h: History, n: number): void => { try { h.go(-n); } catch { /* no history to step in */ } };
 
+/** Drops the URL fragment once it has been handled (a reload must not reopen on it again); the entry's history state is kept. */
+export function clearHash(): void {
+  const h = hist();
+  if (!h || typeof location === "undefined" || !location.hash) return;
+  try { h.replaceState(h.state, "", location.pathname + location.search); } catch { /* keep the fragment */ }
+}
+
 /** Push the entry for a new layer; returns its depth, or 0 when there is no history to use. */
 export function pushLayer(): number {
   const h = hist(); if (!h) return 0;

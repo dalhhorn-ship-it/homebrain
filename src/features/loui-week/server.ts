@@ -4,6 +4,7 @@
 import { Hono, type Context } from "hono";
 import { createStore } from "../../core/store";
 import { todayLocal } from "../../platform/clock";
+import { PRINT_PAGE_HEADER } from "../../platform/app";
 import type { AppEnv, Feature } from "../../platform/feature";
 import { listEntries } from "../schedule/server";
 import { buildLouiWeek, isCivil, mondayOf, pickKid, PRINT_CSP, renderPrint } from "./domain/week";
@@ -21,7 +22,7 @@ async function load(c: Context<AppEnv>) {
 }
 
 /** The A4 page carries one inline script (Afdrukken); its own CSP allows that exact script by hash. */
-const page = (c: Context<AppEnv>, html: string) => { c.header("Content-Security-Policy", PRINT_CSP); return c.html(html); };
+const page = (c: Context<AppEnv>, html: string) => { c.header("Content-Security-Policy", PRINT_CSP); c.header(PRINT_PAGE_HEADER, "1"); return c.html(html); };
 
 app.get("/loui-week", async (c) => {
   const r = await load(c);

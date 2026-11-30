@@ -124,7 +124,7 @@ describe("selectWallDates", () => {
 
 describe("Alleen Loui wall extras (HC-32 slice 5)", () => {
   const dateRow = (o: object) => ({ id: "d", title: "t", start: "2026-12-09", end: null, all_day: true, kind: "test", kid_id: "L", visibility: "family", status: "confirmed", ...o }) as any;
-  const cardRow = (o: object) => ({ id: "c", title: "c", due: "2026-12-03", type: "oefenen", kid_id: "L", status: "open", ...o }) as any;
+  const cardRow = (o: object) => ({ id: "c", title: "c", due: "2026-12-03", type: "oefenen", kid_id: "L", status: "open", test_date_id: "d", ...o }) as any;
   const kids = [{ id: "L", name: "Loui" }, { id: "E", name: "Edial" }] as any;
   it("finds Monday to Sunday of the week", () => {
     expect(weekOf("2026-12-02")).toEqual({ monday: "2026-11-30", sunday: "2026-12-06" });
@@ -138,6 +138,15 @@ describe("Alleen Loui wall extras (HC-32 slice 5)", () => {
       kids, "2026-12-02");
     expect(out.tests.map((x) => x.title)).toEqual(["Mijn toets"]);
     expect(out.practise).toEqual([{ title: "Deze week", due: "2026-12-03" }]);
+  });
+  it("shows a practise card only when its linked test is Loui's, confirmed and family-visible (HC-33 review point 4)", () => {
+    const ok = dateRow({ id: "ok", title: "Mijn toets" });
+    const out = selectLouiExtras(
+      [ok, dateRow({ id: "werk", visibility: "work" }), dateRow({ id: "voorstel", status: "proposed" }), dateRow({ id: "edial", kid_id: "E" })],
+      [cardRow({ id: "1", title: "Goed", test_date_id: "ok" }), cardRow({ id: "2", title: "Werk", test_date_id: "werk" }), cardRow({ id: "3", title: "Voorstel", test_date_id: "voorstel" }),
+        cardRow({ id: "4", title: "Edial toets", test_date_id: "edial" }), cardRow({ id: "5", title: "Onbekend", test_date_id: "weg" }), cardRow({ id: "6", title: "Zonder toets", test_date_id: null })],
+      kids, "2026-12-02");
+    expect(out.practise.map((p) => p.title)).toEqual(["Goed"]);
   });
   it("does not repeat a test that is already in the next dates, and gives nothing without a Loui", () => {
     const row = dateRow({ title: "Mijn toets" });

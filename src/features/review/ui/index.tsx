@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { Kid } from "../../../core/model";
 import { api, usePoll } from "../../../ui/api";
 import { Empty, ErrorNote, Loading } from "../../../ui/components";
+import { moveToLocalDay, localParts } from "../../../platform/clock";
 import { formatDay, KIND_LABELS } from "../../../ui/format";
 import { kidName } from "../../views/domain/views";
 import { openerOf, Sheet } from "../../../ui/sheet";
@@ -17,11 +18,17 @@ export interface Actions {
   discard(id: string): Promise<boolean | void>;
 }
 
-/** How long "Ongedaan maken" is offered after Weggooien (PRD Q6); the discard is only sent when this has passed. */
+/** How long "Ongedaan maken" is offered after Weggooien (PRD Q6); the discard is only sent when this has passed (or when a newer message replaces the offer). */
 export const UNDO_MS = 10000;
 const KIND_WORDS: Record<string, string> = { ...KIND_LABELS, event: "Afspraak", taak: "Taak", oefenen: "Oefenmoment", meenemen: "Meenemen" };
 const SOURCE_WORDS: Record<string, string> = { mail: "Schoolmail", plan: "Plan", import: "Import" };
-const dayOf = (v: string | null | undefined) => (v && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : "");
+/** The local (Amsterdam) day of a proposed start: a timed value is a UTC instant, an all-day value is already a civil day. */
+const dayOf = (v: string | null | undefined) => {
+  if (!v || !/^\d{4}-\d{2}-\d{2}/.test(v)) return "";
+  if (v.length <= 10) return v;
+  const t = new Date(v);
+  return Number.isNaN(t.getTime()) ? v.slice(0, 10) : localParts(t).date;
+};
 
 function Row({ item, kids, act, focused }: { item: ReviewEntry; kids: Kid[]; act: Actions; focused?: boolean }) {
   const [editing, setEditing] = useState(false);
@@ -44,9 +51,9 @@ function Row({ item, kids, act, focused }: { item: ReviewEntry; kids: Kid[]; act
     const { title, start, kidId } = cur.current;
     const e: Record<string, unknown> = {};
     if (title !== item.title || needsDate) e.title = title;
-    // a timed proposal keeps its time of day when only the day is picked
+    // a timed proposal keeps its local time of day when only the day is picked
     const was = item.proposed?.start ?? "";
-    if (start && start !== dayOf(was)) e.start = was.length > 10 && !item.proposed?.allDay ? `${start}${was.slice(10)}` : start;
+    if (start && start !== dayOf(was)) e.start = was.length > 10 && !item.proposed?.allDay ? moveToLocalDay(was, start) : start;
     if (kidId && kidId !== (item.proposed?.kidId ?? "")) e.kidId = kidId;
     return e;
   };
@@ -138,18 +145,30 @@ function ReviewQueue(p: SectionProps) {
   const [hidden, setHidden] = useState<string[]>([]);
   const waiting = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const unhide = (id: string) => setHidden((h) => h.filter((x) => x !== id));
+  const withdraw = useRef<(() => void) | null>(null);
+  const send = (id: string) => {
+    const t = waiting.current.get(id);
+    if (t === undefined) return;
+    clearTimeout(t);
+    waiting.current.delete(id);
+    void run(`/review/${id}/discard`, {}).then((ok) => { if (!ok) unhide(id); });
+  };
   const discard = async (id: string): Promise<boolean> => {
     if (!p.onNotice) return run(`/review/${id}/discard`, {});
     setHidden((h) => [...h, id]);
-    waiting.current.set(id, setTimeout(() => {
-      waiting.current.delete(id);
-      void run(`/review/${id}/discard`, {}).then((ok) => { if (!ok) unhide(id); });
-    }, UNDO_MS));
-    p.onNotice("Voorstel weggegooid", () => { const t = waiting.current.get(id); if (t) clearTimeout(t); waiting.current.delete(id); unhide(id); }, UNDO_MS);
+    waiting.current.set(id, setTimeout(() => send(id), UNDO_MS));
+    // A newer message replacing this one sends the discard at once (send), so no discard waits without a visible undo.
+    withdraw.current = p.onNotice("Voorstel weggegooid", () => { const t = waiting.current.get(id); if (t) clearTimeout(t); waiting.current.delete(id); unhide(id); }, UNDO_MS, () => send(id)) ?? null;
     return true;
   };
-  // Leaving the screen inside the undo window: the discard goes through now.
-  useEffect(() => () => { for (const [id, t] of waiting.current) { clearTimeout(t); void api(`/review/${id}/discard`, { method: "POST", body: {} }).catch(() => undefined); } waiting.current.clear(); }, []);
+  // Leaving the screen inside the undo window: the pending discard is cancelled (the item stays, as when the app is closed)
+  // and the undo offer is withdrawn, so "Ongedaan maken" is never shown for something that already went through.
+  useEffect(() => () => {
+    if (!waiting.current.size) return;
+    for (const t of waiting.current.values()) clearTimeout(t);
+    waiting.current.clear();
+    withdraw.current?.();
+  }, []);
   const act: Actions = {
     accept: (id, edit) => run(`/review/${id}/accept`, edit && Object.keys(edit).length ? { edit } : {}),
     discard,
