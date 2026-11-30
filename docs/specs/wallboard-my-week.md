@@ -106,6 +106,6 @@ M-L. Slice 1: ADR plus architect check (S, blocks all). Slice 2: week read model
 - (rev 2) Study day: on a confirmed study day (for that kid or without a kid) the School blocks of that day are not shown; the "Studiedag" day note stays. Other blocks (BSO, sport) stay.
 - Acceptance (rev 2): 25. Given a confirmed test of kind test for Loui with layer cockpit in the shown week, then Loui's wall week, print and Saturday mail show it as a block tagged as a test; Edial's do not. 26. Given a confirmed study day on a weekday, then that day shows the Studiedag note and no School block for the kid(s) it applies to; an unconfirmed study day changes nothing.
 
-## Revision 3 (2026-11-30, proposed, built as an assumption, awaiting Dan's ok)
+## Revision 3 (2026-11-30, approved by Dan in chat: "3 ja")
 - (rev 3) Week tasks order: the PRD said both "open first, then by due date" and "done this week stays visible, struck through". With more than 7 tasks these clash: a ticked tile dropped behind the open ones into "+N meer" and another tile took its place (seen in the browser test). Rule now: tiles are ordered by due date, then title, whatever their done state (overdue open ones from earlier weeks still come first), so ticking or unticking never moves or removes a tile; progress counts the shown tiles. Criterion 6 changes accordingly: with 9 qualifying tasks the 7 earliest by due date show with "+2 meer", and ticking one keeps the same 7 in the same order.
 

@@ -51,3 +51,7 @@ S-M. Depends on HC-37 landing (read model, tick route, switch). Single slice: sw
 ## Open questions (Dan)
 1. Default view on a fresh tablet: "Allebei" (recommended) or the first kid?
 2. If a third kid ever joins: leave as out of scope, and the wall shows the first two together (recommended)?
+
+## Answered (2026-11-30, Dan in chat: "4 allebei")
+- Default on a tablet without a saved choice: "Allebei". Approval of the PRD as a whole still to be confirmed by Dan (asked).
+
