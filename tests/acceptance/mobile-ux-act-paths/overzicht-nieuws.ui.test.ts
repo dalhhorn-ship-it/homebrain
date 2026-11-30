@@ -45,8 +45,9 @@ async function toNews(where: Where, items: ReturnType<typeof summary>[], vp: VP 
 }
 const WHERES: Where[] = ["overzicht", "meer"];
 const summaryBlock = (m: Mount, needle: string): N => {
+  // the summary's outer block: the outermost li holding the needle (with one li per bullet, the last match is only a bullet)
   const hits = m.all((n) => n.tag === "li" && textOf(n).includes(needle));
-  return hits[hits.length - 1]!;
+  return hits.find((n) => !hits.some((o) => o !== n && m.all((k) => k === n, o.kids).length > 0)) ?? hits[0]!;
 };
 
 // ---------------------------------------------------------------------------------------------------------------- c39-c41 density
