@@ -141,6 +141,13 @@ export const Tick = (p: { done: boolean; label: string; onToggle: () => void }) 
   </button>
 );
 
+/** On/off switch (HC-38): a native button, so Space and Enter toggle it; the target is at least 44 px (see .switch in app.css). */
+export const Switch = (p: { checked: boolean; label: string; onToggle: () => void }) => (
+  <button type="button" class="switch" role="switch" aria-checked={p.checked} aria-label={p.label} onClick={p.onToggle}>
+    <span class="switch-track" aria-hidden="true"><span class="switch-knob" /></span>
+  </button>
+);
+
 export const ErrorNote = (p: { message: string | null }) => (p.message ? <p class="error" role="alert">{p.message}</p> : null);
 
 /** The one level-1 heading of a screen (HC-33 c65). A phone gets a real h1; wider layouts keep the HC-24 "no h1 element" markup and announce the same heading by role. */

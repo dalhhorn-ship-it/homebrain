@@ -1,67 +1,17 @@
 import type { JSX } from "preact";
-import { useRef, useState } from "preact/hooks";
-import { api, Forbidden, Unauthorized, usePoll } from "../api";
+import { useState } from "preact/hooks";
+import { usePoll } from "../api";
 import { useBackLayer } from "../history";
+import { ChannelMatrix } from "../channel-matrix";
 import { Empty, ScreenTitle, TabFrame } from "../components";
 import type { MeerSection, SectionProps } from "../registry";
 
-const AGENDAS = [["family", "Gezin"], ["dan", "Dan"], ["partner", "Partner"]] as const;
-const KIND_LABELS = [["test", "Toetsen"], ["study_day", "Studiedagen"], ["holiday", "Vakanties"], ["birthday", "Verjaardagen"], ["event", "Afspraken"], ["deadline", "Deadlines"], ["other", "Overig"]] as const;
-type CalSettings = { calendars: Record<string, Record<string, boolean>> };
-
-/** HC-23: which date kinds become calendar invites, per calendar. Saves per checkbox; a failed save reverts it. */
-export function AgendaSettings({ me, onUnauthorized }: { me: string; onUnauthorized?: () => void }) {
-  const [data, setData] = useState<CalSettings | null>(null);
-  const started = useRef(false);
-  const load = async () => {
-    try { setData(await api<CalSettings>("/settings/calendars")); }
-    catch (e) { if (e instanceof Unauthorized) onUnauthorized?.(); else setMsg("Instellingen laden lukte niet."); }
-  };
-  if (!started.current) { started.current = true; void load(); } // fetched on first render; reloaded after each save
-  const [local, setLocal] = useState<Record<string, boolean>>({});
-  const [msg, setMsg] = useState<string | null>(null);
-  if (!data) return <div class="card"><p class="muted">Laden...</p></div>;
-  const save = async (cal: string, kind: string, enabled: boolean) => {
-    const key = `${cal}|${kind}`;
-    setLocal((l) => ({ ...l, [key]: enabled })); setMsg(null);
-    try {
-      await api("/settings/calendars", { method: "PUT", body: { calendar: cal, kind, enabled } });
-      setMsg("Opgeslagen."); await load();
-    } catch (e) {
-      setLocal((l) => ({ ...l, [key]: !enabled }));
-      setMsg(e instanceof Forbidden ? "Dit is de agenda van de ander." : "Opslaan lukte niet. Probeer het opnieuw.");
-    }
-  };
-  return (
-    <div>
-      {AGENDAS.map(([cal, name]) => (
-        <div class="card" key={cal} style={{ marginBottom: "var(--space-3)" }}>
-          <h3>{name}</h3>
-          <ul class="rows">
-            {KIND_LABELS.map(([kind, label]) => (
-              <li key={kind}>
-                <label>
-                  <input type="checkbox" checked={local[`${cal}|${kind}`] ?? !!data.calendars[cal]?.[kind]} disabled={cal !== "family" && !(me === name)}
-                    onChange={(e) => void save(cal, kind, (e.target as HTMLInputElement).checked)} /> {label}
-                </label>
-                {kind === "test" ? <span class="muted"> Meer uitnodigingen per maand.</span> : null}
-              </li>
-            ))}
-          </ul>
-          <p class="muted">Geldt voor nieuwe en gewijzigde data. Bestaande uitnodigingen blijven staan.</p>
-        </div>
-      ))}
-      {msg ? <p role="status">{msg}</p> : null}
-    </div>
-  );
-}
-
-export function SettingsSection({ me, onLogout, onUnauthorized }: { me: string; onLogout: () => void; onUnauthorized?: () => void }) {
+export function SettingsSection({ me, onLogout, onUnauthorized, onNotice }: { me: string; onLogout: () => void; onUnauthorized?: () => void; onNotice?: SectionProps["onNotice"] }) {
   const [agenda, setAgenda] = useState(false);
-  if (agenda) return <div><button type="button" class="btn slim" onClick={() => setAgenda(false)}>{"‹"} Instellingen</button><AgendaSettings me={me} onUnauthorized={onUnauthorized} /></div>;
+  if (agenda) return <div><button type="button" class="btn slim" onClick={() => setAgenda(false)}>{"‹"} Instellingen</button><ChannelMatrix onUnauthorized={onUnauthorized} onNotice={onNotice} /></div>;
   return (
     <div class="card">
-      <button type="button" class="btn" onClick={() => setAgenda(true)}>Agenda</button>
+      <button type="button" class="btn" onClick={() => setAgenda(true)}>Wat gaat waarheen</button>
       <p>Ingelogd als <strong>{me === "Partner" ? "Partner" : me}</strong>.</p>
       <p class="muted" style={{ margin: "var(--space-2) 0 var(--space-3)" }}>De app is alleen voor jullie twee. Meer instellingen volgen.</p>
       <button type="button" class="btn" onClick={onLogout}>Uitloggen</button>
@@ -75,7 +25,7 @@ export function MoreView({ phone = false, sections, me, onLogout, onUnauthorized
   useBackLayer(open !== null, () => setOpen(null)); // browser Back leaves the section for the menu before the app is left
   const overview = usePoll<{ reviewCount: number }>(open ? null : "/views/overview", onUnauthorized, 30000);
   const reviewCount = overview.data?.reviewCount ?? 0;
-  const all: MeerSection[] = [...sections, { id: "instellingen", title: "Instellingen", order: 1000, component: (p: SectionProps) => <SettingsSection me={me} onLogout={onLogout} onUnauthorized={p.onUnauthorized} /> }];
+  const all: MeerSection[] = [...sections, { id: "instellingen", title: "Instellingen", order: 1000, component: (p: SectionProps) => <SettingsSection me={me} onLogout={onLogout} onUnauthorized={p.onUnauthorized} onNotice={p.onNotice} /> }];
   const current = all.find((s) => s.id === open);
   if (current) {
     const C = current.component as (p: SectionProps) => JSX.Element;
