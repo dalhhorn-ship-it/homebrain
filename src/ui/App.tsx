@@ -5,7 +5,9 @@ import { api } from "./api";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor, type CalMode } from "./range";
 import { RangeSwitcher, SearchDialog, TabNav } from "./chrome";
 import { Empty } from "./components";
+import { readPref, TASKS_VIEW_KEY, writePref } from "./prefs";
 import { openerOf, Sheet } from "./sheet";
+import { ToastHost, useToast, type Notify } from "./toast";
 import type { SearchHit } from "./search";
 import { systemClock, todayLocal } from "../platform/clock";
 import { buildRegistry, type TabId, type UiRegistry } from "./registry";
@@ -39,11 +41,11 @@ export function LoginScreen() {
   );
 }
 
-export function PlanSheet({ registry, onClose, date, opener }: { registry: UiRegistry; onClose: () => void; date?: string; opener?: HTMLElement | null }) {
+export function PlanSheet({ registry, onClose, date, opener, onNotice }: { registry: UiRegistry; onClose: () => void; date?: string; opener?: HTMLElement | null; onNotice?: Notify }) {
   const Custom = registry.plan;
   return (
     <Sheet label="Plan" onClose={onClose} opener={opener}>
-      {(close) => Custom ? <Custom date={date} onClose={close} /> : (
+      {(close) => Custom ? <Custom date={date} onClose={close} onNotice={onNotice} /> : (
         <>
           <Empty>Plannen komt eraan: hier kun je straks iets inplannen of laten voorbereiden.</Empty>
           <button type="button" class="btn" style={{ marginTop: "var(--space-3)" }} onClick={close}>Sluiten</button>
@@ -66,10 +68,14 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
   const [calMode, setCalMode] = useState<CalMode>("maand");
   const [focusDay, setFocusDay] = useState<string | null>(null);
   const [openCard, setOpenCard] = useState<string | null>(null);
-  const [tasksView, setTasksView] = useState<TasksViewMode>("bord"); // Bord|Lijst survives tab switches
+  // Bord|Lijst: the parent's choice (a UI preference kept in the browser) wins; else the list on a phone, the board elsewhere.
+  const [tasksChoice, setTasksChoice] = useState<TasksViewMode | null>(() => { const v = readPref(TASKS_VIEW_KEY); return v === "bord" || v === "lijst" ? v : null; });
+  const { toast, notify, dismiss } = useToast();
   const [newsOpen, setNewsOpen] = useState<boolean | null>(null); // null: default (open when there is news); survives tab switches
   const extra = registry.tabSections(tab);
   const phone = layout === "phone";
+  const tasksView: TasksViewMode = tasksChoice ?? (phone ? "lijst" : "bord");
+  const chooseTasksView = (v: TasksViewMode) => { setTasksChoice(v); writePref(TASKS_VIEW_KEY, v); };
 
   useEffect(() => {
     const on = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setSearchOpen(true); } };
@@ -102,15 +108,16 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
       </header>
       {phone && switcher ? <div class="rangebar">{switcher}</div> : null}
       <main class="main">
-        {tab === "overzicht" ? <OverviewTab onUnauthorized={onUnauthorized} range={ovRange} shifted={ovOffset !== 0} newsOpen={newsOpen} onNewsToggle={setNewsOpen} onPlan={() => openPlan()} onOpenReview={() => { setMeerStart("controleren"); setTab("meer"); }} /> : null}
+        {tab === "overzicht" ? <OverviewTab onUnauthorized={onUnauthorized} range={ovRange} shifted={ovOffset !== 0} newsOpen={newsOpen} onNewsToggle={setNewsOpen} onNotice={notify} onPlan={() => openPlan()} onOpenReview={() => { setMeerStart("controleren"); setTab("meer"); }} /> : null}
         {tab === "kalender" ? <CalendarTab onUnauthorized={onUnauthorized} anchor={calAnchor} mode={calMode} onMode={setCalMode} focusDay={focusDay} onPlanDay={(d) => openPlan(d)} /> : null}
         {tab === "toetsen" ? <TestsTab onUnauthorized={onUnauthorized} /> : null}
-        {tab === "taken" ? <TasksTab onUnauthorized={onUnauthorized} openCardId={openCard} view={tasksView} onView={setTasksView} /> : null}
+        {tab === "taken" ? <TasksTab onUnauthorized={onUnauthorized} openCardId={openCard} view={tasksView} onView={chooseTasksView} onNotice={notify} /> : null}
         {tab === "meer" ? <MoreView key={meerStart ?? "root"} sections={registry.meerSections} me={me} onLogout={onLogout} onUnauthorized={onUnauthorized} initial={meerStart} /> : null}
         {extra.length ? <div class="extras">{extra.map((s) => { const C = s.component; return <C key={s.id} onUnauthorized={onUnauthorized} />; })}</div> : null}
       </main>
       {phone ? <TabNav tab={tab} bottom={true} onTab={goTab} /> : null}
-      {planOpen ? <PlanSheet registry={registry} date={planDate} opener={planOpener} onClose={() => setPlanOpen(false)} /> : null}
+      <ToastHost toast={toast} onDismiss={dismiss} />
+      {planOpen ? <PlanSheet registry={registry} date={planDate} opener={planOpener} onNotice={notify} onClose={() => setPlanOpen(false)} /> : null}
       {searchOpen ? <SearchDialog onClose={() => setSearchOpen(false)} onPick={pick} onUnauthorized={onUnauthorized} /> : null}
     </div>
   );

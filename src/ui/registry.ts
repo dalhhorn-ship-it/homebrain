@@ -6,6 +6,7 @@
 //   plan:         the "+ Plan" sheet content (HC-10); until a feature supplies it a placeholder shows
 import type { ComponentType } from "preact";
 import type { FeatureUi } from "../platform/feature";
+import type { Notify } from "./toast";
 
 export const TABS = [
   { id: "overzicht", label: "Overzicht" },
@@ -21,13 +22,13 @@ export interface MeerSection { id: string; title: string; order?: number; compon
 export interface UiContribution {
   tabsSections?: Partial<Record<TabId, { id: string; component: ComponentType<SectionProps> }[]>>;
   meerSections?: MeerSection[];
-  plan?: ComponentType<{ onClose: () => void }>;
+  plan?: ComponentType<{ onClose: () => void; date?: string; onNotice?: Notify }>;
 }
 
 export interface UiRegistry {
   tabSections(tab: TabId): { id: string; component: ComponentType<SectionProps> }[];
   meerSections: MeerSection[];
-  plan: ComponentType<{ onClose: () => void; date?: string }> | null;
+  plan: ComponentType<{ onClose: () => void; date?: string; onNotice?: Notify }> | null;
 }
 
 export function buildRegistry(uis: Record<string, FeatureUi>): UiRegistry {

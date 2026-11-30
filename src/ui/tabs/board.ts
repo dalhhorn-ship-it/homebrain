@@ -1,7 +1,8 @@
 // Pure board logic for the Taken tab (scope, filters, optimistic patches). No DOM, no I/O.
 import type { Owner } from "../../core/model";
 import { addDays, localParts } from "../../platform/clock";
-import type { CardView, Column, Me } from "../../features/views/domain/views";
+import { type CardView, type Column, type Me } from "../../features/views/domain/views";
+import { OWNER_LABELS } from "../format";
 
 export type Scope = "mine" | "unassigned" | "all";
 export type Deadline = "overdue" | "week" | "later" | "none";
@@ -38,4 +39,16 @@ export function applyPatch(cards: CardView[], id: string, patch: CardPatch): Car
   if (placeAfter === null) { const i = rest.findIndex((c) => c.column === next.column); if (i >= 0) at = i; }
   else if (placeAfter !== undefined) { const i = rest.findIndex((c) => c.id === placeAfter); if (i >= 0) at = i + 1; }
   return [...rest.slice(0, at), next, ...rest.slice(at)];
+}
+
+/** What a change to a task says back ("Klaar", "Gegeven aan Partner") and how to put it back; null for changes that need no message. */
+export function noticeFor(prev: CardView, patch: CardPatch, me: Me): { text: string; restore: CardPatch } | null {
+  if (patch.owner !== undefined && patch.owner !== prev.owner) {
+    const text = patch.owner === me ? "Overgenomen" : patch.owner === "Unassigned" ? "Niet meer toegewezen" : `Gegeven aan ${OWNER_LABELS[patch.owner]}`;
+    return { text, restore: { owner: prev.owner } };
+  }
+  if (patch.column !== undefined && patch.column !== prev.column && (patch.column === "done" || prev.column === "done")) {
+    return { text: patch.column === "done" ? "Klaar" : "Weer open", restore: { column: prev.column } };
+  }
+  return null;
 }

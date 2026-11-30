@@ -1,6 +1,6 @@
 // Presentational building blocks (no hooks, no fetching) so they can be smoke-tested without a DOM.
 import type { ComponentChildren } from "preact";
-import type { Kid } from "../core/model";
+import type { Kid, Owner } from "../core/model";
 import { kidName, type CardView, type DateView, type Me } from "../features/views/domain/views";
 import { formatDay, KIND_LABELS, OWNER_LABELS } from "./format";
 
@@ -97,22 +97,31 @@ export const CardItem = (p: { card: CardView; kids: Kid[]; me: Me }) => (
   </li>
 );
 
-/** Task row (36-40px): title, kid, due; tick and owner avatar are right-aligned buttons (>= 32px tap area). */
-export const TaskRow = (p: { card: CardView; kids: Kid[]; me: Me; onTick?: (id: string, done: boolean) => void; onAssign?: (id: string, owner: Me | "Unassigned") => void }) => {
-  const { card, me } = p;
+/** A task is late when its due day is before today and it is not done (HC-32: always said in words, never colour only). */
+export const isLate = (card: { due: string | null; done: boolean; column: string }, today?: string): boolean =>
+  !!today && !!card.due && card.due < today && !card.done && card.column !== "done";
+export const LateMark = () => <Pill tone="caution">te laat</Pill>;
+
+/** The one-tap reassign of a task row: names the action ("Geef aan Partner" on my task, "Neem over" otherwise). */
+export function reassignOf(owner: Owner | "Unassigned", me: Me): { action: string; next: Me } {
   const partner: Me = me === "Dan" ? "Partner" : "Dan";
-  const next = card.owner === "Unassigned" ? me : partner;
-  const initial = card.owner === "Unassigned" ? "?" : (OWNER_LABELS[card.owner] ?? "?").slice(0, 1);
-  const action = card.owner === "Unassigned" ? "Neem over" : `Geef aan ${OWNER_LABELS[next]}`;
+  return owner === me ? { action: `Geef aan ${OWNER_LABELS[partner]}`, next: partner } : { action: "Neem over", next: me };
+}
+
+/** Task row: title, due, late marker, kid; tick and the named reassign button (both >= 44px on phones, see app.css). */
+export const TaskRow = (p: { card: CardView; kids: Kid[]; me: Me; today?: string; onTick?: (id: string, done: boolean) => void; onAssign?: (id: string, owner: Me | "Unassigned") => void }) => {
+  const { card, me } = p;
+  const { action, next } = reassignOf(card.owner, me);
   return (
     <li class="task-row">
-      <span class="grow">
+      <span class="grow task-main">
         <span>{card.title}</span>
-        {card.due ? <span class="mono muted"> {formatDay(card.due)}</span> : null}
+        {card.due ? <span class="mono muted due"> {formatDay(card.due)}</span> : null}
+        {isLate(card, p.today) ? <> <LateMark /></> : null}
       </span>
       <KidTag kids={p.kids} id={card.kidId} />
       <Tick done={card.done} label={`Klaar: ${card.title}`} onToggle={() => p.onTick?.(card.id, !card.done)} />
-      <button type="button" class="avatar" data-owner={card.owner} aria-label={`${action}: ${card.title}`} onClick={() => p.onAssign?.(card.id, next)}>{initial}</button>
+      <button type="button" class="owner-btn" data-owner={card.owner} aria-label={`${action}: ${card.title}`} onClick={() => p.onAssign?.(card.id, next)}>{action}</button>
     </li>
   );
 };

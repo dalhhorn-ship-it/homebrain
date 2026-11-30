@@ -108,6 +108,9 @@ export type SaveResult = { kind: "ok"; dateId: string; cardIds: string[] } | { k
 export type ProposalResult = { kind: "ok"; reviewId: string } | { kind: "duplicate" } | { kind: "not_found" } | { kind: "invalid"; message: string };
 
 export const draftBody = z.object({ text: z.string() }).strict();
+export const undoBody = z.object({ dateId: z.string().min(1).max(100) }).strict();
+/** A plan save can be undone for this long (the "Ongedaan maken" message in the app lasts seconds; this is the server-side guard). */
+export const UNDO_WINDOW_MS = 15 * 60 * 1000;
 export const projectBody = z.object({ name: z.string() }).strict();
 export const projectCardsBody = z.object({ cardIds: z.array(z.string().max(100)).min(1).max(50) }).strict();
 export const proposalBody = z.object({
@@ -161,6 +164,27 @@ export function createPlanService(store: Store, db: Db, now: () => string, newId
         if (e instanceof ValidationError) return { kind: "invalid", message: e.message };
         throw e;
       }
+    },
+
+    /** Removes what one + Plan save created (HC-32 undo): the Date and its prep cards, found through the shared plan source ref.
+     *  Only a Date saved from + Plan (not a draft proposal) and only within UNDO_WINDOW_MS; anything else is `null`. */
+    async undo(dateId: string): Promise<{ cards: number } | null> {
+      const d = await db.prepare(
+        "SELECT d.created_at AS createdAt, s.ref AS ref FROM dates d JOIN source_links s ON s.item_type = 'date' AND s.item_id = d.id AND s.kind = 'plan' WHERE d.id = ?",
+      ).bind(dateId).first<{ createdAt: string; ref: string }>();
+      if (!d || d.ref.startsWith("draft:") || Date.parse(now()) - Date.parse(d.createdAt) > UNDO_WINDOW_MS) return null;
+      const cards = await db.prepare(
+        "SELECT c.id AS id FROM cards c JOIN source_links s ON s.item_type = 'card' AND s.item_id = c.id AND s.kind = 'plan' WHERE s.ref = ?",
+      ).bind(d.ref).all<{ id: string }>();
+      for (const { id } of cards.results) {
+        await db.prepare("DELETE FROM project_cards WHERE card_id = ?").bind(id).run();
+        await db.prepare("DELETE FROM source_links WHERE item_type = 'card' AND item_id = ?").bind(id).run();
+        await db.prepare("DELETE FROM cards WHERE id = ?").bind(id).run();
+      }
+      await db.prepare("UPDATE cards SET test_date_id = NULL WHERE test_date_id = ?").bind(dateId).run();
+      await db.prepare("DELETE FROM source_links WHERE item_type = 'date' AND item_id = ?").bind(dateId).run();
+      await db.prepare("DELETE FROM dates WHERE id = ?").bind(dateId).run();
+      return { cards: cards.results.length };
     },
 
     async addDraft(text: string): Promise<{ id: string } | null> {

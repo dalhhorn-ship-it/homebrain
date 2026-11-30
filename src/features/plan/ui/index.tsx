@@ -6,6 +6,8 @@ import { api, usePoll } from "../../../ui/api";
 import { Empty, ErrorNote } from "../../../ui/components";
 import { LAYER_LABELS, OWNER_LABELS } from "../../../ui/format";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
+import type { Notify } from "../../../ui/toast";
+import { layoutFor } from "../../views/domain/views";
 import type { PlanType, Who } from "../domain/plan";
 
 export interface PlanOptions {
@@ -18,7 +20,10 @@ export const WHO_LABELS: Record<Who, string> = { family: "Gezin", child: "Kind",
 
 const val = (e: Event) => (e.target as HTMLInputElement).value;
 
-export function PlanForm({ options, date: initial, onClose, saved }: { options: PlanOptions; date?: string; onClose: () => void; saved?: () => void }) {
+/** "Verjaardag oma Riet gepland, 2 taken gemaakt" */
+export const plannedMessage = (title: string, cards: number): string => `${title.trim()} gepland${cards ? `, ${cards} ${cards === 1 ? "taak" : "taken"} gemaakt` : ""}`;
+
+export function PlanForm({ options, date: initial, onClose, saved, onNotice }: { options: PlanOptions; date?: string; onClose: () => void; saved?: () => void; onNotice?: Notify }) {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(initial ?? options.today);
   const [endDate, setEndDate] = useState("");
@@ -50,15 +55,21 @@ export function PlanForm({ options, date: initial, onClose, saved }: { options: 
     setBusy(true);
     setError(null);
     try {
-      await api("/plan", {
+      const made = cards.filter((c) => c.on && c.title.trim());
+      const r = await api<{ dateId: string }>("/plan", {
         method: "POST",
         body: {
           title, date, endDate: endDate || null, time: time || null, who, kidId: who === "child" ? kidId : null, type, level,
           projectId: projectId || null,
-          cards: cards.filter((c) => c.on && c.title.trim()).map((c) => ({ title: c.title, owner: c.owner, type: c.type, due: c.due || null })),
+          cards: made.map((c) => ({ title: c.title, owner: c.owner, type: c.type, due: c.due || null })),
         },
       });
       saved?.();
+      const undo = async () => {
+        try { await api("/plan/undo", { method: "POST", body: { dateId: r.dateId } }); onNotice?.("Ongedaan gemaakt"); }
+        catch { onNotice?.("Ongedaan maken is niet gelukt"); }
+      };
+      onNotice?.(plannedMessage(title, made.length), r?.dateId ? () => void undo() : undefined);
       onClose();
     } catch {
       setError("Opslaan is niet gelukt. Controleer titel, datum en kind.");
@@ -120,12 +131,12 @@ export function ConceptForm({ onClose, saved }: { onClose: () => void; saved?: (
   );
 }
 
-export function Plan({ onClose, date }: { onClose: () => void; date?: string }) {
+export function Plan({ onClose, date, onNotice }: { onClose: () => void; date?: string; onNotice?: Notify }) {
   const { data, error } = usePoll<PlanOptions>("/plan/options", undefined, 60000);
   return (
     <div>
       <ErrorNote message={error} />
-      {data ? <PlanForm options={data} date={date} onClose={onClose} /> : <p class="muted">Laden...</p>}
+      {data ? <PlanForm options={data} date={date} onClose={onClose} onNotice={onNotice} /> : <p class="muted">Laden...</p>}
       <ConceptForm onClose={onClose} />
     </div>
   );
@@ -146,11 +157,20 @@ export function DraftsView({ data, discard }: { data: Drafts; discard: (id: stri
   );
 }
 
+/** "Concepten": one row when collapsed (the default on a phone, so the task list keeps the room), the list when open. */
 function DraftsSection(p: SectionProps) {
   const { data, error, reload } = usePoll<Drafts>("/plan/drafts", p.onUnauthorized);
+  const [open, setOpen] = useState(() => layoutFor(typeof window === "undefined" ? 1280 : window.innerWidth) !== "phone");
   if (data && !data.drafts.length) return null;
   const discard = async (id: string) => { try { await api(`/plan/drafts/${id}/discard`, { method: "POST", body: {} }); } finally { await reload(); } };
-  return <div><h2>Concepten</h2><ErrorNote message={error} />{data ? <DraftsView data={data} discard={(id) => void discard(id)} /> : null}</div>;
+  return (
+    <div class="drafts">
+      <button type="button" class="drafts-head" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>Concepten</span> <span class="mono muted">{data?.drafts.length ?? ""}</span> <span aria-hidden="true">{open ? "▾" : "▸"}</span>
+      </button>
+      {open ? <><ErrorNote message={error} />{data ? <DraftsView data={data} discard={(id) => void discard(id)} /> : null}</> : null}
+    </div>
+  );
 }
 
 export const ui: UiContribution = {

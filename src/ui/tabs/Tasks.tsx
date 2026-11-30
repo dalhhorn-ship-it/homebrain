@@ -5,9 +5,10 @@ import { systemClock, todayLocal } from "../../platform/clock";
 import { COLUMN_LABELS, COLUMNS, groupByColumn, type CardView, type Column, type Me } from "../../features/views/domain/views";
 import { api, usePoll } from "../api";
 import { Empty, ErrorNote, TabFrame, TaskRow } from "../components";
+import type { Notify } from "../toast";
 import { OWNER_LABELS } from "../format";
 import type { SectionProps } from "../registry";
-import { applyFilters, applyPatch, DEADLINE_LABELS, inScope, NO_FILTERS, type CardPatch, type Deadline, type Filters, type Scope } from "./board";
+import { applyFilters, applyPatch, DEADLINE_LABELS, inScope, noticeFor, NO_FILTERS, type CardPatch, type Deadline, type Filters, type Scope } from "./board";
 import { CardMenu, InlineCreate, Inspector, KanbanCard, type CardHandlers, type MenuState } from "./TaskBoard";
 
 export interface TasksData { me: Me; kids: Kid[]; cards: CardView[] }
@@ -46,8 +47,8 @@ function FilterPill({ name, value, open, pos, options, onToggle, onPick }: {
   );
 }
 
-export function TasksView({ data, actions, view = "bord", onView, openCardId = null }: {
-  data: TasksData; actions: TaskActions; view?: TasksViewMode; onView?: (v: TasksViewMode) => void; openCardId?: string | null;
+export function TasksView({ data, actions, view = "bord", onView, openCardId = null, onNotice }: {
+  data: TasksData; actions: TaskActions; view?: TasksViewMode; onView?: (v: TasksViewMode) => void; openCardId?: string | null; onNotice?: Notify;
 }) {
   const [today] = useState(() => todayLocal(systemClock));
   const [scope, setScope] = useState<Scope>("all");
@@ -82,6 +83,13 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
   const columns = COLUMNS.filter((c) => showDone || c !== "done");
   const openCard = open ? data.cards.find((c) => c.id === open) ?? null : null;
   const menuCard = menu ? data.cards.find((c) => c.id === menu.id) ?? null : null;
+  /** Every change a parent makes by hand goes through here: it says what happened and offers to undo it. */
+  const act = (id: string, p: CardPatch) => {
+    const prev = data.cards.find((c) => c.id === id);
+    const n = prev && onNotice ? noticeFor(prev, p, me) : null;
+    actions.patch(id, p);
+    if (n) onNotice?.(n.text, () => actions.patch(id, n.restore));
+  };
   const setFilter = (f: Partial<Filters>) => { setFilters({ ...filters, ...f }); setPill(null); };
   const togglePill = (id: string, e: Event) => { setPillPos(placeMenu(e)); setPill(pill === id ? null : id); };
 
@@ -141,7 +149,7 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
         const ph = <div class="drop-ph" aria-hidden="true" />;
         return (
           <section
-            key={c} class={`col${isCollapsed ? " collapsed" : ""}${drag && drop?.col === c ? " over" : ""}`} aria-label={`${label}, ${plural(cards.length)}`}
+            key={c} class={`col${isCollapsed ? " collapsed" : ""}${!cards.length && creating !== c && !isCollapsed ? " is-empty" : ""}${drag && drop?.col === c ? " over" : ""}`} aria-label={`${label}, ${plural(cards.length)}`}
             onDragOver={(e) => { if (!drag) return; e.preventDefault(); aim(c, lastOf(c)); }}
             onDragLeave={(e) => { if (drop?.col === c && !(e.currentTarget as HTMLElement).contains?.(e.relatedTarget as Node | null)) setDrop(null); }}
             onDrop={(e) => dropOn(c, e)}
@@ -166,7 +174,7 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
                   {cards.length === 0 && !(drag && drop?.col === c) && creating !== c ? <p class="muted empty-col">Leeg</p> : null}
                   {cards.map((card) => (
                     <Fragment key={card.id}>
-                      <KanbanCard card={card} kids={kids} selected={open === card.id} dragging={drag === card.id} h={handlers} />
+                      <KanbanCard card={card} kids={kids} today={today} selected={open === card.id} dragging={drag === card.id} h={handlers} />
                       {drag && drop?.col === c && drop.after === card.id ? ph : null}
                     </Fragment>
                   ))}
@@ -186,9 +194,9 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
           <h3 class="list-h">{COLUMN_LABELS[c]} <span class="mono">{groups[c].length}</span></h3>
           <ul class="rows">
             {groups[c].map((card) => (
-              <TaskRow key={card.id} card={card} kids={kids} me={me}
-                onTick={(id, done) => actions.patch(id, { column: done ? "done" : "todo" })}
-                onAssign={(id, owner) => actions.patch(id, { owner })} />
+              <TaskRow key={card.id} card={card} kids={kids} me={me} today={today}
+                onTick={(id, done) => act(id, { column: done ? "done" : "todo" })}
+                onAssign={(id, owner) => act(id, { owner })} />
             ))}
           </ul>
         </section>
@@ -201,10 +209,10 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
       {data.cards.length === 0 ? <Empty icon="✓">Nog geen taken. Taken uit schoolmail en je eigen plannen komen hier.</Empty> : (
         <div class="kanban">
           {view === "lijst" ? list : board}
-          {openCard ? <Inspector key={openCard.id} card={openCard} kids={kids} onPatch={(p) => actions.patch(openCard.id, p)} onClose={() => setOpen(null)} /> : null}
+          {openCard ? <Inspector key={openCard.id} card={openCard} kids={kids} onPatch={(p) => act(openCard.id, p)} onClose={() => setOpen(null)} /> : null}
         </div>
       )}
-      {menu && menuCard ? <CardMenu menu={menu} card={menuCard} onPatch={(p) => actions.patch(menu.id, p)} onClose={() => setMenu(null)} /> : null}
+      {menu && menuCard ? <CardMenu menu={menu} card={menuCard} onPatch={(p) => act(menu.id, p)} onClose={() => setMenu(null)} /> : null}
     </TabFrame>
   );
 }
@@ -212,7 +220,7 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
 interface Op { opId: number; id: string; patch: CardPatch }
 
 /** `openCardId`: card selected via quick-jump; it opens in the inspector drawer. `view`/`onView`: Bord|Lijst lifted to the shell. */
-export function TasksTab(p: SectionProps & { openCardId?: string | null; view?: TasksViewMode; onView?: (v: TasksViewMode) => void }) {
+export function TasksTab(p: SectionProps & { openCardId?: string | null; view?: TasksViewMode; onView?: (v: TasksViewMode) => void; onNotice?: Notify }) {
   const { data, error, reload } = usePoll<TasksData>("/views/tasks", p.onUnauthorized);
   const [fail, setFail] = useState<string | null>(null);
   const [ops, setOps] = useState<Op[]>([]);
@@ -237,7 +245,7 @@ export function TasksTab(p: SectionProps & { openCardId?: string | null; view?: 
     <div class="tab">
       <ErrorNote message={error} />
       {fail ? <p class="error" role="status">{fail}</p> : null}
-      {shown ? <TasksView data={shown} actions={actions} view={p.view ?? localView} onView={p.onView ?? setLocalView} openCardId={p.openCardId} /> : <p class="muted pad">Laden...</p>}
+      {shown ? <TasksView data={shown} actions={actions} view={p.view ?? localView} onView={p.onView ?? setLocalView} openCardId={p.openCardId} onNotice={p.onNotice} /> : <p class="muted pad">Laden...</p>}
     </div>
   );
 }

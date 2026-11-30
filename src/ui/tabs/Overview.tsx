@@ -4,6 +4,8 @@ import type { DateView, Me, Overview } from "../../features/views/domain/views";
 import { DateItem, Empty, ErrorNote, Pill, TabFrame, TaskRow } from "../components";
 import { api, usePoll } from "../api";
 import type { SectionProps } from "../registry";
+import { noticeFor, type CardPatch } from "./board";
+import type { Notify } from "../toast";
 
 export type OverviewData = Overview & { kids: Kid[] };
 export type TaskList = "mine" | "unassigned";
@@ -37,7 +39,7 @@ export function TaskPane({ data, list, onList, onPlan, actions }: { data: Overvi
       </div>
       <div class="pane-body">
         {cards.length
-          ? <ul class="rows">{cards.map((c) => <TaskRow key={c.id} card={c} kids={kids} me={me} onTick={actions?.tick} onAssign={actions?.assign} />)}</ul>
+          ? <ul class="rows">{cards.map((c) => <TaskRow key={c.id} card={c} kids={kids} me={me} today={data.today} onTick={actions?.tick} onAssign={actions?.assign} />)}</ul>
           : <Empty icon="✓" action={{ label: "+ Taak toevoegen", onClick: () => onPlan?.() }}>{list === "mine" ? "Je hebt niets open staan." : "Alles heeft een eigenaar."}</Empty>}
       </div>
     </section>
@@ -92,6 +94,7 @@ export function OverviewView(p: OverviewViewProps) {
 }
 
 export interface OverviewTabProps extends SectionProps {
+  onNotice?: Notify;
   onOpenReview?: () => void;
   onPlan?: () => void;
   /** Shown range (Overzicht switcher); steps away from the current window fetch dates from the calendar view. */
@@ -106,9 +109,20 @@ export function OverviewTab(p: OverviewTabProps) {
   const cal = usePoll<{ dates: DateView[] }>(p.shifted ? "/views/calendar" : null, p.onUnauthorized);
   const [list, setList] = useState<TaskList>("mine");
   const act = async (fn: () => Promise<unknown>) => { await fn().catch(() => undefined); await reload(); };
+  const find = (id: string) => data ? [...data.myCards, ...data.unassigned].find((c) => c.id === id) : undefined;
+  const patch = (id: string, body: CardPatch) => act(() => api(`/views/cards/${id}`, { method: "PATCH", body }));
   const actions: OverviewActions = {
-    tick: (id, done) => void act(() => api(`/views/cards/${id}/tick`, { method: "POST", body: { done } })),
-    assign: (id, owner) => void act(() => api(`/views/cards/${id}`, { method: "PATCH", body: { owner } })),
+    tick: (id, done) => {
+      const prev = find(id);
+      void act(() => api(`/views/cards/${id}/tick`, { method: "POST", body: { done } }));
+      if (prev) p.onNotice?.(done ? "Klaar" : "Weer open", () => void patch(id, { column: prev.column }));
+    },
+    assign: (id, owner) => {
+      const prev = find(id);
+      void patch(id, { owner });
+      const n = prev && data ? noticeFor(prev, { owner }, data.me) : null;
+      if (n) p.onNotice?.(n.text, () => void patch(id, n.restore));
+    },
   };
   const dates = p.shifted ? (cal.data ? cal.data.dates.filter((d) => (d.endDay ?? d.day) >= p.range.from && d.day <= p.range.to) : []) : undefined;
   return (
