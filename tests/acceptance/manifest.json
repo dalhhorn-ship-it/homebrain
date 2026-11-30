@@ -4246,7 +4246,7 @@
       "date": "2026-11-30",
       "prd": "wallboard-both-kids",
       "reference": null,
-      "sha": "2ec929d"
+      "sha": "11c2537"
     },
     "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c11: controls are at least 44px and text is set as text, never markup (no innerHTML/insertAdjacentHTML in the page)": {
       "before": "fail",
@@ -4270,7 +4270,7 @@
       "date": "2026-11-30",
       "prd": "wallboard-both-kids",
       "reference": null,
-      "sha": "2ec929d"
+      "sha": "11c2537"
     },
     "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c3: with 9 tasks for one kid that panel has 7 and 'more' 2, the other kid's panel is unaffected; the page words are 'n / m klaar' and '+N meer'": {
       "before": "fail",

@@ -32,7 +32,8 @@ describe("HC-40 A: Allebei on the wall", () => {
     expect(l.all).not.toContain("Toets Edial breuken");
     expect(e.all).not.toContain("Toets Loui spelling");
     expect(l.json.days).toHaveLength(7);
-    expect(l.json.days[0].blocks, "an empty day is an empty block list").toEqual([]);
+    expect(l.json.days[6].date, "Sunday 2026-12-06 has no seeded block").toBe("2026-12-06");
+    expect(l.json.days[6].blocks, "an empty day is an empty block list").toEqual([]);
   });
 
   it("c3: with 9 tasks for one kid that panel has 7 and 'more' 2, the other kid's panel is unaffected; the page words are 'n / m klaar' and '+N meer'", async () => {
@@ -115,7 +116,7 @@ describe("HC-40 A: Allebei on the wall", () => {
     for (const kid of ["Loui", "Edial"] as const) {
       const w = await wallWeek(s, t, { kid });
       expect(Object.keys(w.json).sort()).toEqual([...ALLOWED_TOP].sort());
-      expect(w.raw).not.toMatch(/Facturen betalen|Taak zonder kind|"owner"|"notes?"|"source"/);
+      expect(w.raw).not.toMatch(/Facturen betalen|Taak zonder kind|"owner"|"notes"|"source"/);
       for (const d of w.json.days) expect(Object.keys(d).sort()).toEqual(["blocks", "date", "note"]);
       for (const x of w.json.tasks) expect(Object.keys(x).sort()).toEqual(["done", "due", "id", "late", "title"]);
     }
