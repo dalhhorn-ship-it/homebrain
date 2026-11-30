@@ -1798,7 +1798,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "d20d5e4"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/connection.ui.test::HC-32 slice 7: Back closes what is open, nothing is stored > c51: browser Back closes the + Plan sheet before the app is left": {
       "before": "fail",
@@ -1886,7 +1886,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "d20d5e4"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/controleren.ui.test::HC-32 slice 4: a Voorstel in the agenda leads to its proposal > c30: tapping a 'Voorstel' in the Overzicht agenda opens Controleren with that proposal visible and highlighted (390px)": {
       "before": "fail",
@@ -1894,7 +1894,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "d20d5e4"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/controleren.ui.test::HC-32 slice 4: a Voorstel in the agenda leads to its proposal > c30: tapping a 'Voorstel' in the Overzicht agenda opens Controleren with that proposal visible and highlighted (820px)": {
       "before": "fail",
@@ -1902,7 +1902,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "d20d5e4"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/controleren.ui.test::HC-32 slice 4: a proposal shows its context > c25: a proposal shows title, date as 'do 3 dec', kind in words, child, source mail subject, reason in Dutch and the Open mail link; two with the same title can be told apart (360px)": {
       "before": "fail",
@@ -1974,7 +1974,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "fa9c267"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/forms.ui.test::HC-32 slice 2: shared form look > c7: every input, select and button of the forms has a tap area of at least 44px height (360px)": {
       "before": "fail",
@@ -1982,7 +1982,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "fa9c267"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/forms.ui.test::HC-32 slice 2: shared form look > c7: every input, select and button of the forms has a tap area of at least 44px height (390px)": {
       "before": "fail",
@@ -1990,7 +1990,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "fa9c267"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/forms.ui.test::HC-32 slice 2: shared form look > c8: every input and select of the forms has a computed font size of at least 16px (360px)": {
       "before": "fail",
@@ -1998,7 +1998,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "fa9c267"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/forms.ui.test::HC-32 slice 2: shared form look > c9: + Plan has exactly one primary action 'Opslaan', visually distinct, and exactly one way to cancel (no extra 'Sluiten')": {
       "before": "fail",
@@ -2025,14 +2025,6 @@
       "sha": "fa9c267"
     },
     "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: 'Alleen app' reads 'Alleen in de app' in Kalender": {
-      "before": "fail",
-      "criterion": "63",
-      "date": "2026-11-30",
-      "prd": "mobile-ux-act-paths",
-      "reference": null,
-      "sha": "d20d5e4"
-    },
-    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: 'Print week' reads 'Week afdrukken' on Loui's and Edial's week": {
       "before": "fail",
       "criterion": "63",
       "date": "2026-11-30",
@@ -2078,7 +2070,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "d20d5e4"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: navigation and structure > c65: every screen has exactly one h1 that names the screen": {
       "before": "fail",
@@ -2086,7 +2078,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "d20d5e4"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: the month grid on a phone > c53: a day's marker can not be read as part of the date (dots or bars, no number beside the day number) and a legend is available (360px)": {
       "before": "fail",
@@ -2262,7 +2254,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "5ba9c7f"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c36: after creating, Meer shows the link and lets me copy it; later visits show that a link is active": {
       "before": "fail",
@@ -2270,7 +2262,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "5ba9c7f"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c37: revoking from Meer sends DELETE and offers a new link again": {
       "before": "fail",
@@ -2278,7 +2270,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "d20d5e4"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall page > c37: after revoking, the link answers 401 without data and the wall page says 'link werkt niet meer'; a new link can be created": {
       "before": "fail",
@@ -2550,7 +2542,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "fa9c267"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/quickfixes.ui.test::HC-32 slice 1: banner and Meer count > c1: the Overzicht banner opens the Controleren list directly, not the Meer menu (390px)": {
       "before": "fail",
@@ -2558,7 +2550,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "fa9c267"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/quickfixes.ui.test::HC-32 slice 1: banner and Meer count > c1: the Overzicht banner opens the Controleren list directly, not the Meer menu (820px)": {
       "before": "fail",
@@ -2566,7 +2558,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "fa9c267"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/quickfixes.ui.test::HC-32 slice 1: banner and Meer count > c2: Meer shows the number of open proposals next to Controleren, and no number (or 0) when there are none": {
       "before": "fail",
@@ -3960,14 +3952,6 @@
       "reference": null,
       "sha": "b17c9e8"
     },
-    "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c6: the 'Schema' link in Week van Loui opens the Schema top tab": {
-      "before": "fail",
-      "criterion": "6",
-      "date": "2026-11-30",
-      "prd": "top-tabs-schema-nieuws-things",
-      "reference": null,
-      "sha": "b17c9e8"
-    },
     "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c6: the section id 'schema' (onOpenSection, as used by the Loui week link) opens the Schema top tab": {
       "before": "fail",
       "criterion": "6",
@@ -4256,13 +4240,221 @@
       "reference": null,
       "sha": "8829acc"
     },
+    "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c10: the wall token reads no more than two single-kid reads: only the HC-37 fields, nothing of notes, owners, parent or kid-less cards, no app-zone access from the page": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "11c2537"
+    },
+    "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c11: controls are at least 44px and text is set as text, never markup (no innerHTML/insertAdjacentHTML in the page)": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c1: with no saved choice the page defaults to 'Allebei' and reads both kids (page source: wall.kid, Allebei, both kids named from the data)": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c2: a cell holds only that kid's blocks with time, title and tag; a day without blocks has none (the page shows 'Vrij' for it)": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "11c2537"
+    },
+    "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c3: with 9 tasks for one kid that panel has 7 and 'more' 2, the other kid's panel is unaffected; the page words are 'n / m klaar' and '+N meer'": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c5: rows and panels are told apart by first name plus a non-colour cue: the stylesheet has a solid and a dashed border and a pattern": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c6: choosing 'Loui', 'Edial' or 'Allebei' is saved under wall.kid and restored (page source) and each single kid still reads": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c7: both kids move together within -4/+8 weeks: same bounds, prev/next null at the ends, 400 outside; the page keeps the 5 minute idle return": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c8: no horizontal scroll at 1024 and 1180 wide (no fixed width of 1000px or more, no horizontal overflow rule); the task panels scroll inside themselves (stylesheet)": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c9: with one kid the read lists only that kid (so no 'Allebei'); a gone kid id falls back to the first kid (page falls back to Allebei)": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/allebei.wall.test::HC-40 A: ticking from Allebei (c4) > c4: a tap on a task of either kid with the one wall token sets it done, the app sees it, tapping again undoes it; the page shows 'Opslaan lukte niet, probeer opnieuw' on failure": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B: Meer menu > c12: Meer lists 'Mijn week' and no longer 'Week van Loui', 'Week van Edial' or 'Wandscherm'": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B: kid filter and week navigation > c13: ?kid=Edial preselects Edial": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B: kid filter and week navigation > c13: a chosen filter is saved on this device and restored after a reload (new mount)": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B: kid filter and week navigation > c13: with no saved filter 'Allebei' is selected; 'Loui', 'Edial' and 'Allebei' are offered": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B: kid filter and week navigation > c14: '<', 'Vandaag' and '>' are there and there is no date picker": {
+      "before": "fail",
+      "criterion": "14",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B: print button and removed pieces > c17: 'Afdrukken (A4)' is one button/link to the print page for the chosen filter; 'Print beide' and 'Week afdrukken' are gone": {
+      "before": "fail",
+      "criterion": "17",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B: print button and removed pieces > c20: no 'Binnenkort' block, no 'Schema' button and no week date picker in the view; the Schema section of Meer (top tab) still opens": {
+      "before": "fail",
+      "criterion": "20",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B: read-only in the parent app > c15: tasks show done or open and nothing in the view ticks: no checkbox controls and no write call when everything is tapped": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B: wall link and tick log on the same page > c16: the wall page tells a revoked link 'Deze link werkt niet meer' and the tick log shows the last 20 ticks (API)": {
+      "before": "fail",
+      "criterion": "16",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B: wall link and tick log on the same page > c16: with an active link 'Link intrekken' asks for confirmation and then revokes (DELETE /wall/link); 'Nieuwe link maken' is offered": {
+      "before": "fail",
+      "criterion": "16",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B: wall link and tick log on the same page > c16: with no link 'Link maken' creates it (POST /wall/link), it is shown once with 'Link kopi\u00ebren', and the tick log heading is on this page": {
+      "before": "fail",
+      "criterion": "16",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/print.test::HC-40 B: one single A4 page > c17: 'Allebei' print holds both kids with 7 blocks in a cell and 9 tasks for one kid on one A4 landscape page: no forced page break, no second section per page, '+2 meer'": {
+      "before": "fail",
+      "criterion": "17",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/print.test::HC-40 B: one single A4 page > c17: a single kid prints on one page for that kid only: A4 landscape, no forced break, nothing of the other kid": {
+      "before": "fail",
+      "criterion": "17",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/print.test::HC-40 B: print readable in black and white, parents only > c18: kid name plus a line-style cue (solid vs dashed) per kid, black on white, '+N meer' beyond 7; wall token and anonymous get no data": {
+      "before": "fail",
+      "criterion": "18",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "323dc5b"
+    },
+    "wallboard-both-kids/print.test::HC-40 B: the Saturday mail lands on the one-page print (c19) > c19: the 'Print in de app' link of the Saturday mail opens the 'Allebei' print as one page for a parent": {
+      "before": "fail",
+      "criterion": "19",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
     "wallboard-my-week/meer.ui.test::HC-37 c14: Meer > Wandscherm > c14: with an active link Meer offers to revoke it (DELETE /wall/link) and shows no family/Loui scope": {
       "before": "fail",
       "criterion": "14",
       "date": "2026-11-30",
       "prd": "wallboard-my-week",
       "reference": null,
-      "sha": "508b2e8"
+      "sha": "323dc5b"
     },
     "wallboard-my-week/meer.ui.test::HC-37 c14: Meer > Wandscherm > c14: with no link there is no 'Hele gezin' / 'Alleen Loui' choice, and one control creates the link (POST /wall/link)": {
       "before": "fail",
@@ -4270,7 +4462,7 @@
       "date": "2026-11-30",
       "prd": "wallboard-my-week",
       "reference": null,
-      "sha": "508b2e8"
+      "sha": "323dc5b"
     },
     "wallboard-my-week/nav-idle.test::HC-37 slice 4: idle return and refresh > c11: a tick is followed by a refresh: the next week read shows the new state, and the page refreshes after a tick (source)": {
       "before": "fail",
@@ -4323,14 +4515,6 @@
     "wallboard-my-week/nav-idle.test::HC-37 slice 4: navigation > c12: the page has the controls '<', 'Vandaag' and '>' as buttons": {
       "before": "fail",
       "criterion": "12",
-      "date": "2026-11-30",
-      "prd": "wallboard-my-week",
-      "reference": null,
-      "sha": "508b2e8"
-    },
-    "wallboard-my-week/print.test::HC-37 slice A: Print beide > c17: 'Print beide' gives two pages, one per kid, with a page break between and nothing of one kid on the other's page": {
-      "before": "fail",
-      "criterion": "17",
       "date": "2026-11-30",
       "prd": "wallboard-my-week",
       "reference": null,
@@ -5935,7 +6119,6 @@
         ],
         "63": [
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: 'Alleen app' reads 'Alleen in de app' in Kalender",
-          "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: 'Print week' reads 'Week afdrukken' on Loui's and Edial's week",
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: 'Weg' reads 'Weggooien' on a draft concept",
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: in + Plan 'Project (optioneel)' has an explanatory hint and the modal has no Claude-ronde wording (concept line removed by HC-29)",
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: no parent-facing text names 'Claude': screens, Meer sections, + Plan, and the run error reasons the server sends to Automatisering",
@@ -6277,7 +6460,6 @@
         ],
         "6": [
           "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c6: Schema sits in the top bar between Kalender and Toetsen and is no longer listed in Meer",
-          "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c6: the 'Schema' link in Week van Loui opens the Schema top tab",
           "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c6: the section id 'schema' (onOpenSection, as used by the Loui week link) opens the Schema top tab"
         ],
         "7": [
@@ -6336,6 +6518,77 @@
       },
       "prd": "docs/specs/uitjes-ideas.md"
     },
+    "wallboard-both-kids": {
+      "criteria": {
+        "1": [
+          "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c1: with no saved choice the page defaults to 'Allebei' and reads both kids (page source: wall.kid, Allebei, both kids named from the data)"
+        ],
+        "10": [
+          "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c10: the wall token reads no more than two single-kid reads: only the HC-37 fields, nothing of notes, owners, parent or kid-less cards, no app-zone access from the page"
+        ],
+        "11": [
+          "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c11: controls are at least 44px and text is set as text, never markup (no innerHTML/insertAdjacentHTML in the page)"
+        ],
+        "12": [
+          "wallboard-both-kids/mijn-week.ui.test::HC-40 B: Meer menu > c12: Meer lists 'Mijn week' and no longer 'Week van Loui', 'Week van Edial' or 'Wandscherm'"
+        ],
+        "13": [
+          "wallboard-both-kids/mijn-week.ui.test::HC-40 B: kid filter and week navigation > c13: ?kid=Edial preselects Edial",
+          "wallboard-both-kids/mijn-week.ui.test::HC-40 B: kid filter and week navigation > c13: a chosen filter is saved on this device and restored after a reload (new mount)",
+          "wallboard-both-kids/mijn-week.ui.test::HC-40 B: kid filter and week navigation > c13: with no saved filter 'Allebei' is selected; 'Loui', 'Edial' and 'Allebei' are offered"
+        ],
+        "14": [
+          "wallboard-both-kids/mijn-week.ui.test::HC-40 B: kid filter and week navigation > c14: '<', 'Vandaag' and '>' are there and there is no date picker"
+        ],
+        "15": [
+          "wallboard-both-kids/mijn-week.ui.test::HC-40 B: read-only in the parent app > c15: tasks show done or open and nothing in the view ticks: no checkbox controls and no write call when everything is tapped"
+        ],
+        "16": [
+          "wallboard-both-kids/mijn-week.ui.test::HC-40 B: wall link and tick log on the same page > c16: the wall page tells a revoked link 'Deze link werkt niet meer' and the tick log shows the last 20 ticks (API)",
+          "wallboard-both-kids/mijn-week.ui.test::HC-40 B: wall link and tick log on the same page > c16: with an active link 'Link intrekken' asks for confirmation and then revokes (DELETE /wall/link); 'Nieuwe link maken' is offered",
+          "wallboard-both-kids/mijn-week.ui.test::HC-40 B: wall link and tick log on the same page > c16: with no link 'Link maken' creates it (POST /wall/link), it is shown once with 'Link kopi\u00ebren', and the tick log heading is on this page"
+        ],
+        "17": [
+          "wallboard-both-kids/mijn-week.ui.test::HC-40 B: print button and removed pieces > c17: 'Afdrukken (A4)' is one button/link to the print page for the chosen filter; 'Print beide' and 'Week afdrukken' are gone",
+          "wallboard-both-kids/print.test::HC-40 B: one single A4 page > c17: 'Allebei' print holds both kids with 7 blocks in a cell and 9 tasks for one kid on one A4 landscape page: no forced page break, no second section per page, '+2 meer'",
+          "wallboard-both-kids/print.test::HC-40 B: one single A4 page > c17: a single kid prints on one page for that kid only: A4 landscape, no forced break, nothing of the other kid"
+        ],
+        "18": [
+          "wallboard-both-kids/print.test::HC-40 B: print readable in black and white, parents only > c18: kid name plus a line-style cue (solid vs dashed) per kid, black on white, '+N meer' beyond 7; wall token and anonymous get no data"
+        ],
+        "19": [
+          "wallboard-both-kids/print.test::HC-40 B: the Saturday mail lands on the one-page print (c19) > c19: the 'Print in de app' link of the Saturday mail opens the 'Allebei' print as one page for a parent"
+        ],
+        "2": [
+          "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c2: a cell holds only that kid's blocks with time, title and tag; a day without blocks has none (the page shows 'Vrij' for it)"
+        ],
+        "20": [
+          "wallboard-both-kids/mijn-week.ui.test::HC-40 B: print button and removed pieces > c20: no 'Binnenkort' block, no 'Schema' button and no week date picker in the view; the Schema section of Meer (top tab) still opens"
+        ],
+        "3": [
+          "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c3: with 9 tasks for one kid that panel has 7 and 'more' 2, the other kid's panel is unaffected; the page words are 'n / m klaar' and '+N meer'"
+        ],
+        "4": [
+          "wallboard-both-kids/allebei.wall.test::HC-40 A: ticking from Allebei (c4) > c4: a tap on a task of either kid with the one wall token sets it done, the app sees it, tapping again undoes it; the page shows 'Opslaan lukte niet, probeer opnieuw' on failure"
+        ],
+        "5": [
+          "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c5: rows and panels are told apart by first name plus a non-colour cue: the stylesheet has a solid and a dashed border and a pattern"
+        ],
+        "6": [
+          "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c6: choosing 'Loui', 'Edial' or 'Allebei' is saved under wall.kid and restored (page source) and each single kid still reads"
+        ],
+        "7": [
+          "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c7: both kids move together within -4/+8 weeks: same bounds, prev/next null at the ends, 400 outside; the page keeps the 5 minute idle return"
+        ],
+        "8": [
+          "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c8: no horizontal scroll at 1024 and 1180 wide (no fixed width of 1000px or more, no horizontal overflow rule); the task panels scroll inside themselves (stylesheet)"
+        ],
+        "9": [
+          "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c9: with one kid the read lists only that kid (so no 'Allebei'); a gone kid id falls back to the first kid (page falls back to Allebei)"
+        ]
+      },
+      "prd": "docs/specs/wallboard-both-kids.md"
+    },
     "wallboard-my-week": {
       "criteria": {
         "1": [
@@ -6383,7 +6636,6 @@
           "wallboard-my-week/print.test::HC-37 slice A: Weektaken on paper > c16: with 9 tasks 7 print and '+2 meer'"
         ],
         "17": [
-          "wallboard-my-week/print.test::HC-37 slice A: Print beide > c17: 'Print beide' gives two pages, one per kid, with a page break between and nothing of one kid on the other's page",
           "wallboard-my-week/print.test::HC-37 slice A: Print beide > c17: the wall token cannot reach the print routes (401/403) and gets no data"
         ],
         "18": [

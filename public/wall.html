@@ -6,10 +6,11 @@
 <meta name="referrer" content="no-referrer">
 <title>Mijn week</title>
 <link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/board.css">
 <link rel="stylesheet" href="/wall.css">
 </head>
 <body>
-<div class="wall">
+<div class="wall board">
   <header class="bar">
     <div class="head">
       <h1>Mijn week</h1>
@@ -24,7 +25,8 @@
   </header>
   <p id="hint" class="hint" role="status" hidden></p>
   <main id="days" class="days" aria-label="Weekoverzicht"></main>
-  <section class="tasks" aria-labelledby="tasks-h">
+  <main id="both" class="both" aria-label="Weekoverzicht allebei" hidden></main>
+  <section id="tasks" class="tasks" aria-labelledby="tasks-h">
     <div class="tasks-head">
       <h2 id="tasks-h">Weektaken</h2>
       <p id="progress" class="muted"></p>

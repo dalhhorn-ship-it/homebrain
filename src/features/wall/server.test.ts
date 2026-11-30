@@ -168,3 +168,18 @@ describe("wall link and week", () => {
     expect(out.mode).toBeUndefined();
   });
 });
+
+describe("wall week kid=both (HC-40, AC 10)", () => {
+  it("is exactly the two single-kid reads, behind the same token guard", async () => {
+    const s = await setup();
+    await s.d("Voorstelling Loui", "2026-12-03", { kidId: s.loui.id });
+    await s.d("Schoolreisje Edial", "2026-12-04", { kidId: s.edial.id });
+    const { body } = await s.link();
+    const both: any = await (await s.week(body.token, "?kid=both")).json();
+    const one = async (id: string) => (await s.week(body.token, `?kid=${id}`)).json();
+    expect(both.weeks).toEqual([await one(s.edial.id), await one(s.loui.id)]);
+    expect(Object.keys(both)).toEqual(["weeks"]);
+    expect((await s.week(body.token, "?kid=both&week=2027-02-01")).status).toBe(400);
+    expect((await s.week(undefined, "?kid=both")).status).toBe(401);
+  });
+});

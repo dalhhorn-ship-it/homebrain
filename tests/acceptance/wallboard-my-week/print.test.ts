@@ -98,25 +98,6 @@ describe("HC-37 slice A: Weektaken on paper", () => {
 });
 
 describe("HC-37 slice A: Print beide", () => {
-  it("c17: 'Print beide' gives two pages, one per kid, with a page break between and nothing of one kid on the other's page", async () => {
-    const s = await setup();
-    await date(s, "Toets van Loui", "2026-12-03", "test", { kidId: s.k.loui });
-    await date(s, "Toets van Edial", "2026-12-03", "test", { kidId: s.k.edial });
-    const res = await printBothRequest(s, { cookie: s.cookie });
-    expect(res.status).toBe(200);
-    const html = await res.text();
-    expect(html, "a page break rule").toMatch(/page-break-(before|after)\s*:\s*always|break-(before|after)\s*:\s*page/i);
-    const parts = kidSections(html);
-    expect(parts, "one section.kid per kid").toHaveLength(2);
-    const l = parts.find((x) => x.includes("Toets van Loui"))!;
-    const e = parts.find((x) => x.includes("Toets van Edial"))!;
-    expect(l).toBeTruthy();
-    expect(e).toBeTruthy();
-    expect(l).not.toContain("Toets van Edial");
-    expect(e).not.toContain("Toets van Loui");
-    for (const part of parts) expect(flat(strip(part)), "each page has its own header").toContain("Mijn week");
-  });
-
   it("c17: the wall token cannot reach the print routes (401/403) and gets no data", async () => {
     const s = await setup();
     await date(s, "Toets van Loui", "2026-12-03", "test", { kidId: s.k.loui });

@@ -1,0 +1,24 @@
+{
+ "questions": {
+  "wallboard-both-kids": [
+   "c1/c2/c3/c5/c8/c9/c11 (DOM-only): the grid, 'Vrij' cells, side-by-side panels, solid/dashed cue, 'Allebei' hidden with one kid, fallback to Allebei for a gone saved kid and no horizontal scroll at 1024x768 / 1180x820 are only checked as page-source strings/rules plus the per-kid JSON; the rendered result stays a manual iPad check. Locked tests assume the page contains the literal 'Allebei', the stylesheet carries 'solid', 'dashed' and a gradient/background-image pattern, and the empty cell text 'Vrij' as a standalone word.",
+   "c1/c6: the PRD does not say which value is saved in wall.kid for 'Allebei' (a literal or a missing key). Not tested; only that wall.kid is read and written through localStorage.",
+   "c5: 'in greyscale the two are distinguishable' is a visual check; not testable here.",
+   "c6/c13: the PRD says Meer 'Mijn week' keeps its filter 'saved in the app on this device' without a storage key. The UI test only asserts that a filter chosen by tap is restored in a new mount.",
+   "c10: the PRD says no response contains more than two single-kid reads, while leaving one combined response open. Locked tests pin the HC-37 per-kid read (exact field set) and that the wall page calls no /api/app/ route. If the architect adds a combined route, c10 needs a test for that shape.",
+   "c4: 'Opslaan lukte niet, probeer opnieuw' and the revert on failure are DOM behaviour; only the string in the page source and the tick/undo effect through the wall route (both kids, one token) are locked.",
+   "c7: the 5-minute idle return is checked as a constant plus pointerdown/touchstart in the source; the real timer is manual.",
+   "c9 / Scope 5: 'more than two kids: Allebei shows the first two, the others singly' is not an acceptance criterion and is not tested; only that 'kids' lists both kids and an unknown kid id answers 200.",
+   "c13: 'the view equals the wall's Allebei view for the same week' needs the app view's data route, which the PRD leaves to the architect (risk 3). UI tests feed the ADR 0016 model on several plausible paths (/my-week, /wall/week, /loui-week, ?kid=) and only assert what the page shows. If the chosen route differs, the fixtures in mijn-week.ui.test.ts must be extended, not the criterion.",
+   "c13/c14: the PRD names the filter and week controls ('Loui | Edial | Allebei', '<', 'Vandaag', '>') but not whether they are buttons, radios or tabs, nor how selection is exposed; tests accept button/radio/tab and aria-pressed|selected|checked|current, and accept an aria-label ('Vorige week', 'Volgende week') for the arrows. The -4/+8 bound of the app view is not clicked through (usePoll is mocked); it is locked on the wall read (c7).",
+   "c15: 'at 390px width the page has no horizontal scroll' needs a browser; not tested. 'Done or open' display is only tested as absence of tick controls and of write calls.",
+   "c16: 'Link intrekken (with confirm)' does not say whether the confirm is a second button or a dialog; the test accepts a second button named ja/intrekken/bevestig. 'Link shown once' is tested as visible after creation, not as gone later. The last-20 rule is locked on GET /api/app/wall/ticks (HC-37); the UI row count is not asserted.",
+   "c17: 'exactly one A4 landscape page' needs a browser print preview; approximated as A4 landscape @page, no forced page break, both kids in one document, the +N meer cap and window.print(). The real one-page fit (7 days x 2 kids x 7 blocks + two task lists) is a manual check (PRD riskiest point). The print route for both is assumed to stay kid=both (PRD 14, mail kid=both).",
+   "c17: how 'Afdrukken (A4)' opens the tab (link with href, or window.open) is open; the test accepts either and expects kid=both and week=YYYY-MM-DD in the URL. For a single-kid filter the URL kid value is not asserted.",
+   "c18: 'line-style cue' is tested as 'solid' plus one of dashed/dotted/double in the print HTML, and no coloured text/background hex other than black, white and greys.",
+   "c19: 'Saturday mail content unchanged' is not re-tested (wallboard-my-week weekmail and settings-channel-toggles suites lock it); only that the mail's first link opens the one-page kid=both print for a parent.",
+   "c20: 'the old screens' is ambiguous: the PRD removes the Meer sections but does not say whether the old routes (GET /api/app/loui-week, /api/app/loui-week/print) and their locked tests stay. Locked tests only check that 'Binnenkort', the 'Schema' button and a date picker are absent in Mijn week and that the Schema top tab still opens. See SUPERSEDED.md.",
+   "PRD wording: Part A item 1 says the default is 'Allebei' on a device with no saved choice, while locked HC-37 says an unknown kid falls back to the first kid server-side. Treated as consistent (the page applies the default); not tested on the server."
+  ]
+ }
+}

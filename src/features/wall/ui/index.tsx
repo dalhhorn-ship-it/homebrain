@@ -1,4 +1,4 @@
-// UI contribution of the wall feature (HC-32 slice 5, HC-37): Meer, "Wandscherm". Create a link for the tablet wall ("Mijn week" with
+// UI of the wall feature (HC-32 slice 5, HC-37, HC-40): the link card shown inside Meer > "Mijn week". Create a link for the tablet wall ("Mijn week" with
 // a kid switch on the wall itself), see and copy it right after creating, revoke it. The link is shown once: the server keeps only a
 // hash, so a later visit shows that a link is active, not the link itself (create a new one when it is lost).
 import { useState } from "preact/hooks";
@@ -88,13 +88,12 @@ export function WallSection(p: SectionProps) {
             </div>
           ) : <div class="form-actions"><button type="button" class="btn" onClick={() => setConfirm(true)}>Link intrekken</button></div>}
         </div>
-      ) : <p class="muted">Er is geen wandscherm-link actief. Maak een link voor de tablet: het scherm toont Mijn week, met een keuze tussen Loui en Edial.</p>}
+      ) : <p class="muted">Er is geen wandscherm-link actief. Maak een link voor de tablet: het scherm toont Mijn week van Loui, Edial of Allebei.</p>}
       <div class="form-actions"><button type="button" class="btn primary" disabled={busy} onClick={() => void create()}>{active ? "Nieuwe link maken" : "Link maken"}</button></div>
       <WallTicks onUnauthorized={p.onUnauthorized} />
     </div>
   );
 }
 
-export const ui: UiContribution = {
-  meerSections: [{ id: "wandscherm", title: "Wandscherm", order: 40, component: WallSection }],
-};
+/** The link card and the tick log are part of Meer > "Mijn week" (my-week/ui, HC-40); the wall feature adds no Meer entry of its own. */
+export const ui: UiContribution = {};

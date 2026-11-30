@@ -3,7 +3,7 @@
 // plausible key at once (see manifest questions). Approximated (no browser): c28 "primary style" = the cascade gives Accepteren its own
 // fill that Weggooien does not have; c29 "at once" = the next render without a server round trip (the poll fixture never reloads).
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { P1, P2, T, aliveCards, cls, fixtures, gotoMeer, installEnv, loadAll, mountApp, net, styleOf, textOf, typeInto, visibleName, wait, writes, route, type Mount, type N, type VP } from "./helpers";
+import { P1, P2, T, aliveCards, cls, fixtures, gotoMeer, gotoTab, installEnv, loadAll, mountApp, net, styleOf, textOf, typeInto, visibleName, wait, writes, route, type Mount, type N, type VP } from "./helpers";
 
 vi.mock("preact/hooks", async () => (await import("./helpers")).hooks);
 vi.mock("../../../src/ui/api", async (orig) => ({ ...(await orig<any>()), usePoll: (await import("./helpers")).poll }));
@@ -173,14 +173,17 @@ describe("HC-32 slice 4: a Voorstel in the agenda leads to its proposal", () => 
       const pill = m.all((n) => /^Voorstel$/.test(visibleName(n)), [row!])[0];
       const handler = [pill, ...tap].find((n) => n && typeof n.props.onClick === "function")!;
       await m.click(handler);
-      // HC-35 c6/c7/c14: Schoolnieuws is a top tab now (visible on tablet); the Meer menu is recognised by "Week van Loui" instead
-      expect(m.button(/^Week van Loui/), "not the Meer menu").toBeUndefined();
+      // HC-35 c6/c7/c14: Schoolnieuws is a top tab now (visible on tablet); the Meer menu is recognised by "Mijn week" instead
+      expect(m.button(/^Mijn week/), "not the Meer menu").toBeUndefined();
       const target = rowOf(m, "Uitnodiging ouderavond");
       expect(target, "the proposal is visible in Controleren").toBeTruthy();
       const mark = (n: N) => /highlight|active|selected|focus|current|target/i.test(cls(n).join(" ")) || ["aria-current", "data-highlight", "data-highlighted", "data-selected", "data-active"].some((a) => n.props[a] !== undefined && n.props[a] !== false && n.props[a] !== "false");
       expect(mark(target!), "the proposal is highlighted").toBe(true);
       const other = rowOf(m, "Fotograaf komt");
       if (other) expect(mark(other), "other proposals are not highlighted").toBe(false);
+      // the marker is only meaningful if the Meer menu itself carries it (HC-40: Meer lists "Mijn week")
+      await gotoTab(m, "Meer");
+      expect(m.button(/^Mijn week/), "the Meer menu lists Mijn week").toBeTruthy();
     });
   }
 });
