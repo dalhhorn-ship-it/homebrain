@@ -10,6 +10,25 @@ export async function bumpCounts(db: Db, runId: string, delta: Record<string, nu
   await db.prepare(`UPDATE run_reports SET counts = json_set(counts, ${sets}) WHERE id = ?`).bind(...binds, runId).run();
 }
 
+/** Takes one of the run's mail slots in a single conditional UPDATE: concurrent submits cannot pass the cap together. */
+export async function claimMailSlot(db: Db, runId: string, cap: number): Promise<boolean> {
+  const r = await db.prepare(
+    `UPDATE run_reports SET counts = json_set(counts, '$.mails', COALESCE(json_extract(counts, '$.mails'), 0) + 1)
+     WHERE id = ? AND status = 'running' AND COALESCE(json_extract(counts, '$.mails'), 0) < ?`,
+  ).bind(runId, cap).run();
+  return r.meta.changes === 1;
+}
+export async function releaseMailSlot(db: Db, runId: string): Promise<void> {
+  await db.prepare(
+    "UPDATE run_reports SET counts = json_set(counts, '$.mails', MAX(COALESCE(json_extract(counts, '$.mails'), 0) - 1, 0)) WHERE id = ?",
+  ).bind(runId).run();
+}
+/** The summary an earlier, partly failed attempt at this mail already wrote (a retry must not add a second). */
+export async function summaryIdForSource(db: Db, ref: string): Promise<string | null> {
+  const r = await db.prepare("SELECT item_id FROM source_links WHERE item_type = 'summary' AND ref = ? LIMIT 1").bind(ref).first<{ item_id: string }>();
+  return r?.item_id ?? null;
+}
+
 export function createProcessedStore(db: Db) {
   return {
     async processedIds(ids: string[]): Promise<string[]> {

@@ -43,7 +43,7 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
     if (input.targetId.length > 100) throw new ValidationError("target id too long");
     const id = newId();
     await db.prepare("INSERT INTO review_items (id, target_type, target_id, reason, confidence, state, created_at) VALUES (?, ?, ?, ?, ?, 'open', ?)")
-      .bind(id, input.targetType, input.targetId, input.reason, input.confidence, nowIso()).run();
+      .bind(id, input.targetType, input.targetId, input.reason, input.confidence ?? null, nowIso()).run();
     return (await one<ReviewItemRow>("SELECT * FROM review_items WHERE id = ?", id))!;
   }
   async function getRunReport(id: string): Promise<RunReportRow | null> {
@@ -79,7 +79,7 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       const key = dedupKey({ kind: v.kind, title: v.title, start: v.start, kidId: v.kidId });
       // `notes` is named only when there is text, so a database without migration 0024 still accepts every other date.
       const cols = ["id", "title", "start", '"end"', "all_day", "kind", "kid_id", "visibility", "dedup_key", "confidence", "status", "attend", "created_at"];
-      const vals: unknown[] = [newId(), v.title, v.start, v.end, v.allDay, v.kind, v.kidId, v.visibility, key, v.confidence, v.status, v.attend, nowIso()];
+      const vals: unknown[] = [newId(), v.title, v.start, v.end ?? null, v.allDay, v.kind, v.kidId ?? null, v.visibility, key, v.confidence ?? null, v.status, v.attend, nowIso()];
       if (v.notes) { cols.push("notes"); vals.push(v.notes); }
       const r = await db.prepare(
         `INSERT OR IGNORE INTO dates (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`,
@@ -127,13 +127,14 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       const r = await db.prepare(
         `INSERT OR IGNORE INTO cards (id, system_key, title, notes, due, owner, status, "column", type, test_date_id, kid_id, created_at, position)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).bind(id, v.systemKey, v.title, v.notes, v.due, v.owner, v.status, v.column, v.type, v.testDateId, v.kidId, nowIso(), (top ?? 1024) - 1024).run();
+      ).bind(id, v.systemKey ?? null, v.title, v.notes ?? null, v.due ?? null, v.owner, v.status, v.column, v.type, v.testDateId ?? null, v.kidId ?? null, nowIso(), (top ?? 1024) - 1024).run();
       const created = r.meta.changes === 1;
       const card = (await (created ? one<CardRow>("SELECT * FROM cards WHERE id = ?", id) : one<CardRow>("SELECT * FROM cards WHERE system_key = ?", v.systemKey)))!;
       if (v.source) await addSourceLink("card", card.id, v.source);
       return { card, created };
     },
-    async updateCard(id: string, patch: CardPatch): Promise<CardRow> {
+    /** Validates a card patch and returns its UPDATE (null when the patch is empty); nothing is written. */
+    async updateCardStatement(id: string, patch: CardPatch): Promise<DbStatement | null> {
       const v = parse(cardPatch, patch);
       if (!(await one("SELECT id FROM cards WHERE id = ?", id))) throw new ValidationError("unknown card");
       if (v.kidId !== undefined) await assertKid(v.kidId);
@@ -144,29 +145,49 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       if (v.kidId !== undefined) cols.push(["kid_id", v.kidId ?? null]);
       if (v.owner !== undefined) cols.push(["owner", v.owner]);
       if (v.column !== undefined) cols.push(['"column"', v.column]);
-      if (cols.length) {
-        await db.prepare(`UPDATE cards SET ${cols.map(([c]) => `${c} = ?`).join(", ")} WHERE id = ?`).bind(...cols.map(([, x]) => x ?? null), id).run();
-      }
+      if (!cols.length) return null;
+      return db.prepare(`UPDATE cards SET ${cols.map(([c]) => `${c} = ?`).join(", ")} WHERE id = ?`).bind(...cols.map(([, x]) => x ?? null), id);
+    },
+    async updateCard(id: string, patch: CardPatch): Promise<CardRow> {
+      await (await this.updateCardStatement(id, patch))?.run();
       return (await one<CardRow>("SELECT * FROM cards WHERE id = ?", id))!;
     },
-    /** Put a card in a column (status follows: done column = done, else open) after another card, or on top when `placeAfter` is null. */
-    async placeCard(id: string, column: string, placeAfter: string | null): Promise<CardRow> {
+    /** Builds the statements that put a card in a column after another card (null = top); validates first, writes nothing. */
+    async placeCardStatements(id: string, column: string, placeAfter: string | null): Promise<DbStatement[]> {
       if (!(await one("SELECT id FROM cards WHERE id = ?", id))) throw new ValidationError("unknown card");
-      const sibs = await many<{ id: string; position: number }>('SELECT id, position FROM cards WHERE "column" = ? AND id != ? ORDER BY position, id', column, id);
+      // Same column notion as the board (columnOf in views): done cards are in done, an unknown column counts as todo.
+      const sibs = await many<{ id: string; position: number }>(
+        `SELECT id, position FROM cards WHERE id != ? AND (CASE WHEN status = 'done' THEN 'done' WHEN "column" IN ('inbox', 'todo', 'doing') THEN "column" ELSE 'todo' END) = ? ORDER BY position, id`,
+        id, column);
       let idx = -1;
       if (placeAfter !== null) {
         idx = sibs.findIndex((s) => s.id === placeAfter);
         if (idx < 0) throw new ValidationError("placeAfter is not a card in the target column");
       }
+      const out: DbStatement[] = [];
       let pos = slotBetween(sibs[idx]?.position, sibs[idx + 1]?.position);
       if (pos === null) { // gap too small: renumber the column, then place
         for (const [i, s] of sibs.entries()) {
           s.position = (i + 1) * 1024;
-          await db.prepare("UPDATE cards SET position = ? WHERE id = ?").bind(s.position, s.id).run();
+          out.push(db.prepare("UPDATE cards SET position = ? WHERE id = ?").bind(s.position, s.id));
         }
         pos = slotBetween(sibs[idx]?.position, sibs[idx + 1]?.position)!;
       }
-      await db.prepare('UPDATE cards SET "column" = ?, status = ?, position = ? WHERE id = ?').bind(column, column === "done" ? "done" : "open", pos, id).run();
+      out.push(db.prepare('UPDATE cards SET "column" = ?, status = ?, position = ? WHERE id = ?').bind(column, column === "done" ? "done" : "open", pos, id));
+      return out;
+    },
+    /** Put a card in a column (status follows: done column = done, else open) after another card, or on top when `placeAfter` is null. */
+    async placeCard(id: string, column: string, placeAfter: string | null): Promise<CardRow> {
+      await db.batch(await this.placeCardStatements(id, column, placeAfter));
+      return (await one<CardRow>("SELECT * FROM cards WHERE id = ?", id))!;
+    },
+    /** Edit fields and (optionally) place the card in one batch: a bad placement or a failed write changes nothing. */
+    async editCard(id: string, patch: CardPatch, place?: { column: string; placeAfter: string | null }): Promise<CardRow> {
+      const stmts: DbStatement[] = [];
+      const upd = await this.updateCardStatement(id, patch);
+      if (upd) stmts.push(upd);
+      if (place) stmts.push(...(await this.placeCardStatements(id, place.column, place.placeAfter)));
+      if (stmts.length) await db.batch(stmts);
       return (await one<CardRow>("SELECT * FROM cards WHERE id = ?", id))!;
     },
     /**
@@ -174,7 +195,13 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
      * (done / todo) and the status that follows it; no other column. `also` statements (e.g. an audit row) run in the same batch.
      */
     async setCardDone(id: string, done: boolean, also: DbStatement[] = []): Promise<void> {
-      const set = db.prepare('UPDATE cards SET "column" = ?, status = ? WHERE id = ?').bind(done ? "done" : "todo", done ? "done" : "open", id);
+      // A card that changes column lands on top of the target column (ADR 0013); one that stays keeps its place.
+      const col = done ? "done" : "todo";
+      const set = db.prepare(
+        `UPDATE cards SET status = ?, position = CASE WHEN "column" = ? THEN position
+           ELSE (SELECT COALESCE(MIN(position), 1024) - 1024 FROM cards WHERE "column" = ? AND id != ?) END,
+           "column" = ? WHERE id = ?`,
+      ).bind(done ? "done" : "open", col, col, id, col, id);
       if (also.length) await db.batch([set, ...also]);
       else await set.run();
     },
@@ -207,7 +234,7 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       await assertKid(input.kidId);
       const id = newId();
       await db.prepare("INSERT INTO summaries (id, text, kid_id, group_name, created_at) VALUES (?, ?, ?, ?, ?)")
-        .bind(id, text, input.kidId, input.groupName, nowIso()).run();
+        .bind(id, text, input.kidId ?? null, input.groupName ?? null, nowIso()).run();
       if (input.source) await addSourceLink("summary", id, input.source);
       for (const l of input.links ?? []) {
         await db.prepare("INSERT OR IGNORE INTO summary_links (summary_id, item_type, item_id) VALUES (?, ?, ?)").bind(id, l.type, l.id).run();

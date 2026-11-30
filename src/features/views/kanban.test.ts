@@ -107,6 +107,26 @@ describe("kanban card API (HC-25)", () => {
     expect(ids(await tasks(t, c), "todo").slice(0, 2)).toEqual([b, d]);
   });
 
+  it("a tick that changes column puts the card on top there (ADR 0013); a repeat tick keeps its place", async () => {
+    const { t, c } = await setup();
+    const [a, b] = ids(await tasks(t, c), "todo") as [string, string];
+    await send(t, c, "POST", `cards/${a}/tick`, { done: true });
+    await send(t, c, "POST", `cards/${b}/tick`, { done: true });
+    expect(ids(await tasks(t, c), "done").slice(0, 2)).toEqual([b, a]);
+    await send(t, c, "POST", `cards/${a}/tick`, { done: true });
+    expect(ids(await tasks(t, c), "done").slice(0, 2)).toEqual([b, a]);
+    await send(t, c, "POST", `cards/${a}/tick`, { done: false });
+    expect(ids(await tasks(t, c), "todo")[0]).toBe(a);
+  });
+
+  it("a PATCH with a bad placeAfter changes nothing, not even the other fields", async () => {
+    const { t, c } = await setup();
+    const [a] = ids(await tasks(t, c), "todo") as [string];
+    const before = (await tasks(t, c)).find((x) => x.id === a)!;
+    expect((await send(t, c, "PATCH", `cards/${a}`, { title: "Nieuw", column: "done", placeAfter: "missing" })).status).toBe(400);
+    expect((await tasks(t, c)).find((x) => x.id === a)).toEqual(before);
+  });
+
   it("renumbers a column when the gap between two cards gets too small", async () => {
     const { t, c } = await setup();
     const [a, b, d] = ids(await tasks(t, c), "todo") as [string, string, string];
