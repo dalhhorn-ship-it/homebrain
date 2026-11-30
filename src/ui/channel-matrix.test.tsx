@@ -32,7 +32,7 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); });
 
 async function mount(): Promise<Mount> { const m = new Mount(<ChannelMatrix />); await m.settle(); return m; }
-const switches = (m: Mount) => m.all((n) => n.props.role === "switch");
+const switches = (m: Mount) => m.all((n) => n.props.role === "switch" && n.props.disabled !== true);
 
 describe("ChannelMatrix", () => {
   it("tolerates a response without audit and shows the empty log note", async () => {
@@ -58,6 +58,10 @@ describe("ChannelMatrix", () => {
     const na = m.all((n) => n.tag === "button" && n.props.disabled === true);
     expect(na).toHaveLength(1);
     expect(m.text(na)).toBe("–");
+    expect(na[0]!.props.role).toBe("switch");
+    expect(String(na[0]!.props["aria-checked"])).toBe("false");
+    expect(String(na[0]!.props["aria-disabled"])).toBe("true");
+    expect(na[0]!.props["aria-label"]).toBe("niet van toepassing");
     expect(m.text()).toContain("Hiermee bepaal je welke gegevens van de kinderen de app verlaten");
     expect(m.text()).toContain("Bestaande uitnodigingen blijven staan");
   });

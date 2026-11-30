@@ -173,7 +173,11 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
         }
         pos = slotBetween(sibs[idx]?.position, sibs[idx + 1]?.position)!;
       }
-      out.push(db.prepare('UPDATE cards SET "column" = ?, status = ?, position = ? WHERE id = ?').bind(column, column === "done" ? "done" : "open", pos, id));
+      // Entering done remembers the column left (migration 0027); leaving done clears it.
+      out.push(db.prepare(
+        `UPDATE cards SET prev_column = CASE WHEN ?1 != 'done' THEN NULL WHEN status != 'done' THEN (CASE WHEN "column" IN ('inbox', 'todo', 'doing') THEN "column" ELSE 'todo' END) ELSE prev_column END,
+           "column" = ?1, status = ?2, position = ?3 WHERE id = ?4`,
+      ).bind(column, column === "done" ? "done" : "open", pos, id));
       return out;
     },
     /** Put a card in a column (status follows: done column = done, else open) after another card, or on top when `placeAfter` is null. */
@@ -196,12 +200,16 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
      */
     async setCardDone(id: string, done: boolean, also: DbStatement[] = []): Promise<void> {
       // A card that changes column lands on top of the target column (ADR 0013); one that stays keeps its place.
-      const col = done ? "done" : "todo";
+      // Ticking remembers the column it left (prev_column, migration 0027); unticking returns there, "todo" when none is remembered.
+      const cur = await one<{ column: string; status: string; prev_column: string | null }>('SELECT "column", status, prev_column FROM cards WHERE id = ?', id);
+      const open = (c: string | null | undefined) => (c === "inbox" || c === "todo" || c === "doing" ? c : null);
+      const col = done ? "done" : open(cur?.prev_column) ?? "todo";
+      const prev = done ? (cur && cur.status !== "done" ? open(cur.column) ?? "todo" : cur?.prev_column ?? null) : null;
       const set = db.prepare(
-        `UPDATE cards SET status = ?, position = CASE WHEN "column" = ? THEN position
+        `UPDATE cards SET status = ?, prev_column = ?, position = CASE WHEN "column" = ? THEN position
            ELSE (SELECT COALESCE(MIN(position), 1024) - 1024 FROM cards WHERE "column" = ? AND id != ?) END,
            "column" = ? WHERE id = ?`,
-      ).bind(done ? "done" : "open", col, col, id, col, id);
+      ).bind(done ? "done" : "open", prev, col, col, id, col, id);
       if (also.length) await db.batch([set, ...also]);
       else await set.run();
     },

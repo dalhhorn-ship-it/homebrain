@@ -32,6 +32,13 @@ ul { list-style: none; margin: 0; padding: 0; }
 .block.t-Sport { border-left-color: var(--kid-5); }
 .block.t-Toets { border-left-color: var(--warning); }
 .block.t-Event { border-left-color: var(--kid-3); }
+/* HC-42 / TD-050: own colour per tag (border and tag text) from the theme tokens; each is >= 4.5:1 on the wall background in night and day. */
+.block.t-Verjaardag { border-left-color: var(--kid-3); }
+.block.t-Verjaardag .tag { color: var(--kid-3); border-color: var(--kid-3); }
+.block.t-Deadline { border-left-color: var(--warning); }
+.block.t-Deadline .tag { color: var(--warning); border-color: var(--warning); }
+.block.t-Overig { border-left-color: var(--ink-muted); }
+.block.t-Overig .tag { color: var(--ink-muted); border-color: var(--ink-muted); }
 .tasks { flex: none; max-height: 34%; display: flex; flex-direction: column; gap: 6px; padding-top: 4px; border-top: 1px solid var(--line); }
 .tasks-head { display: flex; align-items: baseline; gap: 12px; }
 .tasks-head h2 { font-size: 20px; line-height: 26px; font-weight: 600; }

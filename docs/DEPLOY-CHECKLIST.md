@@ -47,6 +47,7 @@ No session secret: ids are random 256-bit values, only their SHA-256 is stored (
 - [x] **0024_date_notes.sql (HC-35, column):** applied to live D1 2026-11-30. Without it only saving an item with notes fails.
 - [x] **0025_wall_ticks.sql (HC-37, audit table):** applied to live D1 2026-11-30. Until applied a wall tick fails and Meer > Wandscherm cannot list ticks. Check: `npx wrangler d1 execute homebrain --remote --command "SELECT count(*) FROM wall_ticks"`.
 - [x] **0026_settings_audit.sql (HC-38, audit table):** applied to live D1 2026-11-30. Until applied only saving a switch fails (503); the matrix still loads. Check: `... --command "SELECT count(*) FROM settings_audit"`.
+- [ ] **0027_card_prev_column.sql (HC-42, column):** NOT yet applied to live D1 (needs Dan's explicit yes). Without it ticking and unticking a card fail until applied (the UPDATE names the column), so apply before the deploy. Check: `npx wrangler d1 execute homebrain --remote --command "SELECT count(prev_column) FROM cards"`.
 
 ## 4. Go / no-go (all must be yes)
 - [ ] **Google sign-in implemented:** `googleProvider.complete` (src/features/auth/provider.ts) does token exchange and ID-token checks, with tests. **Today a parked stub: NO-GO.**
