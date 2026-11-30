@@ -6,7 +6,7 @@ import { setup } from "../hc-phase1-triage/helpers";
 
 const SS = "noreply@socialschools.eu";
 const SENT = "2026-11-29T09:00:00Z"; // processed the same day (2026-11-29), so "next day" is 2026-11-30
-const ENV = { SENDER_ALLOWLIST: "socialschools.eu,school@example.test" };
+const ENV = { SENDER_ALLOWLIST: "@socialschools.eu,school@example.test" };
 
 const mail = (over: any = {}, itemExtra: any = {}) => ({
   messageId: "ss-1", from: SS, subject: "Er is een nieuwe klassenbrief", sentAt: SENT,
@@ -69,6 +69,20 @@ describe("HC-32 Social Schools klassenbrief card (automation API)", () => {
     expect(cards[0]!.owner).toBe("Unassigned");
     expect(cards[0]!.title).toBe("Formulier inleveren");
     expect(cards[0]!.title).not.toContain("Drive-map");
+  });
+
+  it("c3: a From with two @ (a@evil.com@socialschools.eu) does not get the drive-drop card", async () => {
+    const s = await setup(undefined, { SENDER_ALLOWLIST: "@socialschools.eu,school@example.test,a@evil.com@socialschools.eu" });
+    await post(s, mail({ messageId: "spoof-1", from: "a@evil.com@socialschools.eu" }));
+    const cards = await s.store.listCards();
+    expect(cards.filter((c) => c.owner === "Dan" || /Drive-map/.test(c.title))).toHaveLength(0);
+  });
+
+  it("c3: a quoted local part (\"x@socialschools.eu\"@evil.com) does not get the drive-drop card", async () => {
+    const s = await setup(undefined, { SENDER_ALLOWLIST: "@socialschools.eu,school@example.test,@evil.com" });
+    await post(s, mail({ messageId: "spoof-2", from: '"x@socialschools.eu"@evil.com' }));
+    const cards = await s.store.listCards();
+    expect(cards.filter((c) => c.owner === "Dan" || /Drive-map/.test(c.title))).toHaveLength(0);
   });
 
   it("c4: owner/assignee fields in the payload are ignored; the owner comes from server config", async () => {

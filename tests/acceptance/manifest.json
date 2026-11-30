@@ -1624,6 +1624,22 @@
       "reference": null,
       "sha": "daf463f"
     },
+    "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c3: a From with two @ (a@evil.com@socialschools.eu) does not get the drive-drop card": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-30",
+      "prd": "socialschools-drive-card",
+      "reference": null,
+      "sha": "f306bb7"
+    },
+    "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c3: a quoted local part (\"x@socialschools.eu\"@evil.com) does not get the drive-drop card": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-30",
+      "prd": "socialschools-drive-card",
+      "reference": null,
+      "sha": "f306bb7"
+    },
     "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c3: the marker from a non-socialschools sender is ignored: normal card, owner Unassigned, normal title": {
       "before": "fail",
       "criterion": "3",
@@ -2452,6 +2468,8 @@
           "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c2: re-posting the same mail still leaves one card"
         ],
         "3": [
+          "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c3: a From with two @ (a@evil.com@socialschools.eu) does not get the drive-drop card",
+          "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c3: a quoted local part (\"x@socialschools.eu\"@evil.com) does not get the drive-drop card",
           "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c3: the marker from a non-socialschools sender is ignored: normal card, owner Unassigned, normal title"
         ],
         "4": [
