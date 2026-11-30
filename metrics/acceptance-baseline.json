@@ -1,6 +1,19 @@
 {
   "date": "2026-11-30",
   "passing": [
+    "calendar-kind-settings/settings.api.test::HC-23 calendar settings per date kind > c1: a fresh install returns the default kinds for all three calendars",
+    "calendar-kind-settings/settings.api.test::HC-23 calendar settings per date kind > c1: with the defaults, of all seven kinds only study_day, holiday, birthday and event are planned for Family",
+    "calendar-kind-settings/settings.api.test::HC-23 calendar settings per date kind > c2: with toetsen ticked for Gezin a confirmed test gets a Family invite titled 'Kidname: title'",
+    "calendar-kind-settings/settings.api.test::HC-23 calendar settings per date kind > c3: task and practise cards are never planned, even with every kind ticked",
+    "calendar-kind-settings/settings.api.test::HC-23 calendar settings per date kind > c3: with toetsen unticked (default) no event for a test is planned",
+    "calendar-kind-settings/settings.api.test::HC-23 calendar settings per date kind > c4: an unconfirmed date is not planned, whatever is ticked; once confirmed it is",
+    "calendar-kind-settings/settings.api.test::HC-23 calendar settings per date kind > c5: either parent edits Gezin; a parent edits only their own personal row (403 otherwise)",
+    "calendar-kind-settings/settings.api.test::HC-23 calendar settings per date kind > c6: an unknown kind or calendar gives 400 and stores nothing",
+    "calendar-kind-settings/settings.api.test::HC-23 calendar settings per date kind > c6: unauthenticated GET and PUT get 401",
+    "calendar-kind-settings/settings.api.test::HC-23 calendar settings per date kind > c7: unticking leaves the existing delivery untouched and queues no cancel",
+    "calendar-kind-settings/settings.api.test::HC-23 calendar settings per date kind > c9: the work calendar output is unchanged by any settings change",
+    "calendar-kind-settings/settings.ui.test::HC-23 Instellingen -> Agenda > c8: three calendar blocks with seven labelled checkboxes each, reflecting stored state; no task/practise box",
+    "calendar-kind-settings/settings.ui.test::HC-23 Instellingen -> Agenda > c8: toggling a box saves it, shows a confirmation, and the choice is still there after a reload",
     "calendar-recurring-maillinks/defaults.ui.test::HC-28 small UI defaults > c23: a fresh Taken tab has scope Alles selected and shows cards of every owner",
     "calendar-recurring-maillinks/defaults.ui.test::HC-28 small UI defaults > c24: Toetsen are grouped under a heading per kid, in date order; a test without a kid sits under 'Onbekend kind' with a prompt to pick one",
     "calendar-recurring-maillinks/holiday-tint.ui.test::HC-28 holiday tint (Kalender) > c1: days 19..31 of a holiday Date 2026-12-19..2027-01-03 carry a tint different from a normal day and a normal weekend day; the name shows once",
@@ -381,5 +394,5 @@
     "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: with an 'Updated 28 Nov 2026' line the header reads 'Bijgewerkt: Updated 28 Nov 2026'",
     "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: without an Updated line the header shows 'Bijgewerkt:' with the fetch time (a date or time, not an Updated line)"
   ],
-  "sha": "8aa729c"
+  "sha": "22d1ad5"
 }
