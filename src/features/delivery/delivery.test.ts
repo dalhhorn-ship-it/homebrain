@@ -78,7 +78,7 @@ describe("outbox repo", () => {
     expect((await s2.outbox.attention())[0]!.state).toBe("expired");
   });
 
-  it("a failed mail ack is uncertain (the send may have gone out) unless the run refused before sending; mail over 16 KB is refused", async () => {
+  it("a failed mail ack is uncertain (the send may have gone out) unless the run refused before sending; mail over 96 KB is refused", async () => {
     const s = setup();
     await s.mail();
     const [m] = await s.claim();
@@ -89,7 +89,7 @@ describe("outbox repo", () => {
     const [n] = await s.claim();
     await s.post(`/outbox/${n!.id}/ack`, { idemKey: n!.idemKey, result: "failed", code: "not_allowlisted", echo: {} });
     expect((await s.outbox.get(n!.id))!.state).toBe("failed");
-    await expect(s.mail(A, "x".repeat(17 * 1024))).rejects.toThrow(PayloadError);
+    await expect(s.mail(A, "x".repeat(97 * 1024))).rejects.toThrow(PayloadError);
   });
 
   it("an ack for an item that was never claimed (pending) is refused with 409 and changes nothing", async () => {

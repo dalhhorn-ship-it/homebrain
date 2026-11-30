@@ -39,7 +39,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 ## Milestone: M2 — After Phase 1
 - [ ] HC-17 Push notifications: owner only, due within 24h, quiet hours, iPhone home-screen onboarding (M)
 - [ ] HC-18 Partner's work calendar invites, if wanted (S)
-- [ ] HC-23 Per-parent calendar categories: each parent picks which event types land in their calendar (e.g. tests) — PRD to write (M). Today: a fixed list `CALENDAR_KINDS = study_day, holiday, birthday, event` decides (src/features/invites/domain/targets.ts:28, used by isCalendarLevel at :29 and familyTarget at :47); test, deadline, other never reach the calendar; DATE_KINDS at src/core/model.ts:6.
+- [x] HC-23 (slices 1-2 built; personal targets pending) Per-parent calendar categories: each parent picks which event types land in their calendar (e.g. tests) — PRD: [docs/specs/calendar-kind-settings.md](specs/calendar-kind-settings.md) (M). Today: a fixed list `CALENDAR_KINDS = study_day, holiday, birthday, event` decides (src/features/invites/domain/targets.ts:28, used by isCalendarLevel at :29 and familyTarget at :47); test, deadline, other never reach the calendar; DATE_KINDS at src/core/model.ts:6.
 
 ## Milestone: M4 — iPad layout and kanban (mission ipad-kanban)
 > Sequence: layout shell first (every tab sits in it), then the kanban (needs task column/order), agenda cards on the new Overview, mail data last so the screens show it.
@@ -53,9 +53,9 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 
 - [x] HC-28 Calendar + Loui: holiday tint, Schema (weekly appointments per kid, table+API+screen), Loui's week (7 days, School, practise moments, printable), "Open mail" links (L, 3 slices) (docs/specs/calendar-recurring-maillinks.md)
 
-- [ ] HC-29 Quick plan modal: grid + Meer opties, inline field validation, instant Dutch smart-input parsing (M, 3 slices) (docs/specs/quick-plan-modal.md)
+- [x] HC-29 Quick plan modal: grid + Meer opties, inline field validation, instant Dutch smart-input parsing (M, 3 slices) (docs/specs/quick-plan-modal.md)
 
-- [ ] HC-30 Sunday digest email in the app's design: shared tokens, email-safe HTML cards, Schoolnieuws cap, htmlBody + plain-text send (M, 3 slices) (docs/specs/digest-email-design.md)
+- [x] HC-30 Sunday digest email in the app's design: shared tokens, email-safe HTML cards, Schoolnieuws cap, htmlBody + plain-text send (M, 3 slices) (docs/specs/digest-email-design.md)
 
 - [x] HC-31 Uitjes: show Dan's weekly brief (Drive Key docs/uitjes.md) in Meer → Uitjes, safe Markdown with clickable event links; ingested by the daily run (M) (docs/specs/uitjes-ideas.md)
 
