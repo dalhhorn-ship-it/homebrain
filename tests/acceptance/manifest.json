@@ -4848,6 +4848,14 @@
       "reference": null,
       "sha": "508b2e8"
     },
+    "wallboard-my-week/week-view.test::HC-37 slice 2: Weektaken > c6: with 9 qualifying tasks the 7 earliest by due date show, with '+2 meer'; ticking a shown one keeps the same 7 in order": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "9a0044b"
+    },
     "wallboard-my-week/week-view.test::HC-37 slice 2: blocks per day > c2: Schema entries and a dated test show on the right day with time range, title and category tag": {
       "before": "fail",
       "criterion": "2",
@@ -5071,6 +5079,54 @@
       "prd": "wallboard-my-week",
       "reference": null,
       "sha": "508b2e8"
+    },
+    "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: Saturday 2026-12-05 07:00 Amsterdam queues exactly one mail, to Dan only; the 06:45 run and Friday/Sunday queue nothing": {
+      "before": "fail",
+      "criterion": "18",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "9a0044b"
+    },
+    "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: at-most-once: further ticks of the 07:xx hour and the rest of the day add no second mail": {
+      "before": "fail",
+      "criterion": "18",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "9a0044b"
+    },
+    "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: every other weekday, 06:00 to 12:00, queues nothing": {
+      "before": "fail",
+      "criterion": "18",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "9a0044b"
+    },
+    "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: it fires once in the local 07:xx hour across both DST changes (Saturdays 2026-10-31 and 2027-04-03, and the Saturdays before the changes)": {
+      "before": "fail",
+      "criterion": "18",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "9a0044b"
+    },
+    "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: the very first tick of the 07:xx hour queues it (no wait until 08:00, no jitter): a single run at 07:00 is enough": {
+      "before": "fail",
+      "criterion": "18",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "9a0044b"
+    },
+    "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: when the first tick of the hour is later (07:30, 07:59) the mail is queued then, still before 08:00": {
+      "before": "fail",
+      "criterion": "18",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "9a0044b"
     },
     "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued > c18: Saturday 2026-12-05 08:00 Amsterdam (plus jitter) queues exactly one mail, to Dan only; the 07:45 run and Friday/Sunday queue nothing": {
       "before": "fail",
@@ -6621,7 +6677,7 @@
         ],
         "6": [
           "wallboard-my-week/week-view.test::HC-37 slice 2: Weektaken > c6: exactly 9 qualifying tasks give '+2 meer'",
-          "wallboard-my-week/week-view.test::HC-37 slice 2: Weektaken > c6: with 9 qualifying tasks 7 show, open and most urgent first, with '+2 meer'"
+          "wallboard-my-week/week-view.test::HC-37 slice 2: Weektaken > c6: with 9 qualifying tasks the 7 earliest by due date show, with '+2 meer'; ticking a shown one keeps the same 7 in order"
         ],
         "7": [
           "wallboard-my-week/tick.test::HC-37 slice 3: audit log > c7: every tick is logged with the card id and new state, without the token",

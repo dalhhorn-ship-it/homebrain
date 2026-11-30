@@ -87,8 +87,11 @@ describe("HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 0
     const s = await setup("2026-12-05T06:45:00+01:00");
     await s.day("2026-12-05", "+01:00", "06:45", "07:00");
     for (const hhmm of ["07:15", "07:30", "07:45", "07:59"]) { s.t.clock.set(`2026-12-05T${hhmm}:00+01:00`); await s.run(); }
+    const early = await s.queued();
     await s.day("2026-12-05", "+01:00", "08:00", "12:00");
-    expect(await s.queued()).toHaveLength(1);
+    const late = await s.queued();
+    expect(early, "queued within the 07:xx hour").toHaveLength(1);
+    expect(late, "nothing more afterwards").toHaveLength(0);
   });
 
   it("c18: it fires once in the local 07:xx hour across both DST changes (Saturdays 2026-10-31 and 2027-04-03, and the Saturdays before the changes)", async () => {
@@ -109,7 +112,10 @@ describe("HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 0
   it("c18: every other weekday, 06:00 to 12:00, queues nothing", async () => {
     const s = await setup("2026-12-07T06:00:00+01:00");
     for (const d of ["2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-13"]) await s.day(d, "+01:00", "06:00", "12:00");
-    expect(await s.queued()).toHaveLength(0);
+    expect(await s.queued(), "no other weekday").toHaveLength(0);
+    // control: the Saturday of that week queues its one mail in the 07:xx hour
+    await s.day("2026-12-12", "+01:00", "06:00", "07:45");
+    expect(await s.queued(), "Saturday 07:xx").toHaveLength(1);
   });
 });
 
