@@ -113,6 +113,7 @@
   {"id": "docs/specs/morning-schedule.md", "title": "PRD: Morning schedule (digest 07:00, triage 06:30, delivery 07:15)", "lines": 42, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by user in chat \u00b7 Owner: product-manager \u00b7 Backlog:\u2026"},
   {"id": "docs/specs/quick-plan-modal.md", "title": "PRD: Quick plan modal (grid, inline validation, instant Dutch parsing)", "lines": 55, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Ok\", open questions on their\u2026"},
   {"id": "docs/specs/socialschools-drive-card.md", "title": "PRD: Social Schools klassenbrief card for Dan", "lines": 40, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Ja\") \u00b7 Owner: product-manager \u00b7\u2026"},
+  {"id": "docs/specs/top-tabs-schema-nieuws-things.md", "title": "PRD: Schema, Schoolnieuws and Things to do as top tabs", "lines": 78, "summary": "Status: draft \u00b7 Owner: product-manager \u00b7 Backlog: not yet added (proposed: M6, three\u2026"},
   {"id": "docs/specs/uitjes-ideas.md", "title": "PRD: Uitjes (weekend brief in the app)", "lines": 51, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Ok\", source = Drive Key\u2026"}
  ],
  "edges": [
@@ -366,6 +367,8 @@
   {"from": "docs/specs/morning-schedule.md", "to": "automation/delivery/RUNBOOK.md"},
   {"from": "docs/specs/morning-schedule.md", "to": "automation/triage/RUNBOOK.md"},
   {"from": "docs/specs/socialschools-drive-card.md", "to": "automation/triage/PROMPT.md"},
+  {"from": "docs/specs/top-tabs-schema-nieuws-things.md", "to": "docs/GOAL.md"},
+  {"from": "docs/specs/top-tabs-schema-nieuws-things.md", "to": "docs/specs/uitjes-ideas.md"},
   {"from": "docs/specs/uitjes-ideas.md", "to": "docs/GOAL.md"},
   {"from": "docs/specs/uitjes-ideas.md", "to": "docs/reference/uitjes/2026-12.md"}
  ]
