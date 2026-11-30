@@ -58,9 +58,9 @@ describe("HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 0
     await s.day("2026-12-04", "+01:00");
     await s.day("2026-12-06", "+01:00");
     expect(await s.queued(), "Friday and Sunday").toHaveLength(0);
-    await s.day("2026-12-05", "+01:00");
+    await s.day("2026-12-05", "+01:00", "06:00", "07:45");
     const mails = await s.queued();
-    expect(mails).toHaveLength(1);
+    expect(mails, "queued within the 07:xx hour").toHaveLength(1);
     expect(mails[0]!.to).toBe(DAN);
     expect(JSON.stringify(mails)).not.toContain(PARTNER);
   });
@@ -96,10 +96,13 @@ describe("HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 0
       const s = await setup(`${date}T05:00:00${off}`);
       await s.day(date, off, "05:00", "06:45"); // 06:45 local: not yet
       expect(await s.queued(), `${date} before 07:00`).toHaveLength(0);
-      await s.day(date, off, "07:00", "10:00");
-      const m = await s.queued();
-      expect(m, date).toHaveLength(1);
-      expect(m[0]!.to).toBe(DAN);
+      await s.day(date, off, "07:00", "07:45"); // the whole slot is the 07:xx hour
+      const early = await s.queued();
+      await s.day(date, off, "08:00", "10:00");
+      const late = await s.queued();
+      expect([...early, ...late], date).toHaveLength(1);
+      expect(early, `${date} queued within the 07:xx hour`).toHaveLength(1);
+      expect(early[0]!.to).toBe(DAN);
     }
   });
 

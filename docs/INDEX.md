@@ -20,16 +20,17 @@
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded… |
 | docs/BACKLOG.md | 79 | Milestones and… — sections: Milesto…:7, Milesto…:12, Milesto…:39, Milesto…:44, Milesto…:51, Milesto…:64, Milesto…:75 |
-| docs/DEPLOY-CHECKLIST.md | 121 | For Dan, every… — sections: 1.…:5, 2.…:24, 3.…:53, 4. Go…:58, 5.…:67, 6.…:78, 7.…:94, One-off…:111 |
+| docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every… — sections: 1.…:5, 2.…:18, 3.…:45, 4. Go…:51, 5.…:60, 6.…:71, 7.…:85, One-off…:102 |
 | docs/GOAL.md | 63 | Parent OS… — sections: Outcome:5, Users:16, Artifac…:22, Constra…:25, Risk…:32, Accepta…:39, Non-goa…:48, First…:55, Open…:58 |
 | docs/OPERATING-MODEL.md | 71 | How this project… — sections: Path…:5, Agents…:11, Practic…:28, Policies:37, Commands:43, Quality…:51, Deploy:60, Budgets:63, Deviati…:68 |
-| docs/TECH-DEBT.md | 58 | Known shortcuts… — sections: Open:7, Resolved:49 |
+| docs/TECH-DEBT.md | 57 | Known shortcuts… — sections: Open:7, Resolved:52 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for… — sections: Start…:5, Adopt…:18, The flow:38, What's…:69, Guard…:84, Autonom…:91, Commands:111, Maintai…:128, License:132 |
 | docs/decisions/0003-threat-model.md | 83 | 0003 — Threat… — sections: Context:5, Assets:8, Trust…:18, Threats…:36, Options…:64, Decision:69, Assumpt…:72, Residua…:78, Consequ…:82 |
 | docs/decisions/0004-architecture.md | 114 | 0004 —… — sections: Context:5, Options:8, Decision:14, Compone…:17, Data…:36, Triage…:39, Test…:60, Command…:66, Folder…:79, Secrets…:82, Risks…:85, Assumpt…:89, Build…:92, Consequ…:113 |
 | docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound… — sections: Context:5, Options:8, Decision:17, Threat-…:60, Spikes…:72, Test…:81, Build…:89, Consequ…:99 |
 | docs/decisions/0015-top-tabs-and-event-notes.md | 30 | 0015 — Top tabs… — sections: Context:5, Options:8, Decision:14, Consequ…:24 |
 | docs/decisions/0016-wall-my-week-write-and-weekmail.md | 41 | 0016 — Wall "Mijn… — sections: Context:5, Options:8, Decision:15, Consequ…:38 |
+| docs/decisions/0017-settings-channel-matrix.md | 44 | 0017 — Settings… — sections: Context:5, Options:8, Decision:13, Consequ…:43 |
 | docs/missions/hc-connectors.md | 30 | Mission: Real… — sections: Brief:17, Decisio…:20 |
 | docs/missions/ipad-kanban-report.md | 70 | Mission report:… — sections: Shipped:9, Verific…:18, Live…:26, For Dan:30, Assumpt…:36, Parked:52, Cost:56, Time:62, Gate…:68 |
 | docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets… — sections: Princip…:5, By…:12, Verific…:45, Tie-bre…:56, Path…:69, Paralle…:85, Changel…:93 |
@@ -79,7 +80,7 @@
 | docs/specs/landing-page.md | 90 | PRD: Landing page — sections: Problem:7, Goal…:10, Users:14, Scope:21, Non-goa…:37, Hosting…:45, Accepta…:54, UX notes:68, Risks:74, Effort:81, Open…:84 |
 | docs/specs/mobile-ux-act-paths.md | 202 | PRD: Phone "act"… — sections: Problem:7, Goal…:10, Users…:13, Scope:23, Non-goa…:54, Accepta…:62, Traceab…:147, UX /…:166, Risks…:172, Effort…:180, Open…:192 |
 | docs/specs/quick-plan-modal.md | 55 | PRD: Quick plan… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Non-goa…:24, Accepta…:29, UX /…:43, Risks…:46, Effort…:49, Open…:52 |
-| docs/specs/settings-channel-toggles.md | 80 | PRD: Instellingen… — sections: Problem:5, What…:8, Goal…:17, Users…:20, Scope:25, Non-goa…:47, Accepta…:50, UX /…:66, Risks…:69, Effort…:74, Open…:77 |
+| docs/specs/settings-channel-toggles.md | 95 | PRD: Instellingen… — sections: Revisio…:5, Problem:14, What…:17, Goal…:26, Users…:29, Scope:34, Non-goa…:59, Accepta…:62, UX /…:81, Risks…:84, Effort…:89, Open…:92 |
 | docs/specs/top-tabs-schema-nieuws-things.md | 87 | PRD: Schema,… — sections: Problem:5, Goal…:12, Users…:15, Scope:21, Non-goa…:34, Accepta…:40, UX /…:68, Risks…:71, Effort…:78, Answered:81, Open…:86 |
 | docs/specs/wallboard-my-week.md | 102 | PRD: Wallboard… — sections: Problem:5, What…:8, Goal…:16, Users…:19, Scope:24, Securit…:38, Non-goa…:46, Slice…:49, Slice…:54, Accepta…:63, UX /…:90, Risks…:93, Effort…:96, Open…:99 |
 | docs/specs/ (21) | | _TEMPLATE, calendar-kind-settings, digest-email-design, gate-trailer-parsing, hc-connectors-access, hc-connectors-delivery, hc-connectors-drive, hc-phase1-digest, hc-phase1-loui, hc-phase1-review-runs, hc-phase1b-invites, hc-phase1b-loui, hc-phase1b-rebrand, hc-phase1b-release, hc-phase1b-school-dates, ipad-kanban-agenda-cards, kanban-toets-subtitle, morning-schedule, socialschools-drive-card, toets-three-practice, uitjes-ideas |

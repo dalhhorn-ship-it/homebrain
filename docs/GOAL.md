@@ -7,7 +7,7 @@
 - Fixed dates reach us as **calendar invites** from the assistant account: to **both personal calendars** (Dan's and the partner's Gmail), and the work-relevant ones to **work calendars**. A shared **Family** calendar on the assistant account is the master copy.
 - Calendars hold only fixed points (study days, holidays, birthdays, family and school events we attend). Work calendars get only study days and school holidays (free) and events we attend in office hours (busy). Tests and to-dos never go in a calendar.
 - A **web app** (responsive Dutch PWA: phone, tablet, laptop) for both parents, with top tabs **Overzicht · Kalender · Schema · Toetsen · Taken · Schoolnieuws · Things to do · Meer** (on a phone behind one "Menu" button) and a "+ Plan" button. Toetsen lists every test with 2–3 practise moments. Schoolnieuws summaries: Overzicht and the Schoolnieuws tab.
-- **For Loui:** a printable weekly page ("Loui's week": his tests, practise boxes to tick by pen, things to bring) and a **wall mode** (full screen, next 3–5 key dates).
+- **For the kids:** a printable A4 week per kid (Meer > Week van Loui / Week van Edial, and the print page) and a **wall mode** on a tablet ("Mijn week": full screen, the kid's week, tasks ticked off on the wall; ADR 0016).
 - Every automation run leaves a **run report** (what it read, made, skipped, sent on, cost, errors) under Meer → Automatisering and as one line per automation in the digest.
 - A **Sunday digest** email replaces reading newsletters. Push only to a card's owner, only when due within 24h and not done.
 - Validate interest from other parents (waitlist only): a separate public landing page (docs/specs/landing-page.md) that promises nothing; no other family's data enters the system.
