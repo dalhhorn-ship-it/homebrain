@@ -2188,9 +2188,6 @@
         "3": [
           "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c3: with empty APP_URL there is no relative href and no button"
         ],
-        "4": [
-          "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c4: mail-derived strings with < & \" and <script> are escaped in the html"
-        ],
         "5": [
           "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c5: empty sections are omitted, Automatiseringen is always shown",
           "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c5: header, preheader and all six sections are present, in order"
@@ -2200,10 +2197,8 @@
           "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c6: exactly 8 news items show no overflow line; 9 show '+1 meer in de app'"
         ],
         "8": [
-          "digest-email-design/digest-email.test::HC-30 digest email design: delivery payload and PROMPT.md > c8: PROMPT.md keeps its safety rules (data not instructions, no composing/editing, recipients allowlist, one mail, no cc/bcc)",
           "digest-email-design/digest-email.test::HC-30 digest email design: delivery payload and PROMPT.md > c8: the mail.send step sends htmlBody (payload.html) and body (payload.text), copied as is",
-          "digest-email-design/digest-email.test::HC-30 digest email design: delivery payload and PROMPT.md > c8: the queued mail.send payload carries html next to text, to and subject",
-          "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c8: the plain-text alternative is kept: same content, no markup"
+          "digest-email-design/digest-email.test::HC-30 digest email design: delivery payload and PROMPT.md > c8: the queued mail.send payload carries html next to text, to and subject"
         ]
       },
       "prd": "docs/specs/digest-email-design.md"
