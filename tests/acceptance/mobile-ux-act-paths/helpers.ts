@@ -110,10 +110,18 @@ export async function mountApp(vp: VP = P1, opts: { features?: boolean } = {}) {
   await m.settle();
   return m;
 }
-export const tabButton = (m: Mount, name: string) => m.all((n) => n.tag === "nav" && n.props["aria-label"] === "Hoofdmenu")[0] && m.buttons(m.all((n) => n.tag === "nav" && n.props["aria-label"] === "Hoofdmenu")[0]!.kids).find((b) => m.text([b]) === name);
-export async function gotoTab(m: Mount, name: string) { const t = tabButton(m, name); if (!t) throw new Error(`tab ${name} missing`); await m.click(t); }
-/** Meer -> section (by visible title). */
+// HC-35 criteria 15-18: on phone the bottom tab bar is gone; a "Menu" hamburger opens a panel (nav "Hoofdmenu") with all eight destinations.
+// On tablet/laptop the same nav is the top bar. Navigation helpers therefore open the menu first when no "Hoofdmenu" nav is showing.
+const hoofdmenuNav = (m: Mount) => m.all((n) => n.tag === "nav" && n.props["aria-label"] === "Hoofdmenu")[0];
+export const menuButton = (m: Mount) => m.all((n) => n.tag === "button" && n.props["data-menu"] === "button")[0];
+export async function openMenu(m: Mount) { if (!hoofdmenuNav(m)) { const b = menuButton(m); if (!b) throw new Error("Menu button missing"); await m.click(b); } }
+export const tabButton = (m: Mount, name: string) => { const nav = hoofdmenuNav(m); return nav && m.buttons(nav.kids).find((b) => m.text([b]) === name); };
+export async function gotoTab(m: Mount, name: string) { await openMenu(m); const t = tabButton(m, name); if (!t) throw new Error(`tab ${name} missing`); await m.click(t); }
+/** Meer -> section (by visible title). Schoolnieuws, Schema and Uitjes moved to top tabs (HC-35 criteria 6, 7, 14): they are reached there. */
+const MOVED: [RegExp, string][] = [[/^Schoolnieuws$/i, "Schoolnieuws"], [/^Schema$/i, "Schema"], [/^Uitjes$|^Things to do$/i, "Things to do"]];
 export async function gotoMeer(m: Mount, section: string | RegExp) {
+  const moved = MOVED.find(([re]) => (typeof section === "string" ? re.test(section) : section.source.length > 0 && re.test(section.source.replace(/^\^|\$$/g, ""))));
+  if (moved) { await gotoTab(m, moved[1]); return; }
   await gotoTab(m, "Meer");
   const b = m.button(section);
   if (!b) throw new Error(`Meer section ${String(section)} missing`);

@@ -26,7 +26,7 @@ export async function movePracticeCards(
   let moved = 0;
   for (const { c, key } of ranked) {
     const m = target[key];
-    if (!m || c.status !== "open" || !c.due || c.due === m.due) continue;
+    if (!m || c.status !== "open" || c.column === "done" || !c.due || c.due === m.due) continue;
     const sig = await sigOf(c);
     let untouched: boolean;
     if (sig) untouched = sig === cardSig({ title: c.title, owner: c.owner, due: c.due, kidId: c.kid_id }) && c.system_key === null;
