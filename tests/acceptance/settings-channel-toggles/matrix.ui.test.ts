@@ -1,11 +1,11 @@
 // HC-38 slice 2 (PRD settings-channel-toggles c6, c7, c8 UI half, c12 confirm step): Meer > Instellingen > "Wat gaat waarheen" through the Shell
 // (tiny vnode renderer, shipped CSS cascade for tap areas, effects on, fake document), laptop = matrix, phone = one card per kind.
-// The screen's data path and payload are NOT named by the PRD: they come from the matrixFixture adapter (helpers.ts, NOT_NAMED).
+// The screen's data path and payload are not named by the PRD: they come from the matrixFixture adapter (helpers.ts, ADR 0017: GET /settings/channels).
 // Elements are found by role="switch" and the accessible name "<kind> in <channel>" only; "row"/"card" = the smallest element holding the kind's
 // label and exactly its own switches. Layout is approximated (no browser): see tests/acceptance/mobile-ux-act-paths/helpers.ts.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { L, P2, fixtures, gotoMeer, installEnv, loadAll, mountApp, net, pathTo, pressKey, tapArea, textOf, writes, type Mount, type N, type VP } from "../mobile-ux-act-paths/helpers";
-import { ALL_KINDS, APPLICABLE, CHANNELS, NOT_APPLICABLE, isApplicable, matrixFixture, type Channel, type Kind } from "./helpers";
+import { ALL_KINDS, APPLICABLE, CHANNELS, DEFAULTS, NOT_APPLICABLE, isApplicable, matrixFixture, type Channel, type Kind } from "./helpers";
 
 vi.mock("preact/hooks", async () => (await import("../mobile-ux-act-paths/helpers")).hooks);
 vi.mock("../../../src/ui/api", async (orig) => ({ ...(await orig<any>()), usePoll: (await import("../mobile-ux-act-paths/helpers")).poll }));
@@ -17,7 +17,7 @@ const nameRe = (k: Kind, c: Channel) => new RegExp(`^${KIND_SRC[k]}\\b.*\\bin\\b
 const labelRe = (k: Kind) => new RegExp(`\\b${KIND_SRC[k]}\\b`, "i");
 const norm = (x: string) => x.replace(/\s+/g, " ").trim();
 
-const defaultsMap = () => new Map<string, boolean>(APPLICABLE.map(([k, c]) => [`${k}|${c}`, !(["deadline", "other"].includes(k) && c !== "weekmail" ? true : (k === "test" && c === "agenda") || (["deadline", "other"].includes(k) && c === "agenda"))]));
+const defaultsMap = () => new Map<string, boolean>(DEFAULTS.map(([k, c, on]) => [`${k}|${c}`, on]));
 
 /** Accessible name: aria-label, else aria-labelledby target, else an enclosing label, else own text. */
 function accName(m: Mount, n: N): string {
@@ -33,6 +33,7 @@ function accName(m: Mount, n: N): string {
 const switches = (m: Mount) => m.all((n) => n.props.role === "switch");
 const disabled = (n: N) => n.props.disabled === true || n.props["aria-disabled"] === true || n.props["aria-disabled"] === "true";
 const find = (m: Mount, k: Kind, c: Channel) => switches(m).filter((n) => nameRe(k, c).test(accName(m, n)));
+const must = (m: Mount, k: Kind, c: Channel): N => { const f = find(m, k, c); if (f.length === 0) throw new Error(`no switch named "${k} in ${c}" on the screen`); return f[0]!; };
 const isOn = (n: N) => String(n.props["aria-checked"]);
 
 /** Smallest element holding the kind's label and exactly its own `want` switches (and no other kind's). */
@@ -71,7 +72,7 @@ async function toggle(m: Mount, sw: N) {
 for (const vp of [L, P2]) {
   const shape = vp.layout === "laptop" ? "matrix" : "cards";
   describe(`HC-38 matrix UI (${vp.w}px, ${shape})`, () => {
-    it("c6: the screen is reachable at Meer > Instellingen, titled 'Wat gaat waarheen', with the three channel labels", async () => {
+    it("c6: the screen is reachable in Meer, Instellingen, titled 'Wat gaat waarheen', with the three channel labels", async () => {
       const m = await open(vp);
       const t = m.text();
       expect(t).toMatch(/Wat gaat waarheen/i);
@@ -108,14 +109,14 @@ for (const vp of [L, P2]) {
     it("c6: every switch has a tap target of at least 44 px", async () => {
       const m = await open(vp);
       for (const [k, c] of APPLICABLE) {
-        const a = tapArea(m, find(m, k, c)[0]!, vp.w);
+        const a = tapArea(m, must(m, k, c), vp.w);
         expect(Math.min(a.width, a.height), `${k} in ${c}: ${Math.round(a.width)}x${Math.round(a.height)}`).toBeGreaterThanOrEqual(44);
       }
     });
 
     it("c6: a switch toggles by keyboard (Space): a native button/input does it through click, anything else must handle the Space key", async () => {
       const m = await open(vp);
-      const sw = find(m, "test", "wall")[0]!;
+      const sw = must(m, "test", "wall");
       expect(sw.props.tabIndex ?? sw.props.tabindex, "reachable by Tab").not.toBe(-1);
       const native = sw.tag === "button" || sw.tag === "input";
       if (native) {
@@ -127,25 +128,25 @@ for (const vp of [L, P2]) {
         await pressKey(m, " ", pathTo(m, sw));
       }
       expect(writes().length, "Space saved the switch").toBeGreaterThanOrEqual(1);
-      expect(isOn(find(m, "test", "wall")[0]!)).toBe("false");
+      expect(isOn(must(m, "test", "wall"))).toBe("false");
     });
 
     it("c7: a toggle saves at once (no Opslaan button needed) and shows a confirmation", async () => {
       const m = await open(vp);
-      await toggle(m, find(m, "test", "wall")[0]!);
+      await toggle(m, must(m, "test", "wall"));
       expect(writes()).toHaveLength(1);
       expect(m.text()).toMatch(/opgeslagen|bewaard/i);
-      expect(isOn(find(m, "test", "wall")[0]!)).toBe("false");
+      expect(isOn(must(m, "test", "wall"))).toBe("false");
     });
 
     it("c7: when the save fails the switch goes back and a message says so", async () => {
       const m = await open(vp);
       net.fail = true;
-      const sw = find(m, "study_day", "weekmail")[0]!;
+      const sw = must(m, "study_day", "weekmail");
       expect(isOn(sw)).toBe("true");
       await toggle(m, sw);
       expect(writes().length, "a save was attempted").toBeGreaterThanOrEqual(1);
-      expect(isOn(find(m, "study_day", "weekmail")[0]!), "reverted").toBe("true");
+      expect(isOn(must(m, "study_day", "weekmail")), "reverted").toBe("true");
       expect(m.text()).toMatch(/niet gelukt|mislukt|lukte niet|fout|probeer|niet opgeslagen/i);
       expect(m.text(), "no false confirmation").not.toMatch(/opgeslagen(?!\s*niet)/i);
     });

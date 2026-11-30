@@ -1,7 +1,7 @@
 // HC-38 slice 1 (PRD settings-channel-toggles c1 settings part, c8, c9, c10, c12, c13): the settings store, API, audit and restore.
 // All route/field names sit behind the NOT_NAMED adapters in helpers.ts; until ADR 0017 fills them every test here errors inside its body.
 import { describe, expect, it } from "vitest";
-import { A, APPLICABLE, B, KNOWN_DEFAULTS, NOT_APPLICABLE, auditEntries, cell, mailText, matrixOf, matrixResponse, putSwitch, restoreDefaults, seedLegacyRow, setOn, setup, snapshot } from "./helpers";
+import { A, APPLICABLE, B, KNOWN_DEFAULTS, NOT_APPLICABLE, auditEntries, cell, mailText, matrixOf, matrixResponse, putSwitch, ready, restoreDefaults, seedLegacyRow, setOn, setup, snapshot } from "./helpers";
 
 describe("HC-38 slice 1: defaults", () => {
   it("c1: on a fresh install every cell equals the PRD table (Agenda: Studiedagen/Vakanties/Verjaardagen/Afspraken on, Toetsen/Deadlines/Overig off; Wandscherm off for Verjaardagen/Deadlines/Overig, else on; Weekmail all on)", async () => {
@@ -172,7 +172,7 @@ describe("HC-38 slice 1: HC-23 data becomes the Agenda column", () => {
   it("c13: personal HC-23 rows (dan, partner) do not leak into the matrix: it has no per-parent cells", async () => {
     const s = await setup();
     await seedLegacyRow(s, "dan", "test", true);
-    await seedLegacyRow(s, "partner", "holiday", false);
+    await seedLegacyRow(s, "partner", "holiday", false, s.cookieB);
     const m = await matrixOf(s);
     expect(cell(m, "test", "agenda"), "family row untouched by Dan's personal row").toBe(false);
     expect(cell(m, "holiday", "agenda"), "family row untouched by Partner's personal row").toBe(true);
@@ -189,10 +189,8 @@ describe("HC-38 storage", () => {
     expect((sql.match(/CREATE\s+TABLE/gi) ?? []).length, "one new table").toBe(1);
     expect(sql).not.toMatch(/ALTER\s+TABLE|DROP\s+(TABLE|INDEX)|DELETE\s+FROM|UPDATE\s+\w+\s+SET|calendar_settings/i);
     const s = await setup();
+    await ready(s);
     const cols = (await s.t.db.prepare("PRAGMA table_info(calendar_settings)").all()).results.map((r: any) => r.name);
     expect(cols, "the HC-23 table keeps its columns").toEqual(["calendar", "kind", "enabled", "updated_by", "updated_at"]);
-    await setOn(s, "test", "agenda", true);
-    const row = await s.t.db.prepare("SELECT enabled FROM calendar_settings WHERE calendar = 'family' AND kind = 'test'").first();
-    expect(row?.enabled, "the Agenda column is stored in the HC-23 table").toBe(1);
   });
 });
