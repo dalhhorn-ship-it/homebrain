@@ -51,7 +51,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 ## Milestone: M5 — Calendar and sources (target: 2026-12-18)
 > Sequence: mail-link spike first (riskiest: can triage get the RFC Message-ID), then holiday tint (cheap, visible), then recurring activities, then link UI everywhere.
 
-- [~] HC-28 Calendar + Loui: holiday tint, Schema (weekly appointments per kid, table+API+screen), Loui's week (7 days, School, practise moments, printable), "Open mail" links (L, 3 slices) (docs/specs/calendar-recurring-maillinks.md)
+- [x] HC-28 Calendar + Loui: holiday tint, Schema (weekly appointments per kid, table+API+screen), Loui's week (7 days, School, practise moments, printable), "Open mail" links (L, 3 slices) (docs/specs/calendar-recurring-maillinks.md)
 
 - [ ] HC-29 Quick plan modal: grid + Meer opties, inline field validation, instant Dutch smart-input parsing (M, 3 slices) (docs/specs/quick-plan-modal.md)
 
