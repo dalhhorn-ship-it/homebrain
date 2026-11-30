@@ -176,12 +176,23 @@ describe("unknown group later becomes known", () => {
 });
 
 describe("holiday-import job", () => {
+  it("runs at most once a day (the cron fires every 15 min)", async () => {
+    const { db, clock, store } = setup();
+    const log = { info() {}, warn() {}, error() {} } as never;
+    await feature.jobs![0]!.run({ env: {} as never, db, clock, log });
+    clock.set("2026-11-29T10:15:00Z");
+    await feature.jobs![0]!.run({ env: {} as never, db, clock, log });
+    clock.set("2026-11-30T09:45:00Z");
+    await feature.jobs![0]!.run({ env: {} as never, db, clock, log });
+    expect(await store.listRunReports()).toHaveLength(1);
+  });
   it("re-running the job changes nothing", async () => {
     const { db, clock, store } = setup();
     const log = { info() {}, warn() {}, error() {} } as never;
     await feature.jobs![0]!.run({ env: {} as never, db, clock, log });
     const firstId = (await store.listRunReports())[0]!.id;
     const n = (await store.listDates()).length;
+    clock.set("2026-11-30T10:01:00Z");
     await feature.jobs![0]!.run({ env: {} as never, db, clock, log });
     expect((await store.listDates()).length).toBe(n);
     const reports = await store.listRunReports();

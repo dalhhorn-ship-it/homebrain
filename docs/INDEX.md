@@ -23,7 +23,7 @@
 | docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every deploy. Names… — sections: 1. One-time…:5, 2. Config…:24, 3. Database:52, 4. Go / no-go…:56, 5. Smoke test…:65, 6. Kill…:75, 7. Rollback plan:90 |
 | docs/GOAL.md | 63 | Parent OS (`parent-os`,… |
 | docs/OPERATING-MODEL.md | 71 | How this project is built:… — sections: Path and rigor:5, Agents and…:11, Practices and…:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations…:68 |
-| docs/TECH-DEBT.md | 44 | Known shortcuts and their… — sections: Open:7, Resolved:40 |
+| docs/TECH-DEBT.md | 45 | Known shortcuts and their… — sections: Open:7, Resolved:41 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting… — sections: Start a new…:5, Adopt an…:18, The flow:38, What's inside:69, Guard rails,…:84, Autonomy pack:91, Commands:111, Maintaining…:128, License:132 |
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the… |

@@ -2,6 +2,7 @@
 import { features } from "./generated/features.server";
 import { jobPaused, standinInProduction, type Env } from "./env";
 import { applySecurityHeaders, createApp } from "./platform/app";
+import { nullSafeDb } from "./platform/db";
 import { systemClock } from "./platform/clock";
 import { createLogger } from "./platform/logger";
 
@@ -20,7 +21,7 @@ export default {
       log.error("standin_in_production", { code: "T15" });
       return applyHeaders(Response.json({ error: "misconfigured" }, { status: 503 }));
     }
-    const app = createApp({ env, db: env.DB, clock: systemClock, features, log });
+    const app = createApp({ env, db: nullSafeDb(env.DB), clock: systemClock, features, log });
     const isApi = url.pathname === "/health" || url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/");
     if (!isApi && env.ASSETS && (request.method === "GET" || request.method === "HEAD")) {
       const res = await env.ASSETS.fetch(request);
@@ -33,7 +34,7 @@ export default {
   },
 
   async scheduled(_event: unknown, env: Env): Promise<void> {
-    const ctx = { env, db: env.DB, clock: systemClock, log };
+    const ctx = { env, db: nullSafeDb(env.DB), clock: systemClock, log };
     for (const f of Object.values(features)) {
       for (const job of f.jobs ?? []) {
         if (jobPaused(env, job.name)) { log.info("job_paused", { id: job.name }); continue; } // kill switch (PAUSED)

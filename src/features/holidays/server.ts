@@ -34,6 +34,10 @@ export const feature: Feature = {
   jobs: [{
     name: "holiday-import",
     async run({ db, clock }) {
+      // The cron fires every 15 min for all jobs; the reference data changes a few times a year, so run at most once a day.
+      const dayStart = new Date(clock.now().getTime() - 24 * 3600 * 1000).toISOString();
+      const recent = await db.prepare("SELECT id FROM run_reports WHERE automation = 'holiday-import' AND started_at > ? LIMIT 1").bind(dayStart).first();
+      if (recent) return;
       const store = createStore(db, clock);
       const report = await store.createRunReport({ automation: "holiday-import" });
       const { errors, ...counts } = await runImport(store, db, data, schoolCalendar);
