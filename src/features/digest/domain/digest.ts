@@ -3,10 +3,12 @@
 import type { CardRow, DateRow, Owner, SummaryRow } from "../../../core/model";
 import { addDays, localParts } from "../../../platform/clock";
 import { sanitiseTitle } from "../../delivery/domain/sanitise";
+import { renderDigestHtml, type MailLink, type MailModel, type MailWeekItem } from "./digest-html";
 
 export type Me = "Dan" | "Partner";
 export const QUIET_WEEK = "Rustige week, niets bijzonders";
 export const SEND_HOUR = 7;
+export const NEWS_CAP = 8;
 const MONTHS = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
 const DAYS = ["ma", "di", "wo", "do", "vr", "za", "zo"];
 
@@ -46,7 +48,7 @@ export interface DigestInput {
 
 export interface Digest { subject: string; text: string; html: string }
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const kidLabel = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
 const ownerName = (o: Owner) => (o === "Unassigned" ? "Niemand" : o);
 
 export function buildDigest(i: DigestInput): Digest {
@@ -75,15 +77,17 @@ export function buildDigest(i: DigestInput): Digest {
 
   if (unassigned.length) sections.push({ title: "Nog open (nog niemand)", lines: unassigned.map(cardLine) });
 
-  if (i.summaries.length) {
-    sections.push({
-      title: "Schoolnieuws",
-      lines: [...i.summaries].sort((a, b) => a.created_at.localeCompare(b.created_at))
-        .map((s) => `${headline(s.text)} - ${base}/#/nieuws?id=${encodeURIComponent(s.id)}`),
-    });
+  const sortedNews = [...i.summaries].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const news = sortedNews.slice(0, NEWS_CAP);
+  const newsMore = sortedNews.length - news.length;
+  const newsHref = (id: string) => (base ? `${base}/#/nieuws?id=${encodeURIComponent(id)}` : null);
+  if (news.length) {
+    const lines = news.map((s) => `${headline(s.text)}${newsHref(s.id) ? ` - ${newsHref(s.id)}` : ""}`);
+    if (newsMore > 0) lines.push(`+${newsMore} meer in de app`);
+    sections.push({ title: "Schoolnieuws", lines });
   }
   if (i.reviewOpen > 0) {
-    sections.push({ title: null, lines: [`${i.reviewOpen} ${i.reviewOpen === 1 ? "item wacht" : "items wachten"} op controle: ${base}/#/review`] });
+    sections.push({ title: null, lines: [`${i.reviewOpen} ${i.reviewOpen === 1 ? "item wacht" : "items wachten"} op controle${base ? `: ${base}/#/review` : ""}`] });
   }
   if (i.runs.length) {
     sections.push({
@@ -93,12 +97,27 @@ export function buildDigest(i: DigestInput): Digest {
   }
 
   const subject = `Parent OS: week van ${dutchDate(monday)}`;
-  const link = `Overzicht: ${base}/`;
-  if (sections.length === 1 && !dateLines.length) {
-    return { subject, text: `${QUIET_WEEK}\n\n${link}\n`, html: `<p>${QUIET_WEEK}</p><p><a href="${esc(base)}/">Overzicht</a></p>` };
-  }
+  const link = base ? `Overzicht: ${base}/\n` : "";
+  const item = (d: DateRow): MailWeekItem => ({
+    day: shortDay(day(d)), time: d.all_day ? "" : localParts(new Date(d.start)).time, title: sanitiseTitle(d.title), kind: d.kind, kid: d.kid_id ? kidLabel(d.kid_id) : null,
+  });
+  const weekItems = week.map(item);
+  const kids = new Map<string, MailWeekItem[]>();
+  for (const it of week.filter((d) => d.kind === "test").map(item)) kids.set(it.kid ?? "Algemeen", [...(kids.get(it.kid ?? "Algemeen") ?? []), it]);
+  const openItems: MailLink[] = unassigned.map((c) => ({ text: cardLine(c), href: null }));
+  if (i.reviewOpen > 0) openItems.push({ text: `${i.reviewOpen} ${i.reviewOpen === 1 ? "item wacht" : "items wachten"} op controle`, href: base ? `${base}/#/review` : null });
+  const model: MailModel = {
+    weekLabel: `Week van ${dutchDate(monday)}`, base, week: weekItems,
+    quiet: !weekItems.length && !mine.length && !other.length && !openItems.length && !news.length ? QUIET_WEEK : null,
+    tasks: [...mine, ...other].map((c) => ({ owner: ownerName(c.owner), title: sanitiseTitle(c.title), due: c.due ? dutchDate(c.due) : null })),
+    tests: [...kids].map(([kid, items]) => ({ kid, items })), open: openItems,
+    news: news.map((s) => ({ text: headline(s.text), href: newsHref(s.id) })), newsMore,
+    runs: i.runs.map((r) => ({ line: (r.failed ? `FOUT ${r.line}${r.errorSummary ? ` (${r.errorSummary})` : ""}` : r.line) + (r.tokens ? `, ${r.tokens} tokens` : ""), failed: r.failed })),
+  };
+  const first = weekItems[0];
+  const pre = first ? `${first.day}: ${first.title}` : model.tasks[0] ? `${model.tasks[0].owner}: ${model.tasks[0].title}` : QUIET_WEEK;
+  const html = renderDigestHtml(model, pre);
+  if (sections.length === 1 && !dateLines.length) return { subject, text: `${QUIET_WEEK}\n\n${link}`, html };
   const text = sections.map((s) => `${s.title ? `${s.title}\n` : ""}${s.lines.map((l) => `- ${l}`).join("\n")}`).join("\n\n");
-  const html = sections.map((s) => `${s.title ? `<h3>${esc(s.title)}</h3>` : ""}<ul>${s.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`).join("")
-    + `<p><a href="${esc(base)}/">Overzicht</a></p>`;
-  return { subject, text: `${text}\n\n${link}\n`, html };
+  return { subject, text: link ? `${text}\n\n${link}` : `${text}\n`, html };
 }
