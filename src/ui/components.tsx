@@ -1,7 +1,8 @@
 // Presentational building blocks (no hooks, no fetching) so they can be smoke-tested without a DOM.
 import type { ComponentChildren } from "preact";
 import type { Kid, Owner } from "../core/model";
-import { kidName, type CardView, type DateView, type Me } from "../features/views/domain/views";
+import { kidName, type CardView, type DateView, type Me, type SummaryView } from "../features/views/domain/views";
+import { parseSummary } from "../core/summary-text";
 import { formatDay, KIND_LABELS, OWNER_LABELS } from "./format";
 
 export const Section = (p: { title: string; children: ComponentChildren; tint?: "holiday" | "study" }) => (
@@ -25,8 +26,8 @@ export const TabFrame = (p: { sub?: ComponentChildren; split?: boolean; children
   </div>
 );
 
-export const Pill = (p: { tone?: "caution" | "advisory" | "clear" | "beacon"; children: ComponentChildren }) => (
-  <span class={`pill ${p.tone ?? ""}`}>{p.children}</span>
+export const Pill = (p: { tone?: "caution" | "advisory" | "clear" | "beacon"; className?: string; children: ComponentChildren }) => (
+  <span class={`pill ${p.tone ?? ""}${p.className ? ` ${p.className}` : ""}`}>{p.children}</span>
 );
 
 export const kidClass = (kids: Kid[], id: string | null) => {
@@ -51,7 +52,7 @@ export const KIND_ICONS: Record<string, string> = { study_day: "✎", holiday: "
 const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
 /** Agenda card (HC-26): date block, kind icon, title (2-line clamp), kid, time, status, attend and today/tomorrow markers. */
-export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; today?: string }) => {
+export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; today?: string; /** Tap on "Voorstel": open that proposal in Controleren. */ onOpenProposal?: (dateId: string) => void }) => {
   const { date: d } = p;
   const [wd = "", dn = "", mo = ""] = formatDay(d.day).split(" ");
   const isToday = p.today !== undefined && d.day === p.today;
@@ -76,7 +77,9 @@ export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; to
       <span class="agenda-chips">
         {isToday ? <Pill tone="beacon">Vandaag</Pill> : isTomorrow ? <Pill tone="advisory">Morgen</Pill> : null}
         {d.attend ? <Pill tone="clear">Ga ik</Pill> : null}
-        <Pill tone={d.status === "proposed" ? "caution" : "clear"}>{d.status === "proposed" ? "Voorstel" : "Bevestigd"}</Pill>
+        {d.status === "proposed" && p.onOpenProposal
+          ? <button type="button" class="pill caution pill-btn" aria-label={`Voorstel controleren: ${d.title}`} onClick={() => p.onOpenProposal?.(d.id)}>Voorstel</button>
+          : <Pill tone={d.status === "proposed" ? "caution" : "clear"} className={d.status === "proposed" ? undefined : "status-ok"}>{d.status === "proposed" ? "Voorstel" : "Bevestigd"}</Pill>}
         {d.mail ? <MailAnchor link={d.mail} /> : null}
       </span>
     </li>
@@ -133,3 +136,44 @@ export const Tick = (p: { done: boolean; label: string; onToggle: () => void }) 
 );
 
 export const ErrorNote = (p: { message: string | null }) => (p.message ? <p class="error" role="alert">{p.message}</p> : null);
+
+/** The one level-1 heading of a screen (HC-33 c65). A phone gets a real h1; wider layouts keep the HC-24 "no h1 element" markup and announce the same heading by role. */
+export const ScreenTitle = (p: { phone: boolean; class?: string; style?: Record<string, string>; children: ComponentChildren }) =>
+  p.phone ? <h1 class={p.class} style={p.style}>{p.children}</h1> : <div class={p.class} style={p.style} role="heading" aria-level={1}>{p.children}</div>;
+
+/** No answer from the server (HC-33 criteria 47, 48): says so and offers a retry; never the login screen. */
+export const NoConnection = (p: { onRetry: () => void }) => (
+  <div class="empty no-connection" role="alert">
+    <span class="ico" aria-hidden="true">⚠</span>
+    <p><strong>Geen verbinding</strong></p>
+    <p>Controleer je internet. Ik probeer het steeds opnieuw.</p>
+    <button type="button" class="btn primary" onClick={p.onRetry}>Opnieuw proberen</button>
+  </div>
+);
+
+/** Where a view waits for its first data: "Laden..." until a load fails, then the no-connection state (no endless spinner). */
+export const Loading = (p: { error: string | null; onRetry: () => void | Promise<void> }) =>
+  p.error ? <NoConnection onRetry={() => void p.onRetry()} /> : <p class="muted pad">Laden...</p>;
+
+/**
+ * One Schoolnieuws summary (HC-32 criteria 42-45): heading = mail subject, else sender, with the date; the bullets as a list; the
+ * "Wat we ermee deden" line on its own below. The text comes from a mail, so it is only ever rendered as text.
+ */
+export const SummaryCard = ({ s, kids }: { s: SummaryView; kids: Kid[] }) => {
+  const p = parseSummary(s.text);
+  const heading = s.subject || s.sender || s.groupName || "Schoolnieuws";
+  const group = s.groupName && s.groupName !== heading ? s.groupName : null;
+  return (
+    <li class="news-item">
+      <div class="news-meta">
+        <strong class="news-title">{heading}</strong>
+        <span class="mono muted">{formatDay(s.createdAt.slice(0, 10))}</span>
+        {group ? <span class="muted">{group}</span> : null}
+        <KidTag kids={kids} id={s.kidId} />
+      </div>
+      {p.lead.map((t, i) => <p key={i}>{t}</p>)}
+      {p.bullets.length ? <ul class="news-bullets">{p.bullets.map((t, i) => <li key={i}>{t}</li>)}</ul> : null}
+      {p.did ? <p class="news-did muted">{p.did}</p> : null}
+    </li>
+  );
+};

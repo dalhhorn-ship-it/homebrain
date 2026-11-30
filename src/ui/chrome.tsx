@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { CardView, DateView } from "../features/views/domain/views";
 import { usePoll } from "./api";
+import { useBackLayer } from "./history";
 import { Empty } from "./components";
 import { formatDay } from "./format";
 import { TABS, type TabId } from "./registry";
@@ -55,6 +56,7 @@ export function SearchDialog({ onClose, onPick, onUnauthorized }: { onClose: () 
   const input = useRef<HTMLInputElement>(null);
   const cal = usePoll<{ dates: DateView[] }>("/views/calendar", onUnauthorized);
   const tasks = usePoll<{ cards: CardView[] }>("/views/tasks", onUnauthorized);
+  useBackLayer(true, onClose); // browser Back closes the dialog before the app is left
   useEffect(() => {
     const prev = typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null);
     input.current?.focus();

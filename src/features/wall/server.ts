@@ -8,7 +8,7 @@ import { todayLocal } from "../../platform/clock";
 import { safeEqual } from "../../platform/app";
 import type { AppEnv, Feature } from "../../platform/feature";
 import { randomToken, sha256Hex } from "../auth/sessions";
-import { selectWallDates, type WallMode } from "./domain/wall";
+import { selectLouiExtras, selectWallDates, type WallMode } from "./domain/wall";
 
 interface TokenRow { id: string; token_hash: string; mode: WallMode }
 
@@ -81,7 +81,11 @@ wall.get("/dates", async (c) => {
   const mode = modeOf.get(c.req.raw) ?? "family";
   const s = createStore(c.get("db"), c.get("clock"));
   const [dates, kids] = await Promise.all([s.listDates(), s.kids()]);
-  return c.json({ mode, dates: selectWallDates(dates, kids, mode, todayLocal(c.get("clock"))) });
+  const today = todayLocal(c.get("clock"));
+  const next = selectWallDates(dates, kids, mode, today);
+  if (mode !== "loui") return c.json({ mode, dates: next });
+  // "Alleen Loui" adds his tests and this week's practise moments; the family link stays as it was.
+  return c.json({ mode, dates: next, ...selectLouiExtras(dates, await s.listCards(), kids, today, next) });
 });
 
 export const feature: Feature = { routes: { app, wall }, guards: { wall: wallGuard } };

@@ -4,7 +4,8 @@ import type { Kid, Owner } from "../../core/model";
 import { systemClock, todayLocal } from "../../platform/clock";
 import { COLUMN_LABELS, COLUMNS, groupByColumn, type CardView, type Column, type Me } from "../../features/views/domain/views";
 import { api, usePoll } from "../api";
-import { Empty, ErrorNote, TabFrame, TaskRow } from "../components";
+import { useBackLayer } from "../history";
+import { Empty, ErrorNote, Loading, TabFrame, TaskRow } from "../components";
 import type { Notify } from "../toast";
 import { OWNER_LABELS } from "../format";
 import type { SectionProps } from "../registry";
@@ -63,6 +64,7 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
   const [drag, setDrag] = useState<string | null>(null);
   const [drop, setDrop] = useState<DropAt | null>(null);
   const { me, kids } = data;
+  useBackLayer(open !== null, () => setOpen(null)); // browser Back closes the task drawer before the app is left
 
   useEffect(() => {
     if (!pill) return undefined;
@@ -255,9 +257,9 @@ export function TasksTab(p: SectionProps & { openCardId?: string | null; view?: 
   const shown = data ? { ...data, cards: ops.reduce((cards, o) => applyPatch(cards, o.id, o.patch), data.cards) } : null;
   return (
     <div class="tab">
-      <ErrorNote message={error} />
+      <ErrorNote message={data ? error : null} />
       {fail ? <p class="error" role="status">{fail}</p> : null}
-      {shown ? <TasksView data={shown} actions={actions} view={p.view ?? localView} onView={p.onView ?? setLocalView} openCardId={p.openCardId} onNotice={p.onNotice} /> : <p class="muted pad">Laden...</p>}
+      {shown ? <TasksView data={shown} actions={actions} view={p.view ?? localView} onView={p.onView ?? setLocalView} openCardId={p.openCardId} onNotice={p.onNotice} /> : <Loading error={error} onRetry={reload} />}
     </div>
   );
 }

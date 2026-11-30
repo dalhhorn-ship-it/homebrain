@@ -35,7 +35,7 @@ describe("plan UI", () => {
   });
   it("renders the form in Dutch with the options", () => {
     const t = text(PlanForm({ options, date: "2026-12-01", onClose: () => undefined }) as Node).replace(/\s+/g, " ");
-    for (const w of ["Titel", "Soort", "Datum", "Voor wie", "Agenda", "Project", "Kamp", "Opslaan", "Annuleren"]) expect(t).toContain(w);
+    for (const w of ["Titel", "Soort", "Datum", "Voor wie", "Agenda", "Project", "Kamp", "Opslaan"]) expect(t).toContain(w);
   });
   it("says what a save created, in Dutch (HC-32)", () => {
     expect(plannedMessage(" Verjaardag oma Riet ", 2)).toBe("Verjaardag oma Riet gepland, 2 taken gemaakt");

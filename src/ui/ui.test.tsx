@@ -19,7 +19,7 @@ import { LoginScreen, PlanSheet, Shell } from "./App";
 import { SearchResults } from "./chrome";
 import { searchItems } from "./search";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor } from "./range";
-import { CardItem, DateItem, Empty, isLate, KidTag, reassignOf, TaskRow } from "./components";
+import { CardItem, DateItem, Empty, isLate, KidTag, reassignOf, SummaryCard, TaskRow } from "./components";
 import { CalendarView } from "./tabs/Calendar";
 import { MoreView } from "./tabs/More";
 import { OverviewView } from "./tabs/Overview";
@@ -115,7 +115,7 @@ describe("components", () => {
   it("renders the kanban with sub-bar, four columns and add buttons", () => {
     const cards = [cardRow({ id: "1", column: "inbox" }), cardRow({ id: "2", title: "Klus", column: "doing", owner: "Dan" })].map((r) => toCardView(r));
     const s = squash(text(<TasksView data={{ me: "Dan", kids, cards }} actions={{ patch() {}, create() {} }} />));
-    for (const c of ["Triage", "Te doen", "Bezig", "Klaar", "Mijn taken 1", "Bord", "Lijst", "Klaar tonen", "Klus"]) expect(s).toContain(c);
+    for (const c of ["Nieuw", "Te doen", "Bezig", "Klaar", "Mijn taken 1", "Bord", "Lijst", "Klaar tonen", "Klus"]) expect(s).toContain(c);
   });
 
   it("renders tests with tickable practise moments", () => {
@@ -127,18 +127,18 @@ describe("components", () => {
     expect(s).toContain("✓");
   });
 
-  it("tapping an empty calendar day asks to plan on that date, a busy day does not", () => {
+  it("tapping a day only selects it; the '+ Plan op deze dag' button asks to plan on the selected date", () => {
     const onPlanDay = vi.fn();
     const busy = toDateView(dateRow({ start: "2026-09-23" }));
     const tree = <CalendarView data={{ today: "2026-09-21", kids, dates: [busy] }} onPlanDay={onPlanDay} />;
     const days = findAll(tree, (p) => typeof p["aria-label"] === "string" && /afspraken$/.test(p["aria-label"] as string));
-    const empty = days.find((p) => (p["aria-label"] as string).endsWith(", 0 afspraken"))!;
-    (empty.onClick as () => void)();
-    expect(onPlanDay).toHaveBeenCalledTimes(1);
-    expect(onPlanDay.mock.calls[0]![0]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    const full = days.find((p) => (p["aria-label"] as string).endsWith(", 1 afspraken"))!;
-    (full.onClick as () => void)();
-    expect(onPlanDay).toHaveBeenCalledTimes(1);
+    (days.find((p) => (p["aria-label"] as string).endsWith(", 0 afspraken"))!.onClick as () => void)();
+    (days.find((p) => (p["aria-label"] as string).endsWith(", 1 afspraken"))!.onClick as () => void)();
+    expect(onPlanDay, "the sheet does not open by itself").not.toHaveBeenCalled();
+    const plan = findAll(tree, (p) => typeof p.class === "string" && p.class.includes("plan-day"))[0]!;
+    const ev = {} as Event;
+    (plan.onClick as (e: Event) => void)(ev);
+    expect(onPlanDay).toHaveBeenCalledWith("2026-09-21", ev); // the selected day (today until another is picked)
   });
 
   it("passes the prefilled date to the plan component", () => {
@@ -281,5 +281,40 @@ describe("iPad shell (HC-24)", () => {
     expect(searchItems("klus", [], many)).toHaveLength(8);
     expect(squash(text(<SearchResults query="zz" hits={[]} active={0} onPick={() => undefined} />))).toContain("Niets gevonden");
     expect(squash(text(<SearchResults query="stu" hits={searchItems("stu", dates, cards)} active={0} onPick={() => undefined} />))).toContain("Datum");
+  });
+});
+
+describe("Schoolnieuws summary card (HC-32 slice 6)", () => {
+  const body = "- Studiedag op 3 december.\n- Neem [link verwijderd] mee.\nWat we ermee deden: 2 Dates, 1 Card, 0 voor controle, 3 verwijderd omdat voorbij.";
+  const card = (o: object = {}) => <SummaryCard kids={kids} s={{ id: "s", text: body, kidId: null, groupName: "Groep 6B", createdAt: "2026-11-24T10:00:00Z", ...o }} />;
+  it("heading is the subject, else the sender, else the group; with the date", () => {
+    expect(squash(text(card({ subject: "Klassenbrief" })))).toMatch(/^Klassenbrief .*24 nov/);
+    expect(squash(text(card({ sender: "juf@school.test" })))).toMatch(/^juf@school\.test .*24 nov/);
+    expect(squash(text(card()))).toMatch(/^Groep 6B .*24 nov/);
+  });
+  it("bullets are list items without dashes, the link placeholder is a note, the 'what we did' line is Dutch and separate", () => {
+    const t = squash(text(card()));
+    expect(tagNames(card()).filter((x) => x === "li")).toHaveLength(3); // the card itself + two bullets
+    expect(t).not.toMatch(/(^|\s)- /);
+    expect(t).not.toContain("[link verwijderd]");
+    expect(t).toContain("Neem (link in de mail) mee.");
+    expect(t).toContain("Wat we ermee deden: 2 data, 1 taak, 0 voor controle");
+    expect(t).not.toMatch(/\b(Dates?|Cards?)\b/);
+  });
+  it("mail text stays text: markup in a bullet is never turned into elements", () => {
+    const c = card({ text: "- <img src=x onerror=alert(1)>", subject: "<b>x</b>" });
+    expect(tagNames(c)).not.toContain("img");
+    expect(tagNames(c)).not.toContain("b");
+    expect(squash(text(c))).toContain("<img src=x onerror=alert(1)>");
+  });
+});
+
+describe("NoAccess (HC-33 review: a 403 on the session check)", () => {
+  it("says this account has no access and offers another account, without 'Geen verbinding'", async () => {
+    const { NoAccess } = await import("./App");
+    const t = text(NoAccess({ onOtherAccount: () => undefined }) as unknown as Node);
+    expect(t).toContain("Geen toegang");
+    expect(t).toContain("ander account");
+    expect(t).not.toContain("Geen verbinding");
   });
 });

@@ -7,7 +7,7 @@ import type { CardRow, DateKind, DateRow, Kid, Owner, SummaryRow, Visibility } f
 export type Me = "Dan" | "Partner";
 export const COLUMNS = ["inbox", "todo", "doing", "done"] as const;
 export type Column = (typeof COLUMNS)[number];
-export const COLUMN_LABELS: Record<Column, string> = { inbox: "Triage", todo: "Te doen", doing: "Bezig", done: "Klaar" };
+export const COLUMN_LABELS: Record<Column, string> = { inbox: "Nieuw", todo: "Te doen", doing: "Bezig", done: "Klaar" };
 
 export interface DateView {
   id: string; title: string; day: string; endDay: string | null; time: string | null; allDay: boolean;
@@ -22,7 +22,8 @@ export interface CardView {
 /** Where a card came from: a short label only, never a mail body. */
 export interface CardSource { kind: string; label: string }
 const SOURCE_LABELS: Record<string, string> = { mail: "Schoolmail", plan: "Plan", import: "Import" };
-export interface SummaryView { id: string; text: string; kidId: string | null; groupName: string | null; createdAt: string }
+/** `sender`: address of the mail the summary came from (null for older rows). `subject`: reserved, the mail subject is not stored yet. */
+export interface SummaryView { id: string; text: string; kidId: string | null; groupName: string | null; createdAt: string; sender?: string | null; subject?: string | null }
 
 /** Civil Amsterdam day of a Date row (all-day rows already are civil). */
 export function dayOf(iso: string, allDay: boolean): string {
@@ -53,7 +54,7 @@ export function toCardView(r: CardRow, source: { kind: string } | null = null, m
   };
 }
 
-export const toSummaryView = (r: SummaryRow): SummaryView => ({ id: r.id, text: r.text, kidId: r.kid_id, groupName: r.group_name, createdAt: r.created_at });
+export const toSummaryView = (r: SummaryRow & { sender?: string | null }): SummaryView => ({ id: r.id, text: r.text, kidId: r.kid_id, groupName: r.group_name, createdAt: r.created_at, sender: r.sender ?? null });
 
 /** Monday of the week of `day` through the Sunday of the following week (this week + next). */
 export function twoWeekRange(day: string): { from: string; to: string } {
@@ -82,7 +83,7 @@ export interface Overview {
 
 export const NEWS_DAYS = 14;
 
-export function buildOverview(a: { me: Me; today: string; dates: DateRow[]; cards: CardRow[]; summaries: SummaryRow[]; reviewOpen: number; mail?: MailSources; entries?: ScheduleEntry[] }): Overview {
+export function buildOverview(a: { me: Me; today: string; dates: DateRow[]; cards: CardRow[]; summaries: (SummaryRow & { sender?: string | null })[]; reviewOpen: number; mail?: MailSources; entries?: ScheduleEntry[] }): Overview {
   const range = twoWeekRange(a.today);
   const open = a.cards.map((r) => toCardView(r, null, a.mail)).filter((c) => !c.done);
   const since = addDays(a.today, -NEWS_DAYS);

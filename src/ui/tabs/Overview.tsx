@@ -1,8 +1,8 @@
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import type { Kid } from "../../core/model";
-import type { DateView, Me, Overview } from "../../features/views/domain/views";
-import { DateItem, Empty, ErrorNote, Pill, TabFrame, TaskRow } from "../components";
-import { api, usePoll } from "../api";
+import type { CardView, DateView, Me, Overview } from "../../features/views/domain/views";
+import { DateItem, Empty, ErrorNote, Loading, Pill, SummaryCard, TabFrame, TaskRow } from "../components";
+import { api, newestPerKey, usePoll } from "../api";
 import type { SectionProps } from "../registry";
 import { noticeFor, type CardPatch } from "./board";
 import type { Notify } from "../toast";
@@ -13,7 +13,8 @@ export interface OverviewActions { tick(id: string, done: boolean): void; assign
 
 export interface OverviewViewProps {
   data: OverviewData;
-  onOpenReview?: () => void;
+  /** Opens Controleren; with a date id it opens on that proposal. */
+  onOpenReview?: (dateId?: string) => void;
   onPlan?: () => void;
   actions?: OverviewActions;
   /** Agenda rows for the shown range when it differs from the fetched one. */
@@ -55,7 +56,7 @@ export function NewsStrip({ data, open, onToggle }: { data: OverviewData; open: 
       </button>
       {open ? (
         <div class="news-body">
-          {n ? <ul class="rows">{data.news.map((s) => <li key={s.id}><span class="grow">{s.text}{s.groupName ? <span class="muted"> ({s.groupName})</span> : null}</span></li>)}</ul>
+          {n ? <ul class="rows">{data.news.map((s) => <SummaryCard key={s.id} s={s} kids={data.kids} />)}</ul>
             : <Empty icon="✉">Geen nieuwe samenvattingen.</Empty>}
         </div>
       ) : null}
@@ -72,16 +73,20 @@ export function OverviewView(p: OverviewViewProps) {
   const newsOpen = (p.newsOpen !== undefined ? p.newsOpen : localNews) ?? data.news.length > 0;
   const dates = p.dates ?? data.dates;
   const review = data.reviewCount > 0 ? (
-    <button type="button" class="btn slim" onClick={p.onOpenReview}>
+    <button type="button" class="btn slim" onClick={() => p.onOpenReview?.()}>
       <Pill tone="caution">{data.reviewCount}</Pill> {data.reviewCount === 1 ? "voorstel wacht op jouw check" : "voorstellen wachten op jouw check"}
     </button>
   ) : null;
   return (
     <TabFrame sub={review} split>
       <section class="pane" data-pane="agenda" aria-label="Agenda">
-        <div class="pane-head"><h2>Agenda</h2></div>
+        <div class="pane-head">
+          <h2>Agenda</h2>
+          {/* Phone only (CSS): the agenda can be long, so the count of my open tasks stays in view and jumps to the list. */}
+          <button type="button" class="btn slim task-jump" aria-label={`Mijn taken (${data.myCards.length}): ga naar de lijst`} onClick={() => { setLocalList("mine"); p.onList?.("mine"); document.querySelector('[data-pane="tasks"]')?.scrollIntoView?.({ block: "start" }); }}>{`Mijn taken (${data.myCards.length})`} <span aria-hidden="true">{"\u2193"}</span></button>
+        </div>
         <div class="pane-body">
-          {dates.length ? <ul class="rows">{dates.map((d) => <DateItem key={d.id} date={d} kids={kids} today={data.today} />)}</ul>
+          {dates.length ? <ul class="rows">{dates.map((d) => <DateItem key={d.id} date={d} kids={kids} today={data.today} onOpenProposal={p.onOpenReview} />)}</ul>
             : <Empty icon="▦" action={{ label: "+ Afspraak plannen", onClick: () => p.onPlan?.() }}>Geen afspraken in deze periode.</Empty>}
         </div>
       </section>
@@ -95,7 +100,8 @@ export function OverviewView(p: OverviewViewProps) {
 
 export interface OverviewTabProps extends SectionProps {
   onNotice?: Notify;
-  onOpenReview?: () => void;
+  /** Opens Controleren; with a date id it opens on that proposal. */
+  onOpenReview?: (dateId?: string) => void;
   onPlan?: () => void;
   /** Shown range (Overzicht switcher); steps away from the current window fetch dates from the calendar view. */
   range: { from: string; to: string };
@@ -104,10 +110,16 @@ export interface OverviewTabProps extends SectionProps {
   onNewsToggle: (open: boolean) => void;
 }
 
+const withTick = (c: CardView, ticks: Record<string, boolean>): CardView => (c.id in ticks ? { ...c, done: ticks[c.id]!, column: ticks[c.id] ? "done" : c.column === "done" ? "todo" : c.column } : c);
+
 export function OverviewTab(p: OverviewTabProps) {
   const { data, error, reload } = usePoll<OverviewData>("/views/overview", p.onUnauthorized);
   const cal = usePoll<{ dates: DateView[] }>(p.shifted ? "/views/calendar" : null, p.onUnauthorized);
   const [list, setList] = useState<TaskList>("mine");
+  /** Ticks shown before the server has answered (id -> done); dropped when the answer is in, so a failed save reverts. */
+  const [ticks, setTicks] = useState<Record<string, boolean>>({});
+  const own = useRef(newestPerKey()); // the newest tap per card: an older tap's answer must not drop a newer tap's shown state
+  const settle = (id: string, n: number) => { if (own.current.isNewest(id, n)) setTicks((t) => { const { [id]: _gone, ...rest } = t; return rest; }); };
   /** Runs the request, reloads, and reports whether it worked (callers confirm only after success). */
   const act = async (fn: () => Promise<unknown>): Promise<boolean> => {
     let ok = true;
@@ -120,9 +132,13 @@ export function OverviewTab(p: OverviewTabProps) {
   const actions: OverviewActions = {
     tick: (id, done) => {
       const prev = find(id);
-      void act(() => api(`/views/cards/${id}/tick`, { method: "POST", body: { done } })).then((ok) => {
-        if (!ok) p.onNotice?.("Dat lukte niet");
-        else if (prev) p.onNotice?.(done ? "Klaar" : "Weer open", () => void patch(id, { column: prev.column }));
+      const n = own.current.take(id);
+      setTicks((t) => ({ ...t, [id]: done })); // the new state shows on the moment
+      void api(`/views/cards/${id}/tick`, { method: "POST", body: { done } }).then(() => true, () => false).then(async (ok) => {
+        if (!ok) { settle(id, n); p.onNotice?.("Dat lukte niet. Het vinkje is teruggezet."); }
+        await reload();
+        settle(id, n);
+        if (ok && prev) p.onNotice?.(done ? "Klaar" : "Weer open", () => void patch(id, { column: prev.column }));
       });
     },
     assign: (id, owner) => {
@@ -134,13 +150,14 @@ export function OverviewTab(p: OverviewTabProps) {
       });
     },
   };
+  const shown = data && Object.keys(ticks).length ? { ...data, myCards: data.myCards.map((c) => withTick(c, ticks)), unassigned: data.unassigned.map((c) => withTick(c, ticks)) } : data;
   const dates = p.shifted ? (cal.data ? cal.data.dates.filter((d) => (d.endDay ?? d.day) >= p.range.from && d.day <= p.range.to) : []) : undefined;
   return (
     <div class="tab">
-      <ErrorNote message={error} />
-      {data
-        ? <OverviewView data={data} dates={dates} actions={actions} list={list} onList={setList} newsOpen={p.newsOpen} onNewsToggle={p.onNewsToggle} onOpenReview={p.onOpenReview} onPlan={p.onPlan} />
-        : <p class="muted pad">Laden...</p>}
+      <ErrorNote message={data ? error : null} />
+      {shown
+        ? <OverviewView data={shown} dates={dates} actions={actions} list={list} onList={setList} newsOpen={p.newsOpen} onNewsToggle={p.onNewsToggle} onOpenReview={p.onOpenReview} onPlan={p.onPlan} />
+        : <Loading error={error} onRetry={reload} />}
     </div>
   );
 }

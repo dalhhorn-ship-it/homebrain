@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Hono } from "hono";
-import { safeEqual, VERSION } from "./app";
+import { applySecurityHeaders, PRINT_PAGE_HEADER, safeEqual, VERSION } from "./app";
 import type { AppEnv, Feature } from "./feature";
 import { TEST_AUTOMATION_TOKEN, createTestApp } from "./testing";
 
@@ -60,5 +60,35 @@ describe("production safety (ADR 0003 T15)", () => {
   it("serves in production with real adapters", async () => {
     const t = createTestApp({ env: { ENVIRONMENT: "production", ADAPTERS: "google", AUTH_PROVIDER: "google" } });
     expect((await t.request("/health")).status).toBe(200);
+  });
+});
+
+describe("Content-Security-Policy (HC-33 review point 3)", () => {
+  const WEAK = "default-src *; script-src 'unsafe-inline' 'unsafe-eval'";
+  const DEFAULT = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+  const weak = () => {
+    const r = new Hono<AppEnv>();
+    r.get("/html", (c) => { c.header("Content-Security-Policy", WEAK); return c.html("<p>x</p>"); });
+    r.get("/json", (c) => { c.header("Content-Security-Policy", WEAK); return c.json({ a: 1 }); });
+    r.get("/asset.js", (c) => { c.header("Content-Security-Policy", WEAK); c.header("Content-Type", "text/javascript"); return c.body("1"); });
+    r.get("/print", (c) => { c.header("Content-Security-Policy", "script-src 'sha256-abc'"); c.header(PRINT_PAGE_HEADER, "1"); return c.html("<p>p</p>"); });
+    return r;
+  };
+  const t = () => createTestApp({ features: { x: { routes: { public: weak() } } } });
+  it("a normal route always gets exactly the default policy, whatever it tried to set", async () => {
+    for (const path of ["/auth/html", "/auth/json", "/auth/asset.js"]) {
+      expect((await t().request(path)).headers.get("content-security-policy")).toBe(DEFAULT);
+    }
+  });
+  it("only a route that marks itself as a print page keeps its own policy, and the marker is not sent", async () => {
+    const res = await t().request("/auth/print");
+    expect(res.headers.get("content-security-policy")).toBe("script-src 'sha256-abc'");
+    expect(res.headers.has(PRINT_PAGE_HEADER)).toBe(false);
+  });
+  it("the shell and static responses (no opt-in) are overwritten", () => {
+    const h = new Headers({ "Content-Security-Policy": WEAK, [PRINT_PAGE_HEADER]: "1" });
+    applySecurityHeaders(h);
+    expect(h.get("content-security-policy")).toBe(DEFAULT);
+    expect(h.has(PRINT_PAGE_HEADER)).toBe(false);
   });
 });

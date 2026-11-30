@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createStore } from "../../core/store";
 import { createTestApp } from "../../platform/testing";
 import { standinAuth } from "../auth/provider";
+import { PRINT_CSP } from "./domain/week";
 
 type T = ReturnType<typeof createTestApp>;
 const cookieOf = (res: Response, name: string) => res.headers.getSetCookie().find((c) => c.startsWith(name + "="))?.split(";")[0] ?? null;
@@ -52,7 +53,7 @@ describe("loui-week routes", () => {
     expect(res.headers.get("content-type")).toContain("text/html");
     expect(html).toContain("size:A4");
     expect(html).toContain("&lt;script&gt;");
-    expect(html).not.toContain("<script>");
+    expect(html.match(/<script>/g)).toHaveLength(1); // only the Afdrukken script, never injected markup
     expect(html).not.toContain("Alleen ouder");
   });
   it("?kid= picks a kid by name or id, 404 for an unknown kid", async () => {
@@ -66,5 +67,18 @@ describe("loui-week routes", () => {
     const { get } = await app();
     expect(await (await get("/print?kid=Edial")).text()).toContain("🏫");
     expect(await (await get("/print?kid=Loui")).text()).not.toContain("🏫");
+  });
+});
+
+describe("loui-week CSP (HC-33 review point 3)", () => {
+  it("the print page keeps the hash-based policy, the JSON answer gets the default one", async () => {
+    const { get } = await app();
+    for (const path of ["", "/print"]) {
+      const res = await get(path);
+      expect(res.headers.get("content-security-policy")).toBe(PRINT_CSP);
+      expect(res.headers.has("x-print-page")).toBe(false);
+    }
+    const json = await get("?format=json");
+    expect(json.headers.get("content-security-policy")).toContain("script-src 'self';");
   });
 });

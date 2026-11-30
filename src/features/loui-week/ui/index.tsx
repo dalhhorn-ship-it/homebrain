@@ -1,7 +1,7 @@
 // Meer sections "Week van Loui" / "Week van Edial": one screen with a kid switcher (the URL carries ?kid=), week picker, the 7 days,
 // a Binnenkort block, a link to Schema and a button that opens the A4 print page.
 import { useState } from "preact/hooks";
-import { ErrorNote } from "../../../ui/components";
+import { ErrorNote, Loading } from "../../../ui/components";
 import { usePoll } from "../../../ui/api";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
 import { ICONS, SOON_EMPTY, type LineType, type LouiWeek, type WeekDay } from "../domain/week";
@@ -14,21 +14,21 @@ function KidWeekSection({ start, ...p }: SectionProps & { start: string }) {
   const [week, setWeek] = useState("");
   const setKid = (k: string) => {
     setKidState(k);
-    if (typeof history !== "undefined") history.replaceState(null, "", `?kid=${encodeURIComponent(k)}`);
+    if (typeof history !== "undefined") history.replaceState(history.state, "", `?kid=${encodeURIComponent(k)}`);
   };
   const q = `?kid=${encodeURIComponent(kid)}${week ? `&week=${week}` : ""}`;
-  const { data, error } = usePoll<LouiWeek>(`/loui-week${q}&format=json`, p.onUnauthorized);
+  const { data, error, reload } = usePoll<LouiWeek>(`/loui-week${q}&format=json`, p.onUnauthorized);
   const ic = (t: LineType) => (data?.icons ? <span class="wk-ic" aria-hidden="true">{ICONS[t]} </span> : null);
   return (
     <div>
-      <ErrorNote message={error} />
+      <ErrorNote message={data ? error : null} />
       <div class="filters" role="group" aria-label="Kind">
         {KIDS.map((k) => <button type="button" key={k} class="chip" aria-pressed={kid === k} onClick={() => setKid(k)}>{k}</button>)}
       </div>
       <div class="form">
         <label>Week van <input type="date" value={week || data?.weekStart || ""} onInput={(e) => setWeek((e.target as HTMLInputElement).value)} /></label>
         <div class="form-actions">
-          <a class="btn" href={`/api/app/loui-week/print${q}`} target="_blank" rel="noopener">Print week</a>
+          <a class="btn" href={`/api/app/loui-week/print${q}`} target="_blank" rel="noopener">Week afdrukken</a>
           <button type="button" class="btn" onClick={() => p.onOpenSection?.("schema")}>Schema</button>
         </div>
       </div>
@@ -58,7 +58,7 @@ function KidWeekSection({ start, ...p }: SectionProps & { start: string }) {
             </ul>
           ) : <p class="muted">{SOON_EMPTY}</p>}
         </>
-      ) : <p class="muted">Laden...</p>}
+      ) : <Loading error={error} onRetry={reload} />}
     </div>
   );
 }

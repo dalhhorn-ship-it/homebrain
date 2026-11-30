@@ -97,7 +97,7 @@ Unknown values (e.g. `invite`) are silently ignored: verify each paused area sto
 | Delivery token leaked | `wrangler secret put DELIVERY_TOKEN` with a new value; update the scheduled task; `PAUSED=delivery` meanwhile. It can claim app-rendered items but cannot change Dates | Dan |
 | Invites or digest misbehave | `PAUSED=invites` or `PAUSED=digest` (section 6). Wrong events already sent: delete by hand in Google Calendar; the app marks them hidden and never recreates them | Dan |
 | Ingest misbehaves (bad items, prompt injection) | `PAUSED=ingest` or pause the triage run; clean up in the review queue | Dan |
-| Wall link leaked | Meer -> wall link -> revoke (`DELETE /api/app/wall/link`); create a new one for the tablet. `PAUSED=wall` stops the wall | Dan or partner |
+| Wall link leaked | Meer -> Wandscherm -> Link intrekken (`DELETE /api/app/wall/link`); create a new one for the tablet. `PAUSED=wall` stops the wall | Dan or partner |
 | Automation token leaked | `wrangler secret put AUTOMATION_TOKEN` with a new value; update the scheduled run's secret. Old token stops immediately | Dan |
 | OAuth client secret leaked | Reset in Google Cloud Console, then `wrangler secret put GOOGLE_CLIENT_SECRET` | Dan |
 | Assistant refresh token leaked | Revoke the app in the assistant account (Security -> third-party access), consent again, `wrangler secret put GOOGLE_ASSISTANT_REFRESH_TOKEN` | Dan |

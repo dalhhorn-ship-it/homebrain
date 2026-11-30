@@ -1,7 +1,8 @@
 import type { Kid } from "../../core/model";
 import type { TestView } from "../../features/views/domain/views";
-import { api, usePoll } from "../api";
-import { Empty, ErrorNote, KidTag, MailAnchor, TabFrame, Tick, kidClass } from "../components";
+import { useRef, useState } from "preact/hooks";
+import { api, newestPerKey, usePoll } from "../api";
+import { Empty, ErrorNote, KidTag, Loading, MailAnchor, TabFrame, Tick, kidClass } from "../components";
 import { formatDay } from "../format";
 import type { SectionProps } from "../registry";
 
@@ -47,8 +48,27 @@ export function TestsView({ data, onTick }: { data: TestsData; onTick: (cardId: 
   );
 }
 
+/** What a tick shows before the server has answered: the new state on the moment, per practise moment. */
+export function withTicks(data: TestsData, ticks: Record<string, boolean>): TestsData {
+  if (!Object.keys(ticks).length) return data;
+  return { ...data, tests: data.tests.map((t) => {
+    const moments = t.moments.map((m) => (m.id in ticks ? { ...m, done: ticks[m.id]! } : m));
+    return { ...t, moments, doneCount: moments.filter((m) => m.done).length };
+  }) };
+}
+
 export function TestsTab(p: SectionProps) {
   const { data, error, reload } = usePoll<TestsData>("/views/tests", p.onUnauthorized);
-  const tick = async (id: string, done: boolean) => { await api(`/views/cards/${id}/tick`, { method: "POST", body: { done } }).catch(() => undefined); await reload(); };
-  return <div class="tab"><ErrorNote message={error} />{data ? <TestsView data={data} onTick={tick} /> : <p class="muted pad">Laden...</p>}</div>;
+  const [ticks, setTicks] = useState<Record<string, boolean>>({});
+  const own = useRef(newestPerKey()); // the newest tap per card: an older tap's answer must not drop a newer tap's shown state
+  const settle = (id: string, n: number) => { if (own.current.isNewest(id, n)) setTicks((t) => { const { [id]: _gone, ...rest } = t; return rest; }); };
+  const tick = async (id: string, done: boolean) => {
+    const n = own.current.take(id);
+    setTicks((t) => ({ ...t, [id]: done })); // shown at once; reverted below when saving fails
+    const ok = await api(`/views/cards/${id}/tick`, { method: "POST", body: { done } }).then(() => true, () => false);
+    if (!ok) { settle(id, n); p.onNotice?.("Dat lukte niet. Het vinkje is teruggezet."); }
+    await reload();
+    settle(id, n);
+  };
+  return <div class="tab"><ErrorNote message={data ? error : null} />{data ? <TestsView data={withTicks(data, ticks)} onTick={tick} /> : <Loading error={error} onRetry={reload} />}</div>;
 }

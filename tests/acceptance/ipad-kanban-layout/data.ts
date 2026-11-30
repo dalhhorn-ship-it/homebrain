@@ -12,7 +12,7 @@ export const dateRow = (o: Partial<DateRow>): DateRow => ({
 export const cardRow = (o: Partial<CardRow>): CardRow => ({
   id: "c", system_key: null, title: "Taak", notes: "", due: null, owner: "Dan", status: "open", column: "todo",
   type: "taak", test_date_id: null, kid_id: null, created_at: "2026-11-01T00:00:00Z", ...o,
-});
+} as CardRow); // cast: no position by default (type-only; src/ui tests now type-check this file)
 
 export const CARDS: CardRow[] = [
   cardRow({ id: "c1", title: "Zwemspullen meenemen", owner: "Dan", column: "todo", type: "meenemen", kid_id: "loui", due: "2026-12-03" }),
@@ -36,7 +36,7 @@ export function load(o: { news?: typeof NEWS; dates?: DateRow[]; cards?: CardRow
   for (const k of Object.keys(fixtures)) delete fixtures[k];
   fixtures["/views/overview"] = overview;
   fixtures["/views/tasks"] = { me: "Dan", kids, cards: cards.map((c) => ({ ...toCardView(c), position: 1, source: c.id === "c1" ? { kind: "mail", label: "Klassenbrief 4" } : null })) };
-  fixtures["/views/calendar"] = { me: "Dan", today: TODAY, kids, dates: dates.map(toDateView) };
+  fixtures["/views/calendar"] = { me: "Dan", today: TODAY, kids, dates: dates.map((d) => toDateView(d)) };
   fixtures["/views/tests"] = { me: "Dan", kids, tests: [] };
   fixtures["/views/news"] = { me: "Dan", kids, news: (o.news ?? NEWS).map((s) => ({ id: s.id, text: s.text, kidId: s.kid_id, groupName: s.group_name, createdAt: s.created_at })) };
   return overview;
