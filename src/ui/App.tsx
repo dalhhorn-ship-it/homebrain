@@ -1,18 +1,18 @@
-// App shell (HC-24): session gate, one top bar (tabs, range switcher, search, "+ Plan"), locked panes; bottom tab bar on phone.
+// App shell (HC-24): session gate, one top bar (tabs, range switcher, search, "+ Plan"), locked panes; on phone the "Menu" button replaces the tabs (ADR 0015).
 import { useEffect, useRef, useState } from "preact/hooks";
 import { layoutFor, type Layout } from "../features/views/domain/views";
 import { api, forgetSession, Forbidden, Unauthorized } from "./api";
 import { createRetry, type Retry } from "./retry";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor, type CalMode } from "./range";
-import { RangeSwitcher, SearchDialog, TabNav } from "./chrome";
-import { Empty, NoConnection, ScreenTitle } from "./components";
+import { PhoneMenu, RangeSwitcher, SearchDialog, TabNav } from "./chrome";
+import { Empty, NoConnection, ScreenTitle, TabFrame } from "./components";
 import { CAL_MODE_KEY, readPref, TASKS_VIEW_KEY, writePref } from "./prefs";
 import { clearHash } from "./history";
 import { openerOf, Sheet } from "./sheet";
 import { ToastHost, useToast, type Notify } from "./toast";
 import type { SearchHit } from "./search";
 import { systemClock, todayLocal } from "../platform/clock";
-import { buildRegistry, TABS, type TabId, type UiRegistry } from "./registry";
+import { buildRegistry, type TabId, type UiRegistry } from "./registry";
 import { CalendarTab } from "./tabs/Calendar";
 import { MoreView } from "./tabs/More";
 import { OverviewTab } from "./tabs/Overview";
@@ -76,6 +76,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
   const [planOpener, setPlanOpener] = useState<HTMLElement | null>(null);
   const [meerStart, setMeerStart] = useState<string | null>(null);
   const [meerFocus, setMeerFocus] = useState<string | null>(null);
+  const [tabFocus, setTabFocus] = useState<string | null>(null); // item to highlight when a top tab is opened by a link
   const [meerTaps, setMeerTaps] = useState(0); // tapping the active Meer tab again goes back to the Meer menu
   const [searchOpen, setSearchOpen] = useState(false);
   const [today] = useState(() => todayLocal(systemClock));
@@ -102,7 +103,13 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
     return () => window.removeEventListener("keydown", on);
   }, []);
 
-  const goTab = (t: TabId) => { if (t === tab && t === "meer") setMeerTaps(meerTaps + 1); setMeerStart(null); setMeerFocus(null); setTab(t); };
+  const goTab = (t: TabId) => { if (t === tab && t === "meer") setMeerTaps(meerTaps + 1); setMeerStart(null); setMeerFocus(null); setTabFocus(null); setTab(t); };
+  // One way to open a section by id (the week's Schema link, review links, agenda links): a top tab with that id, else a Meer section.
+  const openSection = (id: string, focusId?: string) => {
+    if (registry.topTabs.some((t) => t.id === id)) { goTab(id); setTabFocus(focusId ?? null); return; }
+    setMeerStart(id); setMeerFocus(focusId ?? null); setTabFocus(null); setTab("meer");
+  };
+  const featureTab = registry.topTabs.find((t) => t.id === tab && t.component);
   const openPlan = (d?: string, e?: Event) => { setPlanDate(d); setPlanOpener(openerOf(e)); setPlanOpen(true); };
   const pick = (h: SearchHit) => {
     setSearchOpen(false);
@@ -119,7 +126,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
   return (
     <div class="shell" data-layout={layout} data-locked="true">
       <header class="topbar">
-        {phone ? null : <TabNav tab={tab} bottom={false} onTab={goTab} />}
+        {phone ? null : <TabNav tabs={registry.topTabs} tab={tab} onTab={goTab} />}
         <span class="spacer" />
         {phone ? null : switcher}
         <button type="button" class="icon-btn search-btn" data-action="search" title={layout === "laptop" ? "⌘K" : undefined} onClick={() => setSearchOpen(true)}><span class="sr">Zoeken</span></button>
@@ -127,15 +134,16 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
       </header>
       {phone && switcher ? <div class="rangebar">{switcher}</div> : null}
       <main class="main">
-        {tab === "meer" ? null : <ScreenTitle phone={phone} class="sr">{TABS.find((t) => t.id === tab)?.label}</ScreenTitle>}
-        {tab === "overzicht" ? <OverviewTab onUnauthorized={onUnauthorized} range={ovRange} shifted={ovOffset !== 0} newsOpen={newsOpen} onNewsToggle={setNewsOpen} onNotice={notify} onPlan={() => openPlan()} onOpenReview={(id) => { setMeerStart("controleren"); setMeerFocus(id ?? null); setTab("meer"); }} /> : null}
+        {tab === "meer" ? null : <ScreenTitle phone={phone} class="sr">{registry.topTabs.find((t) => t.id === tab)?.label}</ScreenTitle>}
+        {tab === "overzicht" ? <OverviewTab onUnauthorized={onUnauthorized} range={ovRange} shifted={ovOffset !== 0} newsOpen={newsOpen} onNewsToggle={setNewsOpen} onNotice={notify} onPlan={() => openPlan()} onOpenReview={(id) => openSection("controleren", id)} /> : null}
         {tab === "kalender" ? <CalendarTab onUnauthorized={onUnauthorized} anchor={calAnchor} mode={calMode} onMode={chooseCalMode} focusDay={focusDay} onPlanDay={(d, e) => openPlan(d, e)} /> : null}
         {tab === "toetsen" ? <TestsTab onUnauthorized={onUnauthorized} onNotice={notify} /> : null}
         {tab === "taken" ? <TasksTab onUnauthorized={onUnauthorized} openCardId={openCard} view={tasksView} onView={chooseTasksView} onNotice={notify} /> : null}
-        {tab === "meer" ? <MoreView phone={phone} key={`${meerStart ?? "root"}:${meerFocus ?? ""}:${meerTaps}`} sections={registry.meerSections} me={me} onLogout={onLogout} onUnauthorized={onUnauthorized} initial={meerStart} focusId={meerFocus} onNotice={notify} /> : null}
+        {tab === "meer" ? <MoreView phone={phone} key={`${meerStart ?? "root"}:${meerFocus ?? ""}:${meerTaps}`} sections={registry.meerSections} me={me} onLogout={onLogout} onUnauthorized={onUnauthorized} initial={meerStart} focusId={meerFocus} onNotice={notify} onOpenSection={openSection} /> : null}
+        {featureTab ? <TabFrame>{(() => { const C = featureTab.component!; return <C key={featureTab.id} onUnauthorized={onUnauthorized} onNotice={notify} focusId={tabFocus} onOpenSection={openSection} />; })()}</TabFrame> : null}
         {extra.length ? <div class="extras">{extra.map((s) => { const C = s.component; return <C key={s.id} onUnauthorized={onUnauthorized} />; })}</div> : null}
       </main>
-      {phone ? <TabNav tab={tab} bottom={true} onTab={goTab} /> : null}
+      {phone ? <PhoneMenu tabs={registry.topTabs} tab={tab} onTab={goTab} /> : null}
       <ToastHost toast={toast} onDismiss={dismiss} />
       {planOpen ? <PlanSheet registry={registry} date={planDate} opener={planOpener} onNotice={notify} onClose={() => setPlanOpen(false)} /> : null}
       {searchOpen ? <SearchDialog onClose={() => setSearchOpen(false)} onPick={pick} onUnauthorized={onUnauthorized} /> : null}

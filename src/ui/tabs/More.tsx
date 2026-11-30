@@ -70,7 +70,7 @@ export function SettingsSection({ me, onLogout, onUnauthorized }: { me: string; 
 }
 
 /** The "Meer" tab: a list of sections contributed by features, plus the built-in settings. */
-export function MoreView({ phone = false, sections, me, onLogout, onUnauthorized, initial, focusId, onNotice }: { phone?: boolean; sections: MeerSection[]; me: string; onLogout: () => void; onUnauthorized?: () => void; initial?: string | null; focusId?: string | null; onNotice?: SectionProps["onNotice"] }) {
+export function MoreView({ phone = false, sections, me, onLogout, onUnauthorized, initial, focusId, onNotice, onOpenSection }: { phone?: boolean; sections: MeerSection[]; me: string; onLogout: () => void; onUnauthorized?: () => void; initial?: string | null; focusId?: string | null; onNotice?: SectionProps["onNotice"]; /** From the shell: a section id is a top tab or a Meer section. */ onOpenSection?: SectionProps["onOpenSection"] }) {
   const [open, setOpen] = useState<string | null>(initial ?? null);
   useBackLayer(open !== null, () => setOpen(null)); // browser Back leaves the section for the menu before the app is left
   const overview = usePoll<{ reviewCount: number }>(open ? null : "/views/overview", onUnauthorized, 30000);
@@ -82,14 +82,14 @@ export function MoreView({ phone = false, sections, me, onLogout, onUnauthorized
     return (
       <TabFrame sub={<button type="button" class="btn slim" onClick={() => setOpen(null)}>{"‹"} Meer</button>}>
         <ScreenTitle phone={phone} class="headline" style={{ marginBottom: "var(--space-3)" }}>{current.title}</ScreenTitle>
-        <C onUnauthorized={onUnauthorized} onOpenSection={setOpen} onNotice={onNotice} focusId={current.id === initial ? focusId : null} />
+        <C onUnauthorized={onUnauthorized} onOpenSection={onOpenSection ?? setOpen} onNotice={onNotice} focusId={current.id === initial ? focusId : null} />
       </TabFrame>
     );
   }
   return (
     <TabFrame>
       <ScreenTitle phone={phone} class="sr">Meer</ScreenTitle>
-      {sections.length === 0 ? <Empty>Review, Schoolnieuws en Automatisering verschijnen hier zodra ze klaar zijn.</Empty> : null}
+      {sections.length === 0 ? <Empty>Review en Automatisering verschijnen hier zodra ze klaar zijn.</Empty> : null}
       <ul class="rows card" style={{ marginTop: "var(--space-3)" }}>
         {all.map((s) => <li key={s.id}><button type="button" class="btn grow" style={{ textAlign: "left" }} onClick={() => setOpen(s.id)}>{s.title}{s.id === "controleren" && reviewCount > 0 ? <> <span class="pill caution">{reviewCount}</span></> : null}</button></li>)}
       </ul>

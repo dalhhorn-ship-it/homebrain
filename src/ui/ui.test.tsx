@@ -16,7 +16,7 @@ import type { CardRow, DateRow } from "../core/model";
 import { buildRegistry, TABS } from "./registry";
 import { formatDay, formatLongDay, formatMonth } from "./format";
 import { LoginScreen, PlanSheet, Shell } from "./App";
-import { SearchResults } from "./chrome";
+import { PhoneMenuPanel, SearchResults } from "./chrome";
 import { searchItems } from "./search";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor } from "./range";
 import { CardItem, DateItem, Empty, isLate, KidTag, reassignOf, SummaryCard, TaskRow } from "./components";
@@ -64,10 +64,11 @@ const cardRow = (o: Partial<CardRow>): CardRow => ({ position: 0,
 const overview = (o: Partial<Overview> = {}) => ({ ...buildOverview({ me: "Dan", today: "2026-09-21", dates: [], cards: [], summaries: [], reviewOpen: 0 }), kids, ...o });
 
 describe("registry and formats", () => {
-  it("has the five tabs in order and merges feature contributions", () => {
+  it("has the core tabs and merges feature top tabs by order; Schoolnieuws is a top tab, not a Meer section", () => {
     expect(TABS.map((t) => t.label)).toEqual(["Overzicht", "Kalender", "Toetsen", "Taken", "Meer"]);
-    const reg = buildRegistry({ views: viewsUi, other: { meerSections: [{ id: "a", title: "A", order: 1, component: () => null }] } as never });
-    expect(reg.meerSections.map((s) => s.id)).toEqual(["a", "schoolnieuws"]);
+    const reg = buildRegistry({ views: viewsUi, other: { meerSections: [{ id: "a", title: "A", order: 1, component: () => null }], topTabs: [{ id: "schema", label: "Schema", order: 30, component: () => null }] } as never });
+    expect(reg.meerSections.map((s) => s.id)).toEqual(["a"]);
+    expect(reg.topTabs.map((t) => t.label)).toEqual(["Overzicht", "Kalender", "Schema", "Toetsen", "Taken", "Schoolnieuws", "Meer"]);
     expect(reg.tabSections("taken")).toEqual([]);
     expect(reg.plan).toBeNull();
   });
@@ -162,13 +163,17 @@ describe("components", () => {
 // HC-24: iPad shell. Hooks are stubbed, so these check structure and the pure helpers.
 describe("iPad shell (HC-24)", () => {
   const reg = buildRegistry({});
-  const shell = (layout: "phone" | "tablet" | "laptop") => <Shell me="Dan" registry={reg} layout={layout} onUnauthorized={() => undefined} onLogout={() => undefined} />;
+  const shellWith = (r: typeof reg, layout: "phone" | "tablet" | "laptop") => <Shell me="Dan" registry={r} layout={layout} onUnauthorized={() => undefined} onLogout={() => undefined} />;
+  const shell = (layout: "phone" | "tablet" | "laptop") => shellWith(reg, layout);
+  const laptopReg = buildRegistry({ views: viewsUi });
   const labels = (n: Node) => findAll(n, (p) => p["aria-label"] !== undefined).map((p) => p["aria-label"]);
 
   it("has one top bar with tabs, search and + Plan last; no sidebar, no h1", () => {
     const tree = shell("laptop");
     const s = squash(text(tree));
     expect(s).toContain("Overzicht Kalender Toetsen Taken Meer");
+    const full = shellWith(laptopReg, "laptop");
+    expect(squash(text(full))).toContain("Overzicht Kalender Toetsen Taken Schoolnieuws Meer");
     expect(findAll(tree, (p) => p["aria-label"] === "Hoofdmenu" && p["data-tabbar"] === "top")).toHaveLength(1);
     expect(findAll(tree, (p) => p["aria-current"] === "page")).toHaveLength(1);
     expect(findAll(tree, (p) => p["data-locked"] !== undefined)).toHaveLength(1);
@@ -188,11 +193,33 @@ describe("iPad shell (HC-24)", () => {
     expect(overviewRange("2026-11-25", 1)).toEqual({ from: "2026-12-07", to: "2026-12-20" });
   });
 
-  it("phone: bottom tab bar, top bar keeps only search and + Plan", () => {
-    const tree = shell("phone");
-    expect(findAll(tree, (p) => p["data-tabbar"] === "bottom")).toHaveLength(1);
-    expect(findAll(tree, (p) => p["data-tabbar"] === "top")).toHaveLength(0);
+  it("phone: no tab bar, a Menu button with the current section; top bar keeps only search and + Plan", () => {
+    const tree = shellWith(laptopReg, "phone");
+    expect(findAll(tree, (p) => p["data-tabbar"] !== undefined)).toHaveLength(0);
+    const btn = findAll(tree, (p) => p["data-menu"] === "button");
+    expect(btn).toHaveLength(1);
+    expect(btn[0]).toMatchObject({ "aria-label": "Menu", "aria-expanded": false });
+    expect(squash(text(tree))).toContain("Menu Overzicht");
     expect(findAll(tree, (p) => p["data-layout"] === "phone")).toHaveLength(1);
+    expect(findAll(tree, (p) => p["data-action"] !== undefined).map((p) => p["data-action"])).toEqual(["search", "plan"]);
+    expect(findAll(shellWith(laptopReg, "tablet"), (p) => p["data-menu"] !== undefined)).toHaveLength(0);
+  });
+
+  it("phone menu panel lists every destination in tab order, marks the current one, picks and closes", () => {
+    const picked: string[] = [];
+    let closed = 0;
+    const node = <PhoneMenuPanel tabs={laptopReg.topTabs} tab="schoolnieuws" onPick={(t) => picked.push(t)} onClose={() => { closed += 1; }} />;
+    expect(squash(text(node))).toBe("Overzicht Kalender Toetsen Taken Schoolnieuws Meer");
+    const rows = findAll(node, (p) => p["data-row"] !== undefined);
+    expect(rows).toHaveLength(6);
+    expect(findAll(node, (p) => p["aria-current"] === "page")).toHaveLength(1);
+    (rows[1]!.onClick as () => void)();
+    expect(picked).toEqual(["kalender"]);
+    const back = findAll(node, (p) => p["data-menu"] === "backdrop")[0]!;
+    (back.onClick as () => void)();
+    const panel = findAll(node, (p) => p["data-menu"] === "panel")[0]!;
+    (panel.onKeyDown as (e: unknown) => void)({ key: "Escape", preventDefault: () => undefined, stopPropagation: () => undefined });
+    expect(closed).toBe(2);
   });
 
   it("steps the calendar range by its own unit", () => {
