@@ -82,3 +82,4 @@ M-L overall, two slices: (1) Part A, tablet "Allebei" with fit check; (2) Part B
 - Request to replace Week van Loui / Week van Edial by this view, with filter on 1 or 2 kids, link and single-A4 print on that page (folded in as Part B). 
 - Dan 2026-11-30 "ok ja op alle drie de vragen akkoord": PRD approved; parent view read-only (yes); drop "Binnenkort" (yes); third kid out of scope, "Allebei" shows the first two (yes).
 - Dan 2026-11-30 "ok ja 1-3": AC 18 corrected from 404 to 401 for the wall token on the print page (matches ADR 0016 and HC-37 tests); re-point 18 old test ids to "Mijn week" and retire 3 superseded ids (kalender-polish c63, wallboard-my-week print c17, slice1.schema c6), per tests/acceptance/wallboard-both-kids/SUPERSEDED.md.
+- Dan 2026-11-30 "ok overslaan, ga door": second reading of the HC-40 acceptance tests skipped (reference null); reviewer + real-browser test serve as the independent check.
