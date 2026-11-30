@@ -224,6 +224,38 @@
       "reference": null,
       "sha": "555b8f6"
     },
+    "calendar-recurring-maillinks/week.test::HC-28 per-kid week (c28) > c28: ?kid=Edial shows Edial's week (his Judo, 7 days, School line), not Loui's Karate": {
+      "before": "fail",
+      "criterion": "28",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "74f8c49"
+    },
+    "calendar-recurring-maillinks/week.test::HC-28 per-kid week (c28) > c28: Loui's old route (no kid parameter) still shows Loui's week, with Karate and not Edial's Judo": {
+      "before": "fail",
+      "criterion": "28",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "74f8c49"
+    },
+    "calendar-recurring-maillinks/week.test::HC-28 per-kid week (c28) > c28: an unknown kid is refused, not answered with another kid's week": {
+      "before": "fail",
+      "criterion": "28",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "74f8c49"
+    },
+    "calendar-recurring-maillinks/week.test::HC-28 per-kid week (c28) > c28: the kid can be given by id, and the week page carries the kid in its URLs/switcher": {
+      "before": "fail",
+      "criterion": "28",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "74f8c49"
+    },
     "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c1: a valid Access token for each allowlisted parent signs that parent in": {
       "before": "fail",
       "criterion": "1",
@@ -1031,6 +1063,14 @@
       "prd": "hc-phase1b-loui",
       "reference": "reference",
       "sha": "9a170d3"
+    },
+    "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c3: the print page is A4 and an empty week shows all 7 day rows (HC-28 c12: no bare 'Geen ...' empty state) and no tests": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-30",
+      "prd": "hc-phase1b-loui",
+      "reference": null,
+      "sha": "74f8c49"
     },
     "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c3: the print page is A4 and says 'Geen toetsen of afspraken deze week' when the week is empty": {
       "before": "fail",
@@ -2004,7 +2044,7 @@
           "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c2: a meenemen item on Thursday appears under Thursday; a school event shows with its time"
         ],
         "3": [
-          "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c3: the print page is A4 and says 'Geen toetsen of afspraken deze week' when the week is empty"
+          "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c3: the print page is A4 and an empty week shows all 7 day rows (HC-28 c12: no bare 'Geen ...' empty state) and no tests"
         ],
         "4": [
           "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c4: with no session, the week API and the print page refuse access and leak no data"
