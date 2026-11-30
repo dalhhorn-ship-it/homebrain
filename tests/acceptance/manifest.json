@@ -4970,6 +4970,10 @@
     }
   },
   "prds": {
+    "calendar-kind-settings": {
+      "criteria": {},
+      "prd": "docs/specs/calendar-kind-settings.md"
+    },
     "calendar-recurring-maillinks": {
       "criteria": {
         "1": [
