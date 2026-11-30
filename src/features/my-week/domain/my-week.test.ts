@@ -146,3 +146,58 @@ describe("revision 2: tests of every layer, study days (HC-37 c25, c26)", () => 
     expect(titles([sd({ kid_id: "E" })])).toEqual(["School", "Voetbal"]);
   });
 });
+
+describe("HC-38 Wandscherm switches (allow)", () => {
+  const ALL_KINDS = ["study_day", "holiday", "birthday", "event", "deadline", "test", "other"] as const;
+  const fixture = () => ({
+    dates: [
+      ...ALL_KINDS.map((k) => date({ id: `own-${k}`, title: `own ${k}`, kind: k, start: "2026-12-09", attend: true })),
+      ...ALL_KINDS.map((k) => date({ id: `none-${k}`, title: `none ${k}`, kind: k, start: "2026-12-10", kid_id: null })),
+      ...ALL_KINDS.map((k) => date({ id: `other-${k}`, title: `other ${k}`, kind: k, start: "2026-12-11", kid_id: "E" })),
+    ],
+    cards: [card({ id: "t", type: "taak" }), card({ id: "o", type: "oefenen" }), card({ id: "m", type: "meenemen" })],
+    entries: [entry({ weekday: 1 }), entry({ id: "v", title: "Voetbal", weekday: 4, start_time: "16:00", end_time: "17:00" })],
+  });
+  const noneOf = (...rows: string[]) => (row: string) => !rows.includes(row);
+
+  it("regression: without allow the output is the Wandscherm defaults and identical to an explicit default allow", () => {
+    const a = build(fixture());
+    const b = build({ ...fixture(), allow: (r: string) => !["birthday", "deadline", "other"].includes(r) });
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    const titles = a.days.flatMap((d) => d.blocks.map((x) => x.title));
+    expect(titles).toContain("own test"); expect(titles).toContain("own event"); expect(titles).toContain("none test");
+    expect(titles.some((t) => /birthday|deadline|other/.test(t))).toBe(false);
+    expect(a.tasks).toHaveLength(3);
+  });
+  it("switching Toetsen off hides every test block and nothing else", () => {
+    const w = build({ ...fixture(), allow: noneOf("test") });
+    expect(w.days.flatMap((d) => d.blocks).some((b) => b.tag === "Toets")).toBe(false);
+    expect(w.days.flatMap((d) => d.blocks).some((b) => b.tag === "Event")).toBe(true);
+    expect(w.days[0]!.blocks.map((b) => b.title)).toContain("School");
+  });
+  it("Afspraken off hides all events; on keeps the attended-only rule", () => {
+    expect(build({ ...fixture(), allow: noneOf("event") }).days.flatMap((d) => d.blocks).some((b) => b.tag === "Event")).toBe(false);
+    const w = build({ dates: [date({ id: "a", title: "Gaat", kind: "event" }), date({ id: "b", title: "Gaat niet", kind: "event", attend: false })] });
+    expect(w.days[2]!.blocks.map((b) => b.title)).toEqual(["Gaat"]);
+  });
+  it("Schema off hides schedule blocks; a task type off hides those tiles", () => {
+    const w = build({ ...fixture(), allow: noneOf("schedule", "oefenen") });
+    expect(w.days[0]!.blocks.map((b) => b.title)).not.toContain("School");
+    expect(w.tasks.map((t) => t.id).sort()).toEqual(["m", "t"]);
+  });
+  it("Vakanties off hides the note only: school blocks do not come back", () => {
+    const hol = date({ id: "h", kind: "holiday", title: "Kerstvakantie", start: "2026-12-09", end: "2026-12-10" });
+    const w = build({ dates: [hol], entries: [entry({ weekday: 3 })], allow: noneOf("holiday") });
+    expect(w.days[2]!.note).toBeNull(); expect(w.days[2]!.blocks).toEqual([]);
+    const s = build({ dates: [date({ id: "s", kind: "study_day", title: "Studiedag", start: "2026-12-09" })], entries: [entry({ weekday: 3 })], allow: noneOf("study_day") });
+    expect(s.days[2]!.note).toBeNull(); expect(s.days[2]!.blocks).toEqual([]);
+  });
+  it("Verjaardagen, Deadlines, Overig on: own kid and kid-less items with their own tags; other kids never", () => {
+    const w = build({ ...fixture(), allow: () => true });
+    const tagged = (day: number) => w.days[day]!.blocks.filter((b) => ["Verjaardag", "Deadline", "Overig"].includes(b.tag)).map((b) => `${b.tag}:${b.title}`).sort();
+    expect(tagged(2)).toEqual(["Deadline:own deadline", "Overig:own other", "Verjaardag:own birthday"]);
+    expect(tagged(3)).toEqual(["Deadline:none deadline", "Overig:none other", "Verjaardag:none birthday"]);
+    expect(tagged(4)).toEqual([]);
+    expect(w.days[4]!.blocks.map((b) => b.title).some((t) => t.startsWith("other "))).toBe(false);
+  });
+});
