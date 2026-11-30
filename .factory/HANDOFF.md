@@ -1,11 +1,10 @@
 # Handoff — 2026-11-30 — HC-28 building; HC-29 draft; delivery test
 
 ## State
-- main = dab4453 (HC-32 live 2026-11-30: Dan-owned drive-drop card per Social Schools notification; sender check hardened; docs index compacts short specs/decisions/missions/reference). Before: 4d4ed36 (HC-31 Uitjes live 2026-11-30; migration 0021 applied live at Dan's 'Ja'). Before: bc1786f (HC-28 live; migrations 0019+0020 applied live at Dan's 'Ja'). Earlier main 798da0d: D1 null-bind fix (nullSafeDb) + scheduler throttle (Job.minIntervalHours, jobDue; holiday-import 24h) + index trim. Pushed at Dan's "push to main". Fixes + Plan save and holiday import live.
-- Work branch claude/dazzling-pasteur-5i1cby: main merged in; HC-28 slice 1 (Schema: src/features/schedule, migration 0019, ADR 0014) and slice 3 (mail links rfc822msgid, migration 0020 source_links.rfc_id, kanban default Alles, Toetsen per kid) merged; tests green. Locked tests updated (74f8c49: hc-phase1b-loui c3; c28 route GET /api/app/loui-week?kid=).
-- HC-28 all 3 slices merged, acceptance 198/198, Review: ship (320f019) + review fix; gate only warnings. Ticked. Gap TD-037 (short Wednesday only in week view).
-- HC-29 (quick-plan-modal) + HC-30 (HTML digest) built, reviewed (ship after fixes 9d5b4ae), gate PASS at 9797f0e; on work branch (merged with origin/main a59b74e = other session's HC-33 mobile act paths, merge cd3601f). HC-33 finished on main (babf11e); merged again (8dac00a), plan form × only (coordinator default; tests c2/c3/c63 updated c3833bf, admitted 55d8b03), merge reviewed ship (8aa729c), size self-test fixed (2a3c06d), check.sh ok, acceptance 379/379. Gate only fails 'baseline-shrunk' because earlier baseline commits on this branch lack Acceptance-Change trailers: on Dan's 'push', push a SQUASH commit on top of origin/main (tree = HEAD) whose message carries Refs: HC-29, HC-30, Acceptance-Change for quick-plan-modal, digest-email-design, mobile-ux-act-paths, and Review: ship. Waiting for Dan's 'push'. TD-039. HC-23 (docs/specs/calendar-kind-settings.md) APPROVED 2026-11-30 (defaults); build started (test-writer then developer); migration 0022 will need Dan's yes before going live.
-- Live data adds: first mail batch, Edial voetbal card, test mail (Loui topografie 7 Dec, Engels 16 Dec).
+- main = 58465f4 (2026-11-30): squash of HC-29 Quick-Plan modal, HC-30 HTML digest, HC-23 calendar kind settings, on top of HC-33 (babf11e). Migration 0022 applied live first at Dan's 'Ja'. Gate PASS on the squash. Earlier live: HC-32 dab4453, HC-31 4d4ed36 (0021), HC-28 bc1786f (0019, 0020), D1 null-bind fix 798da0d.
+- Work branch claude/dazzling-pasteur-5i1cby has main merged back (7ae5ce7).
+- HC-23: personal (dan/partner) rows stored but not yet used: needs personal delivery targets (calendarKey) + delivery config. TD-037, TD-039.
+- Offered Dan: a test digest in the new HTML design to dalhhorn@gmail.com.
 
 ## Open
 - Test invite + digest sent to dalhhorn@gmail.com 2026-11-30 (OK). Digest '- - ' bug fixed on branch. 'Uitnodigingen FOUT' in run reports not yet investigated. Delivery config.json still REPLACE_WITH_ calendar ids.
