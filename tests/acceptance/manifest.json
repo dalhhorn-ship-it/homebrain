@@ -1840,6 +1840,14 @@
       "reference": null,
       "sha": "fa9c267"
     },
+    "mobile-ux-act-paths/quickfixes.ui.test::HC-32 slice 1: banner and Meer count > c2: Meer shows the number of open proposals next to Controleren, and no number (or 0) when there are none": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-30",
+      "prd": "mobile-ux-act-paths",
+      "reference": null,
+      "sha": "cb7c2a4"
+    },
     "mobile-ux-act-paths/taken.ui.test::HC-32 slice 3: Taken view on phone and tablet > c13: on a phone Taken opens as a list with the first open task row up front, scope stays Alles, nothing scrolls sideways (360px)": {
       "before": "fail",
       "criterion": "13",
@@ -1887,6 +1895,22 @@
       "prd": "mobile-ux-act-paths",
       "reference": null,
       "sha": "fa9c267"
+    },
+    "mobile-ux-act-paths/taken.ui.test::HC-32 slice 3: Taken view on phone and tablet > c18: tablet and laptop keep the board: four columns, draggable cards, inspector on click (1280px)": {
+      "before": "fail",
+      "criterion": "18",
+      "date": "2026-11-30",
+      "prd": "mobile-ux-act-paths",
+      "reference": null,
+      "sha": "cb7c2a4"
+    },
+    "mobile-ux-act-paths/taken.ui.test::HC-32 slice 3: Taken view on phone and tablet > c18: tablet and laptop keep the board: four columns, draggable cards, inspector on click (820px)": {
+      "before": "fail",
+      "criterion": "18",
+      "date": "2026-11-30",
+      "prd": "mobile-ux-act-paths",
+      "reference": null,
+      "sha": "cb7c2a4"
     },
     "mobile-ux-act-paths/taken.ui.test::HC-32 slice 3: late marker and tap areas > c23: ... and in the Overzicht task pane (360px)": {
       "before": "fail",
@@ -2832,8 +2856,7 @@
           "mobile-ux-act-paths/taken.ui.test::HC-32 slice 3: reassign, tick and plan with confirmation and undo > c19: a reassign control names the action; it is never a single tap on an unlabelled initial (360px)"
         ],
         "2": [
-          "mobile-ux-act-paths/quickfixes.ui.test::HC-32 slice 1: banner and Meer count > c2: Meer shows the number of open proposals next to Controleren",
-          "mobile-ux-act-paths/quickfixes.ui.test::HC-32 slice 1: banner and Meer count > c2: with no open proposals Controleren shows no number (or 0)"
+          "mobile-ux-act-paths/quickfixes.ui.test::HC-32 slice 1: banner and Meer count > c2: Meer shows the number of open proposals next to Controleren, and no number (or 0) when there are none"
         ],
         "20": [
           "mobile-ux-act-paths/taken.ui.test::HC-32 slice 3: reassign, tick and plan with confirmation and undo > c20: reassigning shows 'Gegeven aan Partner' with Ongedaan maken for at least 5 s; undo restores the owner",

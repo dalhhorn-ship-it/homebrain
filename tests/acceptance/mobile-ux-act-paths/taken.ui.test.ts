@@ -139,6 +139,9 @@ describe("HC-32 slice 3: Taken view on phone and tablet", () => {
 
   for (const vp of [T, L]) {
     it(`c18: tablet and laptop keep the board: four columns, draggable cards, inspector on click (${vp.w}px)`, async () => {
+      // the phone changes are width-gated: the same data on a phone opens as a list (c13), here it must still be the board
+      const phone = await toTaken(P1);
+      expect(isSel(view(phone, "Lijst")), "phone default differs from the board layouts").toBe(true);
       const m = await toTaken(vp);
       expect(isSel(view(m, "Bord")), "board is the default").toBe(true);
       const cols = columns(m);

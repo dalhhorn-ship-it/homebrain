@@ -33,22 +33,20 @@ describe("HC-32 slice 1: banner and Meer count", () => {
     });
   }
 
-  it("c2: Meer shows the number of open proposals next to Controleren", async () => {
+  it("c2: Meer shows the number of open proposals next to Controleren, and no number (or 0) when there are none", async () => {
     installEnv(P1); loadAll({ review: 3 });
-    const m = await mountApp(P1);
+    let m = await mountApp(P1);
     await gotoTab(m, "Meer");
     const b = m.button(/^Controleren/);
     expect(b, "Controleren entry in Meer").toBeTruthy();
     expect(visibleName(b!)).toMatch(/\b3\b/);
-  });
 
-  it("c2: with no open proposals Controleren shows no number (or 0)", async () => {
     installEnv(P1); loadAll({ review: 0 });
-    const m = await mountApp(P1);
+    m = await mountApp(P1);
     await gotoTab(m, "Meer");
-    const b = m.button(/^Controleren/);
-    expect(b, "Controleren entry in Meer").toBeTruthy();
-    expect(visibleName(b!)).toMatch(/^Controleren(\s*\(?0\)?)?$/);
+    const none = m.button(/^Controleren/);
+    expect(none, "Controleren entry in Meer").toBeTruthy();
+    expect(visibleName(none!)).toMatch(/^Controleren(\s*\(?0\)?)?$/);
   });
 });
 
