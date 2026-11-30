@@ -159,7 +159,16 @@ def render(docs, curated):
         "|---|---:|---|",
     ]
     limit = sections_threshold()
+    # Short docs in folders that grow with every feature get one compact row (file stems only); long ones keep their sections so the index stays under the doc budget.
+    compact = ("docs/specs/", "docs/decisions/", "docs/missions/", "docs/reference/")
+    groups = {}
     for d in docs:
+        pre = next((c for c in compact if d["file"].startswith(c)), None)
+        if pre and d["tokens"] <= limit:
+            groups.setdefault(pre, []).append(os.path.splitext(d["file"][len(pre):])[0])
+    for d in docs:
+        if d["tokens"] <= limit and any(d["file"].startswith(c) for c in compact):
+            continue
         text = d["summary"] or d["title"]
         if text.startswith("Status:") and d["title"]:  # spec/ADR status lines say little; the title says what it is
             text = d["title"]
@@ -168,6 +177,9 @@ def render(docs, curated):
             secs = ", ".join("%s:%d" % (cell(t, 14), n) for n, lvl, t in d["headings"] if lvl == 2)
             summary += " — sections: " + secs
         out.append("| %s | %d | %s |" % (d["file"], d["lines"], summary))
+    for pre in compact:
+        if pre in groups:
+            out.append("| %s (%d) | | %s |" % (pre, len(groups[pre]), ", ".join(groups[pre])))
     return "\n".join(out) + "\n"
 
 
