@@ -66,7 +66,7 @@ describe("ChannelMatrix", () => {
     await m.click(switches(m)[2] as N);
     expect(calls.at(-1)).toMatchObject({ method: "PUT", url: "/api/app/settings/channels", body: { row: "test", channel: "weekmail", enabled: true } });
     expect(m.text()).toContain("Opgeslagen.");
-    expect(m.text()).toContain("Dan: Toetsen in Weekmail uit");
+    expect(m.text()).toContain("Dan: Toetsen in Weekmail: aan \u2192 uit");
   });
   it("a failed save reverts the switch and says so", async () => {
     const m = await mount();
@@ -74,6 +74,20 @@ describe("ChannelMatrix", () => {
     await m.click(switches(m)[2] as N);
     expect(switches(m)[2]!.props["aria-checked"]).toBe(false);
     expect(m.text()).toContain("Opslaan lukte niet");
+  });
+  it("a failed first toggle rolls back only its own cell, not a second one that overlapped", async () => {
+    const m = await mount();
+    vi.stubGlobal("fetch", async (_u: string, init: any = {}) => {
+      const first = JSON.parse(init.body).channel === "wandscherm";
+      await new Promise((r) => setTimeout(r, first ? 5 : 0));
+      return first ? { ok: false, status: 500, type: "basic", headers: { get: () => null }, json: async () => ({}) } : { ok: true, status: 200, type: "basic", headers: { get: () => null }, json: async () => { const x = matrix(); x.rows[1]!.cells.weekmail!.value = true; return x; } };
+    });
+    const by = (label: string) => switches(m).find((x) => x.props["aria-label"] === label)!;
+    const first = m.click(by("Toetsen in Wandscherm"));
+    const second = m.click(by("Taken in Weekmail"));
+    await Promise.all([first, second]); await new Promise((r) => setTimeout(r, 20)); await m.settle();
+    expect(by("Toetsen in Wandscherm").props["aria-checked"]).toBe(true); // rolled back
+    expect(by("Taken in Weekmail").props["aria-checked"]).toBe(true); // second toggle kept
   });
   it("Standaard herstellen asks first, then posts once", async () => {
     const m = await mount();

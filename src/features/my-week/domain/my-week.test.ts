@@ -200,4 +200,9 @@ describe("HC-38 Wandscherm switches (allow)", () => {
     expect(tagged(4)).toEqual([]);
     expect(w.days[4]!.blocks.map((b) => b.title).some((t) => t.startsWith("other "))).toBe(false);
   });
+  it("a parent-only (cockpit) birthday, deadline or other stays off the wall even when its switch is on; a cockpit test still shows", () => {
+    const dates = (["birthday", "deadline", "other", "test"] as const).map((k) => date({ id: `c-${k}`, title: `cockpit ${k}`, kind: k, start: "2026-12-09", visibility: "cockpit" }));
+    const titles = build({ dates, allow: () => true }).days.flatMap((d) => d.blocks.map((b) => b.title));
+    expect(titles).toEqual(["cockpit test"]);
+  });
 });

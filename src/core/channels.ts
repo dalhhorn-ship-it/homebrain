@@ -6,7 +6,8 @@ import { CARD_TYPES, DATE_KINDS } from "./model";
 
 export const CHANNELS = ["agenda", "wandscherm", "weekmail"] as const;
 export type Channel = (typeof CHANNELS)[number];
-export const ROWS = [...DATE_KINDS, "schedule", ...CARD_TYPES] as const;
+// Display order follows the PRD table (not DATE_KINDS, which is the model/schema order).
+export const ROWS = ["study_day", "holiday", "birthday", "event", "test", "deadline", "other", "schedule", ...CARD_TYPES] as const satisfies readonly (typeof DATE_KINDS[number] | "schedule" | typeof CARD_TYPES[number])[];
 export type Row = (typeof ROWS)[number];
 export type ChannelSettings = Record<Channel, Record<Row, boolean>>;
 

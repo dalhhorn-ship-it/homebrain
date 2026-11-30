@@ -9,6 +9,7 @@ import type { AppEnv, Feature } from "../../platform/feature";
 import { currentParent } from "../auth/server";
 
 export const AUDIT_LIMIT = 20;
+const AUDIT_KEEP_DAYS = 365; // older change-log rows are pruned on the next write
 interface AuditRow { at: string; by: string; action: string; row: string | null; channel: string | null; old: number | null; new: number | null }
 
 async function loadAudit(db: Db): Promise<AuditRow[]> {
@@ -41,8 +42,10 @@ app.put("/settings/channels", async (c) => {
   const now = c.get("clock").now().toISOString();
   const by = currentParent(c)!.owner;
   const old = (await loadChannelSettings(db))[channel][row];
+  if (old === enabled) return c.json(await matrix(db)); // nothing changes: no settings row, no change-log entry
   try {
     await db.batch([
+      db.prepare("DELETE FROM settings_audit WHERE at < ?").bind(new Date(Date.parse(now) - AUDIT_KEEP_DAYS * 86_400_000).toISOString()),
       db.prepare("INSERT INTO calendar_settings (calendar, kind, enabled, updated_by, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (calendar, kind) DO UPDATE SET enabled = excluded.enabled, updated_by = excluded.updated_by, updated_at = excluded.updated_at")
         .bind(CHANNEL_CALENDAR[channel], row, enabled ? 1 : 0, by, now),
       db.prepare("INSERT INTO settings_audit (id, at, by, action, row, channel, old, new) VALUES (?, ?, ?, 'set', ?, ?, ?, ?)").bind(crypto.randomUUID(), now, by, row, channel, old ? 1 : 0, enabled ? 1 : 0),

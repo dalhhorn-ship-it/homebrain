@@ -64,6 +64,16 @@ describe("settings channels API (HC-38)", () => {
     for (let i = 0; i < 25; i++) await put(t, a, { row: "other", channel: "weekmail", enabled: i % 2 === 0 });
     expect((await get(t, a)).audit).toHaveLength(20);
   });
+  it("PUT with the current value writes nothing (no log entry); a write prunes log rows older than a year", async () => {
+    const t = createTestApp();
+    const a = await login(t, "parent-a@example.test");
+    expect((await (await put(t, a, { row: "test", channel: "weekmail", enabled: true })).json() as any).audit).toEqual([]);
+    await t.db.prepare("INSERT INTO settings_audit (id, at, by, action, row, channel, old, new) VALUES ('old', '2025-01-01T00:00:00.000Z', 'Dan', 'set', 'test', 'agenda', 0, 1)").run();
+    expect((await get(t, a)).audit).toHaveLength(1);
+    const m = (await (await put(t, a, { row: "test", channel: "weekmail", enabled: false })).json()) as any;
+    expect(m.audit).toHaveLength(1);
+    expect(m.audit[0]).toMatchObject({ old: true, new: false });
+  });
   it("without migration 0026: GET works, writing a change answers 503 and stores nothing", async () => {
     const t = createTestApp();
     const a = await login(t, "parent-a@example.test");

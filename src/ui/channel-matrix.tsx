@@ -1,6 +1,6 @@
 // HC-38 (ADR 0017): Meer > Instellingen > "Wat gaat waarheen". One DOM tree: a CSS grid (kind x channel) on tablet and laptop that becomes
 // one card per kind on a phone, so a switch is never duplicated. A toggle saves at once and reverts with a message when it fails.
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { api, Unauthorized, usePoll } from "./api";
 import { Switch } from "./components";
 import type { Notify } from "./toast";
@@ -19,7 +19,8 @@ export function auditLine(a: MatrixAudit, m: Matrix): string {
   if (a.action === "restore") return `${stamp(a.at)} · ${a.by}: alles op standaard gezet`;
   const row = m.rows.find((r) => r.id === a.row)?.label ?? a.row ?? "";
   const ch = m.channels.find((c) => c.id === a.channel)?.label ?? a.channel ?? "";
-  return `${stamp(a.at)} · ${a.by}: ${row} in ${ch} ${a.new ? "aan" : "uit"}`;
+  const on = (v: boolean | null) => (v ? "aan" : "uit");
+  return `${stamp(a.at)} · ${a.by}: ${row} in ${ch}: ${on(a.old)} \u2192 ${on(a.new)}`;
 }
 
 export function ChannelMatrix({ onUnauthorized, onNotice }: { onUnauthorized?: () => void; onNotice?: Notify }) {
@@ -35,21 +36,29 @@ export function ChannelMatrix({ onUnauthorized, onNotice }: { onUnauthorized?: (
   };
   const server = shaped(poll.data);
   const data = mine && mine.base === poll.data ? mine.m : server;
-  const setData = (m: Matrix) => setMine({ base: poll.data, m });
+  const latest = useRef<Matrix | null>(null);
+  latest.current = data;
+  const setData = (m: Matrix) => { latest.current = m; setMine({ base: poll.data, m }); };
+  const restoreBtn = useRef<HTMLButtonElement | null>(null);
+  const cancelBtn = useRef<HTMLButtonElement | null>(null);
+  const focusLater = (r: { current: HTMLElement | null }) => { setTimeout(() => r.current?.focus(), 0); };
   if (!data) return <div class="card"><p class="muted">{msg ?? (poll.error ? "Instellingen laden lukte niet." : "Laden...")}</p></div>;
 
+  // Only the touched cell changes (optimistic, and on failure rolled back): a second quick toggle keeps its own state.
+  const withCell = (m: Matrix, row: string, channel: string, value: boolean): Matrix => ({ ...m, rows: m.rows.map((r) => (r.id === row ? { ...r, cells: { ...r.cells, [channel]: { ...r.cells[channel]!, value } } } : r)) });
   const toggle = async (row: string, channel: string, enabled: boolean) => {
-    const before = data;
+    const was = !enabled;
     setMsg(null);
-    const optimistic: Matrix = { ...data, rows: data.rows.map((r) => (r.id === row ? { ...r, cells: { ...r.cells, [channel]: { ...r.cells[channel]!, value: enabled } } } : r)) };
-    setData(optimistic);
+    setData(withCell(latest.current ?? data, row, channel, enabled));
     try {
-      setData(shaped(await api<unknown>("/settings/channels", { method: "PUT", body: { row, channel, enabled } })) ?? optimistic);
+      const res = shaped(await api<unknown>("/settings/channels", { method: "PUT", body: { row, channel, enabled } }));
+      const cur = latest.current ?? data;
+      if (res) setData({ ...withCell(cur, row, channel, res.rows.find((r) => r.id === row)?.cells[channel]?.value ?? enabled), audit: res.audit });
       setMsg("Opgeslagen."); onNotice?.("Opgeslagen.");
-    } catch (e) { setData(before); fail(e, SAVE_FAILED); }
+    } catch (e) { setData(withCell(latest.current ?? data, row, channel, was)); fail(e, SAVE_FAILED); }
   };
   const restore = async () => {
-    setConfirming(false); setMsg(null);
+    setConfirming(false); setMsg(null); focusLater(restoreBtn);
     try {
       const res = shaped(await api<unknown>("/settings/channels/restore", { method: "POST", body: {} }));
       if (res) setData(res); else void poll.reload();
@@ -91,10 +100,10 @@ export function ChannelMatrix({ onUnauthorized, onNotice }: { onUnauthorized?: (
           <div class="matrix-confirm" role="alertdialog" aria-label="Standaard herstellen">
             <p>Alle schakelaars terug naar de standaard?</p>
             <button type="button" class="btn primary" onClick={() => void restore()}>Ja, herstel</button>
-            <button type="button" class="btn" onClick={() => setConfirming(false)}>Annuleren</button>
+            <button type="button" class="btn" ref={cancelBtn} onClick={() => { setConfirming(false); focusLater(restoreBtn); }}>Annuleren</button>
           </div>
         )
-        : <button type="button" class="btn" onClick={() => setConfirming(true)}>Standaard herstellen</button>}
+        : <button type="button" class="btn" ref={restoreBtn} onClick={() => { setConfirming(true); focusLater(cancelBtn); }}>Standaard herstellen</button>}
       <h3 style={{ marginTop: "var(--space-4)" }}>Wijzigingen</h3>
       {data.audit.length
         ? <ul class="rows matrix-log">{data.audit.map((a, i) => <li key={`${a.at}-${i}`}>{auditLine(a, data)}</li>)}</ul>

@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { usePoll } from "../api";
 import { useBackLayer } from "../history";
 import { ChannelMatrix } from "../channel-matrix";
@@ -25,7 +25,12 @@ export function MoreView({ phone = false, sections, me, onLogout, onUnauthorized
   useBackLayer(open !== null, () => setOpen(null)); // browser Back leaves the section for the menu before the app is left
   const overview = usePoll<{ reviewCount: number }>(open ? null : "/views/overview", onUnauthorized, 30000);
   const reviewCount = overview.data?.reviewCount ?? 0;
-  const all: MeerSection[] = [...sections, { id: "instellingen", title: "Instellingen", order: 1000, component: (p: SectionProps) => <SettingsSection me={me} onLogout={onLogout} onUnauthorized={p.onUnauthorized} onNotice={p.onNotice} /> }];
+  // The settings component must keep one identity across renders: a fresh function each render is a new component type, which re-mounts
+  // the whole section (closing the open sub-screen and dropping focus) on every toast or poll.
+  const latest = useRef({ me, onLogout });
+  latest.current = { me, onLogout };
+  const settings = useRef((p: SectionProps) => <SettingsSection me={latest.current.me} onLogout={latest.current.onLogout} onUnauthorized={p.onUnauthorized} onNotice={p.onNotice} />);
+  const all: MeerSection[] = [...sections, { id: "instellingen", title: "Instellingen", order: 1000, component: settings.current }];
   const current = all.find((s) => s.id === open);
   if (current) {
     const C = current.component as (p: SectionProps) => JSX.Element;

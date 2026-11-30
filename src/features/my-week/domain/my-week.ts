@@ -77,8 +77,9 @@ export function buildMyWeek(input: MyWeekInput): MyWeek {
       const tag = (KIND_TAG as Record<string, Tag>)[d.kind];
       if (!tag || !allow(d.kind)) continue;
       // tests of every layer (family, cockpit) show: the kid's own and the kid-less ones; events only when family and attended;
-      // birthdays, deadlines and "overig" (off by default) show for the own kid and kid-less items
-      if (d.kind === "event" ? !(d.visibility === "family" && d.attend && (own || d.kid_id === null)) : !(own || d.kid_id === null)) continue;
+      // birthdays, deadlines and "overig" (off by default) need the family layer too (a parent-only item never reaches the wall), for the own kid and kid-less items
+      const mine = own || d.kid_id === null;
+      if (d.kind === "event" ? !(d.visibility === "family" && d.attend && mine) : d.kind === "test" ? !mine : !(d.visibility === "family" && mine)) continue;
       const end = d.end && !d.all_day && endDayOf(d) === cell.date ? timeOf(d.end) : null;
       blocks.push({ start: d.all_day ? null : timeOf(d.start), end, title: d.title, tag });
     }
