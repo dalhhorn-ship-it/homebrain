@@ -53,6 +53,7 @@ No session secret: ids are random 256-bit values; only their SHA-256 is in D1. T
 ## 3. Database
 - [ ] Apply migrations **before** the code needing them: `npx wrangler d1 migrations apply homebrain --remote` (the Git build does not). Forward-only and additive, so the previous code still runs.
 - [ ] Check: `npx wrangler d1 migrations list homebrain --remote` shows nothing pending.
+- [ ] **0025_wall_ticks.sql (HC-37, additive: audit table for wall ticks):** apply to the live database only with Dan's explicit yes, and before the code that ticks is deployed (the tick route writes `wall_ticks`). Until applied, a wall tick fails (the tablet shows "Opslaan lukte niet" and rolls back) and Meer > Wandscherm cannot list ticks. Check after: `npx wrangler d1 execute homebrain --remote --command "SELECT count(*) FROM wall_ticks"`.
 
 ## 4. Go / no-go (all must be yes)
 - [ ] **Google sign-in implemented:** `googleProvider.complete` (src/features/auth/provider.ts) does token exchange and ID-token checks (signature, `aud`, `iss`, `exp`, `email_verified`), with tests. **Today a parked stub: NO-GO.**

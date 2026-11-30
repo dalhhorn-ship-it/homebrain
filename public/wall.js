@@ -67,22 +67,68 @@
     tiles.textContent = "";
     data.tasks.forEach(function (t) { tiles.appendChild(taskTile(t)); });
     el("empty").hidden = data.tasks.length > 0;
-    el("progress").textContent = data.tasks.length ? data.progress.done + " / " + data.progress.total + " klaar" : "";
+    updateProgress();
     var more = el("more");
     more.hidden = !data.more;
     more.textContent = data.more ? "+" + data.more + " meer" : "";
   }
 
-  // Read-only tile; slice 2 turns it into a tick button.
+  function updateProgress() {
+    var d = state.data;
+    var done = d.tasks.filter(function (x) { return x.done; }).length;
+    el("progress").textContent = d.tasks.length ? done + " / " + d.tasks.length + " klaar" : "";
+  }
+
+  function paint(btn, t) {
+    btn.setAttribute("aria-checked", t.done ? "true" : "false");
+    btn.firstChild.textContent = t.done ? "\u2713" : "";
+  }
+
+  // A tile is a checkbox button: tap = done at once, tap again = undo. The server decides; on any failure the tile goes back.
   function taskTile(t) {
-    var li = node("li", "tile");
-    li.setAttribute("data-id", t.id);
-    li.appendChild(node("span", "box", t.done ? "✓" : ""));
+    var li = node("li");
+    var btn = node("button", "tile");
+    btn.type = "button";
+    btn.setAttribute("role", "checkbox");
+    btn.setAttribute("data-id", t.id);
+    btn.appendChild(node("span", "box", ""));
     var label = node("span", "label");
     label.appendChild(node("span", "t", t.title));
     if (t.late && !t.done) label.appendChild(node("span", "late", "te laat"));
-    li.appendChild(label);
+    btn.appendChild(label);
+    paint(btn, t);
+    btn.addEventListener("click", function () { tick(btn, t); });
+    li.appendChild(btn);
     return li;
+  }
+
+  function tick(btn, t) {
+    if (btn.disabled || !token) return;
+    var before = t.done;
+    var next = !before;
+    btn.disabled = true;
+    t.done = next;
+    paint(btn, t);
+    updateProgress();
+    fetch("/api/wall/cards/" + encodeURIComponent(t.id) + "/done", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ done: next }),
+      cache: "no-store"
+    })
+      .then(function (r) {
+        if (r.status === 401) { dead(); return; }
+        if (!r.ok) throw new Error("status");
+        hint.hidden = true;
+        load();
+      })
+      .catch(function () {
+        t.done = before;
+        paint(btn, t);
+        updateProgress();
+        btn.removeAttribute("disabled");
+        say("Opslaan lukte niet, probeer opnieuw");
+      });
   }
 
   function render(data) {

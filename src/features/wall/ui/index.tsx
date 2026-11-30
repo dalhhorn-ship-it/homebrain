@@ -7,6 +7,26 @@ import { ErrorNote, Loading } from "../../../ui/components";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
 
 interface LinkState { active: boolean; createdAt: string | null }
+interface Tick { id: string; done: boolean; at: string; title: string | null; kid: string | null }
+const stamp = (iso: string) => new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+
+/** The last 20 ticks made on the wall (HC-37): who ticked what and when, so a wrong tick can be spotted and undone in the app. */
+export function WallTicks(p: { onUnauthorized?: () => void }) {
+  const { data } = usePoll<{ ticks: Tick[] }>("/wall/ticks", p.onUnauthorized, 30_000);
+  if (!data) return null;
+  return (
+    <div class="form-card">
+      <p><strong>Laatste vinkjes op het wandscherm</strong></p>
+      {data.ticks.length ? (
+        <ul class="rows">
+          {data.ticks.map((t) => (
+            <li key={t.id}><span class="mono muted">{stamp(t.at)}</span> <span class="grow">{t.title ?? "(kaart is weg)"}{t.kid ? ` (${t.kid})` : ""}</span> <span>{t.done ? "afgevinkt" : "weer open"}</span></li>
+          ))}
+        </ul>
+      ) : <p class="muted">Nog niets afgevinkt.</p>}
+    </div>
+  );
+}
 const origin = () => (typeof location !== "undefined" && typeof location.origin === "string" ? location.origin : "");
 const since = (iso: string | null) => (iso ? new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", day: "numeric", month: "long" }).format(new Date(iso)) : "");
 
@@ -70,6 +90,7 @@ export function WallSection(p: SectionProps) {
         </div>
       ) : <p class="muted">Er is geen wandscherm-link actief. Maak een link voor de tablet: het scherm toont Mijn week, met een keuze tussen Loui en Edial.</p>}
       <div class="form-actions"><button type="button" class="btn primary" disabled={busy} onClick={() => void create()}>{active ? "Nieuwe link maken" : "Link maken"}</button></div>
+      <WallTicks onUnauthorized={p.onUnauthorized} />
     </div>
   );
 }
