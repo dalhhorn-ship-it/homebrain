@@ -283,7 +283,7 @@ describe("HC-32 slice 8: agreed wording", () => {
     expect(m.button("Weg"), "no 'Weg'").toBeUndefined();
   });
 
-  it("c63: in + Plan 'Project (optioneel)' has an explanatory hint and the concept line says 'De volgende ronde zoekt de datum erbij'", async () => {
+  it("c63: in + Plan 'Project (optioneel)' has an explanatory hint and the modal has no Claude-ronde wording (concept line removed by HC-29)", async () => {
     const m = await everyScreen(P1);
     await m.click(m.button("+ Plan")!);
     const dlg = m.all((n) => n.props.role === "dialog")[0]!;
@@ -295,7 +295,6 @@ describe("HC-32 slice 8: agreed wording", () => {
     const hint = near.map((n) => textOf(n)).join(" ").replace(/Project \(optioneel\)/, "").replace(/Geen|Verhuizing/g, "").replace(/\s+/g, " ").trim();
     const described = String(label.props["aria-describedby"] ?? "") !== "";
     expect(hint.length >= 20 || described, `an explanatory hint next to the Project field (found: "${hint.slice(0, 40)}")`).toBe(true);
-    expect(m.text()).toContain("De volgende ronde zoekt de datum erbij");
     expect(m.text()).not.toContain("Het volgende Claude-ronde");
   });
 

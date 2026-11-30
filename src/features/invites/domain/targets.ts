@@ -7,6 +7,7 @@ import { addDays, localParts } from "../../../platform/clock";
 import type { Db } from "../../../platform/db";
 import { DEFAULT_OFFICE_HOURS, type Env } from "../../../env";
 import { canReachWorkCalendar } from "../../../core/model";
+import { DEFAULT_ENABLED, loadSettings } from "./settings";
 
 export interface Parent { email: string; owner: "Dan" | "Partner" }
 export interface DesiredEvent {
@@ -24,9 +25,9 @@ export interface CalendarTarget {
   desired(dates: DateRow[], ctx: PlanContext): Promise<DesiredItem[]>;
 }
 
-/** Only these kinds are calendar-level; tests, deadlines (to-dos) and "other" never become events. */
-export const CALENDAR_KINDS = ["study_day", "holiday", "birthday", "event"] as const;
-export const isCalendarLevel = (d: DateRow): boolean => d.status === "confirmed" && (CALENDAR_KINDS as readonly string[]).includes(d.kind);
+/** Default calendar-level kinds (HC-23: now configurable per calendar in Instellingen, see settings.ts); cards never become events. */
+export const CALENDAR_KINDS = DEFAULT_ENABLED;
+export const isCalendarLevel = (d: DateRow, enabled: readonly string[] = CALENDAR_KINDS): boolean => d.status === "confirmed" && enabled.includes(d.kind);
 
 /** Event times: all-day end is exclusive (Google convention); timed events default to one hour. */
 export function eventTimes(d: DateRow): { start: string; end: string; allDay: boolean } {
@@ -43,8 +44,12 @@ export const familyTarget: CalendarTarget = {
   id: FAMILY_CALENDAR,
   budgetKey: "family",
   async desired(dates, ctx) {
+    const family = await loadSettings(ctx.db).then((s) => s.family);
+    const enabled = Object.keys(family).filter((k) => family[k as keyof typeof family]);
+    // Unticking a kind leaves invites already sent as they are (HC-23): they stay desired, so nothing is cancelled.
+    const sent = new Set((await ctx.db.prepare("SELECT item_key FROM calendar_events WHERE target = ? AND state = 'sent'").bind(FAMILY_CALENDAR).all<{ item_key: string }>()).results.map((r) => r.item_key));
     return dates
-      .filter((d) => isCalendarLevel(d) && (d.visibility === "family" || d.visibility === "work"))
+      .filter((d) => (isCalendarLevel(d, enabled) || (d.status === "confirmed" && sent.has(d.id))) && (d.visibility === "family" || d.visibility === "work"))
       .map((d) => {
         const prefix = ctx.kidName(d.kid_id) ?? "Gezin"; // first names only (ADR 0003)
         return {

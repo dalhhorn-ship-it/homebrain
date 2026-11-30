@@ -1,6 +1,6 @@
 # PRD: Sunday digest email in the app's design
 
-> Status: draft · Owner: product-manager · Backlog: M5 / HC-30
+> Status: approved · 2026-11-30 · by user in chat ("Ok", open questions on their recommended defaults) · Owner: product-manager · Backlog: M5 / HC-30
 
 ## Problem
 Dan (2026-11-30) asked for the digest layout to be fixed so it fits the design system. Today `buildDigest` html is bare h3/ul/li, and the delivery run sends only `payload.text` (PROMPT.md rule 9, step mail.send). A test digest also showed relative links (APP_URL empty) and 48 Schoolnieuws lines. The mail should look like Parent OS, and a later design-system change should reach it without hand edits.

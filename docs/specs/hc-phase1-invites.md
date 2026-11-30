@@ -60,3 +60,5 @@ M (HC-11) + S (HC-12). Depends on HC-8 (approved Dates). Slices: adapter interfa
 
 ## Open questions
 None blocking. Dan's real addresses and partner's work calendar (M2) are open for later.
+
+> HC-23 update: the calendar-level kinds are now configurable per calendar in Meer -> Instellingen -> Agenda (table `calendar_settings`, migration 0022); defaults equal the former fixed list. Personal rows (Dan, Partner) are stored and shown but only take effect once personal delivery targets exist. Unticking never cancels invites already sent.

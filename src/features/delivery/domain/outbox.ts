@@ -6,7 +6,7 @@ import type { DeliveryItem } from "../../../platform/feature";
 export const LEASE_SECONDS = 900;
 export const MAX_ATTEMPTS = 3;
 export const MAIL_EXPIRY_MS = 24 * 3_600_000;
-export const MAX_MAIL_BYTES = 16 * 1024;
+export const MAX_MAIL_BYTES = 96 * 1024; // payload holds text + html; Gmail clips a message at ~102 KB
 export const MAX_CLAIM = 20;
 
 export type Op = DeliveryItem["op"];

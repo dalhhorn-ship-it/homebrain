@@ -9,6 +9,10 @@ export class Unauthorized extends Error {}
 export class Forbidden extends Error {}
 export class Offline extends Error {}
 export class Unavailable extends Error {}
+/** Non-2xx answer; `detail` is the server's `message` when it sent one (e.g. "date: Ongeldige datum"). */
+export class ApiError extends Unavailable {
+  constructor(readonly status: number, readonly detail: string | null) { super(`HTTP ${status}`); }
+}
 
 export const OFFLINE_NOTE = "Geen verbinding. Ik probeer het opnieuw.";
 
@@ -41,7 +45,11 @@ export async function api<T>(path: string, init?: { method: string; body: unknow
   if (verdict === "unauthorized") throw new Unauthorized();
   if (verdict === "forbidden") throw new Forbidden();
   if (verdict === "offline") throw new Offline();
-  if (verdict === "unavailable") throw new Unavailable(`HTTP ${res!.status}`);
+  if (verdict === "unavailable") {
+    let detail: string | null = null;
+    try { const b = (await res!.json()) as { message?: unknown }; if (typeof b?.message === "string") detail = b.message; } catch { /* no JSON body */ }
+    throw new ApiError(res!.status, detail);
+  }
   try { return (await res!.json()) as T; } catch { throw new Unavailable("not JSON"); }
 }
 
