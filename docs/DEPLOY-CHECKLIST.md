@@ -69,7 +69,7 @@ No session secret: ids are random 256-bit values; only their SHA-256 is in D1. T
 3. **Sign-in:** `/auth/login` goes to accounts.google.com. A PARENTS address lands on the app; any other Google account gets "Geen toegang". `/api/app/me` without a cookie gives 401.
 4. **Automation:** `POST /api/automation/v1/runs` and `POST /api/delivery/v1/outbox/claim` without a token both give 401. First triage run: Meer -> Automatisering.
 5. **Digest:** Sunday 07:00 Amsterdam time the digest job queues one mail per parent; after delivery (07:15) each parent has one, and runs "digest" and "delivery" report ok. An item stuck "uncertain" was probably sent but not acknowledged: check the inbox first. It is never resent automatically.
-6. **Wall link:** Meer -> create link, open on the tablet, dates appear. Revoke: the tablet shows "Link is niet meer geldig" within the refresh interval.
+6. **Wall link (HC-37):** Meer -> Wandscherm -> create link, open on the tablet: "Mijn week" with the kid switch Loui / Edial appears (the tablet needs one reload after this deploy; `/api/wall/dates` is gone). Revoke: the tablet shows "Deze link werkt niet meer" within the refresh interval.
 7. **Invites off/on:** `npx wrangler secret put PAUSED` with `invites`: no new "invites" run report after the next 15-minute tick. Then `npx wrangler secret delete PAUSED`; the next tick publishes again.
 8. **Stand-in guard:** covered by src/worker.test.ts; don't flip production vars to test it.
 

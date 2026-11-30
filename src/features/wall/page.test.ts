@@ -1,0 +1,25 @@
+// Static checks on the wall page (HC-37 criterion 13): text-only rendering, no inline script, no token in a path or query.
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const html = readFileSync("public/wall.html", "utf8");
+const js = readFileSync("public/wall.js", "utf8");
+
+describe("wall page", () => {
+  it("has no inline script or style attribute and loads one script file", () => {
+    expect(html.match(/<script\b[^>]*>/g)).toEqual(['<script src="/wall.js">']);
+    expect(html).not.toMatch(/<script[^>]*>\s*[^<\s]/);
+    expect(html).not.toMatch(/\sstyle=|\son[a-z]+=/i);
+  });
+  it("sets server text only with textContent, never as markup", () => {
+    expect(js).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function/);
+  });
+  it("sends the token as a header only", () => {
+    expect(js).toContain('Authorization: "Bearer " + token');
+    expect(js).not.toMatch(/token=|\?t=|"\/api\/wall[^"]*" \+ token/);
+  });
+  it("shows the fixed Dutch strings of the design", () => {
+    for (const s of ["Mijn week", "Weektaken", "Vandaag"]) expect(html + js).toContain(s);
+    for (const s of ["Vrije dag, geen vaste blokken", "Deze link werkt niet meer", "Offline, laatste gegevens getoond", "klaar", "meer"]) expect(js).toContain(s);
+  });
+});

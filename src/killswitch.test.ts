@@ -37,8 +37,8 @@ describe("zone switches", () => {
   });
   it("wall: wall API answers 503 when paused", async () => {
     const h = { headers: { Authorization: "Bearer " + "a".repeat(32) } };
-    expect((await createTestApp({ env: { PAUSED: "wall" } }).request("/api/wall/dates", h)).status).toBe(503);
-    expect((await createTestApp().request("/api/wall/dates", h)).status).toBe(401);
+    expect((await createTestApp({ env: { PAUSED: "wall" } }).request("/api/wall/week", h)).status).toBe(503);
+    expect((await createTestApp().request("/api/wall/week", h)).status).toBe(401);
   });
 });
 
