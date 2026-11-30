@@ -36,8 +36,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .tasks-head { display: flex; align-items: baseline; gap: 12px; }
 .tasks-head h2 { font-size: 20px; line-height: 26px; font-weight: 600; }
 .tiles { overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
-.tile { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 6px 10px; text-align: left; background: var(--surface-raised); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-sm, 6px); font: inherit; font-size: 16px; line-height: 20px; cursor: pointer; }
-.tile .box { flex: none; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--ink-muted); border-radius: 6px; font-weight: 700; }
+.tile { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 6px 10px; text-align: left; background: var(--surface-raised); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-sm, 6px); font: inherit; font-size: 16px; line-height: 1.25; cursor: pointer; }
+.box { flex: none; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--ink-muted); border-radius: 6px; font-weight: 700; }
 .tile .label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .tile .late { display: block; font-size: 12px; font-weight: 700; color: var(--warning); text-transform: uppercase; letter-spacing: .04em; }
 .tile[aria-checked="true"] { background: var(--surface); color: var(--ink-muted); }

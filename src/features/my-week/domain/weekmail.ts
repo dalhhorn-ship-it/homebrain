@@ -61,26 +61,29 @@ function textFor(w: MyWeek): string {
 const FONT = "Arial,Helvetica,sans-serif";
 const td = (style: string, inner: string) => `<td valign="top" style="${style}font-family:${FONT};font-size:13px;line-height:18px;color:${L["ink"]};">${inner}</td>`;
 
-function htmlFor(w: MyWeek, last: boolean): string {
+function htmlFor(w: MyWeek): string {
   const cols = w.days.map((d, i) => {
     const parts = [
-      d.note ? `<div style="font-weight:700;color:${L["caution"]};">${esc(d.note)}</div>` : "",
-      ...d.blocks.map((b) => `<div style="margin:0 0 6px 0;padding:0 0 0 6px;border-left:3px solid ${L["advisory"]};">${timeText(b) ? `<b>${esc(timeText(b))}</b> ` : ""}${esc(b.title)} <span style="font-size:11px;color:${L["ink-muted"]};">${esc(b.tag)}</span></div>`),
-      d.blocks.length ? "" : `<div style="color:${L["ink-muted"]};font-style:italic;">${esc(FREE_DAY)}</div>`,
+      d.note ? `<span style="display:block;font-weight:700;color:${L["caution"]};">${esc(d.note)}</span>` : "",
+      ...d.blocks.map((b) => `<span style="display:block;margin:0 0 6px 0;padding:0 0 0 6px;border-left:3px solid ${L["advisory"]};">${timeText(b) ? `<b>${esc(timeText(b))}</b> ` : ""}${esc(b.title)} <span style="font-size:11px;color:${L["ink-muted"]};">${esc(b.tag)}</span></span>`),
+      d.blocks.length ? "" : `<span style="display:block;color:${L["ink-muted"]};font-style:italic;">${esc(FREE_DAY)}</span>`,
     ].join("");
-    return td(`width:14%;padding:6px;border:1px solid ${L["line-strong"]};`, `<div style="font-weight:700;border-bottom:1px solid ${L["line"]};margin:0 0 4px 0;">${esc(dayText(d.date, i))}</div>${parts}`);
+    return td(`width:14%;padding:6px;border:1px solid ${L["line-strong"]};`, `<span style="display:block;font-weight:700;border-bottom:1px solid ${L["line"]};margin:0 0 4px 0;">${esc(dayText(d.date, i))}</span>${parts}`);
   }).join("");
   const tasks = w.tasks.length
     ? w.tasks.map((t) => `<tr>${td("padding:3px 0;width:26px;", `<span style="display:inline-block;width:16px;height:16px;border:2px solid ${L["ink"]};text-align:center;line-height:16px;font-weight:700;">${t.done ? "&#10003;" : "&nbsp;"}</span>`)}${td("padding:3px 0;", `${t.done ? `<span style="text-decoration:line-through;">${esc(t.title)}</span>` : esc(t.title)}${t.late && !t.done ? ` <span style="font-size:11px;color:${L["warning"]};">te laat</span>` : ""}`)}</tr>`).join("")
       + (w.more ? `<tr>${td("padding:3px 0;", "")}${td("padding:3px 0;font-weight:700;", esc(moreText(w.more)))}</tr>` : "")
     : `<tr>${td("padding:3px 0;", esc(NO_TASKS))}</tr>`;
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:1040px;table-layout:fixed;${last ? "" : "page-break-after:always;"}margin:0 0 24px 0;">`
-    + `<tr><td style="padding:0 0 8px 0;font-family:${FONT};"><div style="font-size:20px;font-weight:700;color:${L["ink"]};">Mijn week &ndash; ${esc(w.kid.name)}</div>`
-    + `<div style="font-size:14px;color:${L["ink-muted"]};">Week ${w.week.isoWeek}, ${esc(w.week.label)}</div></td></tr>`
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:1040px;table-layout:fixed;margin:0 0 24px 0;">`
+    + `<tr><td style="padding:0 0 8px 0;font-family:${FONT};"><span style="display:block;font-size:20px;font-weight:700;color:${L["ink"]};">Mijn week &ndash; ${esc(w.kid.name)}</span>`
+    + `<span style="display:block;font-size:14px;color:${L["ink-muted"]};">Week ${w.week.isoWeek}, ${esc(w.week.label)}</span></td></tr>`
     + `<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;"><tr>${cols}</tr></table></td></tr>`
-    + `<tr><td style="padding:10px 0 0 0;"><div style="font-family:${FONT};font-size:15px;font-weight:700;color:${L["ink"]};">Weektaken${w.tasks.length ? ` <span style="font-weight:400;font-size:13px;color:${L["ink-muted"]};">${w.progress.done} / ${w.progress.total} klaar</span>` : ""}</div>`
+    + `<tr><td style="padding:10px 0 0 0;"><span style="display:block;font-family:${FONT};font-size:15px;font-weight:700;color:${L["ink"]};">Weektaken${w.tasks.length ? ` <span style="font-weight:400;font-size:13px;color:${L["ink-muted"]};">${w.progress.done} / ${w.progress.total} klaar</span>` : ""}</span>`
     + `<table role="presentation" cellpadding="0" cellspacing="0" border="0">${tasks}</table></td></tr></table>`;
 }
+
+/** Page break between two kids' sections: a table, not a div (the mail has tables only); the break sits between the sections' texts. */
+const PAGE_BREAK = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="page-break-after:always;break-after:page;"><tr><td style="font-size:1px;line-height:1px;height:1px;">&nbsp;</td></tr></table>`;
 
 /**
  * The mail for the week after the Saturday: one section per kid (page break between), then the print link. `appUrl` is "" unless
@@ -98,7 +101,7 @@ export function buildWeekmail(input: { weeks: MyWeek[]; appUrl: string }): WeekM
   const html = `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>${esc(subject)}</title></head>`
     + `<body style="margin:0;padding:0;background:${L["surface"]};"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${L["surface"]};"><tr><td align="center" style="padding:16px 8px;">`
     + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:1040px;"><tr><td style="padding:0 0 12px 0;font-family:${FONT};font-size:22px;font-weight:800;color:${L["ink"]};">${esc(subject)}</td></tr><tr><td>`
-    + weeks.map((w, i) => htmlFor(w, i === weeks.length - 1)).join("")
+    + weeks.map(htmlFor).join(PAGE_BREAK)
     + `</td></tr><tr><td style="padding:8px 0 0 0;">${link}</td></tr></table></td></tr></table></body></html>`;
   return { subject, text, html };
 }

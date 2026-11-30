@@ -83,6 +83,8 @@ describe("print page", () => {
     expect(html).not.toContain("<script>x");
     expect(html).toContain("&lt;script&gt;x&lt;/script&gt; &amp; &quot;q&quot;");
     expect(html).toContain("@media print{.bar{display:none}}");
+    expect(html, "no button, no nav on the page").not.toMatch(/<button\b|<nav\b/i);
+    expect(html).toContain("window.print()");
     expect((await s.get("?kid=nope")).status).toBe(404);
     expect((await s.get("?kid=both&week=2026-02-30")).status).toBe(400);
     expect((await s.get("?week=junk")).status).toBe(400);

@@ -3,6 +3,7 @@
 // Job `weekmail`: Saturday WEEKMAIL_HOUR (Amsterdam) plus a per-recipient jitter minute, one mail to Dan with the coming Monday-Sunday
 // per kid, through the outbox (ADR 0007): at most once per week via the outbox row `weekmail:<monday>` (no ledger table).
 import { Hono } from "hono";
+import { createStore } from "../../core/store";
 import { paused, type Env } from "../../env";
 import { addDays, localParts, type Clock } from "../../platform/clock";
 import type { Db } from "../../platform/db";
@@ -54,16 +55,23 @@ export async function runWeekmail(ctx: { env: Env; db: Db; clock: Clock }): Prom
   // At-most-once: anything but a failed item (pending, claimed, done, uncertain, expired) blocks another one for this week.
   const last = await outbox.latest(target, dan.email);
   if (last && last.state !== "failed") return 0;
-  const data = await loadMyWeekData(ctx.db, ctx.clock);
-  const weeks = data.kids.map((k) => weekFor(data, k.id, monday, false)).filter((w): w is MyWeek => !!w);
-  if (!weeks.length) return 0;
-  const mail = buildWeekmail({ weeks, appUrl: safeAppUrl(ctx.env.APP_URL) });
+  const report = await createStore(ctx.db, ctx.clock).createRunReport({ automation: "weekmail" });
+  let n = 0;
+  let failure: string | null = null;
   try {
+    const data = await loadMyWeekData(ctx.db, ctx.clock);
+    const weeks = data.kids.map((k) => weekFor(data, k.id, monday, false)).filter((w): w is MyWeek => !!w);
+    if (!weeks.length) return 0;
+    const mail = buildWeekmail({ weeks, appUrl: safeAppUrl(ctx.env.APP_URL) });
     const q = await outbox.enqueue({ op: "mail.send", target, itemKey: dan.email, payload: () => ({ to: dan.email, subject: mail.subject, text: mail.text, html: mail.html }) });
-    return q.kind === "queued" ? 1 : 0;
+    if (q.kind === "queued") n = 1;
+    return n;
   } catch (e) {
+    failure = e instanceof PayloadError ? "weekmail:too_large" : "weekmail:build_failed";
     if (e instanceof PayloadError) throw new Error("weekmail: mail too large");
     throw e;
+  } finally {
+    await createStore(ctx.db, ctx.clock).updateRunReport(report.id, { finishedAt: ctx.clock.now().toISOString(), status: failure ? "error" : "ok", counts: { queued: n }, errors: failure ? [failure] : [] });
   }
 }
 

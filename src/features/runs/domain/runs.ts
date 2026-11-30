@@ -5,7 +5,7 @@ export const WATCH_HOURS = 36;
 export const LIST_LIMIT = 50;
 const HOUR = 3_600_000;
 
-export const AUTOMATION_LABELS: Record<string, string> = { triage: "Triage", invites: "Uitnodigingen", digest: "Weekoverzicht", backfill: "Backfill", "holiday-import": "Feestdagen", delivery: "Delivery" };
+export const AUTOMATION_LABELS: Record<string, string> = { triage: "Triage", invites: "Uitnodigingen", digest: "Weekoverzicht", backfill: "Backfill", "holiday-import": "Feestdagen", delivery: "Delivery", weekmail: "Weekmail" };
 export const STATUS_LABELS: Record<string, string> = { ok: "gelukt", partial: "gedeeltelijk mislukt", error: "mislukt", running: "bezig" };
 export const labelOf = (automation: string): string => AUTOMATION_LABELS[automation] ?? automation;
 

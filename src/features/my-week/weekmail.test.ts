@@ -46,6 +46,10 @@ describe("runWeekmail", () => {
     expect(m!.text).toContain("Volgende week");
     expect(m!.text).toContain("[ ] Deze week (te laat)"); // open and overdue on the Saturday: shown by the wall rule
     expect(m!.html).not.toContain(PARTNER);
+    const runs = (await s.store.listRunReports()).filter((r) => r.automation === "weekmail");
+    expect(runs).toHaveLength(1);
+    expect(runs[0]!.status).toBe("ok");
+    expect(runs[0]!.finished_at).toBeTruthy();
   });
 
   it("does nothing before the slot, after it, or on other days", async () => {
