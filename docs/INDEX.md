@@ -31,6 +31,7 @@
 | docs/decisions/0015-top-tabs-and-event-notes.md | 30 | 0015 — Top tabs… — sections: Context:5, Options:8, Decision:14, Consequ…:24 |
 | docs/decisions/0016-wall-my-week-write-and-weekmail.md | 41 | 0016 — Wall "Mijn… — sections: Context:5, Options:8, Decision:15, Consequ…:38 |
 | docs/decisions/0017-settings-channel-matrix.md | 44 | 0017 — Settings… — sections: Context:5, Options:8, Decision:13, Consequ…:43 |
+| docs/decisions/0018-wall-allebei-and-app-my-week.md | 30 | 0018 — "Allebei"… — sections: Context:5, Options:8, Decision:13, Consequ…:26 |
 | docs/missions/hc-connectors.md | 30 | Mission: Real… — sections: Brief:17, Decisio…:20 |
 | docs/missions/ipad-kanban-report.md | 70 | Mission report:… — sections: Shipped:9, Verific…:18, Live…:26, For Dan:30, Assumpt…:36, Parked:52, Cost:56, Time:62, Gate…:68 |
 | docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets… — sections: Princip…:5, By…:12, Verific…:45, Tie-bre…:56, Path…:69, Paralle…:85, Changel…:93 |
