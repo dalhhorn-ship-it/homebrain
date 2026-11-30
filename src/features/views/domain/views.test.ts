@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CardRow, DateRow, SummaryRow } from "../../../core/model";
 import {
-  buildCalendar, buildOverview, buildTests, columnOf, datesOnDay, filterCards, filterDates, groupByColumn, kidName,
+  buildCalendar, buildOverview, buildTasks, buildTests, columnOf, datesOnDay, filterCards, filterDates, groupByColumn, kidName,
   layoutFor, monthGrid, scheduleViews, statusFor, toCardView, toDateView, twoWeekRange, weekDays,
 } from "./views";
 
@@ -154,5 +154,35 @@ describe("scheduleViews (HC-28)", () => {
     expect(buildCalendar([], undefined, [entry({})], "2026-12-02").some((x) => x.day === "2026-12-05")).toBe(true);
     const o = buildOverview({ me: "Dan", today: "2026-12-02", dates: [], cards: [], summaries: [], reviewOpen: 0, entries: [entry({})] });
     expect(o.dates.map((x) => x.day)).toEqual(["2026-12-05", "2026-12-12"]);
+  });
+});
+
+describe("testDay on card views (HC-34)", () => {
+  const dates = [
+    date({ id: "t1", kind: "test", start: "2026-12-08", all_day: true }),
+    date({ id: "t2", kind: "test", start: "2026-12-09T08:30:00Z", all_day: false }), // 09:30 Amsterdam
+    date({ id: "t3", kind: "test", start: "2026-12-10", status: "rejected" }),
+    date({ id: "t4", kind: "test", start: "2026-11-01" }), // in the past
+  ];
+  const cards = [
+    card({ id: "a", owner: "Dan", test_date_id: "t1" }), card({ id: "b", owner: "Dan", test_date_id: "t2" }),
+    card({ id: "c", owner: "Dan", test_date_id: "t3" }), card({ id: "d", owner: "Dan", test_date_id: "gone" }),
+    card({ id: "e", owner: "Dan" }), card({ id: "f", owner: "Dan", test_date_id: "t4" }),
+    card({ id: "g", owner: "Dan", test_date_id: "t1", status: "done", column: "done" }),
+  ];
+  const days = (cs: { id: string; testDay: string | null }[]) => Object.fromEntries(cs.map((c) => [c.id, c.testDay]));
+  const want = { a: "2026-12-08", b: "2026-12-09", c: null, d: null, e: null, f: "2026-11-01" };
+  it("is the Amsterdam civil day, null without a usable test, and keeps testDateId", () => {
+    expect(toCardView(cards[0]).testDay).toBeNull(); // no dates given
+    const t = buildTasks(cards, new Map(), undefined, dates);
+    expect(days(t)).toMatchObject(want);
+    expect(t.find((c) => c.id === "a")!.testDateId).toBe("t1");
+    expect(t.find((c) => c.id === "g")!.testDay).toBe("2026-12-08"); // done cards too
+  });
+  it("is set in the overview and the tests view", () => {
+    const o = buildOverview({ me: "Dan", today: "2026-12-02", dates, cards, summaries: [], reviewOpen: 0 });
+    expect(days(o.myCards)).toMatchObject(want);
+    const tv = buildTests(dates, cards, "2026-11-01");
+    expect(tv.find((x) => x.test.id === "t1")!.moments.map((m) => m.testDay)).toEqual(["2026-12-08", "2026-12-08"]);
   });
 });

@@ -121,4 +121,20 @@ describe("views API", () => {
     expect(await seedDemo(dev.db, dev.clock)).toBe(false);
     expect((await createStore(dev.db, dev.clock).listDates()).length).toBe(n);
   });
+
+  it("carries testDay on list and single-card responses (HC-34)", async () => {
+    const t = createTestApp();
+    await seedDemo(t.db, t.clock);
+    const dan = await signIn(t, "parent-a@example.test");
+    const cards = (await createStore(t.db, t.clock).listCards());
+    const oef = cards.find((x) => x.test_date_id)!;
+    const plain = cards.find((x) => !x.test_date_id)!;
+    const list = await (await get(t, dan, "tasks")).json() as { cards: { id: string; testDay: string | null }[] };
+    expect(list.cards.find((x) => x.id === oef.id)!.testDay).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(list.cards.find((x) => x.id === plain.id)!.testDay).toBeNull();
+    const patched = await (await send(t, dan, "PATCH", `cards/${oef.id}`, { title: "Nieuw" })).json() as { card: { testDay: string | null } };
+    expect(patched.card.testDay).toBe(list.cards.find((x) => x.id === oef.id)!.testDay);
+    const ticked = await (await send(t, dan, "POST", `cards/${oef.id}/tick`, { done: true })).json() as { card: { testDay: string | null } };
+    expect(ticked.card.testDay).toBe(patched.card.testDay);
+  });
 });

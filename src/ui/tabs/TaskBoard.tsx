@@ -2,7 +2,7 @@
 import { useRef, useState } from "preact/hooks";
 import type { Kid, Owner } from "../../core/model";
 import { COLUMN_LABELS, COLUMNS, type CardView, type Column } from "../../features/views/domain/views";
-import { isLate, KidTag, LateMark, MailAnchor } from "../components";
+import { isLate, KidTag, LateMark, MailAnchor, TestSub } from "../components";
 import { formatDay, OWNER_LABELS } from "../format";
 import type { CardPatch } from "./board";
 
@@ -48,6 +48,7 @@ export function KanbanCard({ card, kids, today, selected, dragging, h }: { card:
       onDragOver={(e) => h.onDragOverCard(card.id, e)}
     >
       <p class="ktitle">{card.title}</p>
+      <TestSub day={card.testDay} />
       <div class="kfoot">
         <span class="kmeta">
           <span class="kind">{KIND_NAMES[card.type] ?? card.type}</span>

@@ -2,17 +2,22 @@
 // Every route sits behind the parent session guard; `me` always comes from the session, never from the request.
 import { Hono, type Context } from "hono";
 import { z } from "zod";
-import { cardInput, OWNERS, ValidationError, type SummaryRow } from "../../core/model";
+import { cardInput, OWNERS, ValidationError, type CardRow, type SummaryRow } from "../../core/model";
 import { createStore } from "../../core/store";
 import { todayLocal } from "../../platform/clock";
 import type { AppEnv, Feature } from "../../platform/feature";
 import { currentParent } from "../auth/server";
 import { listEntries } from "../schedule/server";
 import { devLogin } from "./demo";
-import { buildCalendar, buildOverview, buildTasks, buildTests, columnOf, COLUMNS, statusFor, toCardView, toSummaryView, type Me } from "./domain/views";
+import { buildCalendar, buildOverview, buildTasks, buildTests, columnOf, COLUMNS, statusFor, testDays, toCardView, toSummaryView, type Me } from "./domain/views";
 
 const app = new Hono<AppEnv>();
 const store = (c: Context<AppEnv>) => createStore(c.get("db"), c.get("clock"));
+/** Single-card response: carries testDay like the list views do. */
+async function cardView(s: ReturnType<typeof createStore>, card: CardRow) {
+  const d = card.test_date_id ? await s.getDate(card.test_date_id) : null;
+  return toCardView(card, null, undefined, testDays(d ? [d] : []));
+}
 const me = (c: Context<AppEnv>): Me => currentParent(c)!.owner;
 
 app.get("/views/overview", async (c) => {
@@ -36,8 +41,8 @@ app.get("/views/tests", async (c) => {
 
 app.get("/views/tasks", async (c) => {
   const s = store(c);
-  const [cards, kids, sources, mail] = await Promise.all([s.listCards(), s.kids(), s.cardSources(), s.mailSources()]);
-  return c.json({ me: me(c), kids, cards: buildTasks(cards, sources, mail) });
+  const [cards, kids, sources, mail, dates] = await Promise.all([s.listCards(), s.kids(), s.cardSources(), s.mailSources(), s.listDates()]);
+  return c.json({ me: me(c), kids, cards: buildTasks(cards, sources, mail, dates) });
 });
 
 app.get("/views/news", async (c) => {
@@ -84,7 +89,7 @@ app.patch("/views/cards/:id", async (c) => {
     if (e instanceof ValidationError) return c.json({ error: "invalid" }, 400);
     throw e;
   }
-  return c.json({ card: toCardView((await s.getCard(id))!) });
+  return c.json({ card: await cardView(s, (await s.getCard(id))!) });
 });
 
 /** Create a card at the top of a column (default Te doen). */
@@ -94,7 +99,7 @@ app.post("/views/cards", async (c) => {
   const column = v.data.column ?? "todo";
   const s = store(c);
   const { card } = await s.createCard({ title: v.data.title, column, owner: v.data.owner, status: statusFor(column) });
-  return c.json({ card: toCardView(card) }, 201);
+  return c.json({ card: await cardView(s, card) }, 201);
 });
 
 /** Tick or untick a card (a practise moment). */
@@ -106,7 +111,7 @@ app.post("/views/cards/:id/tick", async (c) => {
   if (!cur) return c.json({ error: "not_found" }, 404);
   const column = v.data.done ? "done" : "todo";
   await c.get("db").prepare('UPDATE cards SET "column" = ?, status = ? WHERE id = ?').bind(column, statusFor(column), id).run();
-  return c.json({ card: toCardView((await store(c).getCard(id))!) });
+  return c.json({ card: await cardView(store(c), (await store(c).getCard(id))!) });
 });
 
 // Local demo only: seeds invented data and arms the stand-in sign-in. Answers 404 anywhere else.

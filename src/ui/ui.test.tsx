@@ -318,3 +318,18 @@ describe("NoAccess (HC-33 review: a 403 on the session check)", () => {
     expect(t).not.toContain("Geen verbinding");
   });
 });
+
+describe("test subtitle (HC-34)", () => {
+  const withDay = (o: Partial<CardRow> = {}) => toCardView(cardRow({ owner: "Dan", test_date_id: "t", ...o }), null, undefined, new Map([["t", "2026-12-08"]]));
+  it("shows 'Toets: <day>' as text under the title in TaskRow, open and done", () => {
+    for (const o of [{}, { status: "done" as const, column: "done" }]) {
+      const t = squash(text(<TaskRow card={withDay(o)} kids={kids} me="Dan" />));
+      expect(t).toMatch(/Zwemspullen Toets: di 8 dec/);
+    }
+  });
+  it("renders nothing without a test day and keeps due, kid and late marker", () => {
+    expect(squash(text(<TaskRow card={toCardView(cardRow({ owner: "Dan" }))} kids={kids} me="Dan" />))).not.toContain("Toets");
+    const t = squash(text(<TaskRow card={withDay({ due: "2026-11-20" })} kids={kids} me="Dan" today="2026-11-25" />));
+    expect(t).toMatch(/Toets: di 8 dec.*20 nov.*te laat/);
+  });
+});
