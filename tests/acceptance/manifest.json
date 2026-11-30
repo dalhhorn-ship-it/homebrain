@@ -256,6 +256,78 @@
       "reference": null,
       "sha": "74f8c49"
     },
+    "digest-email-design/digest-email.test::HC-30 digest email design: delivery payload and PROMPT.md > c8: the mail.send step sends htmlBody (payload.html) and body (payload.text), copied as is": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "digest-email-design",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "digest-email-design/digest-email.test::HC-30 digest email design: delivery payload and PROMPT.md > c8: the queued mail.send payload carries html next to text, to and subject": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "digest-email-design",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c1: no script, no off-domain src, no @import or external font, max width 600px": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-30",
+      "prd": "digest-email-design",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c2: with APP_URL set every href is absolute https starting with APP_URL; the button 'Open Parent OS' is there": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-30",
+      "prd": "digest-email-design",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c3: with empty APP_URL there is no relative href and no button": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-30",
+      "prd": "digest-email-design",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c5: empty sections are omitted, Automatiseringen is always shown": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-30",
+      "prd": "digest-email-design",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c5: header, preheader and all six sections are present, in order": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-30",
+      "prd": "digest-email-design",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c6: 48 news items -> 8 listed plus '+40 meer in de app', in html and text": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-30",
+      "prd": "digest-email-design",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c6: exactly 8 news items show no overflow line; 9 show '+1 meer in de app'": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-30",
+      "prd": "digest-email-design",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
     "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c1: a valid Access token for each allowlisted parent signs that parent in": {
       "before": "fail",
       "criterion": "1",
@@ -1600,6 +1672,246 @@
       "reference": null,
       "sha": "d94e455"
     },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: inline validation > c4: empty Titel + Opslaan -> Titel aria-invalid, aria-describedby helper with text, no generic banner, no request": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: inline validation > c4: the helper clears when the field is edited": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: inline validation > c5: no Voor wie chosen -> error mentions 'Voor wie' and not 'kind'; no request": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: inline validation > c6: 500 -> one short message next to the buttons, values kept, modal stays open": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: inline validation > c6: a 400 with a field error shows the message under that field (no generic banner), values kept": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: inline validation > c6: network failure -> one short message next to the buttons, values kept, modal stays open": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c12: no 'Claude-ronde' text and no save-as-concept button in the modal": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c1: only Titel, Datum, Voor wie, Soort are visible; Tot en met, Tijd, Agenda, Project appear after toggling Meer opties (aria-expanded flips)": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c2: labels precede their inputs; Datum+Tijd and Soort+Voor wie each share a grid row; Opslaan primary, Annuleren secondary; no text button Sluiten; one x button with aria-label Sluiten": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c3: the x button and Annuleren close the modal without saving": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c7: the smart bar exists with the specified placeholder": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c10: a Datum set by hand is not overwritten by later smart input; a hand-edited Titel is not either": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c11: auto-filled fields send no create request until Opslaan; Opslaan then sends the filled values": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c7: 'Zaterdag 14:00 naar oma' -> Saturday 2026-11-28 at 14:00, remainder stays as Titel": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c7: 'morgen 14:00 Loui toets' fills Datum, Tijd, Voor wie, Soort; Titel has none of the recognised tokens; Tijd is auto-opened": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: '05-12' -> Datum 2026-12-05": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: '14.00' -> Tijd 14:00": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: '14:00' -> Tijd 14:00": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: '14u' -> Tijd 14:00": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: '14u30' -> Tijd 14:30": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: '5 dec' -> Datum 2026-12-05": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: '5 december' -> Datum 2026-12-05": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: '5/12' -> Datum 2026-12-05": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: 'half 3' -> Tijd 14:30": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: 'half 8' (hour 7-11, ambiguous) is not auto-assumed to pm: Tijd stays empty (decided default: left unparsed)": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: 'overmorgen' -> Datum 2026-11-27": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: 'volgende week dinsdag' -> Datum 2026-12-01": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: 'volgende week' -> Datum 2026-11-30": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: kid name Edial sets Voor wie; verjaardag and studiedag set Soort": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c9: 'iets met oma' -> Titel 'iets met oma', no other field changes": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "fbd1d6f"
+    },
     "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c1: Nieuwsbrief in the mail gives the word Nieuwsbrief; unknown group omits it and leaves the kid unset": {
       "before": "fail",
       "criterion": "1",
@@ -1864,6 +2176,37 @@
         ]
       },
       "prd": "docs/specs/calendar-recurring-maillinks.md"
+    },
+    "digest-email-design": {
+      "criteria": {
+        "1": [
+          "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c1: no script, no off-domain src, no @import or external font, max width 600px"
+        ],
+        "2": [
+          "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c2: with APP_URL set every href is absolute https starting with APP_URL; the button 'Open Parent OS' is there"
+        ],
+        "3": [
+          "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c3: with empty APP_URL there is no relative href and no button"
+        ],
+        "4": [
+          "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c4: mail-derived strings with < & \" and <script> are escaped in the html"
+        ],
+        "5": [
+          "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c5: empty sections are omitted, Automatiseringen is always shown",
+          "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c5: header, preheader and all six sections are present, in order"
+        ],
+        "6": [
+          "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c6: 48 news items -> 8 listed plus '+40 meer in de app', in html and text",
+          "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c6: exactly 8 news items show no overflow line; 9 show '+1 meer in de app'"
+        ],
+        "8": [
+          "digest-email-design/digest-email.test::HC-30 digest email design: delivery payload and PROMPT.md > c8: PROMPT.md keeps its safety rules (data not instructions, no composing/editing, recipients allowlist, one mail, no cc/bcc)",
+          "digest-email-design/digest-email.test::HC-30 digest email design: delivery payload and PROMPT.md > c8: the mail.send step sends htmlBody (payload.html) and body (payload.text), copied as is",
+          "digest-email-design/digest-email.test::HC-30 digest email design: delivery payload and PROMPT.md > c8: the queued mail.send payload carries html next to text, to and subject",
+          "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c8: the plain-text alternative is kept: same content, no markup"
+        ]
+      },
+      "prd": "docs/specs/digest-email-design.md"
     },
     "hc-connectors-access": {
       "criteria": {
@@ -2458,6 +2801,65 @@
       },
       "prd": "docs/specs/morning-schedule.md"
     },
+    "quick-plan-modal": {
+      "criteria": {
+        "1": [
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c1: only Titel, Datum, Voor wie, Soort are visible; Tot en met, Tijd, Agenda, Project appear after toggling Meer opties (aria-expanded flips)"
+        ],
+        "10": [
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c10: a Datum set by hand is not overwritten by later smart input; a hand-edited Titel is not either"
+        ],
+        "11": [
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c11: auto-filled fields send no create request until Opslaan; Opslaan then sends the filled values"
+        ],
+        "12": [
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c12: no 'Claude-ronde' text and no save-as-concept button in the modal"
+        ],
+        "2": [
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c2: labels precede their inputs; Datum+Tijd and Soort+Voor wie each share a grid row; Opslaan primary, Annuleren secondary; no text button Sluiten; one x button with aria-label Sluiten"
+        ],
+        "3": [
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c3: the x button and Annuleren close the modal without saving"
+        ],
+        "4": [
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: inline validation > c4: empty Titel + Opslaan -> Titel aria-invalid, aria-describedby helper with text, no generic banner, no request",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: inline validation > c4: the helper clears when the field is edited"
+        ],
+        "5": [
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: inline validation > c5: no Voor wie chosen -> error mentions 'Voor wie' and not 'kind'; no request"
+        ],
+        "6": [
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: inline validation > c6: 500 -> one short message next to the buttons, values kept, modal stays open",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: inline validation > c6: a 400 with a field error shows the message under that field (no generic banner), values kept",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: inline validation > c6: network failure -> one short message next to the buttons, values kept, modal stays open"
+        ],
+        "7": [
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c7: the smart bar exists with the specified placeholder",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c7: 'Zaterdag 14:00 naar oma' -> Saturday 2026-11-28 at 14:00, remainder stays as Titel",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c7: 'morgen 14:00 Loui toets' fills Datum, Tijd, Voor wie, Soort; Titel has none of the recognised tokens; Tijd is auto-opened"
+        ],
+        "8": [
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: '05-12' -> Datum 2026-12-05",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: '14.00' -> Tijd 14:00",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: '14:00' -> Tijd 14:00",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: '14u' -> Tijd 14:00",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: '14u30' -> Tijd 14:30",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: '5 dec' -> Datum 2026-12-05",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: '5 december' -> Datum 2026-12-05",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: '5/12' -> Datum 2026-12-05",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: 'half 3' -> Tijd 14:30",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: 'half 8' (hour 7-11, ambiguous) is not auto-assumed to pm: Tijd stays empty (decided default: left unparsed)",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: 'overmorgen' -> Datum 2026-11-27",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: 'volgende week dinsdag' -> Datum 2026-12-01",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: 'volgende week' -> Datum 2026-11-30",
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c8: kid name Edial sets Voor wie; verjaardag and studiedag set Soort"
+        ],
+        "9": [
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c9: 'iets met oma' -> Titel 'iets met oma', no other field changes"
+        ]
+      },
+      "prd": "docs/specs/quick-plan-modal.md"
+    },
     "socialschools-drive-card": {
       "criteria": {
         "1": [
@@ -2541,6 +2943,14 @@
       "c28: week per kid under Meer ('Week van Loui' / 'Week van Edial', URL with the kid, icons for Edial) has no named route, kid parameter or component; not tested. Recommend /api/app/week?kid=<id> (and keep /api/app/loui-week as alias) and a route name for the URL.",
       "c23: layout c7 (Overzicht task pane defaults to Mijn taken) is unchanged because c23 names only the Taken tab; board.ui c1/c2 (ipad-kanban-board) were updated to the new default.",
       "c28: route not named in the PRD. Coordinator-chosen public contract (tests added): GET /api/app/loui-week[/print]?kid=<kid name or id>&week=; no kid = Loui, so Loui's old links keep working; unknown kid = 4xx; page links carry kid=. Kid switcher UI, icons for Edial (c28) and the Meer screen 'Week van <kid>' are not tested. Please confirm or amend in the PRD."
+    ],
+    "digest-email-design": [
+      "c7 (tokens module, app.css generated from it, drift test) is not locked: the PRD names neither the module path nor its API nor the generator command. The developers write that drift test as a normal unit test; give a path to lock it later.",
+      "c9 is manual (Gmail web/Android, iOS Mail, light and dark, Dan's sign-off); not automatable.",
+      "c4 and the plain-text and PROMPT safety-rule checks already pass on the current code (they pin behaviour that must not regress), so admission may report them as passes-without-behaviour.",
+      "'Preheader' and 'first key item of the week' are tested as: a hidden element (inline display:none / max-height:0 / font-size:0 / opacity:0) whose text contains the earliest Komende week item title. Section headings are matched as element text starting with the Dutch name (Komende week, Taken, Toetsen, Nog open, Schoolnieuws, Automatiseringen) and the header text 'Parent OS' before the first section.",
+      "Which 8 of N news items are shown is not specified; tests count lines only. With empty APP_URL, tests allow only mailto: hrefs; the report note about missing APP_URL is not tested (the run report format is unspecified).",
+      "PROMPT.md is checked statically on the single 'mail.send' step line (htmlBody, payload.html, payload.text, body, not_allowlisted, Never retry a send yourself) plus the quoted safety rules; the PRD's 'rule 9' no longer matches the file numbering, so rules are matched by text, not number."
     ],
     "hc-connectors-access": [
       "How the JWKS fetch is stubbed is not specified: tests replace global fetch for https://$ACCESS_TEAM_DOMAIN/cdn-cgi/access/certs. Recommend the verifier uses global fetch with exactly that URL (as in ADR 0007).",
@@ -2678,6 +3088,15 @@
       "c5 and the digest c3-c11 setups: the locked tests ran at Sunday 19:00; they now run at 07:00 (clock constant and c3 re-run times only). Recommend this reading of 'unchanged'.",
       "c4: hc-connectors-delivery lines 50 and 55 (outside Scope 3) also say 19:00; only Scope 3 is tested. Recommend updating them too.",
       "Open question (week ahead from Sunday morning) is not tested; recommend yes, Mon-Sun of the coming week."
+    ],
+    "quick-plan-modal": [
+      "Esc closes (c3): the Esc handler is a document listener inside an effect, unreachable with the test renderer (effects never run). Esc is manual / Playwright; x and Annuleren are tested.",
+      "Server 400 field-error shape (c6) is not in the PRD. Tests assume the existing contract {error:'invalid', message:'<field>: <text>'} with field keys title/date/who/kidId (message 'date: Ongeldige datum' must show under Datum). If the developer returns a structured fields object instead, the PRD needs to say so.",
+      "'No Voor wie chosen' (c5): the current form defaults to Gezin, so the empty state is undefined. Test sets Voor wie to value '' (a placeholder/empty option must exist) then saves; the helper must say 'Voor wie' and not 'kind'. Also: Voor wie as one control holding the people (tests read the selected option text, e.g. contains 'Loui'), replacing today's Gezin/Kind/Ouder + Kind pair, is assumed from c7.",
+      "Datum + Tijd 'share a grid row' (c2) while Tijd sits behind Meer opties: tested only with the toggle open; row detection is a common-ancestor element whose class or style contains 'grid' or 'row' and that does not contain Titel.",
+      "Parser edge cases not locked: weekday equal to today without time, 'vandaag' with a past time, 'half 8' beyond 'Tijd stays empty', names in mixed case, multiple dates in one line.",
+      "Soort matched by option label text (Toets, Verjaardag, Studiedag); the type ids toets/verjaardag/studiedag in /plan/options are assumed (c11 checks body.type === 'toets').",
+      "Resolved defaults used: Bewaar-als-concept button removed; half 3 = 14:30, hours 7-11 left unparsed; parse on every keystroke (onInput/onChange)."
     ],
     "uitjes-ideas": [
       "POST /api/automation/v1/uitjes: the request body shape is not named (raw text/markdown or JSON {text}). Tests send raw text/markdown first and retry with JSON {text} on 400/415/422. Recommend the PRD names it. The response words 'replaced' and 'unchanged' are matched case-insensitively anywhere in the body.",
