@@ -123,4 +123,4 @@
 | docs/specs/landing-page.md | 90 | PRD: Landing page — sections: Problem:7, Goal and…:10, Users:14, Scope:21, Non-goals:37, Hosting and…:45, Acceptance…:54, UX notes:68, Risks:74, Effort:81, Open…:84 |
 | docs/specs/morning-schedule.md | 42 | PRD: Morning schedule… |
 | docs/specs/quick-plan-modal.md | 55 | PRD: Quick plan modal… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:16, Non-goals:24, Acceptance…:29, UX /…:43, Risks and…:46, Effort and…:49, Open questions:52 |
-| docs/specs/uitjes-ideas.md | 59 | PRD: Uitjes (ideas for… |
+| docs/specs/uitjes-ideas.md | 51 | PRD: Uitjes (weekend… |

@@ -1,59 +1,51 @@
-# PRD: Uitjes (ideas for days out)
+# PRD: Uitjes (weekend brief in the app)
 
-> Status: draft · Owner: product-manager · Backlog: M5 / HC-31
+> Status: approved · 2026-11-30 · by user in chat ("Ok", source = Drive Key docs/uitjes.md) · Owner: product-manager · Backlog: M5 / HC-31
 
 ## Problem
-Dan collects ideas for days out (theatre, markets, museums) in a screenshot/Markdown list. They live outside the app, so they are forgotten or clutter the calendar. He wants a place to browse ideas, explicitly not events.
+Dan's own scheduled Claude task writes a weekly (and Thursday) weekend brief with plans, weather, rain backups and links to every event. It lives in Drive, so the family has to open a file to use it. Dan's ask: include links to events "zodat we niet hoeven te zoeken".
 
 ## Goal and success measure
-A calm "ideas" area in the family app (supports the "one place for family life" outcome in docs/GOAL.md). Success: Dan updates one file and the family sees upcoming ideas in Meer within a day, with zero calendar entries created.
+Show the latest brief as-is in Meer → Uitjes (supports "one place for family life", docs/GOAL.md). Success: after Dan's task updates the file, the family sees the new brief in the app within a day, with working event links and zero calendar entries.
 
 ## Users and user stories
-- As a parent, I want a list of upcoming ideas so that I can pick a day out quickly.
-- As a parent, I want to filter "deze week / deze maand / alles" so that I see what fits now.
-- As Dan, I want to maintain one Markdown file so that adding ideas needs no app UI.
+- As a parent, I want to read the current weekend brief in the app and tap an event link so that I don't have to search.
+- As Dan, I want my existing task's file to be the only thing I maintain.
+
+## Source
+File `uitjes.md` (text/markdown) in Drive folder "Key docs" (id 1MXzSheMWOHFJ7Bg1fwfW-zjcs104pQhB, owned by the assistant account, shared with Dan). Dan's task rewrites it as a free-form brief: `# Weekend family plans`, an "Updated <date>" line, `##` sections (Weather, Top 3 picks, Local this weekend, Leiden special, Movies, Rain backup, Free or at home idea, Outlook: next 4 weeks with `###` per weekend, Book ahead), numbered/bulleted items, **bold** names, inline links `[label](https://...)`. Currently English. No grammar is imposed.
 
 ## Scope
-Slice 1: grammar + parser + seed file. Slice 2: automation endpoint that replaces the stored set, plus read API. Slice 3: "Uitjes" screen under Meer (Dutch UI).
-- Fields per idea: title, date or date range (optional; TIP items have none), place, short description, age hint (4+, 6+), link.
-- Read-only list grouped by month, upcoming first, past ideas hidden, TIP items in a "Tips" group at the end. Filter: deze week / deze maand / alles (default alles).
-- Links: new tab, rel="noopener noreferrer", only http(s) accepted.
-- Overzicht hint "Uitjes deze week": decided NO for v1.
-
-## Source format (grammar)
-No front matter. `## <maand jaar>` (e.g. `## December 2026`) starts a month; `## Tips` for undated. Each idea is one `- ` bullet; fields separated by ` · `, any order, recognised by shape:
-- date: `datum: 2 dec`, `11–13 dec`, `16 dec t/m 3 jan` (year from the heading; t/m may cross into next year)
-- age: `4+`; time: `15:00`; url: starts with `https://` (or `www.`, upgraded to https)
-- first unlabelled field = title; `plaats: X` or second unlabelled = place; anything left = description.
-Example: `- datum: 2 dec · Fan van Sinterklaas · Haventheater IJmuiden · 4+ · 15:00 · https://www.haventheaterijmuiden.nl`
-Forgiving: unknown or unparseable lines/bullets are shown as plain text in the nearest group (or "Overig"), never dropped. Seed: docs/reference/uitjes/2026-12.md.
+- Ingest: the daily Claude triage run reads Key docs/uitjes.md read-only (Drive connector; folder id in automation/triage/config.json) and posts the text to `POST /api/automation/v1/uitjes` (token auth like other automation endpoints, size cap 64 KB). The endpoint replaces the stored brief (one row) and keeps the previous one for rollback. Same content hash = no-op.
+- Display: Meer → Uitjes shows the latest brief, rendered from a safe Markdown subset: headings #–###, paragraphs, bullet and numbered lists, bold/italic, inline links. Everything else is shown as escaped text. Markdown backslash escapes (`\#`, `\*`, `\_` etc., as Drive returns them) are unescaped.
+- Links: only http/https, clickable labels, new tab, rel="noopener noreferrer".
+- Header: "Bijgewerkt: <Updated line, else fetch time>". Dutch UI chrome, brief content as-is.
+- The December seed docs/reference/uitjes/2026-12.md is kept only as an old reference; it is not used by the app (remove the mention from docs when convenient).
 
 ## Non-goals
-- Never in any calendar, no invites, no tasks, not in the digest (v1).
-- No editing in the app, no rating/saving, no scraping or auto-discovery of events.
-- No HTML/markdown rendering beyond the grammar.
+- Never in calendars, tasks, invites or the digest.
+- No month grouping, filters, or per-idea parsing; no editing in the app; no scraping or discovery.
+- No raw HTML, images or scripts; no full Markdown (tables, code, etc.).
 
 ## Acceptance criteria
-1. Given the seed file, when parsed, then all 12 ideas appear with correct dates, ages, times and https links, and TIP items have no date.
-2. Given a bullet the parser cannot understand, when the list renders, then its raw text is shown (escaped), not dropped.
-3. Given today is 2026-12-10, when the screen opens, then past ideas (2 dec) are hidden and ranges still running (16 dec t/m 3 jan) are shown.
-4. Given filter "deze week", when selected, then only ideas overlapping the current week show; "deze maand" likewise for the month; "alles" shows all, TIPs last.
-5. Given a URL like `javascript:alert(1)` or text containing `<script>`, when rendered, then no link is created and the text is escaped.
-6. Given a valid link, when tapped, then it opens in a new tab with rel noopener.
-7. Given a new file is posted to the endpoint, when stored, then the previous set is fully replaced; an unauthenticated post is rejected.
-8. Given any idea, when calendars, tasks or the digest are generated, then no Uitjes data appears.
-9. Given an empty set, when the screen opens, then a friendly Dutch empty state shows.
-
-## UX / behaviour notes
-Entry "Uitjes" in Meer. Cards: title, date chip, place, age pill, description, "Website" link. Show "Bijgewerkt op <date>" so stale data is visible.
+1. Given a brief with `## Weather`, a numbered list and a bullet list, when rendered, then the DOM has h2, ol/li and ul/li elements with the text in order.
+2. Given `**Name** [Tickets](https://example.com/x)`, when rendered, then a `<strong>` and an `<a href="https://example.com/x" target="_blank" rel="noopener noreferrer">` with label "Tickets" exist.
+3. Given Drive-style escapes such as `\# 1`, `snake\_case`, `\*not bold\*`, when rendered, then the text shows `# 1`, `snake_case`, `*not bold*` with no stray backslashes and no bold/italic applied.
+4. Given `[x](javascript:alert(1))` or `[x](data:text/html,...)`, when rendered, then no `<a>` is created and the text is shown escaped.
+5. Given `<script>alert(1)</script>`, `<img src=x onerror=...>` or `![i](https://a/b.png)`, when rendered, then no script/img elements exist and the text is escaped.
+6. Given an authenticated POST with new text, when stored, then GET returns the new brief and the previous one is retained; the response says replaced.
+7. Given a POST whose content hash equals the stored one, when processed, then nothing changes (no new row/version, response says unchanged).
+8. Given a POST without or with a wrong token, then 401 and nothing stored. A body over 64 KB is rejected (413) and nothing stored.
+9. Given a stored brief with "Updated 28 Nov 2026", when the screen opens, then "Bijgewerkt: Updated 28 Nov 2026" shows; without such a line the fetch time shows.
+10. Given no brief stored, when the screen opens, then a friendly Dutch empty state shows.
+11. Given a stored brief, when calendars, tasks or the digest are generated, then no Uitjes data appears.
 
 ## Risks and assumptions
-Riskiest: the daily Claude run reliably reads Drive and posts the file. Test early with the seed file via the endpoint. Assumption: file content is untrusted; all output escaped, URLs allowlisted. Assumption: dates have no year except via the month heading.
+Riskiest: the daily run reliably reads Drive and posts the file; test early with a copy of the real file. Assumption: content is untrusted (escaped, URL allowlist). Assumption: Dan's task keeps writing roughly this Markdown; unknown constructs degrade to plain text, never break the page.
 
 ## Effort and sequencing
-M (3 slices), value lane, after HC-30. Depends on the automation endpoint pattern already used for other daily imports.
+M, value lane. Slice 1: endpoint + storage (replace, hash, rollback row, 401, cap). Slice 2: safe renderer + Meer screen. Slice 3: triage run reads Drive and posts.
 
 ## Open questions
-1. Source location: default = "uitjes.md" in Drive folder "Parent OS input" (read-only), posted by the daily Claude run (Worker cannot read Drive). Alternative: data/uitjes.md in repo (needs a deploy per change). OK with Drive?
-2. Overzicht hint "Uitjes deze week": default no.
-3. A short "Uitjes dit weekend" line in the Sunday digest: default no.
+1. The brief is English: ask Dan's own task to write Dutch? Default: show as is.
+2. Show a short "Uitjes dit weekend" hint in Overzicht or the digest? Default: no (v1).
