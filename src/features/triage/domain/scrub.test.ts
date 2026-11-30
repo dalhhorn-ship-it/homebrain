@@ -24,10 +24,14 @@ describe("scrubLinks", () => {
     expect(scrubLinks(input)).toBe(out);
   });
 
-  it.each(["Toets rekenen: breuken blz. 12", "Studiedag i.v.m. teamscholing", "Ouderavond groep 6B om 19.30", "St.Maarten lampionnen", "Fijn weekend.Me zien we later", "Tot dan.Nl volgt nog", "Zie blz.12 en 3.5 kg"])("keeps ordinary text %j", (s) => {
+  it.each(["Toets rekenen: breuken blz. 12", "Studiedag i.v.m. teamscholing", "Ouderavond groep 6B om 19.30", "Zie blz.12 en 3.5 kg"])("keeps ordinary text %j", (s) => {
     expect(scrubLinks(s)).toBe(s);
   });
 
+  it.each(["bel Evil.Com nu", "Pay at Bank.Nl/login", "kijk evil.cOm", "x.Online"])("removes a mixed-case domain %j", (s) => {
+    expect(scrubLinks(s)).toContain(LINK_REMOVED);
+    expect(scrubLinks(s).toLowerCase()).not.toMatch(/evil|bank\.nl|x\.online/);
+  });
   it("keeps a title within its cap after inserting the marker", () => {
     const r = proposalSchema.safeParse({
       summary: ["a", "b", "c"], items: [{ type: "date", title: `${"x".repeat(190)} a.nl b.nl`, when: {}, confidence: 1 }],

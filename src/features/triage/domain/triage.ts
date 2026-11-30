@@ -24,10 +24,10 @@ const str = (max: number) => z.string().trim().min(1).max(max);
 export const LINK_REMOVED = "[link verwijderd]";
 // Mail text is hostile: "info (at) evil (dot) nl" and "info[at]evil.nl" are addresses too.
 const OBFUSCATED_EMAIL = /[^\s<>"'(),;:]+\s*[[(]\s*at\s*[\])]\s*[a-z0-9-]+(?:\s*(?:\.|[[(]\s*dot\s*[\])])\s*[a-z0-9-]+)+/gi;
-// Any label.tld[/path]. The TLD must be all lowercase or all uppercase (2-24 letters): "Weekend.Me" or "Groep.Nl" typed without a
-// space after a full stop stay (capitalised next word), as do "St.Maarten", "blz.12" and "i.v.m.". A lowercase word glued to a full
-// stop ("mee.dan") is indistinguishable from a domain and is removed: the safe side for a phishing filter.
-const BARE_DOMAIN = /\b(?:[A-Za-z0-9-]+\.)+(?:[a-z]{2,24}|[A-Z]{2,24})(?![A-Za-z0-9])(?:\/\S*)?/g;
+// Any label.tld[/path], TLD matched case-insensitively (2-24 letters): mail and calendar clients linkify "Evil.Com" and
+// "bank.Nl/login" too (review 2026-11-30). Side effect, accepted as the safe side for a phishing filter: words glued to a
+// full stop without a space ("mee.dan", "Weekend.Me", "St.Maarten") are removed as well; "blz.12" and "i.v.m." stay.
+const BARE_DOMAIN = /\b(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,24}(?![A-Za-z0-9])(?:\/\S*)?/g;
 const LINKS = [
   /\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, // any scheme://...
   OBFUSCATED_EMAIL,
