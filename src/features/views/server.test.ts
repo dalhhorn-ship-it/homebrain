@@ -57,6 +57,16 @@ describe("views API", () => {
     expect(((await (await get(t, c, "news")).json()) as { news: unknown[] }).news).toHaveLength(5); // two hand-seeded + three imported fixture summaries
   });
 
+  it("news names the sender of the mail behind a summary (the heading falls back to it), null when unknown", async () => {
+    const t = createTestApp();
+    await seedDemo(t.db, t.clock);
+    const c = await signIn(t, "parent-a@example.test");
+    const news = ((await (await get(t, c, "news")).json()) as { news: { sender: string | null; text: string }[] }).news;
+    expect(news.some((n) => typeof n.sender === "string" && n.sender.includes("@"))).toBe(true);
+    expect(news.some((n) => n.sender === null)).toBe(true); // the hand-seeded ones have no mail behind them
+    expect(JSON.stringify(news)).not.toMatch(/"subject"/); // the subject is not stored
+  });
+
   it("moves and reassigns a card, visible to the other parent on the next read", async () => {
     const t = createTestApp();
     await seedDemo(t.db, t.clock);

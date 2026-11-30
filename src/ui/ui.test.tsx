@@ -19,7 +19,7 @@ import { LoginScreen, PlanSheet, Shell } from "./App";
 import { SearchResults } from "./chrome";
 import { searchItems } from "./search";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor } from "./range";
-import { CardItem, DateItem, Empty, isLate, KidTag, reassignOf, TaskRow } from "./components";
+import { CardItem, DateItem, Empty, isLate, KidTag, reassignOf, SummaryCard, TaskRow } from "./components";
 import { CalendarView } from "./tabs/Calendar";
 import { MoreView } from "./tabs/More";
 import { OverviewView } from "./tabs/Overview";
@@ -281,5 +281,30 @@ describe("iPad shell (HC-24)", () => {
     expect(searchItems("klus", [], many)).toHaveLength(8);
     expect(squash(text(<SearchResults query="zz" hits={[]} active={0} onPick={() => undefined} />))).toContain("Niets gevonden");
     expect(squash(text(<SearchResults query="stu" hits={searchItems("stu", dates, cards)} active={0} onPick={() => undefined} />))).toContain("Datum");
+  });
+});
+
+describe("Schoolnieuws summary card (HC-32 slice 6)", () => {
+  const body = "- Studiedag op 3 december.\n- Neem [link verwijderd] mee.\nWat we ermee deden: 2 Dates, 1 Card, 0 voor controle, 3 verwijderd omdat voorbij.";
+  const card = (o: object = {}) => <SummaryCard kids={kids} s={{ id: "s", text: body, kidId: null, groupName: "Groep 6B", createdAt: "2026-11-24T10:00:00Z", ...o }} />;
+  it("heading is the subject, else the sender, else the group; with the date", () => {
+    expect(squash(text(card({ subject: "Klassenbrief" })))).toMatch(/^Klassenbrief .*24 nov/);
+    expect(squash(text(card({ sender: "juf@school.test" })))).toMatch(/^juf@school\.test .*24 nov/);
+    expect(squash(text(card()))).toMatch(/^Groep 6B .*24 nov/);
+  });
+  it("bullets are list items without dashes, the link placeholder is a note, the 'what we did' line is Dutch and separate", () => {
+    const t = squash(text(card()));
+    expect(tagNames(card()).filter((x) => x === "li")).toHaveLength(3); // the card itself + two bullets
+    expect(t).not.toMatch(/(^|\s)- /);
+    expect(t).not.toContain("[link verwijderd]");
+    expect(t).toContain("Neem (link in de mail) mee.");
+    expect(t).toContain("Wat we ermee deden: 2 data, 1 taak, 0 voor controle");
+    expect(t).not.toMatch(/\b(Dates?|Cards?)\b/);
+  });
+  it("mail text stays text: markup in a bullet is never turned into elements", () => {
+    const c = card({ text: "- <img src=x onerror=alert(1)>", subject: "<b>x</b>" });
+    expect(tagNames(c)).not.toContain("img");
+    expect(tagNames(c)).not.toContain("b");
+    expect(squash(text(c))).toContain("<img src=x onerror=alert(1)>");
   });
 });

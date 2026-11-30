@@ -190,8 +190,10 @@ ul { list-style: none; margin: 0; padding: 0; }
 .agenda-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 20px; }
 .agenda-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: 12px; line-height: 20px; }
 .agenda-chips { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1); max-width: 40%; }
-[data-layout="phone"] .rows > li.agenda-card { max-height: none; flex-wrap: wrap; }
-[data-layout="phone"] .agenda-chips { max-width: none; flex-basis: 100%; justify-content: flex-start; }
+/* Phone (HC-32 c40): one compact row, title and meta beside the chips; "Bevestigd" is the normal state and is left out. */
+[data-layout="phone"] .rows > li.agenda-card { max-height: none; flex-wrap: nowrap; gap: var(--space-2); }
+[data-layout="phone"] .agenda-chips { width: 76px; max-width: none; flex-wrap: wrap; justify-content: flex-end; }
+[data-layout="phone"] .agenda-chips .status-ok { display: none; }
 /* ---- end agenda cards ---- */
 
 /* HC-28 holiday / study-day tint: background only; the name label always accompanies it. Both themes keep text contrast >= 4.5:1
@@ -266,3 +268,12 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 [data-layout="phone"] .col.is-empty { width: 44vw; }
 [data-layout="phone"] .col-head .icon-btn { min-width: var(--control-touch); min-height: var(--control-touch); }
 [data-layout="phone"] .assign-slot { min-height: var(--control-touch); }
+
+/* ---- Schoolnieuws summaries (HC-32): heading, bullet list, "what we did" line on its own ---- */
+.rows > li.news-item { display: block; padding: var(--space-3) 0; }
+.news-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
+.news-title { font-weight: 600; overflow-wrap: anywhere; }
+.news-item p { margin: var(--space-1) 0 0; overflow-wrap: anywhere; }
+.news-bullets { margin: var(--space-1) 0 0; padding-left: var(--space-4); list-style: disc; }
+.news-bullets > li { display: list-item; padding: 1px 0; overflow-wrap: anywhere; }
+.news-did { padding-top: var(--space-1); border-top: 1px solid var(--line); font-size: 13px; }

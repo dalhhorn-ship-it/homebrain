@@ -46,7 +46,10 @@ app.get("/views/news", async (c) => {
 });
 
 async function listSummaries(c: Context<AppEnv>) {
-  const rows = await c.get("db").prepare("SELECT * FROM summaries ORDER BY created_at DESC, id LIMIT 200").all<SummaryRow>();
+  // sender = address of the processed mail behind the summary (the heading falls back to it: the subject is not stored)
+  const rows = await c.get("db").prepare(
+    "SELECT s.*, (SELECT p.sender FROM source_links l JOIN processed_mail p ON p.message_id = l.ref WHERE l.item_type = 'summary' AND l.item_id = s.id AND l.kind = 'mail' LIMIT 1) AS sender FROM summaries s ORDER BY s.created_at DESC, s.id LIMIT 200",
+  ).all<SummaryRow & { sender: string | null }>();
   return rows.results;
 }
 

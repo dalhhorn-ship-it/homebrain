@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
 import type { Kid } from "../../core/model";
 import type { DateView, Me, Overview } from "../../features/views/domain/views";
-import { DateItem, Empty, ErrorNote, Pill, TabFrame, TaskRow } from "../components";
+import { DateItem, Empty, ErrorNote, Pill, SummaryCard, TabFrame, TaskRow } from "../components";
 import { api, usePoll } from "../api";
 import type { SectionProps } from "../registry";
 import { noticeFor, type CardPatch } from "./board";
@@ -56,7 +56,7 @@ export function NewsStrip({ data, open, onToggle }: { data: OverviewData; open: 
       </button>
       {open ? (
         <div class="news-body">
-          {n ? <ul class="rows">{data.news.map((s) => <li key={s.id}><span class="grow">{s.text}{s.groupName ? <span class="muted"> ({s.groupName})</span> : null}</span></li>)}</ul>
+          {n ? <ul class="rows">{data.news.map((s) => <SummaryCard key={s.id} s={s} kids={data.kids} />)}</ul>
             : <Empty icon="✉">Geen nieuwe samenvattingen.</Empty>}
         </div>
       ) : null}

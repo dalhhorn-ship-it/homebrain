@@ -8,8 +8,19 @@ import type { RunView, Watch } from "../domain/runs";
 const when = (iso: string) => new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 const tone = (s: string) => (s === "ok" ? "clear" : s === "error" ? "caution" : "advisory");
 
+/** Internal codes in plain words: the default view never shows a mail id or a reason code (HC-32 criterion 46). */
+const CODE_WORDS: Record<string, string> = {
+  low_confidence: "onzeker", ambiguous_date: "datum onduidelijk", unknown_group: "onbekende groep", drive_source: "uit Drive-map",
+  unresolved_date: "datum niet te bepalen", review_failed: "controle mislukt", parse_failed: "niet te lezen", invalid: "ongeldig",
+};
+const CODE = /\b[a-z]+(?:_[a-z]+)+\b/g;
+export const plain = (t: string): string => t.replace(/\s*\(([a-z]+(?:_[a-z]+)+)\)/g, (_, c: string) => (CODE_WORDS[c] ? ` (${CODE_WORDS[c]})` : "")).replace(CODE, (c) => CODE_WORDS[c] ?? "onbekend").replace(/\bfx-[\w-]+/g, "").replace(/\s+/g, " ").trim();
+/** A stored error reason may still be `<mail id>:<code>` (older data): say it in words. */
+export const plainError = (e: string): string => { const code = /^[^\s:]+:([a-z0-9_]{1,40})$/.exec(e)?.[1]; return plain(code ? CODE_WORDS[code] ?? "Onbekende fout" : e); };
+
 export function RunRow({ run }: { run: RunView }) {
   const [open, setOpen] = useState(run.expandedByDefault);
+  const [tech, setTech] = useState(false);
   const panel = `run-${run.id}`;
   return (
     <li class="run-row">
@@ -20,12 +31,15 @@ export function RunRow({ run }: { run: RunView }) {
         <dt>Gelezen</dt><dd>{run.read} mails, {run.skipped} overgeslagen{run.senders.length ? ` (${run.senders.map((x) => `${x.sender}: ${x.count}`).join(", ")})` : ""}</dd>
         <dt>Gemaakt</dt>
         <dd>{run.made.dates} data, {run.made.cards} taken, {run.made.review} te controleren{run.made.created ? `, ${run.made.created} nieuw` : ""}
-          <ul>{run.items.map((i, k) => <li key={k}>{i.title}{i.source ? <span class="mono muted"> mail {i.source}</span> : null}</li>)}</ul></dd>
+          <ul>{run.items.map((i, k) => <li key={k}>{plain(i.title)}{tech && i.source ? <span class="mono muted"> mail {i.source}</span> : null}</li>)}</ul></dd>
         <dt>Weggelaten</dt><dd>{run.dropSplit.past} verleden, {run.dropSplit.boilerplate} standaardtekst</dd>
         <dt>Doorgestuurd</dt><dd>{run.sentOn} uitnodigingen; tegengehouden door budget: {run.heldBackActive ? run.heldBack : "nog niet actief"}</dd>
         <dt>Kosten</dt><dd>{run.tokensIn} in, {run.tokensOut} uit (tokens){run.durationSeconds !== null ? `, ${run.durationSeconds} s` : ""}</dd>
-        <dt>Fouten</dt><dd>{run.errorReasons.length ? run.errorReasons.join(" ") : "geen"}</dd>
+        <dt>Fouten</dt><dd>{run.errorReasons.length ? run.errorReasons.map(plainError).join(" ") : "geen"}{tech && run.errors.length ? <span class="mono muted"> {run.errors.join(", ")}</span> : null}</dd>
       </dl>
+      <div class="run-tech" hidden={!open}>
+        <button type="button" class="btn" aria-pressed={tech} onClick={() => setTech(!tech)}>{tech ? "Technische details verbergen" : "Technische details tonen"}</button>
+      </div>
     </li>
   );
 }
