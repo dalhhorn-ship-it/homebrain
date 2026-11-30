@@ -176,8 +176,6 @@
     "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c16: Lijst shows the same cards as rows, and the choice survives a tab switch",
     "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c1: sub-bar has scope tabs (one pressed), Bord/Lijst, filter pills and Klaar tonen; defaults Mijn taken and Bord",
     "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c2: scope tabs filter the board by owner",
-    "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c3: four columns in order, each with count label and a + button named per column",
-    "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c4: cards land in the column matching their data, unknown column in Te doen, done in Klaar",
     "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c5: Klaar tonen off hides the Klaar column entirely",
     "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c6: card shows kind label, kid, due date, owner initial, and Wijs toe only when unassigned",
     "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c7: Wijs toe opens a Dan/Partner menu; choosing sends PATCH with the owner",

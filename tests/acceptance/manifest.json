@@ -1936,7 +1936,7 @@
       "reference": null,
       "sha": "d20d5e4"
     },
-    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c59: chips, switches, '\u2039 Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (360px)": {
+    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c59: chips, switches, '‹ Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (360px)": {
       "before": "fail",
       "criterion": "59",
       "date": "2026-11-30",
@@ -1944,7 +1944,7 @@
       "reference": null,
       "sha": "d20d5e4"
     },
-    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c59: chips, switches, '\u2039 Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (390px)": {
+    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c59: chips, switches, '‹ Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (390px)": {
       "before": "fail",
       "criterion": "59",
       "date": "2026-11-30",
@@ -1960,7 +1960,7 @@
       "reference": null,
       "sha": "d20d5e4"
     },
-    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c61: a touch layout shows no keyboard-shortcut hint (\u2318K) anywhere, also in the search dialog": {
+    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c61: a touch layout shows no keyboard-shortcut hint (⌘K) anywhere, also in the search dialog": {
       "before": "fail",
       "criterion": "61",
       "date": "2026-11-30",
@@ -3297,7 +3297,8 @@
           "ipad-kanban-board/board.ui.test::HC-25 kanban board (UI) > c9: clicking a card opens a Taakdetails inspector with title, notes, due and the Bron line"
         ]
       },
-      "prd": "docs/specs/ipad-kanban-board.md"
+      "prd": "docs/specs/ipad-kanban-board.md",
+      "note": "c3 and c4 expect the first column to be named 'Nieuw' (HC-32 criterion 63, user-approved PRD mobile-ux-act-paths; was 'Triage'). They are red until HC-32 slice 8 is built and are out of metrics/acceptance-baseline.json meanwhile; re-add them with `acceptance.py baseline` once green."
     },
     "ipad-kanban-layout": {
       "criteria": {
@@ -3556,8 +3557,8 @@
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: the month grid on a phone > c58: on a phone with no stored choice Kalender opens in Week; Maand is one tap away and the choice is remembered"
         ],
         "59": [
-          "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c59: chips, switches, '\u2039 Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (360px)",
-          "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c59: chips, switches, '\u2039 Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (390px)"
+          "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c59: chips, switches, '‹ Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (360px)",
+          "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c59: chips, switches, '‹ Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (390px)"
         ],
         "6": [
           "mobile-ux-act-paths/forms.ui.test::HC-32 slice 2: shared form look > c6: each label sits above its own full-width field, no label shares a line with another field (360px)"
@@ -3566,7 +3567,7 @@
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c60: on the login screen at 360 px the text keeps a side margin of at least 16 px"
         ],
         "61": [
-          "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c61: a touch layout shows no keyboard-shortcut hint (\u2318K) anywhere, also in the search dialog"
+          "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c61: a touch layout shows no keyboard-shortcut hint (⌘K) anywhere, also in the search dialog"
         ],
         "62": [
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c62: at 768 px the top bar stays on one line, the range label and + Plan do not wrap",
@@ -3811,7 +3812,7 @@
       "c4/c5: the chip remove control is found by name (a button named like 'Filter Kind wissen', or an x). The Deadline option labels are not named; the test tries each option until one narrows the list.",
       "c5: tap-outside and Escape are exercised through fake document listeners (pointerdown/mousedown/click) or a backdrop element with onClick; an implementation that closes via refs and Node.contains only is not reachable in this renderer.",
       "c6: 'if present' forms: tested are + Plan (current form, not the unapproved Quick-plan modal HC-29), Controleren edit, Week van Loui (week picker), Automatisering (run row, no fields) and Schema (HC-28). Checkboxes are exempt from 'label above field'; controls with only an aria-label (Voorbereiding rows) are exempt from c6 but not from c7/c8. Stacking and full width are resolved from the shipped CSS, not measured.",
-      "c7: 44 px is read from the resolved stylesheet (height, min-height, padding + line-height). Anchors (for example 'Print week') and the sub-bar '\u2039 Meer' button are out of scope here ('input, select and button'; '\u2039 Meer' belongs to c59).",
+      "c7: 44 px is read from the resolved stylesheet (height, min-height, padding + line-height). Anchors (for example 'Print week') and the sub-bar '‹ Meer' button are out of scope here ('input, select and button'; '‹ Meer' belongs to c59).",
       "c9: the + Plan sheet currently also holds a second form 'Of schrijf het kort op' with its own button 'Bewaar als concept'. Unclear whether that button counts against 'exactly one primary action'. Assumption: only the button named exactly 'Opslaan' is the primary action (exactly one), and exactly one control dismisses the sheet (Annuleren; no 'Sluiten').",
       "c10: 'fully readable (wraps or scrolls inside its field)' for an <input> cannot be measured without layout. Assumption: a textarea (wraps) passes; a single-line input passes only if the full title is also shown as plain text in the same row.",
       "c11: 'looks like a normal list row' is subjective. Assumption: the run row button has its own background and border declared (no default button chrome), is at least 44 px high and spans the row; an opened report sits on its own line, nothing absolute or nowrap.",
@@ -3845,7 +3846,7 @@
       "c47-c52: the real App, real polling and fetch run against a fake network (conn.ts). 'No connection' = fetch rejects; hanging requests and timeouts are not tested. c48 is checked at 5000 ms on fake timers; c49 holds the refresh answer back and expects the old content at once, then the new content after release; c50 holds the tick write back, expects the new state at 100 ms, then fails the write and expects the old state and a message (niet gelukt/mislukt/lukte niet/kon niet/niet opgeslagen); c51 uses a history stack that fires popstate and hashchange: the + Plan sheet, a Meer section and the board card drawer must close before the app is left; c52 allows only the localStorage key hb.tasksView, forbids IndexedDB and any Cache Storage put of an /api response, expects public/sw.js to leave /api alone, and expects a new session offline to show none of the earlier content.",
       "c53/c54: no marker or legend markup is named. Markers = day-cell children without letters or digits (dots, bars, glyphs) with a class or data attribute; at least three on a day with a test, an event and a deadline, each with a different signature (class/data-kind, fill, glyph, shape); none painted like the holiday or study-day tint. A legend = an element called 'Legenda' (button or block; opened with one tap if needed) that names toets, afspraak/activiteit and deadline. Task markers are not tested: the calendar feed carries Dates only.",
       "c55: the button is named exactly '+ Plan op deze dag'; it opens the + Plan sheet. c56: 'visible without scrolling the filter row' = the sub-bar wraps (or the buttons end inside the width) and nothing in between scrolls sideways; the selected day's list must start at least 20 px above the end of the first viewport (estimate). c57: today = 2026-11-30; the greyed December days after today must have the opacity and text colour of a normal day. c58: 'remembered' = Maand is still selected after a reload (a UI preference may be stored).",
-      "c59: the controls counted are chips, icon buttons (range arrows, search), + Plan, the range label, the Bord/Lijst and Mijn taken/Niet toegewezen switches, role=switch, '\u2039 Meer' and search results; width and height must both reach 44 px in the resolved CSS (content-based estimate where the CSS declares nothing). c60: side margin = margin + padding of the login <main> (an auto margin counts only above the max-width). c61: 'touch layout' = the phone layout; text, title, aria-label and placeholder are searched for the shortcut hint. c62: top bar fit = estimated natural widths of the bar's items plus gaps, and white-space nowrap on the range label and + Plan, at 768/820/900 px on Overzicht and Kalender.",
+      "c59: the controls counted are chips, icon buttons (range arrows, search), + Plan, the range label, the Bord/Lijst and Mijn taken/Niet toegewezen switches, role=switch, '‹ Meer' and search results; width and height must both reach 44 px in the resolved CSS (content-based estimate where the CSS declares nothing). c60: side margin = margin + padding of the login <main> (an auto margin counts only above the max-width). c61: 'touch layout' = the phone layout; text, title, aria-label and placeholder are searched for the shortcut hint. c62: top bar fit = estimated natural widths of the bar's items plus gaps, and white-space nowrap on the range label and + Plan, at 768/820/900 px on Overzicht and Kalender.",
       "c63: the board column rename also implies 'Taak toevoegen in Nieuw' (names follow the column). The Schema form's 'Weg' (exception row) is not tested (the row exists only inside the form). The hint for 'Project (optioneel)' is read as at least 20 characters of explanatory text in or next to the label, or an aria-describedby. 'Claude' is searched in the text, title, aria-label and placeholder of every tab, every Meer section and + Plan, plus the run payload the server sends for a failed run (today: 'Het antwoord van Claude was geen geldige JSON.').",
       "c65: 'one h1 that describes the screen' = exactly one h1 whose text names the tab (Overzicht, Kalender, Toetsen, Taken, Meer) or the Meer section (Controleren, Schoolnieuws, Automatisering, Week van Loui).",
       "ipad-kanban-board c3/c4 (Triage -> Nieuw) are changed together with the HC-32 build of criterion 63 (see the commit with Acceptance-Change: ipad-kanban-board)."
