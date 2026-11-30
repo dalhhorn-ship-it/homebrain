@@ -21,7 +21,21 @@ const auto = new Hono<AppEnv>();
 auto.post("/uitjes", async (c) => {
   const declared = Number(c.req.header("content-length") ?? 0);
   if (declared > MAX_BYTES + 1024) return c.json({ error: "too_large" }, 413);
-  let text = await c.req.text();
+  // Stream the body with a byte counter so the cap holds without Content-Length too.
+  const reader = c.req.raw.body?.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_BYTES + 1024) { await reader.cancel(); return c.json({ error: "too_large" }, 413); }
+    chunks.push(value);
+  }
+  const raw = new Uint8Array(total);
+  let off = 0;
+  for (const ch of chunks) { raw.set(ch, off); off += ch.byteLength; }
+  let text = new TextDecoder().decode(raw);
   if (/json/i.test(c.req.header("content-type") ?? "")) {
     try { const j = JSON.parse(text) as { text?: unknown }; text = typeof j?.text === "string" ? j.text : ""; } catch { text = ""; }
   }

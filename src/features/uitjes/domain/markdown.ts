@@ -10,13 +10,21 @@ const PUNCT = /[!-/:-@[-`{-~]/;
 const isAlnum = (ch: string | undefined) => !!ch && /[A-Za-z0-9]/.test(ch);
 const unescape = (s: string) => s.replace(/\\([!-/:-@[-`{-~])/g, "$1");
 
-/** First index >= from where `marker` occurs unescaped, or -1. */
-function findClose(s: string, marker: string, from: number): number {
+const MAX_PARA = 20000; // chars of one paragraph that are parsed; the rest renders as plain text
+const MAX_URL = 2048; // link target lookahead
+type Memo = Map<string, { from: number; res: number }>;
+
+/** First index >= from where `marker` occurs unescaped, or -1. Memoised per call so repeated misses/hits stay linear (from only grows). */
+function findClose(s: string, marker: string, from: number, memo: Memo): number {
+  const m = memo.get(marker);
+  if (m && from >= m.from && (m.res === -1 || from <= m.res)) return m.res;
+  let res = -1;
   for (let i = from; i < s.length; i++) {
     if (s[i] === "\\") { i++; continue; }
-    if (s.startsWith(marker, i)) return i;
+    if (s.startsWith(marker, i)) { res = i; break; }
   }
-  return -1;
+  memo.set(marker, { from, res });
+  return res;
 }
 
 export function safeHref(u: string): string | null {
@@ -27,6 +35,8 @@ export function safeHref(u: string): string | null {
 }
 
 export function parseInline(s: string, depth = 0): Inline[] {
+  if (s.length > MAX_PARA) return [...parseInline(s.slice(0, MAX_PARA), depth), { t: "text", v: s.slice(MAX_PARA) }];
+  const memo: Memo = new Map();
   const out: Inline[] = [];
   let buf = "";
   const flush = () => { if (buf) { out.push({ t: "text", v: buf }); buf = ""; } };
@@ -36,16 +46,16 @@ export function parseInline(s: string, depth = 0): Inline[] {
     if (ch === "\\" && i + 1 < s.length && PUNCT.test(s[i + 1]!)) { buf += s[i + 1]; i += 2; continue; }
     if (depth < 6) {
       if (ch === "*" && s[i + 1] === "*") {
-        const end = findClose(s, "**", i + 2);
+        const end = findClose(s, "**", i + 2, memo);
         if (end > i + 2) { flush(); out.push({ t: "strong", c: parseInline(s.slice(i + 2, end), depth + 1) }); i = end + 2; continue; }
       } else if ((ch === "*" || ch === "_") && s[i + 1] !== " " && !(ch === "_" && isAlnum(s[i - 1]))) {
-        const end = findClose(s, ch, i + 1);
+        const end = findClose(s, ch, i + 1, memo);
         if (end > i + 1 && s[end - 1] !== " " && !(ch === "_" && isAlnum(s[end + 1]))) { flush(); out.push({ t: "em", c: parseInline(s.slice(i + 1, end), depth + 1) }); i = end + 1; continue; }
       } else if (ch === "[" && s[i - 1] !== "!") {
-        const mid = findClose(s, "](", i + 1);
-        if (mid > i) {
+        const mid = findClose(s, "](", i + 1, memo);
+        if (mid > i && /^\s*https?:\/\//i.test(s.slice(mid + 2, mid + 40))) { // safeHref only accepts http(s), so skip the target scan otherwise
           let j = mid + 2, open = 1;
-          for (; j < s.length && open > 0; j++) { if (s[j] === "(") open++; else if (s[j] === ")") open--; }
+          for (; j < s.length && open > 0 && j - mid < MAX_URL; j++) { const c = s.charCodeAt(j); if (c === 40) open++; else if (c === 41) open--; else if (c === 32 || c === 10) break; }
           if (open === 0) {
             const href = safeHref(s.slice(mid + 2, j - 1));
             if (href) { flush(); out.push({ t: "a", href, c: parseInline(s.slice(i + 1, mid), depth + 1) }); i = j; continue; }
