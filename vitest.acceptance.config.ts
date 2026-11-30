@@ -9,5 +9,6 @@ export default defineConfig({
     environment: "node",
     include: ["tests/acceptance/**/*.test.{ts,tsx}"],
     passWithNoTests: true,
+    setupFiles: ["tests/acceptance/setup-clock.ts"],
   },
 });
