@@ -311,3 +311,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 [data-layout="phone"] .range-label { min-width: var(--control-touch); }
 [data-layout="phone"] .chip, [data-layout="phone"] .seg button { min-width: var(--control-touch); }
 [data-layout="phone"] .topbar .plan, a.plan { display: inline-flex; align-items: center; justify-content: center; }
+[data-layout="phone"] .news-head { min-height: var(--control-touch); }
+[data-layout="phone"] .search-input { min-height: var(--control-touch); font-size: 16px; }
+.cal + .section { margin-top: var(--space-3); }
+.subbar .filters.scroll { flex: 1 1 auto; min-width: 0; overflow-x: auto; padding: 2px; }

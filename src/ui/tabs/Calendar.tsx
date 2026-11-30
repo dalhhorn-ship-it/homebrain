@@ -67,7 +67,7 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
       <div class="filters end" role="group" aria-label="Weergave">
         <button type="button" class="chip" aria-pressed={mode === "maand"} onClick={() => setMode("maand")}>Maand</button>
         <button type="button" class="chip" aria-pressed={mode === "week"} onClick={() => setMode("week")}>Week</button>
-        <button type="button" class="chip" aria-expanded={legend} onClick={() => setLegend(!legend)}>Legenda</button>
+        {mode === "maand" ? <button type="button" class="chip" aria-expanded={legend} onClick={() => setLegend(!legend)}>Legenda</button> : null}
       </div>
       <div class="filters scroll" role="group" aria-label="Filters">
         <button type="button" class="chip" aria-pressed={kidId === null} onClick={() => setKidId(null)}>Alle kinderen</button>
@@ -79,7 +79,7 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
 
   return (
     <TabFrame sub={sub}>
-      {legend ? <Legend /> : null}
+      {legend && mode === "maand" ? <Legend /> : null}
       {mode === "maand" ? (
         <div class="cal" role="grid" aria-label={formatMonth(year, month)}>
           {WEEKDAY_HEADS.map((w) => <div key={w} class="dow">{w}</div>)}

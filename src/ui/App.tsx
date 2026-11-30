@@ -1,7 +1,7 @@
 // App shell (HC-24): session gate, one top bar (tabs, range switcher, search, "+ Plan"), locked panes; bottom tab bar on phone.
 import { useEffect, useState } from "preact/hooks";
 import { layoutFor, type Layout } from "../features/views/domain/views";
-import { api, forgetSession, Unauthorized } from "./api";
+import { api, forgetSession, POLL_MS, Unauthorized } from "./api";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor, type CalMode } from "./range";
 import { RangeSwitcher, SearchDialog, TabNav } from "./chrome";
 import { Empty, NoConnection, ScreenTitle } from "./components";
@@ -109,7 +109,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
         {phone ? null : <TabNav tab={tab} bottom={false} onTab={goTab} />}
         <span class="spacer" />
         {phone ? null : switcher}
-        <button type="button" class="icon-btn search-btn" data-action="search" title={layout === "phone" ? undefined : "⌘K"} onClick={() => setSearchOpen(true)}><span class="sr">Zoeken</span></button>
+        <button type="button" class="icon-btn search-btn" data-action="search" title={layout === "laptop" ? "⌘K" : undefined} onClick={() => setSearchOpen(true)}><span class="sr">Zoeken</span></button>
         <button type="button" class="plan" data-action="plan" onClick={(e) => openPlan(undefined, e)}>+ Plan</button>
       </header>
       {phone && switcher ? <div class="rangebar">{switcher}</div> : null}
@@ -136,10 +136,15 @@ export function App({ registry }: { registry: UiRegistry }) {
   const [down, setDown] = useState(false); // the check got no usable answer (offline, server trouble): not the same as signed out
   const check = () => {
     forgetSession(); // a new session (or a retry before one exists) starts with nothing remembered
-    setDown(false); setMe(undefined);
-    api<{ owner: string }>("/me").then((r) => setMe(r.owner)).catch((e) => { if (e instanceof Unauthorized) setMe(null); else setDown(true); });
+    api<{ owner: string }>("/me").then((r) => { setDown(false); setMe(r.owner); }, (e) => { if (e instanceof Unauthorized) { setDown(false); setMe(null); } else setDown(true); });
   };
   useEffect(check, []);
+  useEffect(() => { // while there is no connection: try again by itself every few seconds and as soon as the browser says it is back
+    if (!down) return undefined;
+    const t = setInterval(check, POLL_MS);
+    window.addEventListener("online", check);
+    return () => { clearInterval(t); window.removeEventListener("online", check); };
+  }, [down]);
   const signedOut = () => { forgetSession(); setMe(null); };
   const logout = async () => {
     if (!isLocal()) { forgetSession(); location.href = "/cdn-cgi/access/logout"; return; } // Cloudflare Access sign-out
