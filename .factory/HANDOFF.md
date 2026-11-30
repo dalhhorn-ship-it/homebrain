@@ -23,3 +23,7 @@
 ## Watch out
 - PRD gate: HC-29, HC-30 no code before Dan's ok. Each push to main needs Dan's explicit ok. Live schema changes need Dan's explicit yes.
 - Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.
+
+## Kanban toets subtitle (2026-11-30)
+- Dan asked: kanban cards always show the toets date in a subtitle. PRD draft docs/specs/kanban-toets-subtitle.md ("Toets: di 8 dec" under the title in Bord, Lijst, Overzicht; server adds testDay to CardView; no migration). Presented in chat, WAITING for Dan's approval. No code yet. Branch claude/inspiring-lovelace-sidoet.
+- On approval: Status approved, BACKLOG item [~], test-writer, then build (views.ts toCardView/buildTasks/buildOverview, server.ts single-card responses, TaskBoard.tsx KanbanCard + TaskRow).
