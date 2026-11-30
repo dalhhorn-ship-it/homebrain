@@ -14,14 +14,22 @@ export interface Job {
   name: string;
   /** Minimum hours between runs; the scheduler (cron every 15 min) skips the job while a run report for it is younger. */
   minIntervalHours?: number;
+  /** When set, only a successful ("ok") run counts for minIntervalHours; a failed run is retried after this many hours. */
+  retryAfterHours?: number;
   run(ctx: JobContext): Promise<void>;
 }
 
-/** True when the job may run now: no interval, or no run report for it within the interval. */
+/** True when the job may run now: no interval, or no run report for it within the interval. With retryAfterHours, only an
+ *  "ok" run counts for the interval, and any run (ok or failed) blocks for retryAfterHours, so a failure is retried soon. */
 export async function jobDue(job: Job, db: Db, now: Date): Promise<boolean> {
   if (!job.minIntervalHours) return true;
-  const since = new Date(now.getTime() - job.minIntervalHours * 3600_000).toISOString();
-  return !(await db.prepare("SELECT 1 FROM run_reports WHERE automation = ? AND started_at > ? LIMIT 1").bind(job.name, since).first());
+  const ago = (h: number) => new Date(now.getTime() - h * 3600_000).toISOString();
+  const recent = (sql: string, h: number) => db.prepare(sql).bind(job.name, ago(h)).first();
+  if (job.retryAfterHours === undefined) {
+    return !(await recent("SELECT 1 FROM run_reports WHERE automation = ? AND started_at > ? LIMIT 1", job.minIntervalHours));
+  }
+  if (await recent("SELECT 1 FROM run_reports WHERE automation = ? AND started_at > ? AND status = 'ok' LIMIT 1", job.minIntervalHours)) return false;
+  return !(await recent("SELECT 1 FROM run_reports WHERE automation = ? AND started_at > ? LIMIT 1", job.retryAfterHours));
 }
 
 /** Offline stand-in adapters shared between createTestApp and the feature's own adapters. */

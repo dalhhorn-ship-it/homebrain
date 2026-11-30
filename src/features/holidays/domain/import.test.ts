@@ -177,14 +177,24 @@ describe("unknown group later becomes known", () => {
 });
 
 describe("holiday-import job", () => {
-  it("is due at most once a day (the cron fires every 15 min)", async () => {
+  it("a successful import holds for 30 days; a failed run is retried after a day", async () => {
     const { db, clock } = setup();
     const log = { info() {}, warn() {}, error() {} } as never;
     const job = feature.jobs![0]!;
-    expect(job.minIntervalHours).toBe(24);
+    expect(job.minIntervalHours).toBe(24 * 30);
+    expect(job.retryAfterHours).toBe(24);
     expect(await jobDue(job, db, clock.now())).toBe(true);
     await job.run({ env: {} as never, db, clock, log });
-    clock.set("2026-11-29T10:15:00Z");
+    clock.set("2026-12-15T10:00:00Z");
+    expect(await jobDue(job, db, clock.now())).toBe(false);
+    clock.set("2026-12-29T10:01:00Z");
+    expect(await jobDue(job, db, clock.now())).toBe(true);
+  });
+  it("a failed run blocks only for a day", async () => {
+    const { db, clock } = setup();
+    const job = feature.jobs![0]!;
+    await db.prepare("INSERT INTO run_reports (id, automation, started_at, status) VALUES ('f1', 'holiday-import', ?, 'error')").bind(clock.now().toISOString()).run();
+    clock.set("2026-11-29T22:00:00Z");
     expect(await jobDue(job, db, clock.now())).toBe(false);
     clock.set("2026-11-30T10:01:00Z");
     expect(await jobDue(job, db, clock.now())).toBe(true);

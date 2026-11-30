@@ -113,3 +113,12 @@ describe("large week", () => {
     expect(bytes).toBeLessThan(80 * 1024);
   });
 });
+
+describe("Schoolnieuws order", () => {
+  it("shows the newest summaries first", () => {
+    const sum = (id: string, at: string) => ({ id, text: `Nieuws ${id}`, kid_id: null, group_name: null, created_at: at });
+    const d = buildDigest({ me: "Dan", slotDate: "2026-11-29", cards: [], dates: [], reviewOpen: 0, runs: [], appUrl: "https://app.example.test",
+      summaries: [sum("oud", "2026-11-23T08:00:00Z"), sum("nieuw", "2026-11-28T08:00:00Z")] } as never);
+    expect(d.text.indexOf("Nieuws nieuw")).toBeLessThan(d.text.indexOf("Nieuws oud"));
+  });
+});
