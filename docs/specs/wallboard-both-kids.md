@@ -1,6 +1,6 @@
 # PRD: Wallboard "Allebei" + Meer "Mijn week" (one wall view for tablet and parent app)
 
-> Status: draft (revision 2, 2026-11-30) · Owner: product-manager · Backlog: M6 / follow-up to HC-37 (id to assign)
+> Status: approved 2026-11-30 by Dan (revision 2) · Owner: product-manager · Backlog: HC-40
 > Revision 2 folds in Dan's request of 2026-11-30 (parent-app section, link, single A4 print). One approval covers parts A and B.
 
 ## Problem
@@ -77,11 +77,7 @@ Offline and error states as in HC-37 ("Offline, laatste gegevens getoond", "Deze
 ## Effort and sequencing
 M-L overall, two slices: (1) Part A, tablet "Allebei" with fit check; (2) Part B, Meer "Mijn week" with filter, link and tick log moved, then single-page print. Depends on HC-37. Slice 2 can ship before slice 1 if Dan wants the print sooner, since the app view can show both kids on its own.
 
-## Open questions (Dan)
-1. Parent view read-only (recommended: ticking stays on the wall, parents have the cards in Taken/Controleren) or also tickable?
-2. Drop "Binnenkort" (recommended: the wall never showed it, Agenda covers upcoming) or keep it as a small block under the view?
-3. If a third kid ever joins: out of scope, "Allebei" shows the first two (recommended)?
-
 ## Answered (2026-11-30, Dan in chat)
 - "4 allebei": default on a tablet without a saved choice is "Allebei".
-- Request to replace Week van Loui / Week van Edial by this view, with filter on 1 or 2 kids, link and single-A4 print on that page (folded in as Part B). Approval of the PRD as a whole still to be confirmed by Dan.
+- Request to replace Week van Loui / Week van Edial by this view, with filter on 1 or 2 kids, link and single-A4 print on that page (folded in as Part B). 
+- Dan 2026-11-30 "ok ja op alle drie de vragen akkoord": PRD approved; parent view read-only (yes); drop "Binnenkort" (yes); third kid out of scope, "Allebei" shows the first two (yes).
