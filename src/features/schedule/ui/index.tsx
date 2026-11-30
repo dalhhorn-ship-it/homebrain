@@ -4,7 +4,7 @@ import { api, usePoll } from "../../../ui/api";
 import { Empty, ErrorNote, Loading } from "../../../ui/components";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
 import { DAY_PARTS, validityLabel, whenLabel, type ExceptionPeriod, type HolidaySpan, type Occurrence, type ScheduleEntry } from "../domain/schedule";
-import { mondayOfWeek, weekGrid, type KidWeek } from "../domain/week";
+import { mondayOfWeek, weekGrid, type KidWeek, type StudyDay } from "../domain/week";
 
 const DAYS = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"];
 interface Kid { id: string; name: string }
@@ -125,7 +125,7 @@ export function SchemaWeek({ grid, today, hasEntries }: { grid: KidWeek[]; today
 }
 
 function Schema(p: SectionProps) {
-  const { data, error, reload } = usePoll<{ entries: ScheduleEntry[]; holidays?: HolidaySpan[]; today?: string; kids?: Kid[] }>("/schedule", p.onUnauthorized, 60_000);
+  const { data, error, reload } = usePoll<{ entries: ScheduleEntry[]; holidays?: HolidaySpan[]; studyDays?: StudyDay[]; today?: string; kids?: Kid[] }>("/schedule", p.onUnauthorized, 60_000);
   // Today and the kids come with /schedule; an older answer without them falls back to the calendar view
   // (kept: locked acceptance fixtures answer /schedule without them and serve /views/calendar).
   const complete = !!data?.today && !!data.kids;
@@ -145,7 +145,7 @@ function Schema(p: SectionProps) {
   return (
     <div>
       <ErrorNote message={error ?? note} />
-      <SchemaWeek grid={weekGrid(data.entries, data.holidays ?? [], mondayOfWeek(cal.today), cal.kids)} today={cal.today} hasEntries={data.entries.length > 0} />
+      <SchemaWeek grid={weekGrid(data.entries, data.holidays ?? [], mondayOfWeek(cal.today), cal.kids, data.studyDays ?? [])} today={cal.today} hasEntries={data.entries.length > 0} />
       <h2 class="section-title">Alle afspraken</h2>
       <p><button type="button" class="btn" onClick={() => setEditing("new")}>+ Afspraak</button></p>
       <SchemaList entries={data.entries} kids={cal.kids} onEdit={setEditing} onEnd={end} />

@@ -4,7 +4,7 @@
 import type { CardRow, DateRow } from "../../../core/model";
 import { addDays, localParts } from "../../../platform/clock";
 import type { ScheduleEntry } from "../../schedule/domain/schedule";
-import { holidaySpans, weekGrid } from "../../schedule/domain/week";
+import { holidaySpans, studyDays, weekGrid } from "../../schedule/domain/week";
 
 export type Tag = "School" | "BSO" | "Sport" | "Toets" | "Event";
 export interface Block { start: string | null; end: string | null; title: string; tag: Tag }
@@ -59,14 +59,15 @@ const byStart = (a: Block, b: Block) => (a.start ?? "").localeCompare(b.start ??
 export function buildMyWeek(input: MyWeekInput): MyWeek {
   const { monday, today, kid, dates, cards } = input;
   const sunday = addDays(monday, 6);
-  const grid = weekGrid(input.entries, holidaySpans(dates), monday, [kid])[0]!;
+  const grid = weekGrid(input.entries, holidaySpans(dates), monday, [kid], studyDays(dates))[0]!;
   const breaks = dates.filter((d) => (d.kind === "holiday" || d.kind === "study_day") && d.status === "confirmed" && d.visibility !== "work");
   const days: DayView[] = grid.days.map((cell) => {
     const blocks: Block[] = cell.items.map((o) => ({ start: o.start, end: o.end, title: o.title, tag: tagOf(o.title, o.dayPart) }));
     for (const d of dates) {
-      if (d.status !== "confirmed" || d.visibility !== "family" || dateOf(d) !== cell.date) continue;
+      if (d.status !== "confirmed" || d.visibility === "work" || dateOf(d) !== cell.date) continue;
       const own = d.kid_id === kid.id;
-      if (d.kind === "test" ? !own : !(d.kind === "event" && d.attend && (own || d.kid_id === null))) continue;
+      // tests of every layer (family, cockpit) show: the kid's own and the kid-less ones; events only when family and attended
+      if (d.kind === "test" ? !(own || d.kid_id === null) : !(d.kind === "event" && d.visibility === "family" && d.attend && (own || d.kid_id === null))) continue;
       const end = d.end && !d.all_day && endDayOf(d) === cell.date ? timeOf(d.end) : null;
       blocks.push({ start: d.all_day ? null : timeOf(d.start), end, title: d.title, tag: d.kind === "test" ? "Toets" : "Event" });
     }

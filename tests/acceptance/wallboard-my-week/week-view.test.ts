@@ -128,17 +128,29 @@ describe("HC-37 slice 2: Weektaken", () => {
     expect(flat(w.all)).toMatch(/te laat/i);
   });
 
-  it("c6: with 9 qualifying tasks 7 show, open and most urgent first, with '+2 meer'", async () => {
+  // Revision 3: tiles are ordered by due date, then title, whatever their done state (overdue open tasks from earlier weeks first),
+  // so ticking never moves or removes a tile; progress counts the shown tiles.
+  it("c6: with 9 qualifying tasks the 7 earliest by due date show, with '+2 meer'; ticking a shown one keeps the same 7 in order", async () => {
     const s = await setup();
-    for (let i = 1; i <= 9; i++) await task(s, `Taak ${String(i).padStart(2, "0")}`, "loui", `2026-12-0${Math.min(i, 6)}`);
-    await task(s, "Taak 00 klaar", "loui", "2026-11-30", { done: true }); // done sorts after the open ones; 10 qualifying in total
-    const w = await wallWeek(s, (await s.link()).token, { kid: "Loui" });
-    const t = flat(w.tasks);
-    const open = ["Taak 01", "Taak 02", "Taak 03", "Taak 04", "Taak 05", "Taak 06", "Taak 07"];
-    for (const x of open) expect(t, x).toContain(x);
-    for (const x of ["Taak 08", "Taak 09", "Taak 00 klaar"]) expect(t, x).not.toContain(x);
-    expect(open.map((x) => t.indexOf(x))).toEqual([...open.map((x) => t.indexOf(x))].sort((a, b) => a - b));
-    expect(flat(w.all), "9 or 10 qualify, depending on whether the done card counts (open question)").toMatch(/\+\s*[23]\s*meer/);
+    await task(s, "Vergeten brief", "loui", "2026-11-20"); // overdue from an earlier week: first
+    const ids: string[] = [];
+    for (let i = 1; i <= 8; i++) ids.push(await task(s, `Taak ${String(i).padStart(2, "0")}`, "loui", `2026-12-0${Math.min(i, 6)}`)); // 9 qualifying in total
+    const token = (await s.link()).token;
+    const shown = ["Vergeten brief", "Taak 01", "Taak 02", "Taak 03", "Taak 04", "Taak 05", "Taak 06"];
+    const check = (w: Awaited<ReturnType<typeof wallWeek>>) => {
+      expect((w.json.tasks as any[]).map((x) => x.title)).toEqual(shown);
+      const t = flat(w.tasks);
+      for (const x of ["Taak 07", "Taak 08"]) expect(t, x).not.toContain(x);
+      expect(flat(w.all)).toMatch(/\+\s*2\s*meer/);
+    };
+    const before = await wallWeek(s, token, { kid: "Loui" });
+    check(before);
+    expect(flat(before.all)).toMatch(/0\s*\/\s*7\s*klaar/);
+    await s.store.placeCard(ids[2]!, "done", null); // Taak 03
+    const after = await wallWeek(s, token, { kid: "Loui" });
+    check(after);
+    expect((after.json.tasks as any[]).find((x) => x.title === "Taak 03").done).toBe(true);
+    expect(flat(after.all)).toMatch(/1\s*\/\s*7\s*klaar/);
   });
 
   it("c6: exactly 9 qualifying tasks give '+2 meer'", async () => {
