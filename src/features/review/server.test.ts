@@ -199,3 +199,21 @@ describe("review queue API", () => {
     expect((await post(t, c, `/${ic.id}/accept`, { edit: { title: "  " } })).status).toBe(400);
   });
 });
+
+describe("review entries carry context (HC-32 slice 4)", () => {
+  it("shows the target id and the first line of the summary behind a Date", async () => {
+    const { t, c, s } = await setup();
+    const d = (await s.createDate({ title: "Ouderavond", start: "2026-12-03", allDay: true, kind: "event" })).date;
+    await s.createSummary({ text: "- Uitnodiging ouderavond groep 6B\n- Tweede regel\nWat we ermee deden: 1 Date, 0 Cards, 1 voor controle, 0 verwijderd omdat voorbij.", links: [{ type: "date", id: d.id }] });
+    await s.createReviewItem({ targetType: "date", targetId: d.id, reason: "low_confidence", confidence: 0.5 });
+    const [item] = ((await (await get(t, c, "")).json()) as { items: { targetId: string; summary: string | null }[] }).items;
+    expect(item!.targetId).toBe(d.id);
+    expect(item!.summary).toBe("Uitnodiging ouderavond groep 6B");
+  });
+  it("has no summary line when nothing is linked", async () => {
+    const { t, c, s } = await setup();
+    const d = (await s.createDate({ title: "X", start: "2026-12-01", allDay: true, kind: "event" })).date;
+    await s.createReviewItem({ targetType: "date", targetId: d.id, reason: "low_confidence", confidence: 0.5 });
+    expect(((await (await get(t, c, "")).json()) as { items: { summary: string | null }[] }).items[0]!.summary).toBeNull();
+  });
+});

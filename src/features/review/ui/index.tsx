@@ -1,8 +1,10 @@
 // UI contribution of the review feature: the "Controleren" queue in the Meer tab.
-import { useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { Kid } from "../../../core/model";
 import { api, usePoll } from "../../../ui/api";
 import { Empty, ErrorNote } from "../../../ui/components";
+import { formatDay, KIND_LABELS } from "../../../ui/format";
+import { kidName } from "../../views/domain/views";
 import { openerOf, Sheet } from "../../../ui/sheet";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
 import type { ReviewEntry } from "../domain/review";
@@ -15,25 +17,53 @@ export interface Actions {
   discard(id: string): Promise<boolean | void>;
 }
 
-function Row({ item, kids, act }: { item: ReviewEntry; kids: Kid[]; act: Actions }) {
+/** How long "Ongedaan maken" is offered after Weggooien (PRD Q6); the discard is only sent when this has passed. */
+export const UNDO_MS = 10000;
+const KIND_WORDS: Record<string, string> = { ...KIND_LABELS, event: "Afspraak", taak: "Taak", oefenen: "Oefenmoment", meenemen: "Meenemen" };
+const SOURCE_WORDS: Record<string, string> = { mail: "Schoolmail", plan: "Plan", import: "Import" };
+const dayOf = (v: string | null | undefined) => (v && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : "");
+
+function Row({ item, kids, act, focused }: { item: ReviewEntry; kids: Kid[]; act: Actions; focused?: boolean }) {
   const [editing, setEditing] = useState(false);
   const [opener, setOpener] = useState<HTMLElement | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [title, setTitle] = useState(item.title);
-  const [start, setStart] = useState(item.needs === "newStart" ? "" : item.proposed?.start ?? "");
-  const [kidId, setKidId] = useState(item.proposed?.kidId ?? "");
+  const [title, setTitleState] = useState(item.title);
+  const [start, setStartState] = useState(item.needs === "newStart" ? "" : dayOf(item.proposed?.start));
+  const [kidId, setKidState] = useState(item.proposed?.kidId ?? "");
+  // The submit handler reads the latest values from here, never from a closure that may predate the last keystroke.
+  const cur = useRef({ title, start, kidId });
+  const setTitle = (v: string) => { cur.current.title = v; setTitleState(v); };
+  const setStart = (v: string) => { cur.current.start = v; setStartState(v); };
+  const setKidId = (v: string) => { cur.current.kidId = v; setKidState(v); };
+  const [fieldError, setFieldError] = useState<string | null>(null);
+  const li = useRef<HTMLLIElement | null>(null);
+  useEffect(() => { if (focused) li.current?.scrollIntoView?.({ block: "center" }); }, [focused]);
   const needsDate = item.needs === "date";
   const buildEdit = () => {
+    const { title, start, kidId } = cur.current;
     const e: Record<string, unknown> = {};
     if (title !== item.title || needsDate) e.title = title;
-    if (start && start !== item.proposed?.start) e.start = start;
+    // a timed proposal keeps its time of day when only the day is picked
+    const was = item.proposed?.start ?? "";
+    if (start && start !== dayOf(was)) e.start = was.length > 10 && !item.proposed?.allDay ? `${start}${was.slice(10)}` : start;
     if (kidId && kidId !== (item.proposed?.kidId ?? "")) e.kidId = kidId;
     return e;
   };
-  const edit = (e: Event) => { setOpener(openerOf(e)); setSaveError(null); setEditing(true); };
+  const edit = (e: Event) => { setOpener(openerOf(e)); setSaveError(null); setFieldError(null); setEditing(true); };
+  /** The message names the field that is wrong; null when the form is fine. */
+  const check = (): string | null => {
+    const { title, start, kidId } = cur.current;
+    if (!title.trim()) return "Vul een titel in: de titel is verplicht.";
+    if (item.targetType !== "card" && !start) return "Kies een datum: de datum is verplicht.";
+    if (item.needs === "kid" && !kidId) return "Kies een kind: het kind is verplicht.";
+    return null;
+  };
   /** Saves from the sheet: it stays open with the error inside when the save fails, and closes (focus returns) when it worked. */
   const submit = async (close: () => void) => {
+    const bad = check();
+    setFieldError(bad);
+    if (bad) return;
     setBusy(true);
     setSaveError(null);
     const ok = await act.accept(item.id, buildEdit()).catch(() => false);
@@ -41,15 +71,21 @@ function Row({ item, kids, act }: { item: ReviewEntry; kids: Kid[]; act: Actions
     if (ok === false) setSaveError("Dat lukte niet. Controleer de invoer en probeer het opnieuw.");
     else close();
   };
+  const when = dayOf(item.proposed?.start) || dayOf(item.proposed?.due);
+  const kind = item.proposed?.kind ? KIND_WORDS[item.proposed.kind] ?? item.proposed.kind : null;
+  const kid = kidName(kids, item.proposed?.kidId ?? null);
+  const facts = [when ? formatDay(when) : null, kind, kid].filter(Boolean).join(" · ");
   return (
-    <li class="review-row" style={{ display: "block" }}>
-      <div><strong>{item.title}</strong> <span class="muted">{item.reasonLabel}</span></div>
-      {item.proposed?.start ? <div class="mono muted">{item.proposed.start}</div> : null}
+    <li ref={li} class={focused ? "review-row highlight" : "review-row"} style={{ display: "block" }} aria-current={focused ? "true" : undefined} data-highlight={focused ? "true" : undefined}>
+      <div><strong>{item.title}</strong></div>
+      {facts ? <div class="review-facts">{facts}</div> : null}
+      {item.summary ? <div class="review-source">{item.summary}</div> : null}
+      <div class="muted">{item.reasonLabel}</div>
       {item.targetMissing ? <div class="muted">Het bijbehorende item bestaat niet meer.</div> : null}
       {item.mail ? <div><a href={item.mail.href} target="_blank" rel="noopener noreferrer">{item.mail.label}</a></div> : null}
-      {item.sources.map((s) => <div key={s.ref} class="muted">Bron: {s.kind}</div>)}
+      {item.sources.filter((x) => x.kind !== "mail").map((x) => <div key={x.ref} class="muted">Bron: {SOURCE_WORDS[x.kind] ?? x.kind}</div>)}
       <div class="form-actions">
-        {item.needs === null ? <button type="button" class="btn" onClick={() => void act.accept(item.id)}>Accepteren</button> : null}
+        {item.needs === null ? <button type="button" class="btn primary" onClick={() => void act.accept(item.id)}>Accepteren</button> : null}
         <button type="button" class="btn" onClick={edit}>Aanpassen</button>
         <button type="button" class="btn" onClick={() => void act.discard(item.id)}>Weggooien</button>
       </div>
@@ -60,12 +96,13 @@ function Row({ item, kids, act }: { item: ReviewEntry; kids: Kid[]; act: Actions
               <h2>Voorstel aanpassen</h2>
               <label>Titel <input value={title} onInput={(e) => setTitle((e.target as HTMLInputElement).value)} /></label>
               {item.targetType !== "card" ? (
-                <label>{item.needs === "newStart" ? "Nieuwe datum" : "Datum"} <input value={start} placeholder="JJJJ-MM-DD" onInput={(e) => setStart((e.target as HTMLInputElement).value)} /></label>
+                <label>{item.needs === "newStart" ? "Nieuwe datum" : "Datum"} <input type="date" value={start} aria-label="Datum" onInput={(e) => setStart((e.target as HTMLInputElement).value)} /></label>
               ) : null}
               <label>Kind <select value={kidId} onChange={(e) => setKidId((e.target as HTMLSelectElement).value)}>
                 <option value="">-</option>
                 {kids.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
               </select></label>
+              {fieldError ? <p class="error" role="alert">{fieldError}</p> : null}
               {saveError ? <p class="error" role="alert">{saveError}</p> : null}
               <div class="form-actions">
                 <button type="button" class="btn" onClick={close}>Annuleren</button>
@@ -79,9 +116,10 @@ function Row({ item, kids, act }: { item: ReviewEntry; kids: Kid[]; act: Actions
   );
 }
 
-export function ReviewQueueView({ data, kids, act }: { data: ReviewData; kids: Kid[]; act: Actions }) {
+/** `focusId` = a proposal id or the id of the Date/Card it points at (reached from the agenda); it is shown highlighted. */
+export function ReviewQueueView({ data, kids, act, focusId }: { data: ReviewData; kids: Kid[]; act: Actions; focusId?: string | null }) {
   if (!data.items.length) return <Empty>Niets te controleren. Alles is bijgewerkt.</Empty>;
-  return <ul class="rows card">{data.items.map((i) => <Row key={i.id} item={i} kids={kids} act={act} />)}</ul>;
+  return <ul class="rows card">{data.items.map((i) => <Row key={i.id} item={i} kids={kids} act={act} focused={!!focusId && (i.id === focusId || i.targetId === focusId)} />)}</ul>;
 }
 
 function ReviewQueue(p: SectionProps) {
@@ -94,11 +132,29 @@ function ReviewQueue(p: SectionProps) {
     await reload();
     return ok;
   };
+  // Weggooien hides the item at once and sends the discard after the undo window; "Ongedaan maken" just cancels it, so a
+  // discarded proposal comes back exactly as it was and cannot be accepted twice (nothing was changed on the server yet).
+  const [hidden, setHidden] = useState<string[]>([]);
+  const waiting = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const unhide = (id: string) => setHidden((h) => h.filter((x) => x !== id));
+  const discard = async (id: string): Promise<boolean> => {
+    if (!p.onNotice) return run(`/review/${id}/discard`, {});
+    setHidden((h) => [...h, id]);
+    waiting.current.set(id, setTimeout(() => {
+      waiting.current.delete(id);
+      void run(`/review/${id}/discard`, {}).then((ok) => { if (!ok) unhide(id); });
+    }, UNDO_MS));
+    p.onNotice("Voorstel weggegooid", () => { const t = waiting.current.get(id); if (t) clearTimeout(t); waiting.current.delete(id); unhide(id); }, UNDO_MS);
+    return true;
+  };
+  // Leaving the screen inside the undo window: the discard goes through now.
+  useEffect(() => () => { for (const [id, t] of waiting.current) { clearTimeout(t); void api(`/review/${id}/discard`, { method: "POST", body: {} }).catch(() => undefined); } waiting.current.clear(); }, []);
   const act: Actions = {
     accept: (id, edit) => run(`/review/${id}/accept`, edit && Object.keys(edit).length ? { edit } : {}),
-    discard: (id) => run(`/review/${id}/discard`, {}),
+    discard,
   };
-  return <div><ErrorNote message={error ?? fail} />{data ? <ReviewQueueView data={data} kids={kids} act={act} /> : <p class="muted">Laden...</p>}</div>;
+  const shown = data ? { items: data.items.filter((i) => !hidden.includes(i.id)) } : null;
+  return <div><ErrorNote message={error ?? fail} />{shown ? <ReviewQueueView data={shown} kids={kids} act={act} focusId={p.focusId} /> : <p class="muted">Laden...</p>}</div>;
 }
 
 export const ui: UiContribution = {

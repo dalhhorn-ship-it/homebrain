@@ -13,7 +13,8 @@ export interface OverviewActions { tick(id: string, done: boolean): void; assign
 
 export interface OverviewViewProps {
   data: OverviewData;
-  onOpenReview?: () => void;
+  /** Opens Controleren; with a date id it opens on that proposal. */
+  onOpenReview?: (dateId?: string) => void;
   onPlan?: () => void;
   actions?: OverviewActions;
   /** Agenda rows for the shown range when it differs from the fetched one. */
@@ -72,7 +73,7 @@ export function OverviewView(p: OverviewViewProps) {
   const newsOpen = (p.newsOpen !== undefined ? p.newsOpen : localNews) ?? data.news.length > 0;
   const dates = p.dates ?? data.dates;
   const review = data.reviewCount > 0 ? (
-    <button type="button" class="btn slim" onClick={p.onOpenReview}>
+    <button type="button" class="btn slim" onClick={() => p.onOpenReview?.()}>
       <Pill tone="caution">{data.reviewCount}</Pill> {data.reviewCount === 1 ? "voorstel wacht op jouw check" : "voorstellen wachten op jouw check"}
     </button>
   ) : null;
@@ -81,7 +82,7 @@ export function OverviewView(p: OverviewViewProps) {
       <section class="pane" data-pane="agenda" aria-label="Agenda">
         <div class="pane-head"><h2>Agenda</h2></div>
         <div class="pane-body">
-          {dates.length ? <ul class="rows">{dates.map((d) => <DateItem key={d.id} date={d} kids={kids} today={data.today} />)}</ul>
+          {dates.length ? <ul class="rows">{dates.map((d) => <DateItem key={d.id} date={d} kids={kids} today={data.today} onOpenProposal={p.onOpenReview} />)}</ul>
             : <Empty icon="▦" action={{ label: "+ Afspraak plannen", onClick: () => p.onPlan?.() }}>Geen afspraken in deze periode.</Empty>}
         </div>
       </section>
@@ -95,7 +96,8 @@ export function OverviewView(p: OverviewViewProps) {
 
 export interface OverviewTabProps extends SectionProps {
   onNotice?: Notify;
-  onOpenReview?: () => void;
+  /** Opens Controleren; with a date id it opens on that proposal. */
+  onOpenReview?: (dateId?: string) => void;
   onPlan?: () => void;
   /** Shown range (Overzicht switcher); steps away from the current window fetch dates from the calendar view. */
   range: { from: string; to: string };

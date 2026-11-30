@@ -1,7 +1,8 @@
 // Short confirmation with an optional "Ongedaan maken" (HC-32). One message at a time; it stays at least 5 seconds.
 import { useRef, useState } from "preact/hooks";
 
-export type Notify = (text: string, undo?: () => void) => void;
+/** `ms` = how long the message stays (default TOAST_MS). */
+export type Notify = (text: string, undo?: () => void, ms?: number) => void;
 export const TOAST_MS = 8000;
 interface ToastState { id: number; text: string; undo?: () => void }
 
@@ -11,10 +12,10 @@ export function useToast(ms = TOAST_MS) {
   const seq = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dismiss = () => { if (timer.current) clearTimeout(timer.current); timer.current = null; setToast(null); };
-  const notify: Notify = (text, undo) => {
+  const notify: Notify = (text, undo, stay) => {
     if (timer.current) clearTimeout(timer.current);
     setToast({ id: ++seq.current, text, undo });
-    timer.current = setTimeout(dismiss, ms);
+    timer.current = setTimeout(dismiss, stay ?? ms);
   };
   return { toast, notify, dismiss };
 }

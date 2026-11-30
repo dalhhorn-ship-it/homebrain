@@ -17,7 +17,7 @@ export const TABS = [
 ] as const;
 export type TabId = (typeof TABS)[number]["id"];
 
-export interface SectionProps { onUnauthorized?: () => void; /** Open another Meer section by id (the week links to Schema). */ onOpenSection?: (id: string) => void }
+export interface SectionProps { onUnauthorized?: () => void; /** Short messages with an optional undo (the shell toast). */ onNotice?: Notify; /** Item to show highlighted when the section opens (a proposal reached from the agenda). */ focusId?: string | null; /** Open another Meer section by id (the week links to Schema). */ onOpenSection?: (id: string) => void }
 export interface MeerSection { id: string; title: string; order?: number; component: ComponentType<SectionProps> }
 export interface UiContribution {
   tabsSections?: Partial<Record<TabId, { id: string; component: ComponentType<SectionProps> }[]>>;

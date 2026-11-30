@@ -61,6 +61,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
   const [planDate, setPlanDate] = useState<string | undefined>(undefined);
   const [planOpener, setPlanOpener] = useState<HTMLElement | null>(null);
   const [meerStart, setMeerStart] = useState<string | null>(null);
+  const [meerFocus, setMeerFocus] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [today] = useState(() => todayLocal(systemClock));
   const [ovOffset, setOvOffset] = useState(0);
@@ -83,7 +84,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
     return () => window.removeEventListener("keydown", on);
   }, []);
 
-  const goTab = (t: TabId) => { setMeerStart(null); setTab(t); };
+  const goTab = (t: TabId) => { setMeerStart(null); setMeerFocus(null); setTab(t); };
   const openPlan = (d?: string, e?: Event) => { setPlanDate(d); setPlanOpener(openerOf(e)); setPlanOpen(true); };
   const pick = (h: SearchHit) => {
     setSearchOpen(false);
@@ -108,11 +109,11 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
       </header>
       {phone && switcher ? <div class="rangebar">{switcher}</div> : null}
       <main class="main">
-        {tab === "overzicht" ? <OverviewTab onUnauthorized={onUnauthorized} range={ovRange} shifted={ovOffset !== 0} newsOpen={newsOpen} onNewsToggle={setNewsOpen} onNotice={notify} onPlan={() => openPlan()} onOpenReview={() => { setMeerStart("controleren"); setTab("meer"); }} /> : null}
+        {tab === "overzicht" ? <OverviewTab onUnauthorized={onUnauthorized} range={ovRange} shifted={ovOffset !== 0} newsOpen={newsOpen} onNewsToggle={setNewsOpen} onNotice={notify} onPlan={() => openPlan()} onOpenReview={(id) => { setMeerStart("controleren"); setMeerFocus(id ?? null); setTab("meer"); }} /> : null}
         {tab === "kalender" ? <CalendarTab onUnauthorized={onUnauthorized} anchor={calAnchor} mode={calMode} onMode={setCalMode} focusDay={focusDay} onPlanDay={(d) => openPlan(d)} /> : null}
         {tab === "toetsen" ? <TestsTab onUnauthorized={onUnauthorized} /> : null}
         {tab === "taken" ? <TasksTab onUnauthorized={onUnauthorized} openCardId={openCard} view={tasksView} onView={chooseTasksView} onNotice={notify} /> : null}
-        {tab === "meer" ? <MoreView key={meerStart ?? "root"} sections={registry.meerSections} me={me} onLogout={onLogout} onUnauthorized={onUnauthorized} initial={meerStart} /> : null}
+        {tab === "meer" ? <MoreView key={`${meerStart ?? "root"}:${meerFocus ?? ""}`} sections={registry.meerSections} me={me} onLogout={onLogout} onUnauthorized={onUnauthorized} initial={meerStart} focusId={meerFocus} onNotice={notify} /> : null}
         {extra.length ? <div class="extras">{extra.map((s) => { const C = s.component; return <C key={s.id} onUnauthorized={onUnauthorized} />; })}</div> : null}
       </main>
       {phone ? <TabNav tab={tab} bottom={true} onTab={goTab} /> : null}

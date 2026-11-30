@@ -15,7 +15,7 @@ export function SettingsSection({ me, onLogout }: { me: string; onLogout: () => 
 }
 
 /** The "Meer" tab: a list of sections contributed by features, plus the built-in settings. */
-export function MoreView({ sections, me, onLogout, onUnauthorized, initial }: { sections: MeerSection[]; me: string; onLogout: () => void; onUnauthorized?: () => void; initial?: string | null }) {
+export function MoreView({ sections, me, onLogout, onUnauthorized, initial, focusId, onNotice }: { sections: MeerSection[]; me: string; onLogout: () => void; onUnauthorized?: () => void; initial?: string | null; focusId?: string | null; onNotice?: SectionProps["onNotice"] }) {
   const [open, setOpen] = useState<string | null>(initial ?? null);
   const overview = usePoll<{ reviewCount: number }>(open ? null : "/views/overview", onUnauthorized, 30000);
   const reviewCount = overview.data?.reviewCount ?? 0;
@@ -26,7 +26,7 @@ export function MoreView({ sections, me, onLogout, onUnauthorized, initial }: { 
     return (
       <TabFrame sub={<button type="button" class="btn slim" onClick={() => setOpen(null)}>{"‹"} Meer</button>}>
         <h2 class="headline" style={{ marginBottom: "var(--space-3)" }}>{current.title}</h2>
-        <C onUnauthorized={onUnauthorized} onOpenSection={setOpen} />
+        <C onUnauthorized={onUnauthorized} onOpenSection={setOpen} onNotice={onNotice} focusId={current.id === initial ? focusId : null} />
       </TabFrame>
     );
   }

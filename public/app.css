@@ -226,6 +226,12 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .btn:disabled { opacity: 0.5; cursor: default; }
 .review-row { padding: var(--space-3) 0; }
 .review-row .form-actions { justify-content: flex-start; margin-top: var(--space-2); }
+.review-row { display: flex; flex-direction: column; gap: 2px; }
+.review-facts { font-size: 14px; color: var(--ink); }
+.review-source { font-size: 13px; color: var(--ink-muted); overflow-wrap: anywhere; }
+.review-row.highlight { background: var(--beacon-soft); box-shadow: inset 3px 0 0 var(--beacon); padding-left: var(--space-3); border-radius: var(--radius-sm); }
+.pill-btn { position: relative; border: 0; cursor: pointer; font: inherit; font-size: 12px; }
+.pill-btn::after { content: ""; position: absolute; inset: -12px -8px; }
 
 /* Automatisering run row (HC-32): a normal list row; the report opens full-width under it. */
 .rows > li.run-row { flex-wrap: wrap; gap: 0; padding: 0; }
