@@ -1,6 +1,6 @@
 # PRD: Quick plan modal (grid, inline validation, instant Dutch parsing)
 
-> Status: draft · Owner: product-manager · Backlog: M5 / HC-29 · Source: Dan's spec 2026-11-30
+> Status: approved · 2026-11-30 · by user in chat ("Ok", open questions on their recommended defaults) · Owner: product-manager · Backlog: M5 / HC-29 · Source: Dan's spec 2026-11-30
 
 ## Problem
 The "Plannen" (+ Plan) modal (src/features/plan/ui/index.tsx) is a long, single-column form: all fields always show, "Sluiten" sits at the bottom, and failure shows one generic banner ("Opslaan is niet gelukt. Controleer titel, datum en kind.") that names no field and says "kind" where the form says "Voor wie". The quick-note field ("Of schrijf het kort op") sits at the bottom, mentions "Claude-ronde" jargon and only saves a concept to be dated later. A live bug (D1 rejected empty optional fields, so Opslaan failed with the generic banner) was fixed separately on 2026-11-30; it showed how little the user learns from a failure.
