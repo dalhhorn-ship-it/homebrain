@@ -19,11 +19,11 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded… |
-| docs/BACKLOG.md | 79 | Milestones and… — sections: Milesto…:7, Milesto…:12, Milesto…:39, Milesto…:44, Milesto…:51, Milesto…:64, Milesto…:75 |
+| docs/BACKLOG.md | 82 | Milestones and… — sections: Milesto…:7, Milesto…:12, Milesto…:39, Milesto…:44, Milesto…:51, Milesto…:64, Milesto…:78 |
 | docs/DEPLOY-CHECKLIST.md | 104 | For Dan, every… — sections: 1.…:5, 2.…:18, 3.…:44, 4. Go…:51, 5.…:60, 6.…:71, 7.…:85, One-off…:101 |
 | docs/GOAL.md | 63 | Parent OS… — sections: Outcome:5, Users:16, Artifac…:22, Constra…:25, Risk…:32, Accepta…:39, Non-goa…:48, First…:55, Open…:58 |
 | docs/OPERATING-MODEL.md | 71 | How this project… — sections: Path…:5, Agents…:11, Practic…:28, Policies:37, Commands:43, Quality…:51, Deploy:60, Budgets:63, Deviati…:68 |
-| docs/TECH-DEBT.md | 61 | Known shortcuts… — sections: Open:7, Resolved:39 |
+| docs/TECH-DEBT.md | 61 | Known shortcuts… — sections: Open:7, Resolved:35 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for… — sections: Start…:5, Adopt…:18, The flow:38, What's…:69, Guard…:84, Autonom…:91, Commands:111, Maintai…:128, License:132 |
 | docs/decisions/0003-threat-model.md | 83 | 0003 — Threat… — sections: Context:5, Assets:8, Trust…:18, Threats…:36, Options…:64, Decision:69, Assumpt…:72, Residua…:78, Consequ…:82 |
 | docs/decisions/0004-architecture.md | 117 | 0004 —… — sections: Context:5, Options:8, Decision:14, Compone…:17, Data…:36, Triage…:39, Test…:60, Command…:66, Folder…:79, Secrets…:82, Risks…:85, Assumpt…:89, Build…:92, Consequ…:116 |
@@ -68,6 +68,7 @@
 | docs/reviews/ux-review-2026-11-30.md | 89 | UX review,… — sections: 1.…:19, 2.…:25, 3.…:38, 4.…:46, 5. Not…:78 |
 | docs/security/audit-2026-11-29.md | 60 | Skill:… — sections: Summary…:5, Method…:11, Coverage:14, Findings:32, Accepte…:57 |
 | docs/specs/calendar-recurring-maillinks.md | 89 | PRD: Calendar… — sections: Problem:7, Goal…:10, Users…:13, Scope:19, Non-goa…:34, Accepta…:42, UX /…:72, Risks…:77, Effort…:83, Answere…:86 |
+| docs/specs/fast-check-and-debt-decisions.md | 76 | PRD: Faster local… — sections: Problem:5, Goal…:8, Users…:11, Scope:15, Non-goa…:24, Accepta…:30, UX /…:40, Risks…:43, Effort…:47, Open…:50, Decisio…:60 |
 | docs/specs/hc-phase1-app.md | 63 | PRD: Parent OS… — sections: Problem:5, Goal…:8, Users…:11, Scope:18, Non-goa…:24, Accepta…:29, UX /…:46, Risks…:52, Effort…:59, Open…:62 |
 | docs/specs/hc-phase1-foundation.md | 78 | PRD: Phase 1… — sections: Problem:5, Goal…:8, Users…:11, Scope:17, Non-goa…:37, Accepta…:44, UX /…:60, Risks…:65, Effort…:74, Open…:77 |
 | docs/specs/hc-phase1-holidays.md | 62 | PRD: Yearly import… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Non-goa…:25, Accepta…:31, UX /…:45, Risks…:50, Effort…:58, Open…:61 |
@@ -84,7 +85,7 @@
 | docs/specs/top-tabs-schema-nieuws-things.md | 90 | PRD: Schema,… — sections: Problem:5, Goal…:12, Users…:15, Scope:21, Non-goa…:34, Accepta…:40, UX /…:68, Risks…:71, Effort…:78, Answered:81, Open…:86, Revisio…:89 |
 | docs/specs/wallboard-both-kids.md | 57 | PRD: Wallboard… — sections: Problem:5, Goal…:8, User…:11, Scope:15, Non-goa…:24, Accepta…:27, UX /…:42, Risks…:45, Effort…:48, Open…:51, Answere…:55 |
 | docs/specs/wallboard-my-week.md | 111 | PRD: Wallboard… — sections: Problem:5, What…:8, Goal…:16, Users…:19, Scope:24, Securit…:38, Non-goa…:46, Slice…:49, Slice…:54, Accepta…:63, UX /…:90, Risks…:93, Effort…:96, Open…:99, Revisio…:104, Revisio…:109 |
-| docs/specs/ (22) | | _TEMPLATE, calendar-kind-settings, digest-email-design, fast-check-and-debt-decisions, gate-trailer-parsing, hc-connectors-access, hc-connectors-delivery, hc-connectors-drive, hc-phase1-digest, hc-phase1-loui, hc-phase1-review-runs, hc-phase1b-invites, hc-phase1b-loui, hc-phase1b-rebrand, hc-phase1b-release, hc-phase1b-school-dates, ipad-kanban-agenda-cards, kanban-toets-subtitle, morning-schedule, socialschools-drive-card, toets-three-practice, uitjes-ideas |
+| docs/specs/ (21) | | _TEMPLATE, calendar-kind-settings, digest-email-design, gate-trailer-parsing, hc-connectors-access, hc-connectors-delivery, hc-connectors-drive, hc-phase1-digest, hc-phase1-loui, hc-phase1-review-runs, hc-phase1b-invites, hc-phase1b-loui, hc-phase1b-rebrand, hc-phase1b-release, hc-phase1b-school-dates, ipad-kanban-agenda-cards, kanban-toets-subtitle, morning-schedule, socialschools-drive-card, toets-three-practice, uitjes-ideas |
 | docs/decisions/ (7) | | 0000-template, 0001-use-danfactory-template, 0002-operating-model, 0005-kill-switches, 0006-gate-trailer-parsing, 0013-card-position, 0014-schedule-model |
 | docs/missions/ (7) | | _TEMPLATE, hc-connectors-report, hc-phase1-report, hc-phase1, hc-phase1b-report, hc-phase1b, ipad-kanban |
 | docs/reference/ (21) | | copilothome/GOAL, copilothome/README, copilothome/design-system/components/BrowserShell/README, copilothome/design-system/components/Button/README, copilothome/design-system/components/CopilotPanel/README, copilothome/design-system/components/EventCard/README, copilothome/design-system/components/Icon/README, copilothome/design-system/components/ItemRow/README, copilothome/design-system/components/Kbd/README, copilothome/design-system/components/KidAvatar/README, copilothome/design-system/components/NavItem/README, copilothome/design-system/components/PhoneShell/README, copilothome/design-system/components/Segmented/README, copilothome/design-system/components/StatusPill/README, copilothome/design-system/components/TabBar/README, copilothome/design-system/components/TabletShell/README, copilothome/design-system/components/TextField/README, copilothome/design-system/platforms, ipad/layout-feedback, ipad/tasks-kanban-layout, uitjes/2026-12 |
