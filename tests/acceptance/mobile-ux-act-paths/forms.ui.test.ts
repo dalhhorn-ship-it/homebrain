@@ -47,7 +47,7 @@ async function openAutomatisering(vp: VP): Promise<Form> {
 async function openSchema(vp: VP): Promise<Form> {
   installEnv(vp); loadAll();
   const m = await mountApp(vp);
-  await gotoMeer(m, /^Schema/);
+  await gotoTab(m, "Schema"); // HC-35 c6: Schema is a top tab now, no longer a Meer section
   const add = m.buttons().find((b) => /afspraak|nieuw|toevoegen/i.test(visibleName(b)) && !/‹/.test(visibleName(b)));
   if (add) await m.click(add);
   return { name: "Schema", m, root: mainOf(m) };

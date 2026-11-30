@@ -129,9 +129,10 @@ describe("HC-32 slice 7: Back closes what is open, nothing is stored", () => {
   it("c51: browser Back closes an opened Meer section and shows the Meer menu", async () => {
     const m = await app(true);
     await gotoMeer(m, "Automatisering"); await settleAll(m);
-    expect(m.button("Schoolnieuws"), "inside a section: no menu").toBeUndefined();
+    // HC-35 c6/c7/c14: Schoolnieuws is a top tab now; the Meer menu is recognised by "Week van Loui" instead
+    expect(m.button(/^Week van Loui/), "inside a section: no menu").toBeUndefined();
     (globalThis as any).history.back(); await settleAll(m);
-    expect(m.button("Schoolnieuws"), "the Meer menu is back").toBeTruthy();
+    expect(m.button(/^Week van Loui/), "the Meer menu is back").toBeTruthy();
     expect(spy.left).toBe(false);
   });
 
@@ -156,7 +157,7 @@ describe("HC-32 slice 7: Back closes what is open, nothing is stored", () => {
     await gotoTab(m, "Toetsen"); await settleAll(m);
     await gotoTab(m, "Kalender"); await settleAll(m);
     await gotoTab(m, "Taken"); await settleAll(m);
-    await gotoMeer(m, "Schoolnieuws"); await settleAll(m);
+    await gotoTab(m, "Schoolnieuws"); await settleAll(m); // HC-35 c7: a top tab now, no longer in Meer
     // in-session memory: coming back shows the content before the server answers
     wire.hold = [/^\/views\/tests/];
     await gotoTab(m, "Toetsen");
