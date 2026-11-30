@@ -15,9 +15,10 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TESTS = os.environ.get("RUN_TESTS_TESTS_DIR") or os.path.join(ROOT, ".factory", "tests")
-LIST = os.environ.get("RUN_TESTS_LIST") or os.path.join(ROOT, ".factory", "template-files.txt")
+DEFAULT_LIST = os.path.join(ROOT, ".factory", "template-files.txt")
+LIST = os.environ.get("RUN_TESTS_LIST") or DEFAULT_LIST
 STORE = os.environ.get("RUN_TESTS_STORE") or os.path.join(ROOT, ".factory", "cache", "selftests.json")
-CHECK_VERSION = 1  # bump when the reuse logic or what feeds the hash changes
+CHECK_VERSION = 2  # bump when the reuse logic or what feeds the hash changes
 # Tests worth starting first (and alone): the longest ones, so the wall time is that of the slowest one.
 SLOW_FIRST = ("test_bootstrap_without_pack_is_light_and_healthy", "Adopt.test_scan_then_apply", "test_cost_is_not_double_counted", "test_fixtures_build_and_graders",
               "test_round_robin_gives_even_coverage")
@@ -56,17 +57,31 @@ def plan(only=()):
     return pool, quiet
 
 
+# Paths whose content never decides a self-test verdict: run logs and the store itself.
+HASH_SKIP = ("metrics/", ".factory/cache/", "node_modules/", ".claude/worktrees/")
+
+
+def input_paths():
+    """Every tracked and untracked (not ignored) file in the repo. Some self-tests check the project itself (file and doc
+    sizes, CLAUDE.md, factory.json, docs commands; review HC-40), so a template-only list could give a false green."""
+    p = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=ROOT, capture_output=True)
+    if p.returncode != 0:
+        raise RuntimeError("git ls-files failed")  # caller falls back to a full run
+    return [x for x in p.stdout.decode("utf-8", "surrogateescape").split("\0") if x and not x.startswith(HASH_SKIP)]
+
+
 def inputs_hash():
-    """Hash of everything the self-tests depend on: template files (by content), the tests, python, CHECK_VERSION."""
+    """Hash of everything the self-tests can read: all repo files (by content), the tests, python, CHECK_VERSION."""
     h = hashlib.sha256(f"v{CHECK_VERSION}|py{platform.python_version()}\n".encode())
-    paths = []
+    paths = input_paths() if LIST == DEFAULT_LIST else []
     with open(LIST) as fh:
         paths += [l.split(None, 1)[1].strip() for l in fh if len(l.split(None, 1)) == 2]
+    paths.append(os.path.relpath(LIST, ROOT))
     for dp, dn, fn in os.walk(TESTS):
         dn[:] = sorted(d for d in dn if d != "__pycache__")
         paths += [os.path.relpath(os.path.join(dp, f), ROOT) for f in fn if not f.endswith(".pyc")]
     for rel in sorted(set(paths)):
-        h.update(rel.encode() + b"\0")
+        h.update(rel.encode("utf-8", "surrogateescape") + b"\0")
         try:
             with open(os.path.join(ROOT, rel), "rb") as fh:
                 h.update(hashlib.sha256(fh.read()).digest())

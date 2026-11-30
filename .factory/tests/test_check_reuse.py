@@ -145,3 +145,19 @@ class Wiring(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RepoWideInputs(unittest.TestCase):
+    """Review HC-40: some self-tests read the project itself, so the real hash covers every repo file, not the list."""
+
+    def test_project_files_feed_the_hash(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "scripts"))
+        import run_tests
+        try:
+            paths = set(run_tests.input_paths())
+        except RuntimeError:
+            self.skipTest("not a git checkout")
+        for p in ("CLAUDE.md", "factory.json", "docs/BACKLOG.md", ".factory/template-files.txt"):
+            if os.path.exists(os.path.join(run_tests.ROOT, p)):
+                self.assertIn(p, paths)
+        self.assertFalse(any(p.startswith("metrics/") or p.startswith(".factory/cache/") for p in paths))

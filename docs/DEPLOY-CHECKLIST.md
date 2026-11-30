@@ -37,16 +37,13 @@ Secrets: `npx wrangler secret put <NAME>` (or dashboard). Never in wrangler.json
 | `WORK_EMAIL_DAN` | work invites | Dan's work address, the only extra invite recipient (T9, T10) |
 | `APP_URL` | yes | `https://<host>`, no trailing slash. Used for OAuth, Origin check, digest and invite links |
 | `PAUSED` | no (unset) | Kill switch, section 6. Keep unset normally |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_ASSISTANT_REFRESH_TOKEN` | no | Retired (HC-20b, ADR 0007). Do not set. If still present on the Worker they are unused and can be deleted later (`wrangler secret delete <NAME>`); `ADAPTERS` is likewise no longer read |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_ASSISTANT_REFRESH_TOKEN` | no | Retired (HC-20b, ADR 0007). Do not set. Unused; delete with `wrangler secret delete <NAME>`, same for `ADAPTERS` |
 
 No session secret: ids are random 256-bit values, only their SHA-256 is stored (section 7 ends sessions).
 
 ## 3. Database
 - [ ] Apply migrations **before** the code needing them: `npx wrangler d1 migrations apply homebrain --remote` (the Git build does not). Forward-only and additive. Check: `npx wrangler d1 migrations list homebrain --remote` shows nothing pending.
-- [x] **0023_school_seed.sql (HC-35, data: School hours for Loui and Edial):** applied to live D1 2026-11-30.
-- [x] **0024_date_notes.sql (HC-35, column):** applied to live D1 2026-11-30. Without it only saving an item with notes fails.
-- [x] **0025_wall_ticks.sql (HC-37, audit table):** applied to live D1 2026-11-30. Until applied a wall tick fails and Meer > Wandscherm cannot list ticks. Check: `npx wrangler d1 execute homebrain --remote --command "SELECT count(*) FROM wall_ticks"`.
-- [x] **0026_settings_audit.sql (HC-38, audit table):** applied to live D1 2026-11-30. Until applied only saving a switch fails (503); the matrix still loads. Check: `... --command "SELECT count(*) FROM settings_audit"`.
+- [x] **0023-0026** (HC-35 School seed + date notes, HC-37 wall_ticks, HC-38 settings_audit): applied to live D1 2026-11-30.
 - [ ] **0027_card_prev_column.sql (HC-42, column):** NOT yet applied to live D1 (needs Dan's explicit yes). Without it ticking and unticking a card fail until applied (the UPDATE names the column), so apply before the deploy. Check: `npx wrangler d1 execute homebrain --remote --command "SELECT count(prev_column) FROM cards"`.
 
 ## 4. Go / no-go (all must be yes)
