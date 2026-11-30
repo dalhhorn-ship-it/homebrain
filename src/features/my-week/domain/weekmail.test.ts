@@ -107,5 +107,6 @@ describe("buildWeekmail", () => {
   it("puts a page break between kids, none after the last", () => {
     const m = buildWeekmail({ weeks: [week(E), week(L)], appUrl: "" });
     expect(m.html.match(/page-break-after:always/g)).toHaveLength(1);
+    expect(m.html).not.toMatch(/<(div|ul|ol|li|section)\b/i); // tables only (PRD c23)
   });
 });

@@ -2384,7 +2384,7 @@
       "reference": null,
       "sha": "d20d5e4"
     },
-    "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c35: choosing 'Alleen Loui' creates a wall link (POST /wall/link with mode loui)": {
+    "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c35: creating a wall link (POST /wall/link) offers no 'Hele gezin' / 'Alleen Loui' choice and sends no mode": {
       "before": "fail",
       "criterion": "35",
       "date": "2026-11-30",
@@ -2392,15 +2392,7 @@
       "reference": null,
       "sha": "d20d5e4"
     },
-    "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c35: choosing 'Hele gezin' creates a wall link (POST /wall/link with mode family)": {
-      "before": "fail",
-      "criterion": "35",
-      "date": "2026-11-30",
-      "prd": "mobile-ux-act-paths",
-      "reference": null,
-      "sha": "d20d5e4"
-    },
-    "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c36: after creating, Meer shows the scope and the link and lets me copy it; later visits show the scope": {
+    "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c36: after creating, Meer shows the link and lets me copy it; later visits show that a link is active": {
       "before": "fail",
       "criterion": "36",
       "date": "2026-11-30",
@@ -2424,7 +2416,7 @@
       "reference": null,
       "sha": "d20d5e4"
     },
-    "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall page > c38: an 'Alleen Loui' link shows his next dates plus his tests and this week's practise moments; 'Hele gezin' shows next dates as before": {
+    "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall page > c38: the wall week of a kid shows his tests and this week's practise moments; the same link serves either kid": {
       "before": "fail",
       "criterion": "38",
       "date": "2026-11-30",
@@ -3832,7 +3824,7 @@
       "reference": null,
       "sha": "508b2e8"
     },
-    "wallboard-my-week/week-view.test::HC-37 slice 2: kid switch > c4: the page has the kid switch 'Loui | Edial' and remembers the last choice on the device": {
+    "wallboard-my-week/week-view.test::HC-37 slice 2: kid switch > c4: the kid switch lists Loui and Edial (built from the week response) and the last choice is remembered on the device": {
       "before": "fail",
       "criterion": "4",
       "date": "2026-11-30",
@@ -5319,18 +5311,17 @@
           "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: the kid's week on screen > c34: Loui: the week page has a visible 'Afdrukken' action and a way back to Meer, is styled like the app, and both controls are hidden in print"
         ],
         "35": [
-          "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c35: choosing 'Alleen Loui' creates a wall link (POST /wall/link with mode loui)",
-          "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c35: choosing 'Hele gezin' creates a wall link (POST /wall/link with mode family)"
+          "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c35: creating a wall link (POST /wall/link) offers no 'Hele gezin' / 'Alleen Loui' choice and sends no mode"
         ],
         "36": [
-          "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c36: after creating, Meer shows the scope and the link and lets me copy it; later visits show the scope"
+          "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c36: after creating, Meer shows the link and lets me copy it; later visits show that a link is active"
         ],
         "37": [
           "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c37: revoking from Meer sends DELETE and offers a new link again",
           "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall page > c37: after revoking, the link answers 401 without data and the wall page says 'link werkt niet meer'; a new link can be created"
         ],
         "38": [
-          "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall page > c38: an 'Alleen Loui' link shows his next dates plus his tests and this week's practise moments; 'Hele gezin' shows next dates as before"
+          "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall page > c38: the wall week of a kid shows his tests and this week's practise moments; the same link serves either kid"
         ],
         "39": [
           "mobile-ux-act-paths/overzicht-nieuws.ui.test::HC-32 slice 6: Overzicht density on a phone > c39: the first viewport of Overzicht shows the next three dates and the count or first row of my open tasks (360px)"
@@ -5809,7 +5800,7 @@
         ],
         "4": [
           "wallboard-my-week/week-view.test::HC-37 slice 2: kid switch > c4: Edial's week has no item of Loui, no kid-less card and no parent card; Loui's has none of Edial's",
-          "wallboard-my-week/week-view.test::HC-37 slice 2: kid switch > c4: the page has the kid switch 'Loui | Edial' and remembers the last choice on the device",
+          "wallboard-my-week/week-view.test::HC-37 slice 2: kid switch > c4: the kid switch lists Loui and Edial (built from the week response) and the last choice is remembered on the device",
           "wallboard-my-week/week-view.test::HC-37 slice 2: the week read route (ADR 0016) > c4: the response carries the kid and the kid list (first names) for the switch, and only the selected kid's items"
         ],
         "5": [

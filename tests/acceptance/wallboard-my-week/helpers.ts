@@ -42,12 +42,18 @@ export const cardStatus = async (s: S, id: string) => ((await s.store.getCard(id
 
 // ------------------------------------------------------------------------------------------------ outbox (weekmail, print)
 export const DELIVERY = "t".repeat(52);
-/** Items queued in the delivery outbox, without acknowledging them. */
+/** Items queued in the delivery outbox, without acknowledging them. Claim limit is at most 20 (ADR 0007), so claim in a loop. */
 export async function claimMail(s: { t: any }) {
   (s.t.env as any).DELIVERY_TOKEN ??= DELIVERY;
-  const r = await s.t.request("/api/delivery/v1/outbox/claim", { method: "POST", headers: { authorization: `Bearer ${(s.t.env as any).DELIVERY_TOKEN}`, "content-type": "application/json" }, body: JSON.stringify({ limit: 50 }) });
-  if (r.status !== 200) throw new Error(`outbox claim answered ${r.status}`);
-  return (((await r.json()) as any).items as any[]).filter((i) => i.op === "mail.send").map((i) => i.payload as { to: string; subject: string; text: string; html: string });
+  const out: any[] = [];
+  for (let round = 0; round < 25; round++) {
+    const r = await s.t.request("/api/delivery/v1/outbox/claim", { method: "POST", headers: { authorization: `Bearer ${(s.t.env as any).DELIVERY_TOKEN}`, "content-type": "application/json" }, body: JSON.stringify({ limit: 20 }) });
+    if (r.status !== 200) throw new Error(`outbox claim answered ${r.status}`);
+    const items = ((await r.json()) as any).items as any[];
+    out.push(...items);
+    if (items.length < 20) break;
+  }
+  return out.filter((i) => i.op === "mail.send").map((i) => i.payload as { to: string; subject: string; text: string; html: string });
 }
 
 // ------------------------------------------------------------------------------------------------ ADAPTERS (ADR 0016)

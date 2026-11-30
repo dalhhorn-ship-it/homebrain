@@ -86,11 +86,23 @@ describe("HC-37 slice 2: kid switch", () => {
     for (const x of ["Toets Edial breuken", "Taak voor Edial", "Taak zonder kind", "Facturen betalen"]) expect(l, x).not.toContain(x);
   });
 
-  it("c4: the page has the kid switch 'Loui | Edial' and remembers the last choice on the device", () => {
+  it("c4: the kid switch lists Loui and Edial (built from the week response) and the last choice is remembered on the device", async () => {
+    const s = await setup();
+    await task(s, "Taak voor Loui", "loui", "2026-12-03");
+    await task(s, "Taak voor Edial", "edial", "2026-12-03");
+    const t = (await s.link()).token;
+    for (const kid of ["Loui", "Edial"] as const) {
+      const w = await wallWeek(s, t, { kid });
+      expect(w.status).toBe(200);
+      const kids = w.json.kids as { id: string; name: string }[];
+      expect(kids.map((k) => k.name).sort()).toEqual(["Edial", "Loui"]);
+      expect(kids.find((k) => k.name === "Loui")!.id).toBe(s.k.loui);
+      expect(kids.find((k) => k.name === "Edial")!.id).toBe(s.k.edial);
+      expect(w.json.kid.name).toBe(kid);
+    }
     const src = flat(wallSource());
-    expect(src).toContain("Loui");
-    expect(src).toContain("Edial");
-    expect(src, "the choice is stored on the device").toMatch(/localStorage/);
+    expect(src, "a kid-switch container in the page").toMatch(/(?:id|class)\s*=\s*["'][^"']*kid[^"']*["']/i);
+    expect(src, "the choice is stored on the device under wall.kid").toMatch(/localStorage[\s\S]*["']wall\.kid["']|["']wall\.kid["'][\s\S]*localStorage/);
   });
 });
 
