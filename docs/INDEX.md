@@ -28,6 +28,7 @@
 | docs/decisions/0003-threat-model.md | 83 | 0003 — Threat… — sections: Context:5, Assets:8, Trust…:18, Threats…:36, Options…:64, Decision:69, Assumpt…:72, Residua…:78, Consequ…:82 |
 | docs/decisions/0004-architecture.md | 114 | 0004 —… — sections: Context:5, Options:8, Decision:14, Compone…:17, Data…:36, Triage…:39, Test…:60, Command…:66, Folder…:79, Secrets…:82, Risks…:85, Assumpt…:89, Build…:92, Consequ…:113 |
 | docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound… — sections: Context:5, Options:8, Decision:17, Threat-…:60, Spikes…:72, Test…:81, Build…:89, Consequ…:99 |
+| docs/decisions/0015-top-tabs-and-event-notes.md | 30 | 0015 — Top tabs… — sections: Context:5, Options:8, Decision:14, Consequ…:24 |
 | docs/missions/hc-connectors.md | 30 | Mission: Real… — sections: Brief:17, Decisio…:20 |
 | docs/missions/ipad-kanban-report.md | 70 | Mission report:… — sections: Shipped:9, Verific…:18, Live…:26, For Dan:30, Assumpt…:36, Parked:52, Cost:56, Time:62, Gate…:68 |
 | docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets… — sections: Princip…:5, By…:12, Verific…:45, Tie-bre…:56, Path…:69, Paralle…:85, Changel…:93 |
@@ -78,7 +79,7 @@
 | docs/specs/mobile-ux-act-paths.md | 202 | PRD: Phone "act"… — sections: Problem:7, Goal…:10, Users…:13, Scope:23, Non-goa…:54, Accepta…:62, Traceab…:147, UX /…:166, Risks…:172, Effort…:180, Open…:192 |
 | docs/specs/quick-plan-modal.md | 55 | PRD: Quick plan… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Non-goa…:24, Accepta…:29, UX /…:43, Risks…:46, Effort…:49, Open…:52 |
 | docs/specs/top-tabs-schema-nieuws-things.md | 87 | PRD: Schema,… — sections: Problem:5, Goal…:12, Users…:15, Scope:21, Non-goa…:34, Accepta…:40, UX /…:68, Risks…:71, Effort…:78, Answered:81, Open…:86 |
-| docs/specs/wallboard-my-week.md | 77 | PRD: Wallboard… — sections: Problem:5, What…:8, Goal…:16, Users…:19, Scope:24, Securit…:38, Non-goa…:46, Accepta…:49, UX /…:65, Risks…:68, Effort…:71, Open…:74 |
+| docs/specs/wallboard-my-week.md | 102 | PRD: Wallboard… — sections: Problem:5, What…:8, Goal…:16, Users…:19, Scope:24, Securit…:38, Non-goa…:46, Slice…:49, Slice…:54, Accepta…:63, UX /…:90, Risks…:93, Effort…:96, Open…:99 |
 | docs/specs/ (21) | | _TEMPLATE, calendar-kind-settings, digest-email-design, gate-trailer-parsing, hc-connectors-access, hc-connectors-delivery, hc-connectors-drive, hc-phase1-digest, hc-phase1-loui, hc-phase1-review-runs, hc-phase1b-invites, hc-phase1b-loui, hc-phase1b-rebrand, hc-phase1b-release, hc-phase1b-school-dates, ipad-kanban-agenda-cards, kanban-toets-subtitle, morning-schedule, socialschools-drive-card, toets-three-practice, uitjes-ideas |
 | docs/decisions/ (7) | | 0000-template, 0001-use-danfactory-template, 0002-operating-model, 0005-kill-switches, 0006-gate-trailer-parsing, 0013-card-position, 0014-schedule-model |
 | docs/missions/ (7) | | _TEMPLATE, hc-connectors-report, hc-phase1-report, hc-phase1, hc-phase1b-report, hc-phase1b, ipad-kanban |
