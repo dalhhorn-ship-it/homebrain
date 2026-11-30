@@ -2,6 +2,8 @@
 
 > Status: approved · 2026-11-29 · by mission ipad-kanban · Owner: product-manager · Backlog: M4 / HC-25
 
+> Decision: [0013 — Card position scheme for the kanban board](../decisions/0013-card-position.md).
+
 ## Problem
 The Taken tab is a list. Parents want to see what is untriaged, planned, in progress and done at a glance, move work between columns and take ownership with a tap. Dan's spec: docs/reference/ipad/tasks-kanban-layout.md.
 

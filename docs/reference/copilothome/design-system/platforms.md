@@ -14,6 +14,8 @@ One set of tokens and components, three layouts. Pick the layout by window width
 | Gutter | `space-4` | `space-5` | `space-6`, detail inset `space-12` |
 | Shortcuts | none | shown when a keyboard is attached | always; `Kbd` in tooltips and menus |
 
+Layout components: [PhoneShell](components/PhoneShell/README.md), [TabletShell](components/TabletShell/README.md), [BrowserShell](components/BrowserShell/README.md), [TabBar](components/TabBar/README.md), [Button](components/Button/README.md).
+
 ## Browser
 
 - The window is `bg`. The sidebar sits directly on it; the main pane is `surface`, `radius-lg`, a `line` border, inset `space-2` from the top, right and bottom.

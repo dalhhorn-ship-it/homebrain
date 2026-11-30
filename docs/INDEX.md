@@ -61,19 +61,19 @@
 | docs/policies/testing-and-metrics.md | 28 | Fast feedback is a… |
 | docs/policies/token-economy.md | 35 | Spend tokens on… |
 | docs/proposed-automations.md | 60 | Proposed Claude… |
-| docs/reference/copilothome/design-system/README.md | 76 | docs/reference/copi… — sections: Princip…:3, Content…:10, Color:21, Typogra…:32, Spacing…:42, Shape…:49, Motion:55, Iconogr…:61, Using…:69 |
+| docs/reference/copilothome/design-system/README.md | 78 | docs/reference/copi… — sections: Princip…:3, Content…:10, Color:21, Typogra…:32, Spacing…:42, Shape…:49, Motion:55, Iconogr…:61, Using…:69 |
 | docs/reviews/ux-review-2026-11-30-a.md | 63 | Part of [the UX… — sections: 1.…:5, 2. +…:19, 3. The…:34, 4. The…:54 |
 | docs/reviews/ux-review-2026-11-30-b.md | 66 | Part of [the UX… — sections: 5.…:5, 6. On…:22, 7.…:34, 8. A…:50 |
 | docs/reviews/ux-review-2026-11-30-c.md | 59 | Part of [the UX… — sections: 9.…:5, 10.…:18, 11.…:31, Leave…:54 |
 | docs/reviews/ux-review-2026-11-30.md | 89 | UX review,… — sections: 1.…:19, 2.…:25, 3.…:38, 4.…:46, 5. Not…:78 |
 | docs/security/audit-2026-11-29.md | 60 | Skill:… — sections: Summary…:5, Method…:11, Coverage:14, Findings:32, Accepte…:57 |
-| docs/specs/calendar-recurring-maillinks.md | 87 | PRD: Calendar… — sections: Problem:5, Goal…:8, Users…:11, Scope:17, Non-goa…:32, Accepta…:40, UX /…:70, Risks…:75, Effort…:81, Answere…:84 |
+| docs/specs/calendar-recurring-maillinks.md | 89 | PRD: Calendar… — sections: Problem:7, Goal…:10, Users…:13, Scope:19, Non-goa…:34, Accepta…:42, UX /…:72, Risks…:77, Effort…:83, Answere…:86 |
 | docs/specs/hc-phase1-app.md | 63 | PRD: Parent OS… — sections: Problem:5, Goal…:8, Users…:11, Scope:18, Non-goa…:24, Accepta…:29, UX /…:46, Risks…:52, Effort…:59, Open…:62 |
 | docs/specs/hc-phase1-foundation.md | 78 | PRD: Phase 1… — sections: Problem:5, Goal…:8, Users…:11, Scope:17, Non-goa…:37, Accepta…:44, UX /…:60, Risks…:65, Effort…:74, Open…:77 |
 | docs/specs/hc-phase1-holidays.md | 62 | PRD: Yearly import… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Non-goa…:25, Accepta…:31, UX /…:45, Risks…:50, Effort…:58, Open…:61 |
 | docs/specs/hc-phase1-invites.md | 64 | PRD: Calendar… — sections: Problem:5, Goal…:8, Users…:11, Scope:17, Non-goa…:26, Accepta…:31, UX /…:46, Risks…:51, Effort…:58, Open…:61 |
 | docs/specs/hc-phase1-triage.md | 72 | PRD: Daily triage… — sections: Problem:5, Goal…:8, Users…:11, Scope:17, Non-goa…:32, Accepta…:38, UX /…:53, Risks…:59, Effort…:68, Open…:71 |
-| docs/specs/ipad-kanban-board.md | 72 | PRD: Kanban board… — sections: Problem:5, Goal…:8, Users…:11, Scope:17, Non-goa…:29, Accepta…:32, UX /…:54, Risks…:60, Effort…:68, Open…:71 |
+| docs/specs/ipad-kanban-board.md | 74 | PRD: Kanban board… — sections: Problem:7, Goal…:10, Users…:13, Scope:19, Non-goa…:31, Accepta…:34, UX /…:56, Risks…:62, Effort…:70, Open…:73 |
 | docs/specs/ipad-kanban-layout.md | 61 | PRD: iPad layout… — sections: Problem:5, Goal…:8, Users…:11, Scope:17, Non-goa…:27, Accepta…:30, UX /…:45, Risks…:51, Effort…:57, Open…:60 |
 | docs/specs/ipad-kanban-mail-data.md | 59 | PRD: First data… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Non-goa…:25, Accepta…:28, UX /…:44, Risks…:47, Effort…:55, Open…:58 |
 | docs/specs/landing-hero-visual.md | 77 | PRD: Landing hero… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Non-goa…:30, Accepta…:38, UX /…:61, Risks…:66, Effort…:72, Open…:75 |

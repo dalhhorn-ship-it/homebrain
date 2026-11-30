@@ -49,7 +49,7 @@ Riskiest: it will not fit legibly on the iPad (seven columns x two rows x severa
 S-M. Depends on HC-37 landing (read model, tick route, switch). Single slice: switch plus both-kids grid plus panels, then a fit check on both sizes.
 
 ## Open questions (Dan)
-1. Default view on a fresh tablet: "Allebei" (recommended) or the first kid?
+1. ~~Default view on a fresh tablet: "Allebei" (recommended) or the first kid?~~ Answered: "Allebei" (see Answered below).
 2. If a third kid ever joins: leave as out of scope, and the wall shows the first two together (recommended)?
 
 ## Answered (2026-11-30, Dan in chat: "4 allebei")

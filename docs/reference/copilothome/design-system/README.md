@@ -70,6 +70,8 @@ Geist for the interface, Geist Mono for keys, times and money (both from Google 
 
 Components live in `components/bundle.js` as `window.Cockpit` and need React 18 on the page; styles are `components/bundle.css` on top of the token CSS. Wrap every iPad and phone screen in an element with class `cp-touch`, which raises controls, rows and inputs to touch size. The layout pages (BrowserShell, TabletShell, PhoneShell) show how the pieces assemble on each platform.
 
+Component READMEs: [BrowserShell](components/BrowserShell/README.md), [Button](components/Button/README.md), [CopilotPanel](components/CopilotPanel/README.md), [EventCard](components/EventCard/README.md), [Icon](components/Icon/README.md), [ItemRow](components/ItemRow/README.md), [Kbd](components/Kbd/README.md), [KidAvatar](components/KidAvatar/README.md), [NavItem](components/NavItem/README.md), [PhoneShell](components/PhoneShell/README.md), [Segmented](components/Segmented/README.md), [StatusPill](components/StatusPill/README.md), [TabBar](components/TabBar/README.md), [TabletShell](components/TabletShell/README.md), [TextField](components/TextField/README.md). `Cover` has no README yet.
+
 - Lists: `ItemRow` (single line on desktop, `stacked` on touch), sorted warning → caution → advisory → idle, then by due time; clear items collapse at the end.
 - Detail: toolbar with key, title, counter and previous/next; then `title-2`, description in `body`, Activity; properties in a 240px column on desktop, below the text on phone.
 - Schedule: `EventCard` stacks with `space-2` gaps, grouped by morning, afternoon and evening.
