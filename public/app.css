@@ -161,7 +161,16 @@ ul { list-style: none; margin: 0; padding: 0; }
 .cal .n { display: none; }
 [data-layout="phone"] .cal .n { display: inline-block; }
 .weekdays { display: grid; gap: var(--space-2); }
-[data-layout="laptop"] .weekdays { grid-template-columns: repeat(7, 1fr); align-items: start; }
+/* Week view on laptop: 7 equal columns that never grow past the screen (minmax(0,1fr), not 1fr); cards stack inside a narrow column and
+   drop the date block (the column header already names the day). */
+[data-layout="laptop"] .weekdays { grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: start; }
+[data-layout="laptop"] .weekdays > .section { min-width: 0; margin-bottom: 0; }
+[data-layout="laptop"] .weekdays .card { padding: var(--space-2); }
+[data-layout="laptop"] .weekdays .rows > li.agenda-card { flex-wrap: wrap; align-items: flex-start; max-height: none; gap: var(--space-1) var(--space-2); }
+[data-layout="laptop"] .weekdays .date-block { display: none; }
+[data-layout="laptop"] .weekdays .agenda-title { -webkit-line-clamp: 3; line-clamp: 3; }
+[data-layout="laptop"] .weekdays .kind-icon { width: 16px; line-height: 20px; }
+[data-layout="laptop"] .weekdays .agenda-chips { flex-basis: 100%; max-width: none; justify-content: flex-start; }
 .toolbar { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); flex-wrap: wrap; }
 .toolbar h2 { flex: 1; font-size: 17px; text-transform: none; letter-spacing: 0; color: var(--ink); }
 
