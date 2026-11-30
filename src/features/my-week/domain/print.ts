@@ -58,7 +58,7 @@ export function renderBothPage(weeks: [MyWeek, MyWeek] | MyWeek[]): string {
 
 const STYLE = `@page{size:A4 landscape;margin:10mm}
 *{box-sizing:border-box}body{margin:0;font:9pt/1.25 Arial,Helvetica,sans-serif;color:#000;background:#fff}
-.kid{height:190mm;display:flex;flex-direction:column;overflow:hidden}
+.kid{height:188mm;display:flex;flex-direction:column;overflow:hidden}
 header{display:flex;align-items:baseline;gap:8mm;border-bottom:1.5px solid #000;margin-bottom:2mm}h1{font-size:16pt;margin:0}header p{margin:0;font-size:12pt}
 .grid{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:1.5mm;min-height:0}
 .day{border:1px solid #000;padding:1mm 1.5mm;overflow:hidden}h3{font-size:9.5pt;margin:0 0 1mm;border-bottom:1px solid #000}
@@ -67,7 +67,7 @@ header{display:flex;align-items:baseline;gap:8mm;border-bottom:1.5px solid #000;
 .wt{margin-top:2mm;border-top:1.5px solid #000}h2{font-size:11pt;margin:1mm 0}.pg{font-weight:normal;font-size:9pt}
 .tasks{list-style:none;margin:0;padding:0;columns:2;column-gap:8mm}.tasks li{break-inside:avoid;margin:0 0 1.5mm;font-size:10pt}
 .box{display:inline-block;width:4.5mm;height:4.5mm;border:1.5px solid #000;vertical-align:middle;text-align:center;line-height:4mm;font-weight:bold}.dn{text-decoration:line-through}.more{margin:1mm 0 0;font-weight:bold}
-.sheet{height:190mm;overflow:hidden;display:flex;flex-direction:column;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet header{flex:none;height:9mm;margin-bottom:1mm}.sheet h1{font-size:14pt}.sheet header p{font-size:11pt}
+.sheet{height:188mm;overflow:hidden;display:flex;flex-direction:column;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet header{flex:none;height:9mm;margin-bottom:1mm}.sheet h1{font-size:14pt}.sheet header p{font-size:11pt}
 .bgrid{flex:none;display:grid;grid-template-columns:18mm repeat(7,minmax(0,1fr));grid-template-rows:5mm 55mm 55mm;gap:1mm}
 .dh{font-weight:bold;font-size:8.5pt;text-align:center;border-bottom:1px solid #000}.kn{font-weight:bold;font-size:10pt;padding:1mm;overflow-wrap:anywhere}
 .cl{overflow:hidden;padding:.8mm 1mm;font-size:7.5pt;line-height:1.2}.k0{border:1.5px solid #000}.k1{border:1.5px dashed #000;background-image:repeating-linear-gradient(135deg,#fff 0 1.2mm,#ddd 1.2mm 1.5mm)}.cl .free{font-size:7.5pt}

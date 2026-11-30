@@ -17,7 +17,7 @@ export class El {
   getAttribute(k: string) { return this.attrs[k] ?? null; }
   addEventListener(t: string, f: () => void) { (this.listeners[t] ??= []).push(f); }
   click() { if (!this.disabled) for (const f of this.listeners["click"] ?? []) f(); }
-  all(cls: string): El[] { return [...this.children.flatMap((c) => c.all(cls)), ...(this.className.split(" ").includes(cls) ? [this] : [])].sort(() => 0); }
+  all(cls: string): El[] { return [...this.children.flatMap((c) => c.all(cls)), ...(this.className.split(" ").includes(cls) ? [this] : [])]; }
 }
 export const walk = (e: El, f: (x: El) => void) => { f(e); e.children.forEach((c) => walk(c, f)); };
 export const find = (e: El, pred: (x: El) => boolean) => { const out: El[] = []; walk(e, (x) => { if (pred(x)) out.push(x); }); return out; };

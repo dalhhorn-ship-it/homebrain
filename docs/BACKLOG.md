@@ -71,7 +71,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [x] HC-37 Wallboard "Mijn week": week columns + max 7 week tasks with tick-off on the wall (kid switch, ADR first), A4 print for parents, Saturday mail to Dan (L) (docs/specs/wallboard-my-week.md)
 - [x] HC-38 Instellingen: one matrix of switches per kind of item x channel (Agenda + uitnodiging, Wandscherm, Weekmail), defaults equal to today, replaces the HC-23 screen; after HC-37 (M) (docs/specs/settings-channel-toggles.md)
 - [x] HC-39 Four small UI fixes Dan asked for 2026-11-30 ("oppakken"): Overzicht agenda overlap at 744/768 px, Schema entry with end date lacks "Beëindig", tiny phone search icon, month view starts five weeks before today (S, bugfix, PRD-exempt). Outcome: agenda overlap and search icon fixed (public/app.css); "Beëindig" hidden once valid_until is set is deliberate (Wijzig edits the end date) and the month grid is the calendar month (mobile-ux-act-paths criterion 57), so both unchanged
-- [ ] HC-40 Wall "Allebei" on the tablet + one Meer section "Mijn week" replacing Week van Loui/Edial and Wandscherm (kid filter, wall link, one-page A4 print) (M) (docs/specs/wallboard-both-kids.md)
+- [x] HC-40 Wall "Allebei" on the tablet + one Meer section "Mijn week" replacing Week van Loui/Edial and Wandscherm (kid filter, wall link, one-page A4 print) (M) (docs/specs/wallboard-both-kids.md)
 
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.
