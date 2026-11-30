@@ -2000,14 +2000,6 @@
       "reference": null,
       "sha": "d20d5e4"
     },
-    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: in + Plan 'Project (optioneel)' has an explanatory hint and the concept line says 'De volgende ronde zoekt de datum erbij'": {
-      "before": "fail",
-      "criterion": "63",
-      "date": "2026-11-30",
-      "prd": "mobile-ux-act-paths",
-      "reference": null,
-      "sha": "d20d5e4"
-    },
     "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: in + Plan 'Project (optioneel)' has an explanatory hint and the modal has no Claude-ronde wording (concept line removed by HC-29)": {
       "before": "fail",
       "criterion": "63",
@@ -2531,14 +2523,6 @@
     "mobile-ux-act-paths/quickfixes.ui.test::HC-32 slice 1: banner and Meer count > c1: the Overzicht banner opens the Controleren list directly, not the Meer menu (820px)": {
       "before": "fail",
       "criterion": "1",
-      "date": "2026-11-30",
-      "prd": "mobile-ux-act-paths",
-      "reference": null,
-      "sha": "fa9c267"
-    },
-    "mobile-ux-act-paths/quickfixes.ui.test::HC-32 slice 1: banner and Meer count > c2: Meer shows the number of open proposals next to Controleren": {
-      "before": "fail",
-      "criterion": "2",
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
