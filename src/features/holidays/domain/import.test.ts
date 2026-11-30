@@ -1,3 +1,4 @@
+import { jobDue } from "../../../platform/feature";
 import { describe, expect, it } from "vitest";
 import data from "../../../../data/holidays/holidays.json";
 import calendarFile from "../../../../data/holidays/school-calendar.json";
@@ -176,15 +177,17 @@ describe("unknown group later becomes known", () => {
 });
 
 describe("holiday-import job", () => {
-  it("runs at most once a day (the cron fires every 15 min)", async () => {
-    const { db, clock, store } = setup();
+  it("is due at most once a day (the cron fires every 15 min)", async () => {
+    const { db, clock } = setup();
     const log = { info() {}, warn() {}, error() {} } as never;
-    await feature.jobs![0]!.run({ env: {} as never, db, clock, log });
+    const job = feature.jobs![0]!;
+    expect(job.minIntervalHours).toBe(24);
+    expect(await jobDue(job, db, clock.now())).toBe(true);
+    await job.run({ env: {} as never, db, clock, log });
     clock.set("2026-11-29T10:15:00Z");
-    await feature.jobs![0]!.run({ env: {} as never, db, clock, log });
-    clock.set("2026-11-30T09:45:00Z");
-    await feature.jobs![0]!.run({ env: {} as never, db, clock, log });
-    expect(await store.listRunReports()).toHaveLength(1);
+    expect(await jobDue(job, db, clock.now())).toBe(false);
+    clock.set("2026-11-30T10:01:00Z");
+    expect(await jobDue(job, db, clock.now())).toBe(true);
   });
   it("re-running the job changes nothing", async () => {
     const { db, clock, store } = setup();

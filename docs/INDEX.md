@@ -18,62 +18,62 @@
 
 | File | Lines | Summary |
 |---|---:|---|
-| CLAUDE.md | 42 | Always-loaded instructions.… |
-| docs/BACKLOG.md | 60 | Milestones and work items;… — sections: Milestone: M0…:7, Milestone: M1…:12, Milestone: M2…:39, Milestone: M4…:44, Milestone: M5…:51, Milestone: M3…:56 |
-| docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every deploy. Names… — sections: 1. One-time…:5, 2. Config…:24, 3. Database:52, 4. Go / no-go…:56, 5. Smoke test…:65, 6. Kill…:75, 7. Rollback plan:90 |
-| docs/GOAL.md | 63 | Parent OS (`parent-os`,… |
-| docs/OPERATING-MODEL.md | 71 | How this project is built:… — sections: Path and rigor:5, Agents and…:11, Practices and…:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations…:68 |
-| docs/TECH-DEBT.md | 45 | Known shortcuts and their… — sections: Open:7, Resolved:41 |
-| docs/TEMPLATE-GUIDE.md | 134 | A template for starting… — sections: Start a new…:5, Adopt an…:18, The flow:38, What's inside:69, Guard rails,…:84, Autonomy pack:91, Commands:111, Maintaining…:128, License:132 |
+| CLAUDE.md | 42 | Always-loaded… |
+| docs/BACKLOG.md | 60 | Milestones and work… — sections: Milestone:…:7, Milestone:…:12, Milestone:…:39, Milestone:…:44, Milestone:…:51, Milestone:…:56 |
+| docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every deploy.… — sections: 1. One-time…:5, 2. Config…:24, 3. Database:52, 4. Go /…:56, 5. Smoke…:65, 6. Kill…:75, 7. Rollback…:90 |
+| docs/GOAL.md | 63 | Parent OS… |
+| docs/OPERATING-MODEL.md | 71 | How this project is… — sections: Path and rigor:5, Agents and…:11, Practices…:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations…:68 |
+| docs/TECH-DEBT.md | 45 | Known shortcuts and… — sections: Open:7, Resolved:41 |
+| docs/TEMPLATE-GUIDE.md | 134 | A template for… — sections: Start a new…:5, Adopt an…:18, The flow:38, What's inside:69, Guard rails,…:84, Autonomy pack:91, Commands:111, Maintaining…:128, License:132 |
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the… |
-| docs/decisions/0002-operating-model.md | 17 | 0002 — Operating model:… |
-| docs/decisions/0003-threat-model.md | 83 | 0003 — Threat model (HC-2,… — sections: Context:5, Assets:8, Trust boundaries:18, Threats and…:36, Options…:64, Decision:69, Assumptions…:72, Residual risks:78, Consequences:82 |
-| docs/decisions/0004-architecture.md | 114 | 0004 — Architecture: one… — sections: Context:5, Options:8, Decision:14, Components and…:17, Data model…:36, Triage runner…:39, Test strategy:60, Commands…:66, Folder layout:79, Secrets and…:82, Risks and spikes:85, Assumptions:89, Build order…:92, Consequences:113 |
-| docs/decisions/0005-kill-switches.md | 24 | 0005 — Kill switches via the… |
-| docs/decisions/0006-gate-trailer-parsing.md | 17 | 0006 — Gate reads Review and… |
-| docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound delivery… — sections: Context:5, Options:8, Decision:17, Threat-model…:60, Spikes and…:72, Test strategy:81, Build order:89, Consequences:99 |
-| docs/decisions/0013-card-position.md | 17 | 0013 — Card position scheme… |
+| docs/decisions/0002-operating-model.md | 17 | 0002 — Operating… |
+| docs/decisions/0003-threat-model.md | 83 | 0003 — Threat model… — sections: Context:5, Assets:8, Trust…:18, Threats and…:36, Options…:64, Decision:69, Assumptions…:72, Residual risks:78, Consequences:82 |
+| docs/decisions/0004-architecture.md | 114 | 0004 — Architecture:… — sections: Context:5, Options:8, Decision:14, Components…:17, Data model…:36, Triage…:39, Test strategy:60, Commands…:66, Folder layout:79, Secrets and…:82, Risks and…:85, Assumptions:89, Build order…:92, Consequences:113 |
+| docs/decisions/0005-kill-switches.md | 24 | 0005 — Kill switches… |
+| docs/decisions/0006-gate-trailer-parsing.md | 17 | 0006 — Gate reads… |
+| docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound… — sections: Context:5, Options:8, Decision:17, Threat-model…:60, Spikes and…:72, Test strategy:81, Build order:89, Consequences:99 |
+| docs/decisions/0013-card-position.md | 17 | 0013 — Card position… |
 | docs/missions/_TEMPLATE.md | 23 | Copy to… |
-| docs/missions/hc-connectors-report.md | 56 | Mission report: hc-connectors |
-| docs/missions/hc-connectors.md | 30 | Mission: Real delivery via… — sections: Brief:17, Decision log:20 |
-| docs/missions/hc-phase1-report.md | 79 | Mission report: hc-phase1 |
-| docs/missions/hc-phase1.md | 40 | Mission: Home Copilot Phase 1 |
-| docs/missions/hc-phase1b-report.md | 63 | Mission report: hc-phase1b |
-| docs/missions/hc-phase1b.md | 31 | Mission: Parent OS Phase 1… |
-| docs/missions/ipad-kanban-report.md | 70 | Mission report: ipad-kanban — sections: Shipped:9, Verification…:18, Live data…:26, For Dan:30, Assumptions:36, Parked:52, Cost:56, Time:62, Gate verdicts:68 |
-| docs/missions/ipad-kanban.md | 45 | Mission: iPad layout, kanban… |
-| docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets involved… — sections: Principles:5, By moment:12, Verification…:45, Tie-breakers…:56, Path rosters…:69, Parallel build:85, Changelog:93 |
-| docs/operating-model/DECISION-TREE.md | 78 | Picks the operating model… |
-| docs/operating-model/LEARNINGS.md | 35 | Append-only log written by… |
-| docs/operating-model/paths/adopt-existing.md | 59 | Bringing an existing build… |
-| docs/operating-model/paths/automation-script.md | 25 | Glue code, integrations,… |
-| docs/operating-model/paths/data-spreadsheet.md | 32 | Spreadsheets, financial/data… |
-| docs/operating-model/paths/documents-content.md | 25 | Documents, decks, handbooks,… |
-| docs/operating-model/paths/infra-ops.md | 26 | Infrastructure as code,… |
-| docs/operating-model/paths/library-cli.md | 30 | Packages, SDKs, CLIs that… |
-| docs/operating-model/paths/prototype-spike.md | 20 | Throwaway code to learn or… |
-| docs/operating-model/paths/research-analysis.md | 25 | Questions answered from… |
-| docs/operating-model/paths/software-product.md | 40 | Apps, APIs, services with… |
-| docs/policies/async-delivery.md | 23 | The agent's time is the most… |
+| docs/missions/hc-connectors-report.md | 56 | Mission report:… |
+| docs/missions/hc-connectors.md | 30 | Mission: Real delivery… — sections: Brief:17, Decision log:20 |
+| docs/missions/hc-phase1-report.md | 79 | Mission report:… |
+| docs/missions/hc-phase1.md | 40 | Mission: Home Copilot… |
+| docs/missions/hc-phase1b-report.md | 63 | Mission report:… |
+| docs/missions/hc-phase1b.md | 31 | Mission: Parent OS… |
+| docs/missions/ipad-kanban-report.md | 70 | Mission report:… — sections: Shipped:9, Verification…:18, Live data…:26, For Dan:30, Assumptions:36, Parked:52, Cost:56, Time:62, Gate verdicts:68 |
+| docs/missions/ipad-kanban.md | 45 | Mission: iPad layout,… |
+| docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets… — sections: Principles:5, By moment:12, Verification…:45, Tie-breakers…:56, Path rosters…:69, Parallel build:85, Changelog:93 |
+| docs/operating-model/DECISION-TREE.md | 78 | Picks the operating… |
+| docs/operating-model/LEARNINGS.md | 35 | Append-only log… |
+| docs/operating-model/paths/adopt-existing.md | 59 | Bringing an existing… |
+| docs/operating-model/paths/automation-script.md | 25 | Glue code,… |
+| docs/operating-model/paths/data-spreadsheet.md | 32 | Spreadsheets,… |
+| docs/operating-model/paths/documents-content.md | 25 | Documents, decks,… |
+| docs/operating-model/paths/infra-ops.md | 26 | Infrastructure as… |
+| docs/operating-model/paths/library-cli.md | 30 | Packages, SDKs, CLIs… |
+| docs/operating-model/paths/prototype-spike.md | 20 | Throwaway code to… |
+| docs/operating-model/paths/research-analysis.md | 25 | Questions answered… |
+| docs/operating-model/paths/software-product.md | 40 | Apps, APIs, services… |
+| docs/policies/async-delivery.md | 23 | The agent's time is… |
 | docs/policies/documentation.md | 12 | Docs are part of done.… |
 | docs/policies/evals-visualizations.md | 10 | Hook evidence, proof… |
-| docs/policies/evals.md | 38 | Behavioural evals for the… — sections: Why:5, How to run:8, Rules:27 |
-| docs/policies/issue-ledger.md | 24 | Failing admitted acceptance… |
-| docs/policies/merge-gate.md | 68 | One command, one verdict… — sections: Use:5, Checks, in order:11, Reading a…:30, Acceptance…:33, Trailers:42, Config…:47, Security scan…:56, Issue ledger:61, Honest limits:64 |
-| docs/policies/mission.md | 43 | One approved brief lets the… |
-| docs/policies/prd-approval.md | 31 | No feature work starts until… — sections: When it applies:5, Flow:14, Enforcement:22 |
-| docs/policies/runner-release.md | 20 | Part of the autonomy pack… |
-| docs/policies/runner-safety.md | 19 | Part of the autonomy pack… |
-| docs/policies/runner.md | 42 | Part of the autonomy pack… — sections: Start a run:7, What a run does:15, Parallel…:26, Caps:39 |
-| docs/policies/security.md | 32 | Secure defaults always;… |
-| docs/policies/template-maintenance.md | 11 | How a checkout is recognised… |
-| docs/policies/testing-and-metrics.md | 28 | Fast feedback is a feature.… |
-| docs/policies/token-economy.md | 35 | Spend tokens on decisions,… |
-| docs/proposed-automations.md | 60 | Proposed Claude automations |
+| docs/policies/evals.md | 38 | Behavioural evals for… — sections: Why:5, How to run:8, Rules:27 |
+| docs/policies/issue-ledger.md | 24 | Failing admitted… |
+| docs/policies/merge-gate.md | 68 | One command, one… — sections: Use:5, Checks, in…:11, Reading a…:30, Acceptance…:33, Trailers:42, Config…:47, Security…:56, Issue ledger:61, Honest limits:64 |
+| docs/policies/mission.md | 43 | One approved brief… |
+| docs/policies/prd-approval.md | 31 | No feature work starts… — sections: When it…:5, Flow:14, Enforcement:22 |
+| docs/policies/runner-release.md | 20 | Part of the autonomy… |
+| docs/policies/runner-safety.md | 19 | Part of the autonomy… |
+| docs/policies/runner.md | 42 | Part of the autonomy… — sections: Start a run:7, What a run…:15, Parallel…:26, Caps:39 |
+| docs/policies/security.md | 32 | Secure defaults… |
+| docs/policies/template-maintenance.md | 11 | How a checkout is… |
+| docs/policies/testing-and-metrics.md | 28 | Fast feedback is a… |
+| docs/policies/token-economy.md | 35 | Spend tokens on… |
+| docs/proposed-automations.md | 60 | Proposed Claude… |
 | docs/reference/copilothome/GOAL.md | 71 | Goal |
 | docs/reference/copilothome/README.md | 8 | Reference: copilothome… |
-| docs/reference/copilothome/design-system/README.md | 76 | docs/reference/copilothome/de… — sections: Principles:3, Content…:10, Color:21, Typography:32, Spacing and…:42, Shape and depth:49, Motion:55, Iconography:61, Using the…:69 |
+| docs/reference/copilothome/design-system/README.md | 76 | docs/reference/copiloth… — sections: Principles:3, Content…:10, Color:21, Typography:32, Spacing and…:42, Shape and…:49, Motion:55, Iconography:61, Using the…:69 |
 | docs/reference/copilothome/design-system/components/BrowserShell/README.md | 8 | BrowserShell |
 | docs/reference/copilothome/design-system/components/Button/README.md | 10 | Button |
 | docs/reference/copilothome/design-system/components/CopilotPanel/README.md | 11 | CopilotPanel |
@@ -90,32 +90,32 @@
 | docs/reference/copilothome/design-system/components/TabletShell/README.md | 8 | TabletShell |
 | docs/reference/copilothome/design-system/components/TextField/README.md | 9 | TextField |
 | docs/reference/copilothome/design-system/platforms.md | 37 | Platforms |
-| docs/reference/ipad/layout-feedback.md | 32 | Layout Feedback: iPad App… |
-| docs/reference/ipad/tasks-kanban-layout.md | 43 | Layout Spec: Tasks Kanban… |
-| docs/security/audit-2026-11-29.md | 60 | Skill: `security-audit-run`… — sections: Summary for Dan:5, Method and…:11, Coverage:14, Findings:32, Accepted by…:57 |
+| docs/reference/ipad/layout-feedback.md | 32 | Layout Feedback: iPad… |
+| docs/reference/ipad/tasks-kanban-layout.md | 43 | Layout Spec: Tasks… |
+| docs/security/audit-2026-11-29.md | 60 | Skill:… — sections: Summary for…:5, Method and…:11, Coverage:14, Findings:32, Accepted by…:57 |
 | docs/specs/_TEMPLATE.md | 33 | PRD: <feature name> |
-| docs/specs/calendar-recurring-maillinks.md | 83 | PRD: Calendar holidays,… — sections: Problem:5, Goal and…:8, Users and user…:11, Scope:17, Non-goals:32, Acceptance…:40, UX / behaviour…:66, Risks and…:71, Effort and…:77, Open questions…:80 |
+| docs/specs/calendar-recurring-maillinks.md | 87 | PRD: Calendar… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:17, Non-goals:32, Acceptance…:40, UX /…:70, Risks and…:75, Effort and…:81, Answered…:84 |
 | docs/specs/gate-trailer-parsing.md | 45 | PRD: Merge gate reads… |
-| docs/specs/hc-connectors-access.md | 47 | PRD: Parent sign-in via… |
+| docs/specs/hc-connectors-access.md | 47 | PRD: Parent sign-in… |
 | docs/specs/hc-connectors-delivery.md | 61 | PRD: Real delivery via… |
-| docs/specs/hc-connectors-drive.md | 44 | PRD: Drive input folder in… |
-| docs/specs/hc-phase1-app.md | 63 | PRD: Parent OS responsive… — sections: Problem:5, Goal and…:8, Users and user…:11, Scope:18, Non-goals:24, Acceptance…:29, UX / behaviour…:46, Risks and…:52, Effort and…:59, Open questions:62 |
+| docs/specs/hc-connectors-drive.md | 44 | PRD: Drive input… |
+| docs/specs/hc-phase1-app.md | 63 | PRD: Parent OS… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:18, Non-goals:24, Acceptance…:29, UX /…:46, Risks and…:52, Effort and…:59, Open questions:62 |
 | docs/specs/hc-phase1-digest.md | 56 | PRD: Sunday digest email |
-| docs/specs/hc-phase1-foundation.md | 78 | PRD: Phase 1 foundation… — sections: Problem:5, Goal and…:8, Users and user…:11, Scope:17, Non-goals:37, Acceptance…:44, UX / behaviour…:60, Risks and…:65, Effort and…:74, Open questions:77 |
-| docs/specs/hc-phase1-holidays.md | 62 | PRD: Yearly import of… — sections: Problem:5, Goal and…:8, Users and user…:11, Scope:16, Non-goals:25, Acceptance…:31, UX / behaviour…:45, Risks and…:50, Effort and…:58, Open questions:61 |
+| docs/specs/hc-phase1-foundation.md | 78 | PRD: Phase 1… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:17, Non-goals:37, Acceptance…:44, UX /…:60, Risks and…:65, Effort and…:74, Open questions:77 |
+| docs/specs/hc-phase1-holidays.md | 62 | PRD: Yearly import of… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:16, Non-goals:25, Acceptance…:31, UX /…:45, Risks and…:50, Effort and…:58, Open questions:61 |
 | docs/specs/hc-phase1-invites.md | 62 | PRD: Calendar invites… |
-| docs/specs/hc-phase1-loui.md | 57 | PRD: Loui's week (print) and… |
-| docs/specs/hc-phase1-review-runs.md | 61 | PRD: Review queue and run… |
-| docs/specs/hc-phase1-triage.md | 72 | PRD: Daily triage and… — sections: Problem:5, Goal and…:8, Users and user…:11, Scope:17, Non-goals:32, Acceptance…:38, UX / behaviour…:53, Risks and…:59, Effort and…:68, Open questions:71 |
-| docs/specs/hc-phase1b-invites.md | 48 | PRD: Invites to Dan's work… |
-| docs/specs/hc-phase1b-loui.md | 50 | PRD: Loui's week (print) and… |
-| docs/specs/hc-phase1b-rebrand.md | 43 | PRD: Rebrand product text to… |
-| docs/specs/hc-phase1b-release.md | 47 | PRD: Security audit, TD-003… |
-| docs/specs/hc-phase1b-school-dates.md | 50 | PRD: Real school calendar… |
+| docs/specs/hc-phase1-loui.md | 57 | PRD: Loui's week… |
+| docs/specs/hc-phase1-review-runs.md | 61 | PRD: Review queue and… |
+| docs/specs/hc-phase1-triage.md | 72 | PRD: Daily triage and… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:17, Non-goals:32, Acceptance…:38, UX /…:53, Risks and…:59, Effort and…:68, Open questions:71 |
+| docs/specs/hc-phase1b-invites.md | 48 | PRD: Invites to Dan's… |
+| docs/specs/hc-phase1b-loui.md | 50 | PRD: Loui's week… |
+| docs/specs/hc-phase1b-rebrand.md | 43 | PRD: Rebrand product… |
+| docs/specs/hc-phase1b-release.md | 47 | PRD: Security audit,… |
+| docs/specs/hc-phase1b-school-dates.md | 50 | PRD: Real school… |
 | docs/specs/ipad-kanban-agenda-cards.md | 55 | PRD: Better agenda cards |
-| docs/specs/ipad-kanban-board.md | 72 | PRD: Kanban board in Taken — sections: Problem:5, Goal and…:8, Users and user…:11, Scope:17, Non-goals:29, Acceptance…:32, UX / behaviour…:54, Risks and…:60, Effort and…:68, Open questions:71 |
-| docs/specs/ipad-kanban-layout.md | 61 | PRD: iPad layout shell (top… — sections: Problem:5, Goal and…:8, Users and user…:11, Scope:17, Non-goals:27, Acceptance…:30, UX / behaviour…:45, Risks and…:51, Effort and…:57, Open questions:60 |
-| docs/specs/ipad-kanban-mail-data.md | 59 | PRD: First data from the… — sections: Problem:5, Goal and…:8, Users and user…:11, Scope:16, Non-goals:25, Acceptance…:28, UX / behaviour…:44, Risks and…:47, Effort and…:55, Open questions:58 |
-| docs/specs/landing-hero-visual.md | 77 | PRD: Landing hero visual… — sections: Problem:5, Goal and…:8, Users and user…:11, Scope:16, Non-goals:30, Acceptance…:38, UX / behaviour…:61, Risks and…:66, Effort and…:72, Open questions:75 |
-| docs/specs/landing-page.md | 90 | PRD: Landing page — sections: Problem:7, Goal and…:10, Users:14, Scope:21, Non-goals:37, Hosting and…:45, Acceptance…:54, UX notes:68, Risks:74, Effort:81, Open questions…:84 |
+| docs/specs/ipad-kanban-board.md | 72 | PRD: Kanban board in… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:17, Non-goals:29, Acceptance…:32, UX /…:54, Risks and…:60, Effort and…:68, Open questions:71 |
+| docs/specs/ipad-kanban-layout.md | 61 | PRD: iPad layout shell… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:17, Non-goals:27, Acceptance…:30, UX /…:45, Risks and…:51, Effort and…:57, Open questions:60 |
+| docs/specs/ipad-kanban-mail-data.md | 59 | PRD: First data from… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:16, Non-goals:25, Acceptance…:28, UX /…:44, Risks and…:47, Effort and…:55, Open questions:58 |
+| docs/specs/landing-hero-visual.md | 77 | PRD: Landing hero… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:16, Non-goals:30, Acceptance…:38, UX /…:61, Risks and…:66, Effort and…:72, Open questions:75 |
+| docs/specs/landing-page.md | 90 | PRD: Landing page — sections: Problem:7, Goal and…:10, Users:14, Scope:21, Non-goals:37, Hosting and…:45, Acceptance…:54, UX notes:68, Risks:74, Effort:81, Open…:84 |
 | docs/specs/morning-schedule.md | 42 | PRD: Morning schedule… |
