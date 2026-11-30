@@ -25,11 +25,13 @@ function KidWeekSection({ start, ...p }: SectionProps & { start: string }) {
       <div class="filters" role="group" aria-label="Kind">
         {KIDS.map((k) => <button type="button" key={k} class="chip" aria-pressed={kid === k} onClick={() => setKid(k)}>{k}</button>)}
       </div>
-      <p>
-        <label>Week van <input type="date" value={week || data?.weekStart || ""} onInput={(e) => setWeek((e.target as HTMLInputElement).value)} /></label>{" "}
-        <a class="btn" href={`/api/app/loui-week/print${q}`} target="_blank" rel="noopener">Print week</a>{" "}
-        <button type="button" class="btn" onClick={() => p.onOpenSection?.("schema")}>Schema</button>
-      </p>
+      <div class="form">
+        <label>Week van <input type="date" value={week || data?.weekStart || ""} onInput={(e) => setWeek((e.target as HTMLInputElement).value)} /></label>
+        <div class="form-actions">
+          <a class="btn" href={`/api/app/loui-week/print${q}`} target="_blank" rel="noopener">Print week</a>
+          <button type="button" class="btn" onClick={() => p.onOpenSection?.("schema")}>Schema</button>
+        </div>
+      </div>
       {data ? (
         <>
           <ul class="rows card">

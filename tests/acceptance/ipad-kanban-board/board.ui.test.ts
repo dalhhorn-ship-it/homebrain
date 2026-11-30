@@ -51,22 +51,23 @@ describe("HC-25 kanban board (UI)", () => {
     for (const x of ["Zwemspullen meenemen", "Lunchgeld overmaken", "Breuken oefenen"]) expect(t).toContain(x);
   });
 
+  // HC-32 criterion 63 renames the first column Triage -> Nieuw (user-approved PRD mobile-ux-act-paths); red until that slice is built.
   it("c3: four columns in order, each with count label and a + button named per column", async () => {
     const m = await taken(/^Alles/);
     const labels = m.all(colLabel).map((n) => String(n.props["aria-label"]).split(",")[0]);
-    expect(labels).toEqual(["Triage", "Te doen", "Bezig", "Klaar"]);
+    expect(labels).toEqual(["Nieuw", "Te doen", "Bezig", "Klaar"]);
     expect(m.all((n) => n.props["aria-label"] === "Bezig, 2 taken")).toHaveLength(1);
-    for (const c of ["Triage", "Te doen", "Bezig", "Klaar"]) expect(m.button(`Taak toevoegen in ${c}`), c).toBeTruthy();
+    for (const c of ["Nieuw", "Te doen", "Bezig", "Klaar"]) expect(m.button(`Taak toevoegen in ${c}`), c).toBeTruthy();
   });
 
   it("c4: cards land in the column matching their data, unknown column in Te doen, done in Klaar", async () => {
     const m = await taken(/^Alles/);
-    expect(inCol(m, "Triage")).toContain("Lunchgeld overmaken");
+    expect(inCol(m, "Nieuw")).toContain("Lunchgeld overmaken");
     expect(inCol(m, "Te doen")).toContain("Zwemspullen meenemen");
     expect(inCol(m, "Te doen")).toContain("Oud kaartje");
     expect(inCol(m, "Bezig")).toContain("Briefje tekenen");
     expect(inCol(m, "Klaar")).toContain("Boeken terugbrengen");
-    expect(inCol(m, "Triage")).not.toContain("Oud kaartje");
+    expect(inCol(m, "Nieuw")).not.toContain("Oud kaartje");
   });
 
   it("c5: Klaar tonen off hides the Klaar column entirely", async () => {

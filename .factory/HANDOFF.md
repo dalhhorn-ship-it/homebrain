@@ -13,6 +13,13 @@
 - Social Schools: not logging in. Drive folder 'Key docs' (1MXzSheMWOHFJ7Bg1fwfW-zjcs104pQhB) is now drive.folderId for newsletters AND holds uitjes.md (Dan's own weekly Claude task writes it). Standing card manual:socialschools-nieuwsbrief-drive set done after HC-32 went live.
 - Dan: Cloudflare Access session duration → 1 month (told).
 
+## Pickup: UX review → HC-32 (branch ccr-f66ed294-lykon3, main merged in)
+- docs/reviews/ux-review-2026-11-30.md + parts -a/-b/-c (improvements 1-4, 5-8, 9-11) (+ screenshots/ux-2026-11-30/, 40 shots): independent phone review, no blockers, 8 major, 3 minor. Ran on PRE-HC-28 code (798da0d): re-check findings on current main first.
+- docs/specs/mobile-ux-act-paths.md = HC-32 (M6), APPROVED by Dan 2026-11-30 ("Ok bouw"), 8 slices, 66 criteria; the 10 defaults apply; Q7: store nothing on the device (no explicit yes for offline storage).
+- Slices 1-3 (criteria 1-24) BUILT on the branch: locked tests tests/acceptance/mobile-ux-act-paths/ 53/53 green, check ok, real-browser check done (screenshots docs/reviews/screenshots/hc-32/). Commits 85dbded, 0472743, 78cf8cd, 710ee4b. New route POST /api/app/plan/undo (no migration). TD-040 (no second reading of tests), TD-041, TD-042. Not on main: needs Dan's "push".
+- In progress: reviewer on slices 1-3; test-writer locking slices 4-8 (criteria 25-66). Then developer builds 4 → 8 in order; slice 8 renames "Triage" → "Nieuw", which conflicts with locked ipad-kanban-board c3 (needs an Acceptance-Change update). Commits touching tests/acceptance need trailer `Acceptance-Change: <slug>`.
+- Local demo for UI checks: `npm run dev`, then "Demo-account (alleen lokaal)"; in-memory DB reseeds on restart.
+
 ## Watch out
-- PRD gate: HC-29 no code before Dan's ok. Each push to main needs Dan's explicit ok. Live schema changes need Dan's explicit yes.
+- PRD gate: HC-29, HC-30 no code before Dan's ok. Each push to main needs Dan's explicit ok. Live schema changes need Dan's explicit yes.
 - Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.

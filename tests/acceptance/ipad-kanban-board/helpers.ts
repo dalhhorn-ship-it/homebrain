@@ -2,8 +2,8 @@
 // (aria-labels, names, roles), never class names or tag choices.
 import { nameOf, textOf, type Mount, type N } from "../ipad-kanban-layout/harness";
 
-export const COLS = ["Triage", "Te doen", "Bezig", "Klaar"] as const;
-export const colLabel = (n: N) => /^(Triage|Te doen|Bezig|Klaar), \d+ taken?$/.test(String(n.props["aria-label"] ?? ""));
+export const COLS = ["Nieuw", "Te doen", "Bezig", "Klaar"] as const;
+export const colLabel = (n: N) => /^(Nieuw|Triage|Te doen|Bezig|Klaar), \d+ taken?$/.test(String(n.props["aria-label"] ?? ""));
 
 /** Outermost element that holds exactly one column-labelled node (and so the column's cards). */
 export function column(m: Mount, name: string): N {

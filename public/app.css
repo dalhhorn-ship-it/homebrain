@@ -136,8 +136,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .pillwrap { position: relative; display: inline-flex; gap: 2px; }
 .clear-x { padding: 0 var(--space-2); }
 .menu { position: fixed; z-index: 20; min-width: 200px; max-height: 80vh; overflow-y: auto; display: flex; flex-direction: column; padding: var(--space-1); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); box-shadow: 0 8px 24px #0004; }
-.pillmenu { position: absolute; top: 100%; left: 0; margin-top: 4px; }
 .menu button { min-height: 36px; padding: 0 var(--space-3); background: none; border: 0; border-radius: var(--radius-sm); text-align: left; cursor: pointer; }
+[data-layout="phone"] .menu button { min-height: var(--control-touch); }
 .menu button:hover, .menu button[aria-current="true"] { background: var(--surface-hover); }
 .menu-h { padding: var(--space-2) var(--space-3) 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
 .menu input[type="date"] { margin: var(--space-1) var(--space-3); min-height: 36px; }
@@ -168,7 +168,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .sheet.search { padding: var(--space-3); max-height: 70vh; overflow-y: auto; }
 .search-input { width: 100%; min-height: 40px; padding: 0 var(--space-3); background: var(--surface-inset); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); margin-bottom: var(--space-2); }
 .sheet-back { position: fixed; inset: 0; background: #000a; z-index: 10; display: flex; align-items: flex-end; justify-content: center; }
-.sheet { width: min(480px, 100%); background: var(--surface-raised); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: var(--space-5); box-shadow: var(--shadow-lg); }
+.sheet { width: min(480px, 100%); max-height: 92vh; max-height: 92dvh; overflow-y: auto; background: var(--surface-raised); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: var(--space-5); box-shadow: var(--shadow-lg); }
+.sheet:focus { outline: none; }
 [data-layout="tablet"] .sheet-back:not(.top), [data-layout="laptop"] .sheet-back:not(.top) { align-items: center; }
 [data-layout="tablet"] .sheet, [data-layout="laptop"] .sheet { border-radius: var(--radius-lg); }
 
@@ -220,3 +221,60 @@ ul { list-style: none; margin: 0; padding: 0; }
 .plan-actions .error { margin: 0 auto 0 0; padding: var(--space-2) var(--space-3); }
 .btn.primary { background: var(--beacon); border-color: var(--beacon); color: #fff; }
 .btn.secondary { background: transparent; }
+/* ---- Forms (HC-32): one look for + Plan, Controleren edit, week picker, Schema; the task drawer is the reference.
+   Label above a full-width field, controls >= 44px, inputs 16px (iOS does not zoom on focus), one primary and one cancel. ---- */
+.form { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.form h2 { font-size: 17px; line-height: 24px; font-weight: 600; color: var(--ink); }
+.form label { display: flex; flex-direction: column; gap: var(--space-1); font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.form input, .form select, .form textarea { width: 100%; min-width: 0; min-height: var(--control-touch); padding: 0 var(--space-3); font-size: 16px; line-height: 22px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+.form textarea { padding: var(--space-2) var(--space-3); resize: vertical; }
+.form input[type="checkbox"] { width: 22px; height: 22px; min-height: 22px; flex: none; padding: 0; accent-color: var(--beacon); }
+.form label.check-row { flex-direction: row; align-items: center; gap: var(--space-2); min-height: var(--control-touch); }
+.form fieldset { margin: 0; min-width: 0; padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.form legend { padding: 0 var(--space-1); font-size: 13px; color: var(--ink-muted); }
+.form-card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); background: var(--surface-inset); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.form .btn.slim { min-height: var(--control-touch); font-size: 15px; }
+.form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+[data-layout="phone"] .form-actions .btn { flex: 1; }
+.plan-concept { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: inherit; }
+.btn.primary { background: var(--beacon); border-color: var(--beacon); color: var(--on-beacon); font-weight: 600; }
+.btn.primary:hover { background: var(--beacon-strong); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.review-row { padding: var(--space-3) 0; }
+.review-row .form-actions { justify-content: flex-start; margin-top: var(--space-2); }
+
+/* Automatisering run row (HC-32): a normal list row; the report opens full-width under it. */
+.rows > li.run-row { flex-wrap: wrap; gap: 0; padding: 0; }
+.run-btn { flex: 1; min-width: 0; min-height: var(--control-touch); padding: var(--space-2) var(--space-3); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); background: none; border: 0; text-align: left; cursor: pointer; }
+.run-report { width: 100%; margin: 0; padding: 0 var(--space-3) var(--space-3); display: block; }
+.run-report[hidden] { display: none; }
+.run-report dt { font-size: 13px; font-weight: 600; color: var(--ink); }
+.run-report dd { margin: 0 0 var(--space-2); overflow-wrap: anywhere; }
+
+/* ---- HC-32 slice 3: Taken on a phone, named reassign, undo message, late marker ---- */
+.toast-host { position: fixed; left: var(--space-2); right: var(--space-2); bottom: var(--space-3); z-index: 30; display: flex; justify-content: center; pointer-events: none; }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: var(--space-3); max-width: 480px; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); }
+.toast .btn { flex: none; }
+.owner-btn { flex: none; min-height: 32px; padding: 0 var(--space-3); background: none; border: 1px solid var(--line-strong); border-radius: var(--radius-full); color: var(--ink-muted); font-size: 12px; white-space: nowrap; cursor: pointer; }
+.owner-btn:hover { background: var(--surface-hover); color: var(--ink); }
+.owner-btn[data-owner="Unassigned"] { color: var(--caution); }
+.task-row .due { white-space: nowrap; }
+.drafts-head { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--control-touch); padding: 0; background: none; border: 0; color: var(--ink); font-size: 13px; text-align: left; cursor: pointer; }
+.drafts > .rows { margin-bottom: var(--space-2); }
+[data-layout="phone"] .toast-host { bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + var(--space-2)); }
+[data-layout="phone"] .extras { padding-block: 0; }
+/* Taken sub-bar wraps (switch and filters stay in view); chips and switch get a thumb-sized tap area */
+[data-layout="phone"] .subbar { flex-wrap: wrap; justify-content: flex-start; overflow-x: visible; padding-block: var(--space-1); }
+[data-layout="phone"] .subbar .filters { flex-wrap: wrap; }
+[data-layout="phone"] .subbar .chip, [data-layout="phone"] .seg button { min-height: var(--control-touch); }
+/* task rows: title line, then tick and the named reassign button; 44px tap areas */
+[data-layout="phone"] .task-row { flex-wrap: wrap; row-gap: 0; }
+[data-layout="phone"] .task-row .grow { flex: 1 1 100%; padding-top: var(--space-1); }
+[data-layout="phone"] .task-row .check { width: var(--control-touch); height: var(--control-touch); margin-left: auto; }
+[data-layout="phone"] .owner-btn { min-height: var(--control-touch); }
+/* board on a phone: an empty column is a narrow stub, buttons are 44px */
+[data-layout="phone"] .col.is-empty { width: 44vw; }
+[data-layout="phone"] .col-head .icon-btn { min-width: var(--control-touch); min-height: var(--control-touch); }
+[data-layout="phone"] .assign-slot { min-height: var(--control-touch); }
+.plan-head .icon-btn { min-width: var(--control-touch); min-height: var(--control-touch); }

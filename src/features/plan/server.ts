@@ -5,7 +5,7 @@ import { createStore } from "../../core/store";
 import { todayLocal } from "../../platform/clock";
 import type { AppEnv, Feature } from "../../platform/feature";
 import { currentParent } from "../auth/server";
-import { createPlanService, DEFAULT_LEVEL, draftBody, KIND_OF, PLAN_TYPES, projectBody, projectCardsBody, templateFor, TEMPLATES, TYPE_LABELS } from "./domain/plan";
+import { createPlanService, DEFAULT_LEVEL, draftBody, KIND_OF, PLAN_TYPES, projectBody, projectCardsBody, templateFor, TEMPLATES, TYPE_LABELS, undoBody } from "./domain/plan";
 
 const svc = (c: Context<AppEnv>) => {
   const clock = c.get("clock");
@@ -43,6 +43,15 @@ app.post("/plan", async (c) => {
   if (r.kind === "invalid") return bad(c, r.message);
   if (r.kind === "duplicate") return c.json({ error: "duplicate", dateId: r.dateId }, 409);
   return c.json({ dateId: r.dateId, cardIds: r.cardIds }, 201);
+});
+
+/** Undo of the last + Plan save: removes that Date and the prep cards the same save created (HC-32). */
+app.post("/plan/undo", async (c) => {
+  const p = undoBody.safeParse(await readJson(c));
+  if (!p.success) return bad(c);
+  const r = await svc(c).undo(p.data.dateId);
+  if (r.kind === "changed") return c.json({ error: "changed" }, 409);
+  return r.kind === "ok" ? c.json({ ok: true, cards: r.cards }) : c.json({ error: "not_found" }, 404);
 });
 
 app.get("/plan/drafts", async (c) => c.json({ drafts: await svc(c).openDrafts() }));

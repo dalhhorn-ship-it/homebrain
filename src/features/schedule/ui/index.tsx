@@ -42,7 +42,7 @@ function Form({ entry, kids, today, onDone }: { entry: ScheduleEntry | null; kid
     } catch { setError("Opslaan mislukt. Controleer de velden."); }
   }
   return (
-    <form class="card stack" onSubmit={save}>
+    <form class="card form" onSubmit={save}>
       <ErrorNote message={error} />
       <label>Kind <select value={kid} onChange={(e) => setKid(val(e))}>{kids.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select></label>
       <label>Titel <input value={title} required maxLength={120} onInput={(e) => setTitle(val(e))} /></label>
@@ -50,24 +50,24 @@ function Form({ entry, kids, today, onDone }: { entry: ScheduleEntry | null; kid
       <label>Dag <select value={weekday} onChange={(e) => setWeekday(Number(val(e)))}>{DAYS.map((d, i) => <option key={d} value={i + 1}>{d}</option>)}</select></label>
       <label>Tijd <select value={mode} onChange={(e) => setMode(val(e))}><option value="time">Van - tot</option><option value="part">Dagdeel</option></select></label>
       {mode === "time"
-        ? <div><label>Van <input type="time" value={start} required onInput={(e) => setStart(val(e))} /></label> <label>Tot <input type="time" value={end} required onInput={(e) => setEnd(val(e))} /></label></div>
+        ? <><label>Van <input type="time" value={start} required onInput={(e) => setStart(val(e))} /></label><label>Tot <input type="time" value={end} required onInput={(e) => setEnd(val(e))} /></label></>
         : <label>Dagdeel <select value={part} onChange={(e) => setPart(val(e))}>{DAY_PARTS.map((p) => <option key={p} value={p}>{p}</option>)}</select></label>}
       <label>Geldig vanaf <input type="date" value={from} required onInput={(e) => setFrom(val(e))} /></label>
       <label>Tot en met (leeg = doorlopend) <input type="date" value={until} min={from} onInput={(e) => setUntil(val(e))} /></label>
-      <label><input type="checkbox" checked={skip} onChange={(e) => setSkip((e.target as HTMLInputElement).checked)} /> Niet in schoolvakanties</label>
+      <label class="check-row"><input type="checkbox" checked={skip} onChange={(e) => setSkip((e.target as HTMLInputElement).checked)} /> Niet in schoolvakanties</label>
       <fieldset>
         <legend>Uitzonderingen (geen afspraak)</legend>
         <p class="muted">Elk jaar: MM-DD (bijv. 12-24 t/m 01-01). Eenmalig: JJJJ-MM-DD.</p>
         {exceptions.map((x, i) => (
-          <div key={i}>
-            <input aria-label="Uitzondering van" value={x.from} placeholder="12-24" onInput={(e) => setEx(i, "from", val(e))} /> t/m{" "}
-            <input aria-label="Uitzondering tot en met" value={x.until} placeholder="01-01" onInput={(e) => setEx(i, "until", val(e))} />{" "}
+          <div key={i} class="form-card">
+            <label>Uitzondering van <input value={x.from} placeholder="12-24" onInput={(e) => setEx(i, "from", val(e))} /></label>
+            <label>Uitzondering tot en met <input value={x.until} placeholder="01-01" onInput={(e) => setEx(i, "until", val(e))} /></label>
             <button type="button" class="btn slim" onClick={() => setExceptions(exceptions.filter((_, j) => j !== i))}>Weg</button>
           </div>
         ))}
         <button type="button" class="btn slim" onClick={() => setExceptions([...exceptions, { from: "", until: "" }])}>+ Periode</button>
       </fieldset>
-      <div><button type="submit" class="btn">Opslaan</button> <button type="button" class="btn slim" onClick={() => onDone(false)}>Annuleren</button></div>
+      <div class="form-actions"><button type="button" class="btn" onClick={() => onDone(false)}>Annuleren</button><button type="submit" class="btn primary">Opslaan</button></div>
     </form>
   );
 }

@@ -121,6 +121,92 @@ describe("plan API (app zone)", () => {
   });
 });
 
+describe("undo of a + Plan save (HC-32)", () => {
+  const body = { title: "Verjaardag oma Riet", date: "2026-12-12", who: "family", type: "verjaardag", cards: [{ title: "Cadeau" }, { title: "Kaart" }] };
+  it("removes the Date and the prep cards of that save, and nothing else", async () => {
+    const { post, s } = await setup();
+    const other = (await (await post("", { title: "Los", date: "2026-12-21", who: "family", type: "anders", cards: [{ title: "Tent" }] })).json()) as { dateId: string; cardIds: string[] };
+    const mine = (await (await post("", body)).json()) as { dateId: string; cardIds: string[] };
+    const r = await post("/undo", { dateId: mine.dateId });
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual({ ok: true, cards: 2 });
+    expect(await s.getDate(mine.dateId)).toBeNull();
+    for (const id of mine.cardIds) expect(await s.getCard(id)).toBeNull();
+    expect(await s.sourceLinks("date", mine.dateId)).toEqual([]);
+    expect(await s.getDate(other.dateId)).not.toBeNull();
+    expect(await s.getCard(other.cardIds[0]!)).not.toBeNull();
+    expect((await post("/undo", { dateId: mine.dateId })).status).toBe(404); // already gone
+  });
+  it("also removes the cards from a project and untangles a toets", async () => {
+    const { post, s } = await setup();
+    const pr = (await (await post("/projects", { name: "Kamp" })).json()) as { id: string };
+    const r = (await (await post("", { title: "Kamp", date: "2026-12-20", who: "family", type: "uitje", projectId: pr.id, cards: [{ title: "Slaapzak" }] })).json()) as { dateId: string; cardIds: string[] };
+    expect((await post("/undo", { dateId: r.dateId })).status).toBe(200);
+    expect(await s.getCard(r.cardIds[0]!)).toBeNull();
+  });
+  it("refuses the whole undo (409, nothing deleted) when a prep card was ticked, reassigned or edited since the save", async () => {
+    const { post, s } = await setup();
+    for (const change of [
+      (id: string) => s.updateCard(id, { column: "done" }),
+      (id: string) => s.updateCard(id, { owner: "Dan" }),
+      (id: string) => s.updateCard(id, { title: "Ander cadeau" }),
+      (id: string) => s.updateCard(id, { notes: "bel oma" }),
+    ]) {
+      const r = (await (await post("", { ...body, title: `Verjaardag ${Math.random()}` })).json()) as { dateId: string; cardIds: string[] };
+      await change(r.cardIds[0]!);
+      const u = await post("/undo", { dateId: r.dateId });
+      expect(u.status).toBe(409);
+      expect(await s.getDate(r.dateId)).not.toBeNull();
+      for (const id of r.cardIds) expect(await s.getCard(id)).not.toBeNull();
+    }
+  });
+  it("refuses undo once a calendar event exists for the Date, and cleans review items of what it deletes", async () => {
+    const { post, s, t } = await setup();
+    const r = (await (await post("", body)).json()) as { dateId: string; cardIds: string[] };
+    await s.createReviewItem({ targetType: "card", targetId: r.cardIds[0]!, reason: "unknown_group" });
+    await t.db.prepare("INSERT INTO calendar_events (target, item_key, date_id, state, budget_key, updated_at) VALUES ('t', ?, ?, 'sent', 'b', 'x')").bind(r.dateId, r.dateId).run();
+    expect((await post("/undo", { dateId: r.dateId })).status).toBe(409);
+    expect(await s.getDate(r.dateId)).not.toBeNull();
+    await t.db.prepare("DELETE FROM calendar_events").run();
+    expect((await post("/undo", { dateId: r.dateId })).status).toBe(200);
+    expect(await s.listReviewItems()).toEqual([]);
+  });
+  it("leaves nothing half deleted when a statement of the undo fails (one batch)", async () => {
+    const { post, s, t } = await setup();
+    const r = (await (await post("", body)).json()) as { dateId: string; cardIds: string[] };
+    await t.db.prepare("CREATE TRIGGER boom BEFORE DELETE ON dates BEGIN SELECT RAISE(ABORT, 'boom'); END").run();
+    await expect(post("/undo", { dateId: r.dateId })).resolves.toBeDefined();
+    expect(await s.getDate(r.dateId)).not.toBeNull();
+    for (const id of r.cardIds) expect(await s.getCard(id)).not.toBeNull();
+    expect((await s.sourceLinks("date", r.dateId)).length).toBe(1);
+  });
+  it("does not claim a Date that already existed: a duplicate plan save adds no plan link, so undo cannot delete it", async () => {
+    const { post, s } = await setup();
+    const mail = await s.createDate({ title: "Verjaardag oma Riet", start: "2026-12-12", end: null, allDay: true, kind: "birthday", kidId: null, visibility: "family", status: "confirmed", source: { kind: "mail", ref: "m1" } });
+    expect((await post("", body)).status).toBe(409);
+    expect((await s.sourceLinks("date", mail.date.id)).map((l) => l.kind)).toEqual(["mail"]);
+    expect((await post("/undo", { dateId: mail.date.id })).status).toBe(404);
+    expect(await s.getDate(mail.date.id)).not.toBeNull();
+  });
+  it("refuses a Date that did not come from + Plan, a draft proposal, an unknown id, bad input and a save that is too old", async () => {
+    const { post, s, t, c } = await setup();
+    const manual = await s.createDate({ title: "Studiedag", start: "2026-12-14", end: null, allDay: true, kind: "study_day", kidId: null, visibility: "family", status: "confirmed", source: { kind: "mail", ref: "m1" } });
+    expect((await post("/undo", { dateId: manual.date.id })).status).toBe(404);
+    expect(await s.getDate(manual.date.id)).not.toBeNull();
+    const proposal = await s.createDate({ title: "Cadeau oma", start: "2026-12-15", end: null, allDay: true, kind: "event", kidId: null, visibility: "cockpit", status: "proposed", source: { kind: "plan", ref: "draft:d1" } });
+    expect((await post("/undo", { dateId: proposal.date.id })).status).toBe(404);
+    expect((await post("/undo", { dateId: "nope" })).status).toBe(404);
+    expect((await post("/undo", {})).status).toBe(400);
+    expect((await post("/undo", { dateId: "x", extra: 1 })).status).toBe(400);
+    const old = (await (await post("", body)).json()) as { dateId: string };
+    t.clock.set("2026-11-29T10:16:00Z");
+    expect((await post("/undo", { dateId: old.dateId })).status).toBe(404);
+    expect(await s.getDate(old.dateId)).not.toBeNull();
+    expect((await t.request("/api/app/plan/undo", { method: "POST", body: JSON.stringify({ dateId: old.dateId }), headers: { "Content-Type": "application/json", Origin: "http://localhost" } })).status).toBe(401);
+    void c;
+  });
+});
+
 describe("drafts and the triage run", () => {
   it("a free-text draft is not a Date, reaches the next run, and becomes a review item", async () => {
     const { post, get, s, t, auto, agetDrafts } = await setup();

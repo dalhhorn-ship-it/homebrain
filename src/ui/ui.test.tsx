@@ -19,7 +19,7 @@ import { LoginScreen, PlanSheet, Shell } from "./App";
 import { SearchResults } from "./chrome";
 import { searchItems } from "./search";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor } from "./range";
-import { CardItem, DateItem, Empty, KidTag, TaskRow } from "./components";
+import { CardItem, DateItem, Empty, isLate, KidTag, reassignOf, TaskRow } from "./components";
 import { CalendarView } from "./tabs/Calendar";
 import { MoreView } from "./tabs/More";
 import { OverviewView } from "./tabs/Overview";
@@ -241,15 +241,34 @@ describe("iPad shell (HC-24)", () => {
     expect(squash(text(<DateItem date={d} kids={kids} today="2026-11-01" />))).not.toMatch(/Vandaag|Morgen/);
   });
 
-  it("task rows have right-aligned tick and avatar buttons that act", () => {
+  it("task rows have a tick and a named reassign button that act", () => {
     const onTick = vi.fn(); const onAssign = vi.fn();
     const tree = <TaskRow card={toCardView(cardRow({ owner: "Unassigned" }))} kids={kids} me="Dan" onTick={onTick} onAssign={onAssign} />;
     const [tick] = findAll(tree, (p) => p.role === "checkbox");
     (tick!.onClick as () => void)();
     expect(onTick).toHaveBeenCalledWith("c", true);
-    const avatar = findAll(tree, (p) => p.class === "avatar")[0]!;
-    (avatar.onClick as () => void)();
+    const owner = findAll(tree, (p) => p.class === "owner-btn")[0]!;
+    expect(owner.children).toBe("Neem over");
+    (owner.onClick as () => void)();
     expect(onAssign).toHaveBeenCalledWith("c", "Dan");
+  });
+
+  it("reassign names its action and never hands a task to the same person (HC-32)", () => {
+    expect(reassignOf("Dan", "Dan")).toEqual({ action: "Geef aan Partner", next: "Partner" });
+    expect(reassignOf("Partner", "Partner")).toEqual({ action: "Geef aan Dan", next: "Dan" });
+    expect(reassignOf("Partner", "Dan")).toEqual({ action: "Neem over", next: "Dan" });
+    expect(reassignOf("Unassigned", "Partner")).toEqual({ action: "Neem over", next: "Partner" });
+  });
+
+  it("a task is late when due before today and not done; a done or undated task never is (HC-32)", () => {
+    const base = { due: "2026-11-24", done: false, column: "todo" };
+    expect(isLate(base, "2026-11-25")).toBe(true);
+    expect(isLate({ ...base, due: "2026-11-25" }, "2026-11-25")).toBe(false);
+    expect(isLate({ ...base, done: true, column: "done" }, "2026-11-25")).toBe(false);
+    expect(isLate({ ...base, due: null }, "2026-11-25")).toBe(false);
+    expect(isLate(base)).toBe(false);
+    const t = squash(text(<TaskRow card={toCardView(cardRow({ due: "2026-11-20", owner: "Dan" }))} kids={kids} me="Dan" today="2026-11-25" />));
+    expect(t).toContain("te laat"); expect(t).toContain("Geef aan Partner");
   });
 
   it("quick-jump filters dates and open tasks case-insensitively, min 2 chars, max 8", () => {

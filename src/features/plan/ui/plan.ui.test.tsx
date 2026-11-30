@@ -10,7 +10,7 @@ vi.mock("preact/hooks", () => ({
 }));
 
 import { buildRegistry } from "../../../ui/registry";
-import { DraftsView, PlanForm, ui, type PlanOptions } from "./index";
+import { DraftsView, plannedMessage, PlanForm, ui, type PlanOptions } from "./index";
 
 type Node = VNode | string | number | boolean | null | undefined | Node[];
 function text(n: Node): string {
@@ -36,6 +36,11 @@ describe("plan UI", () => {
   it("renders the form in Dutch with the options", () => {
     const t = text(PlanForm({ options, date: "2026-12-01", onClose: () => undefined }) as Node).replace(/\s+/g, " ");
     for (const w of ["Titel", "Soort", "Datum", "Voor wie", "Agenda", "Project", "Kamp", "Opslaan", "Annuleren"]) expect(t).toContain(w);
+  });
+  it("says what a save created, in Dutch (HC-32)", () => {
+    expect(plannedMessage(" Verjaardag oma Riet ", 2)).toBe("Verjaardag oma Riet gepland, 2 taken gemaakt");
+    expect(plannedMessage("Tandarts", 1)).toBe("Tandarts gepland, 1 taak gemaakt");
+    expect(plannedMessage("Tandarts", 0)).toBe("Tandarts gepland");
   });
   it("lists drafts as concept", () => {
     expect(text(DraftsView({ data: { drafts: [{ id: "1", text: "iets met oma", createdAt: "x" }] }, discard: () => undefined }) as Node)).toContain("concept");

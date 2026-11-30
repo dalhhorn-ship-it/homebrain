@@ -61,6 +61,11 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 
 - [x] HC-32 Social Schools klassenbrief card: "Klassenbrief in Drive-map zetten" with Dan as owner, server-controlled (S) (docs/specs/socialschools-drive-card.md)
 
+## Milestone: M6 — Phone act paths (target: 2026-12-18)
+> Sequence: quick fixes first (two reproducible defects), then forms, then Taken on a phone (slices 1-3 are the minimum before 19 Dec), then Controleren with context, Loui's week and wall setup (after HC-28 slice 2), then read-side polish, connection handling and Kalender last.
+
+- [ ] HC-33 Phone act paths, UX review 2026-11-30 items 1-11 in 8 slices: quick fixes, phone forms, Taken on a phone, Controleren with context, Loui's week and wall setup, Overzicht + Schoolnieuws, poor connection, Kalender + touch targets + wording (L) — PRD approved 2026-11-30; slices 1-3 built 2026-11-30 (criteria 1-24, locked tests green; slices 4-8 open) (docs/specs/mobile-ux-act-paths.md)
+
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.
 

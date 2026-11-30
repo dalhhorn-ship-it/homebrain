@@ -6,6 +6,8 @@ import { api, ApiError, usePoll } from "../../../ui/api";
 import { Empty, ErrorNote } from "../../../ui/components";
 import { LAYER_LABELS, OWNER_LABELS } from "../../../ui/format";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
+import type { Notify } from "../../../ui/toast";
+import { layoutFor } from "../../views/domain/views";
 import type { PlanType, Who } from "../domain/plan";
 import { parseQuick } from "../domain/quick-parse";
 import { createTemplateLoader } from "./template-loader";
@@ -32,7 +34,10 @@ const amsterdamNow = (): { today: string; now: string } => {
   return { today: `${p.year}-${p.month}-${p.day}`, now: `${p.hour}:${p.minute}` };
 };
 
-export function PlanForm({ options, date: initial, onClose, saved }: { options: PlanOptions; date?: string; onClose: () => void; saved?: () => void }) {
+/** "Verjaardag oma Riet gepland, 2 taken gemaakt" */
+export const plannedMessage = (title: string, cards: number): string => `${title.trim()} gepland${cards ? `, ${cards} ${cards === 1 ? "taak" : "taken"} gemaakt` : ""}`;
+
+export function PlanForm({ options, date: initial, onClose, saved, onNotice }: { options: PlanOptions; date?: string; onClose: () => void; saved?: () => void; onNotice?: Notify }) {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(initial ?? options.today);
   const [endDate, setEndDate] = useState("");
@@ -70,15 +75,18 @@ export function PlanForm({ options, date: initial, onClose, saved }: { options: 
   }
   const mounted = useRef(false);
   const cardsEdited = useRef(false);
+  const typeChanged = useRef(false); // a new Soort loads its prep cards at once; typing in Titel/Datum is debounced
   useEffect(() => {
     if (!mounted.current) { mounted.current = true; return; }
     if (cardsEdited.current) return;
+    if (typeChanged.current) { typeChanged.current = false; loader.current!.load({ t: type, d: date, ti: title, w: who }); return; }
     const h = setTimeout(() => loader.current!.load({ t: type, d: date, ti: title, w: who }), 300);
     return () => clearTimeout(h);
   }, [type, date, title, who]);
   useEffect(() => () => loader.current?.cancel(), []);
   const applyType = (t: PlanType) => {
     cardsEdited.current = false;
+    if (t !== type) typeChanged.current = true;
     setType(t);
     setLevel(options.types.find((x) => x.id === t)?.level ?? "cockpit");
   };
@@ -129,15 +137,22 @@ export function PlanForm({ options, date: initial, onClose, saved }: { options: 
     setBusy(true);
     const child = who.startsWith("kid:");
     try {
-      await api("/plan", {
+      const made = cards.filter((c) => c.on && c.title.trim());
+      const r = await api<{ dateId: string }>("/plan", {
         method: "POST",
         body: {
           title, date, endDate: endDate || null, time: time || null, who: child ? "child" : who, kidId: child ? who.slice(4) : null, type, level,
           projectId: projectId || null,
-          cards: cards.filter((c) => c.on && c.title.trim()).map((c) => ({ title: c.title, owner: c.owner, type: c.type, due: c.due || null })),
+          cards: made.map((c) => ({ title: c.title, owner: c.owner, type: c.type, due: c.due || null })),
         },
       });
       saved?.();
+      const undo = async () => {
+        try { await api("/plan/undo", { method: "POST", body: { dateId: r.dateId } }); onNotice?.("Ongedaan gemaakt"); }
+        catch (e) { onNotice?.(String((e as Error)?.message).endsWith("409") ? "Ongedaan maken kan niet meer: er is al iets aan gewijzigd" : "Ongedaan maken is niet gelukt"); }
+        saved?.(); // the lists show the removal (or the state as it is after a refusal)
+      };
+      onNotice?.(plannedMessage(title, made.length), r?.dateId ? () => void undo() : undefined);
       onClose();
     } catch (err) {
       const status = err instanceof ApiError ? err.status : 0;
@@ -157,7 +172,7 @@ export function PlanForm({ options, date: initial, onClose, saved }: { options: 
   const a11y = (f: Field) => ({ "aria-invalid": errors[f] ? ("true" as const) : undefined, "aria-describedby": errors[f] ? `plan-err-${f}` : undefined, class: auto[f] ? "filled" : undefined });
 
   return (
-    <form class="plan-form" noValidate onSubmit={(e) => { e.preventDefault(); void save(); }}>
+    <form class="plan-form form" noValidate onSubmit={(e) => { e.preventDefault(); void save(); }}>
       <div class="plan-head">
         <h2>Plannen</h2>
         <button type="button" class="icon-btn" aria-label="Sluiten" onClick={onClose}>×</button>
@@ -187,15 +202,15 @@ export function PlanForm({ options, date: initial, onClose, saved }: { options: 
         <fieldset>
           <legend>Voorbereiding</legend>
           {cards.map((c, i) => (
-            <div key={i} class="plan-card">
-              <input type="checkbox" checked={c.on} aria-label="Meenemen in plan" onChange={() => patchCard(i, { on: !c.on })} />
-              <input value={c.title} aria-label="Taak" onInput={(e) => patchCard(i, { title: val(e) })} />
+            <div key={i} class="form-card">
+              <label class="check-row"><input type="checkbox" checked={c.on} aria-label="Meenemen in plan" onChange={() => patchCard(i, { on: !c.on })} /> Meenemen</label>
+              <textarea rows={2} value={c.title} aria-label="Taak" onInput={(e) => patchCard(i, { title: val(e) })} />
               <select value={c.owner} aria-label="Eigenaar" onChange={(e) => patchCard(i, { owner: val(e) as Owner })}>{(Object.keys(OWNER_LABELS) as Owner[]).map((o) => <option key={o} value={o}>{OWNER_LABELS[o]}</option>)}</select>
             </div>
           ))}
         </fieldset>
       ) : null}
-      <div class="toolbar plan-actions">
+      <div class="form-actions plan-actions">
         <ErrorNote message={formError} />
         <button type="button" class="btn secondary" onClick={onClose}>Annuleren</button>
         <button type="submit" class="btn primary" disabled={busy}>Opslaan</button>
@@ -204,12 +219,12 @@ export function PlanForm({ options, date: initial, onClose, saved }: { options: 
   );
 }
 
-export function Plan({ onClose, date }: { onClose: () => void; date?: string }) {
+export function Plan({ onClose, date, onNotice }: { onClose: () => void; date?: string; onNotice?: Notify }) {
   const { data, error } = usePoll<PlanOptions>("/plan/options", undefined, 60000);
   return (
     <div>
       <ErrorNote message={error} />
-      {data ? <PlanForm options={data} date={date} onClose={onClose} /> : <p class="muted">Laden...</p>}
+      {data ? <PlanForm options={data} date={date} onClose={onClose} onNotice={onNotice} /> : <p class="muted">Laden...</p>}
     </div>
   );
 }
@@ -229,11 +244,20 @@ export function DraftsView({ data, discard }: { data: Drafts; discard: (id: stri
   );
 }
 
+/** "Concepten": one row when collapsed (the default on a phone, so the task list keeps the room), the list when open. */
 function DraftsSection(p: SectionProps) {
   const { data, error, reload } = usePoll<Drafts>("/plan/drafts", p.onUnauthorized);
+  const [open, setOpen] = useState(() => layoutFor(typeof window === "undefined" ? 1280 : window.innerWidth) !== "phone");
   if (data && !data.drafts.length) return null;
   const discard = async (id: string) => { try { await api(`/plan/drafts/${id}/discard`, { method: "POST", body: {} }); } finally { await reload(); } };
-  return <div><h2>Concepten</h2><ErrorNote message={error} />{data ? <DraftsView data={data} discard={(id) => void discard(id)} /> : null}</div>;
+  return (
+    <div class="drafts">
+      <button type="button" class="drafts-head" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>Concepten</span> <span class="mono muted">{data?.drafts.length ?? ""}</span> <span aria-hidden="true">{open ? "▾" : "▸"}</span>
+      </button>
+      {open ? <><ErrorNote message={error} />{data ? <DraftsView data={data} discard={(id) => void discard(id)} /> : null}</> : null}
+    </div>
+  );
 }
 
 export const ui: UiContribution = {

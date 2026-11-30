@@ -2,7 +2,7 @@
 import { useRef, useState } from "preact/hooks";
 import type { Kid, Owner } from "../../core/model";
 import { COLUMN_LABELS, COLUMNS, type CardView, type Column } from "../../features/views/domain/views";
-import { KidTag, MailAnchor } from "../components";
+import { isLate, KidTag, LateMark, MailAnchor } from "../components";
 import { formatDay, OWNER_LABELS } from "../format";
 import type { CardPatch } from "./board";
 
@@ -30,7 +30,7 @@ export interface CardHandlers {
   onDragOverCard(id: string, e: any): void;
 }
 
-export function KanbanCard({ card, kids, selected, dragging, h }: { card: CardView; kids: Kid[]; selected: boolean; dragging: boolean; h: CardHandlers }) {
+export function KanbanCard({ card, kids, today, selected, dragging, h }: { card: CardView; kids: Kid[]; today?: string; selected: boolean; dragging: boolean; h: CardHandlers }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pressed = useRef(false);
   const cancel = () => { if (timer.current) clearTimeout(timer.current); timer.current = null; };
@@ -53,6 +53,7 @@ export function KanbanCard({ card, kids, selected, dragging, h }: { card: CardVi
           <span class="kind">{KIND_NAMES[card.type] ?? card.type}</span>
           <KidTag kids={kids} id={card.kidId} />
           {card.due ? <span class="mono muted">{formatDay(card.due)}</span> : null}
+          {isLate(card, today) ? <LateMark /> : null}
           {card.mail ? <MailAnchor link={card.mail} /> : null}
         </span>
         {card.owner === "Unassigned"
@@ -63,19 +64,29 @@ export function KanbanCard({ card, kids, selected, dragging, h }: { card: CardVi
   );
 }
 
-/** Inline create at the top of a column: Enter saves, Escape or blur cancels. */
+/** Inline create at the top of a column: Enter saves, Escape cancels, leaving the field saves what was typed (never silently dropped). */
 export function InlineCreate({ label, onSave, onCancel }: { label: string; onSave(title: string): void; onCancel(): void }) {
+  const settled = useRef(false);
+  const finish = (value: unknown, save: boolean) => {
+    if (settled.current) return;
+    settled.current = true;
+    const v = String(value ?? "").trim();
+    if (save && v) onSave(v); else onCancel();
+  };
   return (
     <input
       type="text" class="kcreate" placeholder="Nieuwe taak" aria-label={`Nieuwe taak in ${label}`}
       ref={(el) => { if (el && typeof el.focus === "function") el.focus(); }}
       onKeyDown={(e) => {
         if ((e as any).isComposing) return;
-        const v = String((e.currentTarget as HTMLInputElement).value ?? "").trim();
-        if (e.key === "Enter") { if (v) onSave(v); else onCancel(); }
-        else if (e.key === "Escape") onCancel();
+        if (e.key === "Enter") finish((e.currentTarget as HTMLInputElement).value, true);
+        else if (e.key === "Escape") finish("", false);
       }}
-      onBlur={() => onCancel()}
+      onBlur={(e) => {
+        // The window or tab lost focus (not the field): keep the half-typed text, it is saved or cancelled when the field itself loses focus.
+        if (typeof document !== "undefined" && typeof document.hasFocus === "function" && !document.hasFocus()) return;
+        finish((e.currentTarget as HTMLInputElement).value, true);
+      }}
     />
   );
 }
