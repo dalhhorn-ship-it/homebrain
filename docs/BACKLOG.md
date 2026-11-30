@@ -53,6 +53,11 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 
 - [~] HC-28 Calendar + Loui: holiday tint, Schema (weekly appointments per kid, table+API+screen), Loui's week (7 days, School, practise moments, printable), "Open mail" links (L, 3 slices) (docs/specs/calendar-recurring-maillinks.md)
 
+## Milestone: M6 — Phone act paths (target: 2026-12-18)
+> Sequence: quick fixes first (two reproducible defects), then forms, then Taken on a phone (slices 1-3 are the minimum before 19 Dec), then Controleren with context, Loui's week and wall setup (after HC-28 slice 2), then read-side polish, connection handling and Kalender last.
+
+- [ ] HC-29 Phone act paths, UX review 2026-11-30 items 1-11 in 8 slices: quick fixes, phone forms, Taken on a phone, Controleren with context, Loui's week and wall setup, Overzicht + Schoolnieuws, poor connection, Kalender + touch targets + wording (L) — PRD draft, awaiting approval (docs/specs/mobile-ux-act-paths.md)
+
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.
 

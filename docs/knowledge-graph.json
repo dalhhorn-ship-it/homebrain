@@ -1,7 +1,7 @@
 {"generated_by": "scripts/docs_index.py", "code_graph": "codegraph (docs/CODEMAP.md)",
  "nodes": [
   {"id": "CLAUDE.md", "title": "CLAUDE.md", "lines": 42, "summary": "Always-loaded instructions. Keep short and stable (it is paid every turn). Details live\u2026"},
-  {"id": "docs/BACKLOG.md", "title": "Backlog", "lines": 60, "summary": "Milestones and work items; the dashboard reads this file. Seeded by `choose-path`,\u2026"},
+  {"id": "docs/BACKLOG.md", "title": "Backlog", "lines": 65, "summary": "Milestones and work items; the dashboard reads this file. Seeded by `choose-path`,\u2026"},
   {"id": "docs/DEPLOY-CHECKLIST.md", "title": "Deploy checklist and rollback plan", "lines": 105, "summary": "For Dan, every deploy. Names only, never values. Sources: src/env.ts, wrangler.jsonc,\u2026"},
   {"id": "docs/GOAL.md", "title": "Goal", "lines": 63, "summary": "Parent OS (`parent-os`, formerly Home Copilot): a quiet family assistant that keeps\u2026"},
   {"id": "docs/OPERATING-MODEL.md", "title": "Operating model", "lines": 71, "summary": "How this project is built: chosen path(s), rigor, agents, practices, gates, budgets.\u2026"},
@@ -101,6 +101,7 @@
   {"id": "docs/specs/ipad-kanban-mail-data.md", "title": "PRD: First data from the school mail (add-only import)", "lines": 59, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by mission ipad-kanban \u00b7 Owner: product-manager \u00b7\u2026"},
   {"id": "docs/specs/landing-hero-visual.md", "title": "PRD: Landing hero visual (\"Noise in, calm out\")", "lines": 77, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by user in chat (revision with top tabs re-approved\u2026"},
   {"id": "docs/specs/landing-page.md", "title": "PRD: Landing page", "lines": 90, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by user in chat (scope revisions 2026-11-29, Dan in\u2026"},
+  {"id": "docs/specs/mobile-ux-act-paths.md", "title": "PRD: Phone \"act\" paths \u2014 make Taken, + Plan, Controleren, Loui's week and the rest as finished as the read paths", "lines": 200, "summary": "Status: draft \u00b7 Owner: product-manager \u00b7 Backlog: M6 / HC-29 \u00b7 Source:\u2026"},
   {"id": "docs/specs/morning-schedule.md", "title": "PRD: Morning schedule (digest 07:00, triage 06:30, delivery 07:15)", "lines": 42, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by user in chat \u00b7 Owner: product-manager \u00b7 Backlog:\u2026"}
  ],
  "edges": [
@@ -142,6 +143,7 @@
   {"from": "docs/BACKLOG.md", "to": "docs/specs/ipad-kanban-mail-data.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/landing-hero-visual.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/landing-page.md"},
+  {"from": "docs/BACKLOG.md", "to": "docs/specs/mobile-ux-act-paths.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/morning-schedule.md"},
   {"from": "docs/DEPLOY-CHECKLIST.md", "to": "automation/delivery/PROMPT.md"},
   {"from": "docs/DEPLOY-CHECKLIST.md", "to": "docs/decisions/0003-threat-model.md"},
@@ -334,6 +336,8 @@
   {"from": "docs/specs/landing-hero-visual.md", "to": "docs/specs/landing-page.md"},
   {"from": "docs/specs/landing-page.md", "to": "docs/GOAL.md"},
   {"from": "docs/specs/landing-page.md", "to": "docs/reference/copilothome/design-system/README.md"},
+  {"from": "docs/specs/mobile-ux-act-paths.md", "to": "docs/reviews/ux-review-2026-11-30.md"},
+  {"from": "docs/specs/mobile-ux-act-paths.md", "to": "docs/specs/calendar-recurring-maillinks.md"},
   {"from": "docs/specs/morning-schedule.md", "to": "automation/delivery/RUNBOOK.md"},
   {"from": "docs/specs/morning-schedule.md", "to": "automation/triage/RUNBOOK.md"}
  ]
