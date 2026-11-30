@@ -35,7 +35,7 @@ const TABLES: { table: string; cols: string[] }[] = [
   { table: "cards", cols: ["id", "system_key", "title", "notes", "due", "owner", "status", "column", "type", "test_date_id", "kid_id", "created_at"] },
   { table: "summaries", cols: ["id", "text", "kid_id", "group_name", "created_at"] },
   { table: "summary_links", cols: ["summary_id", "item_type", "item_id"] },
-  { table: "source_links", cols: ["item_type", "item_id", "kind", "ref"] },
+  { table: "source_links", cols: ["item_type", "item_id", "kind", "ref", "rfc_id"] },
   { table: "review_items", cols: ["id", "target_type", "target_id", "reason", "confidence", "state", "created_at"] },
 ];
 export const IMPORT_TABLES = TABLES.map((t) => t.table);

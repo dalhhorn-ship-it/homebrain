@@ -33,7 +33,7 @@ You triage new school and BSO mail for one family. You READ mail with the Gmail 
 
 ## Output contract
 ```
-{"messageId": "<gmail id>", "from": "<sender>", "subject": "<subject>", "sentAt": "<ISO UTC sent time>",
+{"messageId": "<gmail id>", "rfcMessageId": "<RFC Message-ID header>", "from": "<sender>", "subject": "<subject>", "sentAt": "<ISO UTC sent time>",
  "proposal": {
    "group": "Groep 6B",              // class/group named in the mail, optional
    "summary": ["...", "...", "..."], // 3 to 5 short Dutch bullets; [] only when items is [] and nothing is relevant
@@ -48,6 +48,7 @@ You triage new school and BSO mail for one family. You READ mail with the Gmail 
    }]
  }}
 ```
+- `rfcMessageId`: the mail's `Message-ID` header value (looks like `CAxyz@mail.gmail.com`), angle brackets optional, copied exactly, never invented. Leave the field out when the connector does not expose the header (the app then falls back to the Gmail id). Not for Drive files. The app builds the "Open mail" link from it.
 - Strict JSON, only these fields, no extra keys, no comments.
 - `when` copies what the mail SAYS: do not compute dates. Write "Maandag" as `{"weekday":"monday"}`, "volgende week" as `{"relative":"next_week"}`, "7 december" as `{"day":7,"month":12}`. Add `year` only if the mail states it. The app resolves everything against the mail's sent date and drops items in the past.
 - Titles max 200 chars, bullets max 300, no more than 40 items. Dutch, plain, no jargon. One item per fact, no duplicates within a mail.

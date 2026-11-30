@@ -59,6 +59,8 @@ export const mailSchema = z.object({
   subject: z.string().max(300).default(""),
   sentAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/),
   proposal: proposalSchema,
+  /** RFC 822 Message-ID header, angle brackets stripped; printable, no spaces, max 300. Malformed = whole POST rejected (never reaches a URL). */
+  rfcMessageId: z.string().trim().transform((s) => s.replace(/^<|>$/g, "")).pipe(z.string().min(1).max(300).regex(/^[\x21-\x7e]+$/)).optional(),
 }).strict();
 export type MailInput = z.input<typeof mailSchema>;
 
@@ -164,7 +166,7 @@ export async function submitMail(deps: TriageDeps, runId: string, input: unknown
 async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchema>): Promise<MailResult> {
   const { store, clock } = deps;
   const drive = isDriveId(mail.messageId);
-  const source = { kind: drive ? "import" as const : "mail" as const, ref: mail.messageId };
+  const source = { kind: drive ? "import" as const : "mail" as const, ref: mail.messageId, rfcId: drive ? null : mail.rfcMessageId ?? null };
   const today = todayLocal(clock);
   const res = zero("processed");
   const links: { type: "date" | "card"; id: string }[] = [];
@@ -267,7 +269,7 @@ async function handleChange(
     && (!kidId || !d.kid_id || d.kid_id === kidId));
   if (match) {
     await store.createReviewItem({ targetType: "date", targetId: match.id, reason: label, confidence: item.confidence });
-    await store.addSourceLink("date", match.id, { kind: sourceKind, ref: mail.messageId });
+    await store.addSourceLink("date", match.id, { kind: sourceKind, ref: mail.messageId, rfcId: sourceKind === "mail" ? mail.rfcMessageId ?? null : null });
   } else {
     pendingReview.push({ reason: `${label} (geen Date gevonden): ${item.title}`.slice(0, 200), confidence: item.confidence });
   }

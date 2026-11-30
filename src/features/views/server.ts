@@ -16,26 +16,26 @@ const me = (c: Context<AppEnv>): Me => currentParent(c)!.owner;
 
 app.get("/views/overview", async (c) => {
   const s = store(c);
-  const [dates, cards, summaries, review] = await Promise.all([s.listDates(), s.listCards(), listSummaries(c), s.listReviewItems("open")]);
-  return c.json({ ...buildOverview({ me: me(c), today: todayLocal(c.get("clock")), dates, cards, summaries, reviewOpen: review.length }), kids: await s.kids() });
+  const [dates, cards, summaries, review, mail] = await Promise.all([s.listDates(), s.listCards(), listSummaries(c), s.listReviewItems("open"), s.mailSources()]);
+  return c.json({ ...buildOverview({ me: me(c), today: todayLocal(c.get("clock")), dates, cards, summaries, reviewOpen: review.length, mail }), kids: await s.kids() });
 });
 
 app.get("/views/calendar", async (c) => {
   const s = store(c);
-  const [dates, kids] = await Promise.all([s.listDates(), s.kids()]);
-  return c.json({ me: me(c), today: todayLocal(c.get("clock")), kids, dates: buildCalendar(dates) });
+  const [dates, kids, mail] = await Promise.all([s.listDates(), s.kids(), s.mailSources()]);
+  return c.json({ me: me(c), today: todayLocal(c.get("clock")), kids, dates: buildCalendar(dates, mail) });
 });
 
 app.get("/views/tests", async (c) => {
   const s = store(c);
-  const [dates, cards, kids] = await Promise.all([s.listDates(), s.listCards(), s.kids()]);
-  return c.json({ me: me(c), kids, tests: buildTests(dates, cards, todayLocal(c.get("clock"))) });
+  const [dates, cards, kids, mail] = await Promise.all([s.listDates(), s.listCards(), s.kids(), s.mailSources()]);
+  return c.json({ me: me(c), kids, tests: buildTests(dates, cards, todayLocal(c.get("clock")), mail) });
 });
 
 app.get("/views/tasks", async (c) => {
   const s = store(c);
-  const [cards, kids, sources] = await Promise.all([s.listCards(), s.kids(), s.cardSources()]);
-  return c.json({ me: me(c), kids, cards: buildTasks(cards, sources) });
+  const [cards, kids, sources, mail] = await Promise.all([s.listCards(), s.kids(), s.cardSources(), s.mailSources()]);
+  return c.json({ me: me(c), kids, cards: buildTasks(cards, sources, mail) });
 });
 
 app.get("/views/news", async (c) => {

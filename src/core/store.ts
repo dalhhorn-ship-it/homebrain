@@ -32,8 +32,8 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
 
   async function addSourceLink(itemType: ItemType, itemId: string, link: SourceLink): Promise<void> {
     if (!link.ref || link.ref.length > 300) throw new ValidationError("source ref required (max 300)");
-    await db.prepare("INSERT OR IGNORE INTO source_links (item_type, item_id, kind, ref) VALUES (?, ?, ?, ?)")
-      .bind(itemType, itemId, link.kind, link.ref).run();
+    await db.prepare("INSERT OR IGNORE INTO source_links (item_type, item_id, kind, ref, rfc_id) VALUES (?, ?, ?, ?, ?)")
+      .bind(itemType, itemId, link.kind, link.ref, link.rfcId ?? null).run();
   }
   async function assertKid(kidId: string | null | undefined): Promise<void> {
     if (kidId && !(await one("SELECT id FROM kids WHERE id = ?", kidId))) throw new ValidationError("unknown kid");
@@ -171,6 +171,15 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
     async cardSources(): Promise<Map<string, { kind: SourceKind; ref: string }>> {
       const rows = await many<{ item_id: string; kind: SourceKind; ref: string }>("SELECT item_id, kind, ref FROM source_links WHERE item_type = 'card' ORDER BY id DESC");
       return new Map(rows.map((r) => [r.item_id, { kind: r.kind, ref: r.ref }]));
+    },
+    /** Mail source of each item (first mail link wins; an RFC id on any mail link is kept), keyed `type:id`. */
+    async mailSources(): Promise<Map<string, { ref: string; rfcId: string | null }>> {
+      const rows = await many<{ item_type: string; item_id: string; ref: string; rfc_id: string | null }>("SELECT item_type, item_id, ref, rfc_id FROM source_links WHERE kind = 'mail' AND item_type IN ('date', 'card') ORDER BY id DESC");
+      return new Map(rows.map((r) => [`${r.item_type}:${r.item_id}`, { ref: r.ref, rfcId: r.rfc_id }]));
+    },
+    async mailSource(itemType: ItemType, itemId: string): Promise<{ ref: string; rfcId: string | null } | null> {
+      const r = await one<{ ref: string; rfc_id: string | null }>("SELECT ref, rfc_id FROM source_links WHERE item_type = ? AND item_id = ? AND kind = 'mail' ORDER BY rfc_id IS NULL, id DESC LIMIT 1", itemType, itemId);
+      return r ? { ref: r.ref, rfcId: r.rfc_id } : null;
     },
     getCardByKey: (key: string) => one<CardRow>("SELECT * FROM cards WHERE system_key = ?", key),
 

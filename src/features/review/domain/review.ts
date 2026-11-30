@@ -1,6 +1,7 @@
 // Review queue domain: turns open review_items into displayable entries and applies accept / discard.
 // Accepting follows the normal rules: proposed Dates become confirmed via the core store (visibility stays as chosen, default cockpit).
 import { z } from "zod";
+import { mailLinkOf, type MailLink } from "../../../core/mail-link";
 import { DATE_KINDS, VISIBILITIES, ValidationError, isRealCivil, type CardRow, type DateRow, type ReviewItemRow, type SourceLink } from "../../../core/model";
 import type { Store } from "../../../core/store";
 import type { Db } from "../../../platform/db";
@@ -14,6 +15,7 @@ export interface ReviewEntry {
   targetType: "date" | "card" | "summary"; title: string; targetMissing: boolean; needs: Needs;
   proposed: { start: string | null; end: string | null; allDay: boolean; kind: string | null; kidId: string | null; visibility: string | null; due: string | null } | null;
   sources: SourceLink[];
+  mail: MailLink | null;
 }
 
 const edit = z.object({
@@ -65,8 +67,9 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
 
   async function entry(it: ReviewItemRow): Promise<ReviewEntry> {
     const t = await target(it);
-    const base = { id: it.id, reason: it.reason, reasonLabel: reasonLabel(it.reason), confidence: it.confidence, createdAt: it.created_at, targetType: it.target_type, targetMissing: !t };
+    const base = { id: it.id, reason: it.reason, reasonLabel: reasonLabel(it.reason), confidence: it.confidence, createdAt: it.created_at, targetType: it.target_type, targetMissing: !t, mail: null as MailLink | null };
     const sources = t ? await store.sourceLinks(it.target_type, it.target_id) : [];
+    base.mail = t ? mailLinkOf(await store.mailSource(it.target_type, it.target_id)) : null;
     if (t?.date) {
       const d = t.date;
       return { ...base, title: d.title, needs: it.reason === "unknown_group" ? "kid" : it.reason.startsWith(MOVED) ? "newStart" : null, sources,

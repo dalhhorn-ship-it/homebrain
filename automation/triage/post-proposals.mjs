@@ -3,7 +3,7 @@
 // Usage:
 //   node post-proposals.mjs start [triage|backfill]          -> prints {runId, limit}
 //   node post-proposals.mjs check <id> [<id>...]             -> prints {processed: [...]}
-//   node post-proposals.mjs mail <runId> < proposal.json     -> prints {outcome, created, dropped, review, duplicates}
+//   node post-proposals.mjs mail <runId> < proposal.json     -> (JSON may carry rfcMessageId = the mail's Message-ID header, passed through as is) prints {outcome, created, dropped, review, duplicates}
 //   node post-proposals.mjs error <runId> <messageId> <code>
 //   node post-proposals.mjs finish <runId> <tokensIn> <tokensOut> <leftOver>
 // Env: APP_URL, AUTOMATION_TOKEN. The token is never printed.

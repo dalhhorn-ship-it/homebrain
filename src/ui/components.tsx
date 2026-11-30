@@ -29,7 +29,7 @@ export const Pill = (p: { tone?: "caution" | "advisory" | "clear" | "beacon"; ch
   <span class={`pill ${p.tone ?? ""}`}>{p.children}</span>
 );
 
-const kidClass = (kids: Kid[], id: string | null) => {
+export const kidClass = (kids: Kid[], id: string | null) => {
   const i = id ? kids.findIndex((k) => k.id === id) : -1;
   return i >= 0 ? `kid-${(i % 5) + 1}` : "";
 };
@@ -39,6 +39,11 @@ export const KidTag = (p: { kids: Kid[]; id: string | null }) => {
   const name = kidName(p.kids, p.id);
   return name ? <span class="pill"><span class={`dot ${kidClass(p.kids, p.id)}`} aria-hidden="true" />{name}</span> : null;
 };
+
+/** "Open mail" link (HC-28): Gmail in a new tab; the label says when it only reaches the assistant account. */
+export const MailAnchor = ({ link }: { link: { href: string; label: string } }) => (
+  <a class="mail-link" href={link.href} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>{link.label}</a>
+);
 
 /** Kind -> icon glyph (colour is set in the agenda CSS section via data-kind; the icon plus label carry the meaning). */
 export const KIND_ICONS: Record<string, string> = { study_day: "✎", holiday: "☀", birthday: "♥", event: "◆", deadline: "⚑", test: "✱", other: "○" };
@@ -72,6 +77,7 @@ export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; to
         {isToday ? <Pill tone="beacon">Vandaag</Pill> : isTomorrow ? <Pill tone="advisory">Morgen</Pill> : null}
         {d.attend ? <Pill tone="clear">Ga ik</Pill> : null}
         <Pill tone={d.status === "proposed" ? "caution" : "clear"}>{d.status === "proposed" ? "Voorstel" : "Bevestigd"}</Pill>
+        {d.mail ? <MailAnchor link={d.mail} /> : null}
       </span>
     </li>
   );
@@ -82,6 +88,7 @@ export const CardItem = (p: { card: CardView; kids: Kid[]; me: Me }) => (
     <span class="grow">
       <span>{p.card.title}</span>
       {p.card.due ? <span class="mono muted"> {formatDay(p.card.due)}</span> : null}
+      {p.card.mail ? <> <MailAnchor link={p.card.mail} /></> : null}
     </span>
     <KidTag kids={p.kids} id={p.card.kidId} />
     <Pill tone={p.card.owner === "Unassigned" ? "caution" : p.card.owner === p.me ? "beacon" : undefined}>
