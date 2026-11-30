@@ -19,7 +19,7 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded… |
-| docs/BACKLOG.md | 79 | Milestones and… — sections: Milesto…:7, Milesto…:12, Milesto…:39, Milesto…:44, Milesto…:51, Milesto…:64, Milesto…:75 |
+| docs/BACKLOG.md | 80 | Milestones and… — sections: Milesto…:7, Milesto…:12, Milesto…:39, Milesto…:44, Milesto…:51, Milesto…:64, Milesto…:76 |
 | docs/DEPLOY-CHECKLIST.md | 106 | For Dan, every… — sections: 1.…:5, 2.…:18, 3.…:45, 4. Go…:52, 5.…:61, 6.…:72, 7.…:86, One-off…:103 |
 | docs/GOAL.md | 63 | Parent OS… — sections: Outcome:5, Users:16, Artifac…:22, Constra…:25, Risk…:32, Accepta…:39, Non-goa…:48, First…:55, Open…:58 |
 | docs/OPERATING-MODEL.md | 71 | How this project… — sections: Path…:5, Agents…:11, Practic…:28, Policies:37, Commands:43, Quality…:51, Deploy:60, Budgets:63, Deviati…:68 |
@@ -82,7 +82,7 @@
 | docs/specs/quick-plan-modal.md | 55 | PRD: Quick plan… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Non-goa…:24, Accepta…:29, UX /…:43, Risks…:46, Effort…:49, Open…:52 |
 | docs/specs/settings-channel-toggles.md | 95 | PRD: Instellingen… — sections: Revisio…:5, Problem:14, What…:17, Goal…:26, Users…:29, Scope:34, Non-goa…:59, Accepta…:62, UX /…:81, Risks…:84, Effort…:89, Open…:92 |
 | docs/specs/top-tabs-schema-nieuws-things.md | 90 | PRD: Schema,… — sections: Problem:5, Goal…:12, Users…:15, Scope:21, Non-goa…:34, Accepta…:40, UX /…:68, Risks…:71, Effort…:78, Answered:81, Open…:86, Revisio…:89 |
-| docs/specs/wallboard-both-kids.md | 87 | PRD: Wallboard… — sections: Problem:6, Goal…:10, User…:13, Scope:18, Non-goa…:40, Accepta…:43, UX /…:68, Risks…:71, Effort…:77, Open…:80, Answere…:85 |
+| docs/specs/wallboard-both-kids.md | 83 | PRD: Wallboard… — sections: Problem:6, Goal…:10, User…:13, Scope:18, Non-goa…:40, Accepta…:43, UX /…:68, Risks…:71, Effort…:77, Answere…:80 |
 | docs/specs/wallboard-my-week.md | 111 | PRD: Wallboard… — sections: Problem:5, What…:8, Goal…:16, Users…:19, Scope:24, Securit…:38, Non-goa…:46, Slice…:49, Slice…:54, Accepta…:63, UX /…:90, Risks…:93, Effort…:96, Open…:99, Revisio…:104, Revisio…:109 |
 | docs/specs/ (21) | | _TEMPLATE, calendar-kind-settings, digest-email-design, gate-trailer-parsing, hc-connectors-access, hc-connectors-delivery, hc-connectors-drive, hc-phase1-digest, hc-phase1-loui, hc-phase1-review-runs, hc-phase1b-invites, hc-phase1b-loui, hc-phase1b-rebrand, hc-phase1b-release, hc-phase1b-school-dates, ipad-kanban-agenda-cards, kanban-toets-subtitle, morning-schedule, socialschools-drive-card, toets-three-practice, uitjes-ideas |
 | docs/decisions/ (7) | | 0000-template, 0001-use-danfactory-template, 0002-operating-model, 0005-kill-switches, 0006-gate-trailer-parsing, 0013-card-position, 0014-schedule-model |

@@ -1,7 +1,7 @@
 {"generated_by": "scripts/docs_index.py", "code_graph": "codegraph (docs/CODEMAP.md)",
  "nodes": [
   {"id": "CLAUDE.md", "title": "CLAUDE.md", "lines": 42, "summary": "Always-loaded instructions. Keep short and stable (it is paid every turn). Details live\u2026"},
-  {"id": "docs/BACKLOG.md", "title": "Backlog", "lines": 79, "summary": "Milestones and work items; the dashboard reads this file. Seeded by `choose-path`,\u2026"},
+  {"id": "docs/BACKLOG.md", "title": "Backlog", "lines": 80, "summary": "Milestones and work items; the dashboard reads this file. Seeded by `choose-path`,\u2026"},
   {"id": "docs/DEPLOY-CHECKLIST.md", "title": "Deploy checklist and rollback plan", "lines": 106, "summary": "For Dan, every deploy. Names only, never values. Deploy only via git -> Cloudflare\u2026"},
   {"id": "docs/GOAL.md", "title": "Goal", "lines": 63, "summary": "Parent OS (`parent-os`, formerly Home Copilot): a quiet family assistant that keeps\u2026"},
   {"id": "docs/OPERATING-MODEL.md", "title": "Operating model", "lines": 71, "summary": "How this project is built: chosen path(s), rigor, agents, practices, gates, budgets.\u2026"},
@@ -120,7 +120,7 @@
   {"id": "docs/specs/toets-three-practice.md", "title": "PRD: Elke toets standaard 3x oefenen", "lines": 53, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Akkoord go\"; open questions settled\u2026"},
   {"id": "docs/specs/top-tabs-schema-nieuws-things.md", "title": "PRD: Schema, Schoolnieuws and Things to do as top tabs", "lines": 90, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"akkoord\"; phone = hamburger menu,\u2026"},
   {"id": "docs/specs/uitjes-ideas.md", "title": "PRD: Uitjes (weekend brief in the app)", "lines": 51, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Ok\", source = Drive Key\u2026"},
-  {"id": "docs/specs/wallboard-both-kids.md", "title": "PRD: Wallboard \"Allebei\" + Meer \"Mijn week\" (one wall view for tablet and parent app)", "lines": 87, "summary": "Status: draft (revision 2, 2026-11-30) \u00b7 Owner: product-manager \u00b7 Backlog: M6 /\u2026"},
+  {"id": "docs/specs/wallboard-both-kids.md", "title": "PRD: Wallboard \"Allebei\" + Meer \"Mijn week\" (one wall view for tablet and parent app)", "lines": 83, "summary": "Status: approved 2026-11-30 by Dan (revision 2) \u00b7 Owner: product-manager \u00b7 Backlog: HC-40"},
   {"id": "docs/specs/wallboard-my-week.md", "title": "PRD: Wallboard \"Mijn week\" with tickable week tasks", "lines": 111, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Akkoord go\"; open questions settled\u2026"}
  ],
  "edges": [
@@ -173,6 +173,7 @@
   {"from": "docs/BACKLOG.md", "to": "docs/specs/toets-three-practice.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/top-tabs-schema-nieuws-things.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/uitjes-ideas.md"},
+  {"from": "docs/BACKLOG.md", "to": "docs/specs/wallboard-both-kids.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/wallboard-my-week.md"},
   {"from": "docs/DEPLOY-CHECKLIST.md", "to": "automation/delivery/PROMPT.md"},
   {"from": "docs/DEPLOY-CHECKLIST.md", "to": "automation/delivery/RUNBOOK.md"},
