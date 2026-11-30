@@ -1,0 +1,24 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { P1, P2, installEnv, loadAll, mountApp, textOf, visibleName, styleOf } from "./helpers";
+import { layoutTree } from "./layout";
+import { dateRow, cardRow } from "../ipad-kanban-layout/data";
+import { fixtures } from "./helpers";
+import { buildOverview } from "../../../src/features/views/domain/views";
+vi.mock("preact/hooks", async () => (await import("./helpers")).hooks);
+vi.mock("../../../src/ui/api", async (orig) => ({ ...(await orig<any>()), usePoll: (await import("./helpers")).poll }));
+afterEach(() => { vi.unstubAllGlobals(); });
+describe("x", () => { it("y", async () => {
+  installEnv(P1);
+  const dates = ["26","27","28","29","30"].map((d,i)=>dateRow({ id:"d"+i, title:"Afspraak "+i, start:`2026-11-${d}`, kind:"event", kid_id:"loui" }));
+  loadAll({ review: 0 });
+  const m = await mountApp(P1);
+  const lis = m.all(n=>n.tag==="li" && /agenda-card/.test(String(n.props.class)));
+  const main = m.all(n=>n.tag==="main")[0]!;
+  const rec = layoutTree(m, main, 360, 360, 48);
+  console.log("main", rec.get(main));
+  for (const li of lis.slice(0,3)) console.log(visibleName(li).slice(0,40), rec.get(li));
+  const tp = m.all(n=>n.props["data-pane"]==="tasks")[0]!; console.log("tasks pane", rec.get(tp));
+  const hdr = m.all(n=>n.tag==="header")[0]!; console.log("hdr", layoutTree(m, hdr, 360, 360).get(hdr));
+  const nav = m.all(n=>n.tag==="nav" && n.props["aria-label"]==="Hoofdmenu").pop()!; console.log("nav", layoutTree(m, nav, 360, 360).get(nav));
+  const tr = m.all(n=>n.tag==="li" && /task-row/.test(String(n.props.class)))[0]!; console.log("task", rec.get(tr));
+});});
