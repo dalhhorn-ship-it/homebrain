@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Mount, stubFetch, textOf, type N } from "../ipad-kanban-layout/harness";
 import { cardRow, load } from "../ipad-kanban-layout/data";
 import { goto, mountShell } from "../ipad-kanban-layout/shell";
-import { holding } from "../ipad-kanban-board/helpers";
+import { chain, holding } from "../ipad-kanban-board/helpers";
 import type { CardRow } from "../../../src/core/model";
 
 vi.mock("preact/hooks", async () => (await import("../ipad-kanban-layout/harness")).hooksMock);
@@ -34,9 +34,15 @@ const taken = async (view: "Bord" | "Lijst") => {
   if (view === "Lijst") await m.click(m.button("Lijst")!);
   return m;
 };
+/** The card/row of a title: the innermost ancestor of the title element that also holds other card content (kid chip or a control button),
+ *  and never a second card. Falls back to the outermost ancestor that holds no other known card title. */
+const OTHER_TITLES = ["Controlekaart", "Gewone taak", TITLE];
 const cardOf = (m: Mount, title = TITLE): N => {
-  const c = holding(m, [title]);
-  if (!c) throw new Error(`no element holding "${title}"`);
+  const t = holding(m, [title]);
+  if (!t) throw new Error(`no element holding "${title}"`);
+  const up = chain(m, t).filter((n) => !OTHER_TITLES.some((o) => o !== title && textOf(n).includes(o)));
+  const c = up.find((n) => /Loui/.test(textOf(n)) || m.buttons(n.kids).length > 0) ?? up[up.length - 1];
+  if (!c) throw new Error(`no card around "${title}"`);
   return c;
 };
 /** Innermost element holding the subtitle text, and its enclosing card (innermost element holding title and subtitle). */

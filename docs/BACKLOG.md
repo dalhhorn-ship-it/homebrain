@@ -65,7 +65,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 > Sequence: quick fixes first (two reproducible defects), then forms, then Taken on a phone (slices 1-3 are the minimum before 19 Dec), then Controleren with context, Loui's week and wall setup (after HC-28 slice 2), then read-side polish, connection handling and Kalender last.
 
 - [ ] HC-33 Phone act paths, UX review 2026-11-30 items 1-11 in 8 slices: quick fixes, phone forms, Taken on a phone, Controleren with context, Loui's week and wall setup, Overzicht + Schoolnieuws, poor connection, Kalender + touch targets + wording (L) — PRD approved 2026-11-30; all 8 slices built 2026-11-30 (criteria 1-66; locked tests green; real-browser pass done at 360/390/820 px, see docs/reviews/screenshots/hc-32/; shortcuts TD-044); awaiting review, not ticked (docs/specs/mobile-ux-act-paths.md)
-- [~] HC-34 Toets date as a subtitle on every linked task card: "Toets: di 8 dec" in Bord, Lijst and Overzicht (S) (docs/specs/kanban-toets-subtitle.md)
+- [x] HC-34 Toets date as a subtitle on every linked task card: "Toets: di 8 dec" in Bord, Lijst and Overzicht (S) (docs/specs/kanban-toets-subtitle.md)
 - [~] HC-35 Top tabs Schema (full Mon-Sun week, School seeded), Schoolnieuws and Things to do (source link, "+ Agenda" via Plan sheet); phone hamburger menu; 3 slices, order 2, 1, 3 (M+S+M) (docs/specs/top-tabs-schema-nieuws-things.md)
 
 ## Milestone: M3 — Landing page

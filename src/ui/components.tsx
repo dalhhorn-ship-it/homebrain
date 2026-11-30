@@ -112,7 +112,7 @@ export function reassignOf(owner: Owner | "Unassigned", me: Me): { action: strin
 }
 
 /** Subtitle under a card title: the linked test's day (HC-34). Real text, muted; nothing rendered without a test. */
-export const TestSub = ({ day }: { day: string | null }) => (day ? <span class="muted test-sub">Toets: {formatDay(day)}</span> : null);
+export const TestSub = ({ day }: { day: string | null }) => (day ? <span class="muted test-sub">{`Toets: ${formatDay(day)}`}</span> : null);
 
 /** Task row: title, due, late marker, kid; tick and the named reassign button (both >= 44px on phones, see app.css). */
 export const TaskRow = (p: { card: CardView; kids: Kid[]; me: Me; today?: string; onTick?: (id: string, done: boolean) => void; onAssign?: (id: string, owner: Me | "Unassigned") => void }) => {

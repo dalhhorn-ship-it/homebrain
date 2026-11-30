@@ -219,6 +219,25 @@
     "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c8: Schoolnieuws is expanded when there is news, collapsed when none; the toggle works and the state survives a tab switch",
     "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c9: no dashed borders anywhere in the stylesheet",
     "ipad-kanban-mail-data/hygiene.test::HC-27 import hygiene > c12: tracked fixtures and docs hold only example.* addresses, and the local payload folder is gitignored",
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c1: /views/tests moments carry testDay",
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c1: the single-card PATCH response carries testDay",
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c2: /views/overview cards carry testDay too",
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c3: a done card still carries testDay in /views/tasks",
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c5: a rejected test date gives testDay null",
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c6: a test day in the past is still returned",
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c8: /views/tasks carries testDay as YYYY-MM-DD for a linked card and null for an unlinked one",
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c8: a timed test uses its Amsterdam civil day (23:30Z in December is already the next day)",
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c8: no migration is needed: the card still carries testDateId and the view adds testDay beside it",
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c1: Bord shows 'Toets: di 8 dec' under the title of a linked card",
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c1: the subtitle sits in its own element, not glued to the title element",
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c2: Lijst shows the same subtitle under the title",
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c2: the Overzicht task list shows the same subtitle under the title",
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c3: a done card still shows the subtitle (Lijst)",
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c4: a card without a linked test shows no subtitle",
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c5: a card whose test date is unresolved (testDay null) shows no subtitle",
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c6: a test day in the past still shows its subtitle, in the same format and with no past marker",
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c7: with a subtitle the card's other content (due date, kid chip, controls) is exactly what it was without",
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c9: the subtitle is real text 'Toets: ...', not hidden from assistive tech",
     "mobile-ux-act-paths/connection.ui.test::HC-32 slice 7: Back closes what is open, nothing is stored > c51: browser Back closes an opened Meer section and shows the Meer menu",
     "mobile-ux-act-paths/connection.ui.test::HC-32 slice 7: Back closes what is open, nothing is stored > c51: browser Back closes the + Plan sheet before the app is left",
     "mobile-ux-act-paths/connection.ui.test::HC-32 slice 7: Back closes what is open, nothing is stored > c51: browser Back closes the task drawer (inspector) of a card before the app is left",
@@ -394,5 +413,5 @@
     "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: with an 'Updated 28 Nov 2026' line the header reads 'Bijgewerkt: Updated 28 Nov 2026'",
     "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: without an Updated line the header shows 'Bijgewerkt:' with the fetch time (a date or time, not an Updated line)"
   ],
-  "sha": "22d1ad5"
+  "sha": "b03c349"
 }
