@@ -2,7 +2,7 @@
 import { useRef, useState } from "preact/hooks";
 import type { Kid, Owner } from "../../core/model";
 import { COLUMN_LABELS, COLUMNS, type CardView, type Column } from "../../features/views/domain/views";
-import { KidTag } from "../components";
+import { KidTag, MailAnchor } from "../components";
 import { formatDay, OWNER_LABELS } from "../format";
 import type { CardPatch } from "./board";
 
@@ -53,6 +53,7 @@ export function KanbanCard({ card, kids, selected, dragging, h }: { card: CardVi
           <span class="kind">{KIND_NAMES[card.type] ?? card.type}</span>
           <KidTag kids={kids} id={card.kidId} />
           {card.due ? <span class="mono muted">{formatDay(card.due)}</span> : null}
+          {card.mail ? <MailAnchor link={card.mail} /> : null}
         </span>
         {card.owner === "Unassigned"
           ? <button type="button" class="assign-slot" onClick={(e) => { e.stopPropagation(); const p = pointOf(e); h.onMenu(card.id, p.x, p.y, "assign"); }}>Wijs toe</button>
@@ -113,6 +114,7 @@ export function Inspector({ card, kids, onPatch, onClose }: { card: CardView; ki
           {kids.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
         </select>
       </label>
+      {card.mail ? <p><MailAnchor link={card.mail} /></p> : null}
       <p class="muted source">Bron: {card.source ? <span>{card.source.label}</span> : <span>Zelf toegevoegd</span>}</p>
     </aside>
   );

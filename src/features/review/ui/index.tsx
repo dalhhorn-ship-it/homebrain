@@ -31,6 +31,7 @@ function Row({ item, kids, act }: { item: ReviewEntry; kids: Kid[]; act: Actions
       <div><strong>{item.title}</strong> <span class="muted">{item.reasonLabel}</span></div>
       {item.proposed?.start ? <div class="mono muted">{item.proposed.start}</div> : null}
       {item.targetMissing ? <div class="muted">Het bijbehorende item bestaat niet meer.</div> : null}
+      {item.mail ? <div><a href={item.mail.href} target="_blank" rel="noopener noreferrer">{item.mail.label}</a></div> : null}
       {item.sources.map((s) => <div key={s.ref} class="muted">Bron: {s.kind}</div>)}
       {editing ? (
         <div>

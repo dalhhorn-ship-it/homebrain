@@ -41,7 +41,7 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
   data: TasksData; actions: TaskActions; view?: TasksViewMode; onView?: (v: TasksViewMode) => void; openCardId?: string | null;
 }) {
   const [today] = useState(() => todayLocal(systemClock));
-  const [scope, setScope] = useState<Scope>("mine");
+  const [scope, setScope] = useState<Scope>("all");
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [pill, setPill] = useState<string | null>(null);
   const [showDone, setShowDone] = useState(true);
@@ -151,7 +151,7 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
                   <button type="button" class="icon-btn" aria-label={`Taak toevoegen in ${label}`} onClick={() => { setCreating(c); setOpen(null); }}>+</button>
                 </header>
                 <div class="col-body">
-                  {creating === c ? <InlineCreate label={label} onCancel={() => setCreating(null)} onSave={(t) => { setCreating(null); actions.create(t, c, scope === "mine" ? me : "Unassigned"); }} /> : null}
+                  {creating === c ? <InlineCreate label={label} onCancel={() => setCreating(null)} onSave={(t) => { setCreating(null); actions.create(t, c, scope === "unassigned" ? "Unassigned" : me); }} /> : null}
                   {drag && drop?.col === c && drop.after === null ? ph : null}
                   {cards.length === 0 && !(drag && drop?.col === c) && creating !== c ? <p class="muted empty-col">Leeg</p> : null}
                   {cards.map((card) => (
