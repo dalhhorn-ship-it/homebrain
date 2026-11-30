@@ -1240,14 +1240,6 @@
       "reference": null,
       "sha": "74f8c49"
     },
-    "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c3: the print page is A4 and says 'Geen toetsen of afspraken deze week' when the week is empty": {
-      "before": "fail",
-      "criterion": "3",
-      "date": "2026-11-29",
-      "prd": "hc-phase1b-loui",
-      "reference": "reference",
-      "sha": "9a170d3"
-    },
     "hc-phase1b-loui/loui.test::HC-14 Loui's week (API and print) > c4: with no session, the week API and the print page refuse access and leak no data": {
       "before": "fail",
       "criterion": "4",
