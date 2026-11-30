@@ -1,8 +1,8 @@
 # PRD: Instellingen — what goes where (switches per kind and channel)
 
-> Status: approved · 2026-11-30 · by user in chat ("akkoord"; open questions settled per the recommended answers) · revision 1 proposed, not yet approved · Owner: product-manager · Backlog: M6 / HC-38
+> Status: approved · 2026-11-30 · by user in chat ("akkoord"; open questions settled per the recommended answers) · revision 1 approved 2026-11-30 by user in chat ("ok voor de herziening"; one Weekmail column, per the recommendation) · Owner: product-manager · Backlog: M6 / HC-38
 
-## Revision 1 (2026-11-30, proposed, awaiting Dan's approval)
+## Revision 1 (2026-11-30, approved by Dan: "ok voor de herziening")
 The design check (ADR 0017) compared the default matrix with the code. It did not match today's behaviour, and the governing rule is "defaults equal today's behaviour; nothing changes until a switch is flipped". Changes, each marked "(rev 1)" below:
 - Wandscherm defaults corrected: Verjaardagen, Deadlines and Overig are OFF (never on the wall today). The old table had Verjaardagen on.
 - Weekmail: the Sunday digest shows all kinds and all open cards; the Saturday mail is the wall's week. Rule: the Saturday mail shows a kind only if Wandscherm AND Weekmail are both on; the Sunday digest follows Weekmail alone. Weekmail can hide things in both mails but cannot add to the Saturday mail what the wall hides.
