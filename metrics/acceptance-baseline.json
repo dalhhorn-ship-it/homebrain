@@ -198,7 +198,21 @@
     "ipad-kanban-layout/layout.test::HC-24 iPad layout shell > c9: no dashed borders anywhere in the stylesheet",
     "ipad-kanban-mail-data/hygiene.test::HC-27 import hygiene > c12: tracked fixtures and docs hold only example.* addresses, and the local payload folder is gitignored",
     "morning-schedule/schedule.test::morning-schedule > c3: triage RUNBOOK states 06:30 daily and delivery RUNBOOK 07:15 daily, Europe/Amsterdam",
-    "morning-schedule/schedule.test::morning-schedule > c4: hc-phase1-digest, hc-connectors-delivery Scope 3 and DEPLOY-CHECKLIST no longer mention 19:00 or a post-19:00 delivery run"
+    "morning-schedule/schedule.test::morning-schedule > c4: hc-phase1-digest, hc-connectors-delivery Scope 3 and DEPLOY-CHECKLIST no longer mention 19:00 or a post-19:00 delivery run",
+    "uitjes-ideas/api.test::HC-31 uitjes endpoint > c11: a stored brief creates nothing in dates or cards and appears in no view, week print, calendar stand-in or digest",
+    "uitjes-ideas/api.test::HC-31 uitjes endpoint > c6: an authenticated POST stores the brief, GET returns it; a second POST replaces it, says replaced and keeps the previous",
+    "uitjes-ideas/api.test::HC-31 uitjes endpoint > c7: a POST with the same content hash changes nothing and says unchanged",
+    "uitjes-ideas/api.test::HC-31 uitjes endpoint > c8: a body over 64 KB is rejected (413, or 400) and nothing is stored",
+    "uitjes-ideas/api.test::HC-31 uitjes endpoint > c8: no token or a wrong token gives 401 and nothing is stored",
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c10: with no brief stored a friendly Dutch empty state shows, no Bijgewerkt and no broken values",
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c1: ## Weather, a numbered list and a bullet list render as h2, ol/li and ul/li with the text in order",
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c2: **bold** is a strong; every [label](https://..) is an anchor with that href, target _blank, rel noopener noreferrer",
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c2: a link to a non-https http URL still becomes a safe anchor (http is allowed)",
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c3: Drive-style escapes show as plain characters, no stray backslashes, no bold or italic",
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c4: javascript:, data:, ftp: and scheme-less links create no anchor and the text is shown",
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c5: raw HTML, img and image syntax are escaped text; no script or img elements",
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: with an 'Updated 28 Nov 2026' line the header reads 'Bijgewerkt: Updated 28 Nov 2026'",
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: without an Updated line the header shows 'Bijgewerkt:' with the fetch time (a date or time, not an Updated line)"
   ],
-  "sha": "0c49e29"
+  "sha": "1948b60"
 }
