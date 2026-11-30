@@ -4,6 +4,11 @@ import { Mount, type N } from "../../tests/acceptance/ipad-kanban-layout/harness
 
 vi.mock("preact/hooks", async () => (await import("../../tests/acceptance/ipad-kanban-layout/harness")).hooksMock);
 
+// usePoll is replaced by a fixture (the harness hooks have no effects): the screen reads GET /settings/channels through it.
+let served: unknown = null;
+let reloads = 0;
+vi.mock("./api", async (orig) => ({ ...(await orig<any>()), usePoll: () => ({ data: served, error: null, reload: async () => { reloads++; } }) }));
+
 import { ChannelMatrix, auditLine, type Matrix } from "./channel-matrix";
 import { forgetSession } from "./api";
 
@@ -17,7 +22,7 @@ const matrix = (): Matrix => ({ channels: CH, rows: [mk("test", "Toetsen", "date
 let calls: { method: string; url: string; body: any }[] = [];
 let failPut = false;
 beforeEach(() => {
-  calls = []; failPut = false; forgetSession();
+  calls = []; failPut = false; forgetSession(); served = matrix(); reloads = 0;
   vi.stubGlobal("fetch", async (url: string, init: any = {}) => {
     calls.push({ method: init.method ?? "GET", url: String(url), body: init.body ? JSON.parse(init.body) : undefined });
     if (failPut && init.method) return { ok: false, status: 500, type: "basic", headers: { get: () => null }, json: async () => ({ message: "x" }) };
@@ -30,6 +35,21 @@ async function mount(): Promise<Mount> { const m = new Mount(<ChannelMatrix />);
 const switches = (m: Mount) => m.all((n) => n.props.role === "switch");
 
 describe("ChannelMatrix", () => {
+  it("tolerates a response without audit and shows the empty log note", async () => {
+    const { audit: _a, ...noAudit } = matrix();
+    served = noAudit;
+    const m = await mount();
+    expect(m.text()).toContain("Nog geen wijzigingen.");
+  });
+
+  it("a write answered with something that is not a matrix keeps the switch where the user put it and the screen alive", async () => {
+    const m = await mount();
+    vi.stubGlobal("fetch", async () => ({ ok: true, status: 200, type: "basic", headers: { get: () => null }, json: async () => ({ ok: true }) }));
+    const sw = switches(m).find((n) => n.props["aria-label"] === "Toetsen in Wandscherm")!;
+    await m.fire(sw, "onClick", {});
+    expect(switches(m).find((n) => n.props["aria-label"] === "Toetsen in Wandscherm")!.props["aria-checked"]).toBe(false);
+  });
+
   it("one switch per applicable cell, named '<rij> in <kanaal>', aria-checked, dash for not-applicable cells", async () => {
     const m = await mount();
     const names = switches(m).map((n) => n.props["aria-label"]);

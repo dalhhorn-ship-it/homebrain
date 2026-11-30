@@ -1,7 +1,7 @@
 // HC-38 (ADR 0017): Meer > Instellingen > "Wat gaat waarheen". One DOM tree: a CSS grid (kind x channel) on tablet and laptop that becomes
 // one card per kind on a phone, so a switch is never duplicated. A toggle saves at once and reverts with a message when it fails.
-import { useRef, useState } from "preact/hooks";
-import { api, Unauthorized } from "./api";
+import { useState } from "preact/hooks";
+import { api, Unauthorized, usePoll } from "./api";
 import { Switch } from "./components";
 import type { Notify } from "./toast";
 
@@ -23,30 +23,36 @@ export function auditLine(a: MatrixAudit, m: Matrix): string {
 }
 
 export function ChannelMatrix({ onUnauthorized, onNotice }: { onUnauthorized?: () => void; onNotice?: Notify }) {
-  const [data, setData] = useState<Matrix | null>(null);
+  // The server copy arrives through usePoll (like every other screen); `mine` holds a newer answer of our own writes until the next poll replaces it.
+  const poll = usePoll<Matrix>("/settings/channels", onUnauthorized);
+  const [mine, setMine] = useState<{ base: unknown; m: Matrix } | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const started = useRef(false);
   const fail = (e: unknown, text: string) => { if (e instanceof Unauthorized) onUnauthorized?.(); else { setMsg(text); onNotice?.(text); } };
-  const load = async () => {
-    try { setData(await api<Matrix>("/settings/channels")); } catch (e) { fail(e, "Instellingen laden lukte niet."); }
+  const shaped = (x: unknown): Matrix | null => {
+    const m = x as Partial<Matrix> | null;
+    return m && Array.isArray(m.channels) && Array.isArray(m.rows) ? { channels: m.channels, rows: m.rows, audit: Array.isArray(m.audit) ? m.audit : [] } : null;
   };
-  if (!started.current) { started.current = true; void load(); } // fetched on first render
-  if (!data) return <div class="card"><p class="muted">{msg ?? "Laden..."}</p></div>;
+  const server = shaped(poll.data);
+  const data = mine && mine.base === poll.data ? mine.m : server;
+  const setData = (m: Matrix) => setMine({ base: poll.data, m });
+  if (!data) return <div class="card"><p class="muted">{msg ?? (poll.error ? "Instellingen laden lukte niet." : "Laden...")}</p></div>;
 
   const toggle = async (row: string, channel: string, enabled: boolean) => {
     const before = data;
     setMsg(null);
-    setData({ ...data, rows: data.rows.map((r) => (r.id === row ? { ...r, cells: { ...r.cells, [channel]: { ...r.cells[channel]!, value: enabled } } } : r)) });
+    const optimistic: Matrix = { ...data, rows: data.rows.map((r) => (r.id === row ? { ...r, cells: { ...r.cells, [channel]: { ...r.cells[channel]!, value: enabled } } } : r)) };
+    setData(optimistic);
     try {
-      setData(await api<Matrix>("/settings/channels", { method: "PUT", body: { row, channel, enabled } }));
+      setData(shaped(await api<unknown>("/settings/channels", { method: "PUT", body: { row, channel, enabled } })) ?? optimistic);
       setMsg("Opgeslagen."); onNotice?.("Opgeslagen.");
     } catch (e) { setData(before); fail(e, SAVE_FAILED); }
   };
   const restore = async () => {
     setConfirming(false); setMsg(null);
     try {
-      setData(await api<Matrix>("/settings/channels/restore", { method: "POST", body: {} }));
+      const res = shaped(await api<unknown>("/settings/channels/restore", { method: "POST", body: {} }));
+      if (res) setData(res); else void poll.reload();
       setMsg("Standaard hersteld."); onNotice?.("Standaard hersteld.");
     } catch (e) { fail(e, SAVE_FAILED); }
   };
