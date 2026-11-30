@@ -52,7 +52,7 @@ describe("loui-week routes", () => {
     expect(res.headers.get("content-type")).toContain("text/html");
     expect(html).toContain("size:A4");
     expect(html).toContain("&lt;script&gt;");
-    expect(html).not.toContain("<script>");
+    expect(html.match(/<script>/g)).toHaveLength(1); // only the Afdrukken script, never injected markup
     expect(html).not.toContain("Alleen ouder");
   });
   it("?kid= picks a kid by name or id, 404 for an unknown kid", async () => {

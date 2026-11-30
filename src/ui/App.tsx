@@ -56,7 +56,8 @@ export function PlanSheet({ registry, onClose, date, opener, onNotice }: { regis
 }
 
 export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: string; registry: UiRegistry; onUnauthorized: () => void; onLogout: () => void; layout: Layout }) {
-  const [tab, setTab] = useState<TabId>("overzicht");
+  // "/#meer" (the back link of the printable week) opens on the Meer menu
+  const [tab, setTab] = useState<TabId>(() => (typeof location !== "undefined" && location.hash === "#meer" ? "meer" : "overzicht"));
   const [planOpen, setPlanOpen] = useState(false);
   const [planDate, setPlanDate] = useState<string | undefined>(undefined);
   const [planOpener, setPlanOpener] = useState<HTMLElement | null>(null);

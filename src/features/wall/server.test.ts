@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createStore } from "../../core/store";
 import { createTestApp } from "../../platform/testing";
 import { signIn } from "../../../tests/acceptance/hc-phase1-foundation/helpers";
-import { selectWallDates } from "./domain/wall";
+import { selectLouiExtras, selectWallDates, weekOf } from "./domain/wall";
 
 async function setup() {
   const t = createTestApp({ now: "2026-12-02T10:00:00+01:00" });
@@ -119,5 +119,55 @@ describe("selectWallDates", () => {
   it("caps at five", () => {
     const rows = Array.from({ length: 8 }, (_, i) => ({ id: String(i), title: `T${i}`, start: `2026-12-0${i + 1}`, end: null, all_day: true, kind: "event", kid_id: null, visibility: "family", status: "confirmed" })) as any;
     expect(selectWallDates(rows, [], "family", "2026-12-01")).toHaveLength(5);
+  });
+});
+
+describe("Alleen Loui wall extras (HC-32 slice 5)", () => {
+  const dateRow = (o: object) => ({ id: "d", title: "t", start: "2026-12-09", end: null, all_day: true, kind: "test", kid_id: "L", visibility: "family", status: "confirmed", ...o }) as any;
+  const cardRow = (o: object) => ({ id: "c", title: "c", due: "2026-12-03", type: "oefenen", kid_id: "L", status: "open", ...o }) as any;
+  const kids = [{ id: "L", name: "Loui" }, { id: "E", name: "Edial" }] as any;
+  it("finds Monday to Sunday of the week", () => {
+    expect(weekOf("2026-12-02")).toEqual({ monday: "2026-11-30", sunday: "2026-12-06" });
+    expect(weekOf("2026-12-06")).toEqual({ monday: "2026-11-30", sunday: "2026-12-06" });
+    expect(weekOf("2026-11-30").monday).toBe("2026-11-30");
+  });
+  it("takes only his own upcoming confirmed family tests and this week's open practise moments", () => {
+    const out = selectLouiExtras(
+      [dateRow({ title: "Mijn toets" }), dateRow({ title: "Edial", kid_id: "E" }), dateRow({ title: "Voorbij", start: "2026-11-20" }), dateRow({ title: "Voorstel", status: "proposed" }), dateRow({ title: "Werk", visibility: "work" }), dateRow({ title: "Zonder kind", kid_id: null })],
+      [cardRow({ title: "Deze week" }), cardRow({ title: "Volgende week", due: "2026-12-07" }), cardRow({ title: "Klaar", status: "done" }), cardRow({ title: "Edial", kid_id: "E" }), cardRow({ title: "Taak", type: "taak" }), cardRow({ title: "Zonder datum", due: null })],
+      kids, "2026-12-02");
+    expect(out.tests.map((x) => x.title)).toEqual(["Mijn toets"]);
+    expect(out.practise).toEqual([{ title: "Deze week", due: "2026-12-03" }]);
+  });
+  it("does not repeat a test that is already in the next dates, and gives nothing without a Loui", () => {
+    const row = dateRow({ title: "Mijn toets" });
+    expect(selectLouiExtras([row], [], kids, "2026-12-02", [{ title: "Mijn toets", start: row.start } as any]).tests).toEqual([]);
+    expect(selectLouiExtras([row], [], [{ id: "E", name: "Edial" }] as any, "2026-12-02")).toEqual({ tests: [], practise: [] });
+  });
+  it("the loui link sends the extras, the family link does not, and neither leaks other data", async () => {
+    const s = await setup();
+    const kids2 = await s.store.kids();
+    const loui = kids2.find((k) => k.name === "Loui")!, edial = kids2.find((k) => k.name === "Edial")!;
+    const test = (await s.store.createDate({ title: "Aardrijkskunde", start: "2026-12-15", allDay: true, kind: "test", visibility: "family", status: "confirmed", kidId: loui.id })).date;
+    await s.store.createCard({ title: "Oefenen kaart", type: "oefenen", testDateId: test.id, kidId: loui.id, due: "2026-12-04", notes: "geheim" });
+    await s.store.createCard({ title: "Oefenen Edial", type: "oefenen", kidId: edial.id, due: "2026-12-04" });
+    const lt = await (await s.dates((await s.link("loui")).body.token)).text();
+    expect(lt).toContain("Aardrijkskunde"); expect(lt).toContain("Oefenen kaart");
+    expect(lt).not.toMatch(/Edial|geheim/);
+    const ft = await (await s.dates((await s.link("family")).body.token)).text();
+    expect(ft).not.toContain("Oefenen kaart");
+    expect(JSON.parse(ft)).not.toHaveProperty("tests");
+  });
+  it("a revoked link gets 401 and no body data; creating needs a signed-in parent", async () => {
+    const s = await setup();
+    const { body } = await s.link("loui");
+    await s.t.request("/api/app/wall/link", { method: "DELETE", headers: s.hdr });
+    const r = await s.dates(body.token);
+    expect(r.status).toBe(401);
+    expect(await r.text()).not.toMatch(/Studiedag|dates/);
+    for (const method of ["POST", "DELETE", "GET"]) {
+      const anon = await s.t.request("/api/app/wall/link", { method, headers: { origin: "http://localhost", "content-type": "application/json" }, body: method === "GET" ? undefined : "{}" });
+      expect(anon.status).toBe(401);
+    }
   });
 });

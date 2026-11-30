@@ -5,7 +5,8 @@ import { addDays, localParts } from "../../../platform/clock";
 import { occurrences, whenLabel, type HolidaySpan, type ScheduleEntry } from "../../schedule/domain/schedule";
 
 export type LineType = "school" | "sport" | "bso" | "toets" | "oefenen" | "meenemen";
-export interface WeekTest { id: string; title: string; boxes: string[] }
+/** A test sits on its own day; its practise moments are listed on the days they are due (with a tick box), never repeated here. */
+export interface WeekTest { id: string; title: string }
 export interface WeekEvent { id: string; title: string; time: string | null }
 export interface WeekEntry { id: string; text: string; type: "sport" | "bso" }
 export interface WeekDay {
@@ -73,10 +74,7 @@ export function buildLouiWeek(input: WeekInput): LouiWeek {
     if (!day) continue;
     if (d.kind === "test") {
       if (d.kid_id !== kid) continue;
-      const own = cards.filter((c) => c.type === "oefenen" && c.test_date_id === d.id && c.kid_id === kid);
-      const boxes = own.slice(0, 3).map((c) => c.title);
-      while (boxes.length < 2) boxes.push("");
-      day.tests.push({ id: d.id, title: d.title, boxes });
+      day.tests.push({ id: d.id, title: d.title });
     } else if (d.visibility === "family" && mine(d.kid_id) && d.kind === "event" && d.attend) {
       day.events.push({ id: d.id, title: d.title, time: timeOf(d) });
     }
@@ -113,6 +111,9 @@ export function buildLouiWeek(input: WeekInput): LouiWeek {
   };
 }
 
+/** The only script on the page (the Afdrukken button). The route allows exactly this script by hash, so the app's `script-src 'self'` stays strict. */
+export const PRINT_SCRIPT = "document.getElementById('print').addEventListener('click',function(){window.print()});";
+export const PRINT_CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'sha256-7FQr+HlYEk6BuAsQ25jhWlBXQUaaNKNhVedKFH06CUo='; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
 
 export const weekTitle = (w: LouiWeek) => `Week van ${w.kid?.name ?? "Loui"}`;
@@ -125,8 +126,8 @@ export function renderPrint(w: LouiWeek): string {
       d.school ? `<p class="${d.holiday ? "hol" : "sch"}">${ic("school")}${esc(d.school)}</p>` : d.holiday ? `<p class="hol">${esc(d.holiday)}</p>` : "",
       ...d.schedule.map((e) => `<p class="ev">${ic(e.type)}${esc(e.text)}</p>`),
       ...d.events.map((e) => `<p class="ev">${e.time ? `${esc(e.time)} ` : ""}${esc(e.title)}</p>`),
-      ...d.tests.map((t) => `<div class="test"><p>${ic("toets")}<b>Toets:</b> ${esc(t.title)}</p><ul>${t.boxes.map((b) => `<li>☐ ${esc(b) || "&nbsp;"}</li>`).join("")}</ul></div>`),
-      ...d.practise.map((p) => `<p class="prac">${ic("oefenen")}Oefenen: ${esc(p)}</p>`),
+      ...d.tests.map((t) => `<div class="test"><p>${ic("toets")}<b>Toets:</b> ${esc(t.title)}</p></div>`),
+      ...d.practise.map((p) => `<p class="prac"><span class="box" aria-hidden="true">☐</span> ${ic("oefenen")}Oefenen: ${esc(p)}</p>`),
       ...d.bring.map((b) => `<p class="bring">${ic("meenemen")}Meenemen: ${esc(b)}</p>`),
     ].filter(Boolean);
     if (!parts.length) parts.push(`<p class="quiet">Niets bijzonders</p>`);
@@ -135,13 +136,21 @@ export function renderPrint(w: LouiWeek): string {
   const soon = w.soon.length
     ? `<ul class="soon">${w.soon.map((s) => `<li>${ic(s.type === "toets" ? "toets" : "oefenen")}${s.weekday} ${s.label}: ${esc(s.title)}</li>`).join("")}${w.soonMore ? `<li>+${w.soonMore} meer</li>` : ""}</ul>`
     : `<p class="quiet">${SOON_EMPTY}</p>`;
-  const nav = w.kids.length > 1
-    ? `<nav class="noprint">${w.kids.map((k) => `<a href="/api/app/loui-week/print?kid=${encodeURIComponent(k.name)}&amp;week=${w.weekStart}"${k.id === w.kid?.id ? ' aria-current="page"' : ""}>${esc(k.name)}</a>`).join(" · ")}</nav>`
+  const kidNav = w.kids.length > 1
+    ? `<nav>${w.kids.map((k) => `<a href="/api/app/loui-week/print?kid=${encodeURIComponent(k.name)}&amp;week=${w.weekStart}"${k.id === w.kid?.id ? ' aria-current="page"' : ""}>${esc(k.name)}</a>`).join(" ")}</nav>`
     : "";
-  return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>${esc(weekTitle(w))}</title>
-<style>@page{size:A4;margin:10mm}body{font:13pt/1.25 Arial,sans-serif;color:#000;background:#fff;margin:0}
+  // On screen only (hidden in print): back to the app's Meer menu, the kid switcher and the print action.
+  const nav = `<div class="noprint bar"><a class="back" href="/#meer">‹ Meer</a>${kidNav}<button type="button" id="print">Afdrukken</button></div>`;
+  return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(weekTitle(w))}</title>
+<style>@page{size:A4;margin:10mm}body{font:13pt/1.25 Arial,sans-serif;font-family:Arial,sans-serif;color:#000;background:#fff;margin:0}
 h1{font-size:20pt;margin:0 0 3mm}h2{font-size:15pt;border-bottom:1.5px solid #000;margin:2.5mm 0 1mm}h3{font-size:15pt;margin:3mm 0 1mm}p,ul{margin:.5mm 0}ul{list-style:none;padding:0}
-.test{break-inside:avoid;page-break-inside:avoid}section{break-inside:avoid}.hol{font-weight:bold}.quiet{color:#444}.noprint{margin-bottom:2mm}.ic{font-size:13pt}
+.test{break-inside:avoid;page-break-inside:avoid}section{break-inside:avoid}.hol{font-weight:bold}.quiet{color:#444}.noprint{margin-bottom:2mm}.ic{font-size:13pt}.box{font-size:14pt}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bar nav{display:flex;gap:6px;flex:1}
+@media screen{body{background:#f5f6f8;color:#15161a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;padding:12px 16px;max-width:760px;margin:0 auto}
+h1{font-size:22px}h2{font-size:16px;border-bottom:1px solid #e3e5ea}h3{font-size:16px}.quiet{color:#5a5f6a}.bar{margin-bottom:12px}
+.bar a,.bar button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #83888f;border-radius:6px;background:#fff;color:#15161a;font:inherit;text-decoration:none;cursor:pointer}
+.bar a[aria-current]{background:#eceeff;border-color:#4651d6;color:#363fb8}.bar button{background:#4651d6;border-color:#4651d6;color:#fff;font-weight:600;margin-left:auto}
+section{background:#fff;border:1px solid #e3e5ea;border-radius:8px;padding:6px 12px;margin:8px 0}}
 @media print{.noprint{display:none}}</style></head>
-<body>${nav}<h1>${esc(weekTitle(w))} ${dayLabel(w.weekStart)} - ${dayLabel(w.weekEnd)}</h1>${body}<h3>Binnenkort</h3>${soon}</body></html>`;
+<body>${nav}<h1>${esc(weekTitle(w))} ${dayLabel(w.weekStart)} - ${dayLabel(w.weekEnd)}</h1>${body}<h3>Binnenkort</h3>${soon}<script>${PRINT_SCRIPT}</script></body></html>`;
 }

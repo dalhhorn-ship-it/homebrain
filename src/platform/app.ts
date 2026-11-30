@@ -15,7 +15,7 @@ export const VERSION: string = pkg.version;
 const CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 
 export function applySecurityHeaders(h: Headers): void {
-  h.set("Content-Security-Policy", CSP);
+  if (!h.has("Content-Security-Policy")) h.set("Content-Security-Policy", CSP); // a route may pin a stricter or hash-based policy of its own
   h.set("X-Content-Type-Options", "nosniff");
   h.set("Referrer-Policy", "no-referrer");
   h.set("X-Frame-Options", "DENY");

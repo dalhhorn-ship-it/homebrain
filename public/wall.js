@@ -37,14 +37,38 @@
       li.appendChild(w);
       list.appendChild(li);
     });
-    if (!data.dates.length) { var e = document.createElement("li"); e.textContent = "Geen aankomende data"; list.appendChild(e); }
+    var extras = (data.tests || []).length + (data.practise || []).length;
+    if (!data.dates.length && !extras) { var e = document.createElement("li"); e.textContent = "Geen aankomende data"; list.appendChild(e); }
+    section("Toetsen", data.tests, function (t) { return [t.title, label(t)]; });
+    section("Oefenen deze week", data.practise, function (p) { return [p.title, label({ start: p.due, allDay: true })]; });
+  }
+
+  // "Alleen Loui" only: a small heading and one line per item. Everything is set as text, never as markup.
+  function section(heading, items, parts) {
+    if (!items || !items.length) return;
+    var h = document.createElement("li");
+    h.className = "sub";
+    h.textContent = heading;
+    list.appendChild(h);
+    items.forEach(function (x) {
+      var li = document.createElement("li");
+      li.className = "small";
+      var p = parts(x);
+      var t = document.createElement("strong");
+      t.textContent = p[0];
+      var w = document.createElement("span");
+      w.textContent = p[1];
+      li.appendChild(t);
+      li.appendChild(w);
+      list.appendChild(li);
+    });
   }
 
   function load() {
     if (!token) { hint.hidden = false; hint.textContent = "Geen geldige link"; return; }
     fetch("/api/wall/dates", { headers: { Authorization: "Bearer " + token }, cache: "no-store" })
       .then(function (r) {
-        if (r.status === 401 || r.status === 403) { list.textContent = ""; modeEl.textContent = ""; hint.hidden = false; hint.textContent = "Link is niet meer geldig"; return null; }
+        if (r.status === 401 || r.status === 403) { list.textContent = ""; modeEl.textContent = ""; hint.hidden = false; hint.textContent = "Deze link werkt niet meer. Vraag een nieuwe link in de app."; return null; }
         if (!r.ok) throw new Error("status");
         return r.json();
       })
