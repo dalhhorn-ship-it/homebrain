@@ -174,8 +174,11 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
     },
     /** Mail source of each item (first mail link wins; an RFC id on any mail link is kept), keyed `type:id`. */
     async mailSources(): Promise<Map<string, { ref: string; rfcId: string | null }>> {
-      const rows = await many<{ item_type: string; item_id: string; ref: string; rfc_id: string | null }>("SELECT item_type, item_id, ref, rfc_id FROM source_links WHERE kind = 'mail' AND item_type IN ('date', 'card') ORDER BY id DESC");
-      return new Map(rows.map((r) => [`${r.item_type}:${r.item_id}`, { ref: r.ref, rfcId: r.rfc_id }]));
+      const rows = await many<{ item_type: string; item_id: string; ref: string; rfc_id: string | null }>("SELECT item_type, item_id, ref, rfc_id FROM source_links WHERE kind = 'mail' AND item_type IN ('date', 'card') ORDER BY rfc_id IS NULL, id DESC");
+      // Same preference as mailSource(): a link with an RFC Message-ID first, then the newest; first row per item wins.
+      const out = new Map<string, { ref: string; rfcId: string | null }>();
+      for (const r of rows) { const k = `${r.item_type}:${r.item_id}`; if (!out.has(k)) out.set(k, { ref: r.ref, rfcId: r.rfc_id }); }
+      return out;
     },
     async mailSource(itemType: ItemType, itemId: string): Promise<{ ref: string; rfcId: string | null } | null> {
       const r = await one<{ ref: string; rfc_id: string | null }>("SELECT ref, rfc_id FROM source_links WHERE item_type = ? AND item_id = ? AND kind = 'mail' ORDER BY rfc_id IS NULL, id DESC LIMIT 1", itemType, itemId);
