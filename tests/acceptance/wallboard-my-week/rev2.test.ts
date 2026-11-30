@@ -121,16 +121,20 @@ describe("HC-37 rev 2: study day hides School on the wall (c26)", () => {
     return { w, day: flat(w.days[2]!), note: String(w.json.days[2].note ?? "").trim() };
   }
 
-  it("c26: control: on a normal Wednesday School shows with its times, for both kids", async () => {
-    for (const kid of ["Loui", "Edial"] as const) {
-      const { day } = await wed(null, kid);
-      expect(day, kid).toMatch(/\bSchool\b/);
-      expect(day, kid).toMatch(/08[:.]30\s*[-–—]\s*12[:.]00/);
-    }
-  });
+  // Each test carries its own controls (normal Wednesday and unconfirmed study day show School): a test that passes before the build is not admitted.
+  const controls = async (kid: "Loui" | "Edial") => {
+    const normal = await wed(null, kid);
+    expect(normal.day, `control ${kid}: normal Wednesday shows School`).toMatch(/\bSchool\b/);
+    expect(normal.day, `control ${kid}: with its times`).toMatch(/08[:.]30\s*[-–—]\s*12[:.]00/);
+    const unconfirmed = await wed({ for: null, status: "proposed" }, kid);
+    expect(unconfirmed.day, `control ${kid}: unconfirmed study day changes nothing`).toMatch(/\bSchool\b/);
+    expect(count(unconfirmed.day), `control ${kid}`).toBe(count(normal.day));
+    expect(unconfirmed.note, `control ${kid}`).toBe(normal.note);
+  };
 
-  it("c26: a confirmed study day without a kid: no School block for either kid that day, the day note stays, the sport block stays", async () => {
+  it("c26: a confirmed study day without a kid: no School block for either kid that day, the day note stays, the sport block stays; controls hold", async () => {
     for (const kid of ["Loui", "Edial"] as const) {
+      await controls(kid);
       const { day, note } = await wed({ for: null }, kid);
       expect(day, `${kid}: no School`).not.toMatch(/\bSchool\b/);
       expect(note, `${kid}: Studiedag note stays`).not.toBe("");
@@ -138,7 +142,8 @@ describe("HC-37 rev 2: study day hides School on the wall (c26)", () => {
     }
   });
 
-  it("c26: a confirmed study day for Loui hides Loui's School only; Edial's School stays", async () => {
+  it("c26: a confirmed study day for Loui hides Loui's School only; Edial keeps his", async () => {
+    await controls("Loui");
     const l = await wed({ for: "Loui" }, "Loui");
     expect(l.day).not.toMatch(/\bSchool\b/);
     expect(l.note).not.toBe("");
@@ -147,27 +152,20 @@ describe("HC-37 rev 2: study day hides School on the wall (c26)", () => {
     expect(e.day, "Edial's School stays").toMatch(/\bSchool\b/);
   });
 
-  it("c26: a confirmed study day for Edial hides Edial's School only; Loui's School stays", async () => {
+  it("c26: a confirmed study day for Edial hides Edial's School only; Loui keeps his", async () => {
+    await controls("Edial");
     expect((await wed({ for: "Edial" }, "Edial")).day).not.toMatch(/\bSchool\b/);
     expect((await wed({ for: "Edial" }, "Loui")).day, "Loui's School stays").toMatch(/\bSchool\b/);
   });
 
-  it("c26: an unconfirmed study day changes nothing: School shows for both kids", async () => {
-    for (const kid of ["Loui", "Edial"] as const) {
-      const control = await wed(null, kid);
-      const { day, note } = await wed({ for: null, status: "proposed" }, kid);
-      expect(day, kid).toMatch(/\bSchool\b/);
-      expect(count(day), kid).toBe(count(control.day));
-      expect(note).toBe(control.note);
-    }
-  });
-
-  it("c26: a study day on another day does not hide School on Wednesday", async () => {
+  it("c26: a study day on another day (Thursday) hides School on Thursday only, not on Wednesday", async () => {
     const s = await setup();
-    await seedSchool(s, "2026-12-03", { for: null }); // Thursday
+    await seedSchool(s, "2026-12-03", { for: null });
+    await createEntry(s as any, { kid: s.k.loui, title: "School", weekday: 4, start: "08:30", end: "14:30", from: "2026-11-01", skip: true });
     const w = await wallWeek(s, (await s.link()).token, { kid: "Loui" });
-    expect(flat(w.days[2]!)).toMatch(/\bSchool\b/);
-    expect(String(w.json.days[3].note ?? "").trim(), "control: the note is on Thursday").not.toBe("");
+    expect(flat(w.days[2]!), "Wednesday keeps School").toMatch(/\bSchool\b/);
+    expect(String(w.json.days[3].note ?? "").trim(), "the note is on Thursday").not.toBe("");
+    expect(flat(w.days[3]!), "Thursday has no School").not.toMatch(/\bSchool\b/);
   });
 });
 
@@ -191,10 +189,11 @@ describe("HC-37 rev 2: study day hides School in the print (c26)", () => {
   });
   it("c26: a study day of one kid hides only that kid's School; an unconfirmed one changes nothing", async () => {
     const lc = await printed(null, "Loui"), ec = await printed(null, "Edial");
-    expect(count(await printed({ for: "Loui" }, "Loui"))).toBeLessThan(count(lc));
+    expect(count(lc), "control: School shows").toBeGreaterThan(0);
+    expect(count(await printed({ for: null, status: "proposed" }, "Loui")), "unconfirmed").toBe(count(lc));
     expect(count(await printed({ for: "Loui" }, "Edial")), "Edial keeps School").toBe(count(ec));
     expect(count(await printed({ for: "Edial" }, "Loui")), "Loui keeps School").toBe(count(lc));
-    expect(count(await printed({ for: null, status: "proposed" }, "Loui")), "unconfirmed").toBe(count(lc));
+    expect(count(await printed({ for: "Loui" }, "Loui"))).toBeLessThan(count(lc));
   });
 });
 
@@ -225,21 +224,16 @@ describe("HC-37 rev 2: study day hides School in the Saturday week mail (c26)", 
     expect(mails).toHaveLength(1);
     return flat(`${mails[0]!.text} ${strip(mails[0]!.html)}`);
   }
-  it("c26: control: with no study day the mail lists Loui's School on Wednesday 9 December", async () => {
-    expect(count(await mailed(null))).toBeGreaterThan(0);
-  });
-  it("c26: a confirmed study day without a kid or for Loui removes the School block, keeps the sport block and the Studiedag text", async () => {
+  it("c26: a confirmed study day without a kid or for Loui removes the School block, keeps the sport block and the Studiedag text; controls hold", async () => {
     const control = count(await mailed(null));
+    expect(control, "control: School shows on a normal Wednesday").toBeGreaterThan(0);
+    expect(count(await mailed({ for: null, status: "proposed" })), "unconfirmed changes nothing").toBe(control);
+    expect(count(await mailed({ for: "Edial" })), "a study day of Edial does not touch Loui").toBe(control);
     for (const study of [{ for: null }, { for: "Loui" }] as const) {
       const t = await mailed(study);
       expect(count(t), JSON.stringify(study)).toBeLessThan(control);
       expect(t).toContain("Voetbal training");
       expect(t, "Studiedag stays").toMatch(/Studiedag/i);
     }
-  });
-  it("c26: a study day of Edial does not touch Loui's School, and an unconfirmed study day changes nothing", async () => {
-    const control = count(await mailed(null));
-    expect(count(await mailed({ for: "Edial" }))).toBe(control);
-    expect(count(await mailed({ for: null, status: "proposed" }))).toBe(control);
   });
 });

@@ -61,17 +61,24 @@ async function weeks(study: Study) {
 }
 const hasSchool = (t: string) => /\bSchool\b/.test(t);
 
-describe("HC-35 rev 1: a confirmed study day hides School in the Schema week (c20)", () => {
-  it("c20: control: on a normal Wednesday both kids show School with 08:30-12:00 and Loui his sport entry", async () => {
-    const w = await weeks(null);
-    for (const kid of ["Loui", "Edial"]) {
-      expect(hasSchool(w[kid]!.wed), kid).toBe(true);
-      expect(w[kid]!.wed, kid).toMatch(/08:30\s*[-–—]\s*12:00/);
-    }
-    expect(w.Loui!.wed).toContain("Voetbal Woensdag");
-  });
+// Each test carries the controls (normal Wednesday and unconfirmed study day show School): a test that passes before the build is not admitted.
+async function controls() {
+  const normal = await weeks(null);
+  for (const kid of ["Loui", "Edial"]) {
+    expect(hasSchool(normal[kid]!.wed), `control ${kid}: School on a normal Wednesday`).toBe(true);
+    expect(normal[kid]!.wed, `control ${kid}`).toMatch(/08:30\s*[-–—]\s*12:00/);
+  }
+  expect(normal.Loui!.wed, "control: sport entry shows").toContain("Voetbal Woensdag");
+  const unconfirmed = await weeks({ for: null, status: "proposed" });
+  for (const kid of ["Loui", "Edial"]) {
+    expect(hasSchool(unconfirmed[kid]!.wed), `control ${kid}: unconfirmed study day changes nothing`).toBe(true);
+    expect((unconfirmed[kid]!.wed.match(/\bSchool\b/g) ?? []).length, `control ${kid}`).toBe((normal[kid]!.wed.match(/\bSchool\b/g) ?? []).length);
+  }
+}
 
+describe("HC-35 rev 1: a confirmed study day hides School in the Schema week (c20)", () => {
   it("c20: a confirmed study day without a kid: no School on that Wednesday for either kid, other entries and other days stay", async () => {
+    await controls();
     const w = await weeks({ for: null });
     for (const kid of ["Loui", "Edial"]) {
       expect(hasSchool(w[kid]!.wed), `${kid} Wednesday`).toBe(false);
@@ -81,6 +88,7 @@ describe("HC-35 rev 1: a confirmed study day hides School in the Schema week (c2
   });
 
   it("c20: a confirmed study day for Loui hides Loui's School only; Edial keeps his", async () => {
+    await controls();
     const w = await weeks({ for: "loui" });
     expect(hasSchool(w.Loui!.wed)).toBe(false);
     expect(w.Loui!.wed).toContain("Voetbal Woensdag");
@@ -88,17 +96,9 @@ describe("HC-35 rev 1: a confirmed study day hides School in the Schema week (c2
   });
 
   it("c20: a confirmed study day for Edial hides Edial's School only; Loui keeps his", async () => {
+    await controls();
     const w = await weeks({ for: "edial" });
     expect(hasSchool(w.Edial!.wed)).toBe(false);
     expect(hasSchool(w.Loui!.wed), "Loui keeps School").toBe(true);
-  });
-
-  it("c20: an unconfirmed study day changes nothing: School shows for both kids on Wednesday", async () => {
-    const control = await weeks(null);
-    const w = await weeks({ for: null, status: "proposed" });
-    for (const kid of ["Loui", "Edial"]) {
-      expect(hasSchool(w[kid]!.wed), kid).toBe(true);
-      expect((w[kid]!.wed.match(/\bSchool\b/g) ?? []).length, kid).toBe((control[kid]!.wed.match(/\bSchool\b/g) ?? []).length);
-    }
   });
 });

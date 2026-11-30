@@ -3992,6 +3992,30 @@
       "reference": null,
       "sha": "b17c9e8"
     },
+    "top-tabs-schema-nieuws-things/rev1.studyday.test::HC-35 rev 1: a confirmed study day hides School in the Schema week (c20) > c20: a confirmed study day for Edial hides Edial's School only; Loui keeps his": {
+      "before": "fail",
+      "criterion": "20",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "438e708"
+    },
+    "top-tabs-schema-nieuws-things/rev1.studyday.test::HC-35 rev 1: a confirmed study day hides School in the Schema week (c20) > c20: a confirmed study day for Loui hides Loui's School only; Edial keeps his": {
+      "before": "fail",
+      "criterion": "20",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "438e708"
+    },
+    "top-tabs-schema-nieuws-things/rev1.studyday.test::HC-35 rev 1: a confirmed study day hides School in the Schema week (c20) > c20: a confirmed study day without a kid: no School on that Wednesday for either kid, other entries and other days stay": {
+      "before": "fail",
+      "criterion": "20",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "438e708"
+    },
     "top-tabs-schema-nieuws-things/slice1.schema.api.test::HC-35 slice 1: seeded schedule data > c3: edial has School 08:30-14:30 on Mon, Tue, Thu, Fri and 08:30-12:00 on Wed, each with 'Niet in schoolvakanties' on": {
       "before": "fail",
       "criterion": "3",
@@ -4535,6 +4559,102 @@
       "prd": "wallboard-my-week",
       "reference": null,
       "sha": "508b2e8"
+    },
+    "wallboard-my-week/rev2.test::HC-37 rev 2: all confirmed tests show, whatever the layer (c25) > c25: Loui's wall week shows his cockpit test and the kid-less cockpit test, tagged Toets, on the right day; positive control: a family test shows": {
+      "before": "fail",
+      "criterion": "25",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "438e708"
+    },
+    "wallboard-my-week/rev2.test::HC-37 rev 2: all confirmed tests show, whatever the layer (c25) > c25: other cockpit items stay hidden (a cockpit event and a cockpit deadline) and an unconfirmed cockpit test does not show; positive control: the cockpit test shows": {
+      "before": "fail",
+      "criterion": "25",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "438e708"
+    },
+    "wallboard-my-week/rev2.test::HC-37 rev 2: all confirmed tests show, whatever the layer (c25) > c25: the Saturday week mail shows the cockpit tests of the next week for both kids and no other cockpit item; positive control: a family test shows": {
+      "before": "fail",
+      "criterion": "25",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "438e708"
+    },
+    "wallboard-my-week/rev2.test::HC-37 rev 2: all confirmed tests show, whatever the layer (c25) > c25: the other kid's cockpit test never shows for Loui; Edial sees his own and the kid-less one but nothing of Loui": {
+      "before": "fail",
+      "criterion": "25",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "438e708"
+    },
+    "wallboard-my-week/rev2.test::HC-37 rev 2: all confirmed tests show, whatever the layer (c25) > c25: the print page of Loui shows the cockpit tests (own and kid-less) and not the other kid's; other cockpit items stay hidden": {
+      "before": "fail",
+      "criterion": "25",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "438e708"
+    },
+    "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School in the Saturday week mail (c26) > c26: a confirmed study day without a kid or for Loui removes the School block, keeps the sport block and the Studiedag text; controls hold": {
+      "before": "fail",
+      "criterion": "26",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "438e708"
+    },
+    "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School in the print (c26) > c26: a confirmed study day without a kid removes School from both kids' pages (fewer occurrences than the control), the sport block stays and the Studiedag text stays": {
+      "before": "fail",
+      "criterion": "26",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "438e708"
+    },
+    "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School in the print (c26) > c26: a study day of one kid hides only that kid's School; an unconfirmed one changes nothing": {
+      "before": "fail",
+      "criterion": "26",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "438e708"
+    },
+    "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School on the wall (c26) > c26: a confirmed study day for Edial hides Edial's School only; Loui keeps his": {
+      "before": "fail",
+      "criterion": "26",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "438e708"
+    },
+    "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School on the wall (c26) > c26: a confirmed study day for Loui hides Loui's School only; Edial keeps his": {
+      "before": "fail",
+      "criterion": "26",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "438e708"
+    },
+    "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School on the wall (c26) > c26: a confirmed study day without a kid: no School block for either kid that day, the day note stays, the sport block stays; controls hold": {
+      "before": "fail",
+      "criterion": "26",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "438e708"
+    },
+    "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School on the wall (c26) > c26: a study day on another day (Thursday) hides School on Thursday only, not on Wednesday": {
+      "before": "fail",
+      "criterion": "26",
+      "date": "2026-11-30",
+      "prd": "wallboard-my-week",
+      "reference": null,
+      "sha": "438e708"
     },
     "wallboard-my-week/tick.test::HC-37 slice 3: audit log > c7: every tick is logged with the card id and new state, without the token": {
       "before": "fail",
@@ -6310,9 +6430,7 @@
         "20": [
           "top-tabs-schema-nieuws-things/rev1.studyday.test::HC-35 rev 1: a confirmed study day hides School in the Schema week (c20) > c20: a confirmed study day for Edial hides Edial's School only; Loui keeps his",
           "top-tabs-schema-nieuws-things/rev1.studyday.test::HC-35 rev 1: a confirmed study day hides School in the Schema week (c20) > c20: a confirmed study day for Loui hides Loui's School only; Edial keeps his",
-          "top-tabs-schema-nieuws-things/rev1.studyday.test::HC-35 rev 1: a confirmed study day hides School in the Schema week (c20) > c20: a confirmed study day without a kid: no School on that Wednesday for either kid, other entries and other days stay",
-          "top-tabs-schema-nieuws-things/rev1.studyday.test::HC-35 rev 1: a confirmed study day hides School in the Schema week (c20) > c20: an unconfirmed study day changes nothing: School shows for both kids on Wednesday",
-          "top-tabs-schema-nieuws-things/rev1.studyday.test::HC-35 rev 1: a confirmed study day hides School in the Schema week (c20) > c20: control: on a normal Wednesday both kids show School with 08:30-12:00 and Loui his sport entry"
+          "top-tabs-schema-nieuws-things/rev1.studyday.test::HC-35 rev 1: a confirmed study day hides School in the Schema week (c20) > c20: a confirmed study day without a kid: no School on that Wednesday for either kid, other entries and other days stay"
         ],
         "3": [
           "top-tabs-schema-nieuws-things/slice1.schema.api.test::HC-35 slice 1: seeded schedule data > c3: edial has School 08:30-14:30 on Mon, Tue, Thu, Fri and 08:30-12:00 on Wed, each with 'Niet in schoolvakanties' on",
@@ -6481,17 +6599,13 @@
           "wallboard-my-week/rev2.test::HC-37 rev 2: all confirmed tests show, whatever the layer (c25) > c25: the print page of Loui shows the cockpit tests (own and kid-less) and not the other kid's; other cockpit items stay hidden"
         ],
         "26": [
-          "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School in the Saturday week mail (c26) > c26: a confirmed study day without a kid or for Loui removes the School block, keeps the sport block and the Studiedag text",
-          "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School in the Saturday week mail (c26) > c26: a study day of Edial does not touch Loui's School, and an unconfirmed study day changes nothing",
-          "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School in the Saturday week mail (c26) > c26: control: with no study day the mail lists Loui's School on Wednesday 9 December",
+          "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School in the Saturday week mail (c26) > c26: a confirmed study day without a kid or for Loui removes the School block, keeps the sport block and the Studiedag text; controls hold",
           "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School in the print (c26) > c26: a confirmed study day without a kid removes School from both kids' pages (fewer occurrences than the control), the sport block stays and the Studiedag text stays",
           "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School in the print (c26) > c26: a study day of one kid hides only that kid's School; an unconfirmed one changes nothing",
-          "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School on the wall (c26) > c26: a confirmed study day for Edial hides Edial's School only; Loui's School stays",
-          "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School on the wall (c26) > c26: a confirmed study day for Loui hides Loui's School only; Edial's School stays",
-          "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School on the wall (c26) > c26: a confirmed study day without a kid: no School block for either kid that day, the day note stays, the sport block stays",
-          "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School on the wall (c26) > c26: a study day on another day does not hide School on Wednesday",
-          "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School on the wall (c26) > c26: an unconfirmed study day changes nothing: School shows for both kids",
-          "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School on the wall (c26) > c26: control: on a normal Wednesday School shows with its times, for both kids"
+          "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School on the wall (c26) > c26: a confirmed study day for Edial hides Edial's School only; Loui keeps his",
+          "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School on the wall (c26) > c26: a confirmed study day for Loui hides Loui's School only; Edial keeps his",
+          "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School on the wall (c26) > c26: a confirmed study day without a kid: no School block for either kid that day, the day note stays, the sport block stays; controls hold",
+          "wallboard-my-week/rev2.test::HC-37 rev 2: study day hides School on the wall (c26) > c26: a study day on another day (Thursday) hides School on Thursday only, not on Wednesday"
         ],
         "3": [
           "wallboard-my-week/week-view.test::HC-37 slice 2: the page > c3: the page has the empty-day text 'Vrije dag, geen vaste blokken' and a day with no blocks shows it"
@@ -6800,7 +6914,9 @@
       "c12: Stored level and calendar-sync description of the Uitje are not observable via a named read API; the test replays the sheet's request body against POST /api/app/plan and looks for title and link in stored rows.",
       "c15-c19: hamburger found as a button named /Menu/, rows as buttons named exactly like the eight destinations; panel role/label unnamed. Focus into panel / kept inside / returned to hamburger is not observable with the vnode renderer: manual.",
       "c15: 'no horizontal scroll' and '44 px' approximated from shipped CSS; real-viewport check manual.",
-      "c18: tab bar on tablet/laptop assumed to stay nav[aria-label=Hoofdmenu] with the eight buttons in order."
+      "c18: tab bar on tablet/laptop assumed to stay nav[aria-label=Hoofdmenu] with the eight buttons in order.",
+      "Rev 1 criterion 20 sits under '## Revision 1', outside '## Acceptance criteria' (19 criteria), so `map --strict` does not count it; tests are named c20 and admitted with that number. PM: add it to the numbered list.",
+      "Rev 1 c20: the PRD does not say how a study day reaches the Schema week (ADR 0015: schedule response adds holidays and today). The UI tests feed the real GET /api/app/schedule answer of the app as poll fixture; so they only pass if the study day is carried in that response (or derived from data it serves). If the implementation fetches study days from another endpoint, the fixture needs it too: decide the source."
     ],
     "uitjes-ideas": [
       "POST /api/automation/v1/uitjes: the request body shape is not named (raw text/markdown or JSON {text}). Tests send raw text/markdown first and retry with JSON {text} on 400/415/422. Recommend the PRD names it. The response words 'replaced' and 'unchanged' are matched case-insensitively anywhere in the body.",
@@ -6821,7 +6937,10 @@
       "c21: 'Sunday digest byte-identical' is not tested here (covered by the digest suites and digest-regression).",
       "c24 is manual (Gmail print preview). The locked c24 test only checks that no table/cell has a fixed width above ~1000px.",
       "Rate limit (ADR: 30 successful ticks per minute per isolate, 429) is not tested: its scope (isolate-global) would couple tests in one process.",
-      "ADR open point for Dan, not a test: the delivery run claims once a day at 07:15, so the Saturday 08:xx mail goes out Sunday 07:15 unless a Saturday delivery run is added or the slot moves to 07:00 (c18 locks 08:00 plus jitter)."
+      "ADR open point for Dan, not a test: the delivery run claims once a day at 07:15, so the Saturday 08:xx mail goes out Sunday 07:15 unless a Saturday delivery run is added or the slot moves to 07:00 (c18 locks 08:00 plus jitter).",
+      "Rev 2 criteria 25 and 26 sit under '## Revision 2', outside '## Acceptance criteria', so `acceptance.py map --strict` does not count them (24 criteria); the tests are named test c25/c26 and admitted with those numbers. PM: move them into the numbered criteria list.",
+      "Rev 2 c25: a confirmed test with visibility 'work' is not tested (PRD says 'family or cockpit'; 'other cockpit or work items stay hidden' is ambiguous for a work-layer test).",
+      "Rev 2 c26: the wording of the Studiedag day note is not locked (only that the wall day note is non-empty; print and mail: the text 'Studiedag' appears). School block hiding in print and mail is checked by comparing occurrences of the word School with a control run, not per day."
     ]
   }
 }
