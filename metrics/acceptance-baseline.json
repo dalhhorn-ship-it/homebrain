@@ -283,8 +283,11 @@
     "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: practise moments in the kid's week > c31: Loui: a test in the shown week sits on its own day with its practise moments on their own days, not repeated under the test",
     "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: the kid's week on screen > c34: Edial: the week page has a visible 'Afdrukken' action and a way back to Meer, is styled like the app, and both controls are hidden in print",
     "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: the kid's week on screen > c34: Loui: the week page has a visible 'Afdrukken' action and a way back to Meer, is styled like the app, and both controls are hidden in print",
+    "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c35: creating a wall link (POST /wall/link) offers no 'Hele gezin' / 'Alleen Loui' choice and sends no mode",
+    "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c36: after creating, Meer shows the link and lets me copy it; later visits show that a link is active",
     "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c37: revoking from Meer sends DELETE and offers a new link again",
     "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall page > c37: after revoking, the link answers 401 without data and the wall page says 'link werkt niet meer'; a new link can be created",
+    "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall page > c38: the wall week of a kid shows his tests and this week's practise moments; the same link serves either kid",
     "mobile-ux-act-paths/overzicht-nieuws.ui.test::HC-32 slice 6: Overzicht density on a phone > c39: the first viewport of Overzicht shows the next three dates and the count or first row of my open tasks (360px)",
     "mobile-ux-act-paths/overzicht-nieuws.ui.test::HC-32 slice 6: Overzicht density on a phone > c40: an agenda row with a one-line title is at most 72 px high (360px)",
     "mobile-ux-act-paths/overzicht-nieuws.ui.test::HC-32 slice 6: Overzicht density on a phone > c40: an agenda row with a one-line title is at most 72 px high (390px)",
@@ -589,6 +592,7 @@
     "wallboard-my-week/week-view.test::HC-37 slice 2: blocks per day > c2: a Schema entry on a school holiday is absent, outside the holiday it shows",
     "wallboard-my-week/week-view.test::HC-37 slice 2: blocks per day > c2: an event shows with the tag Event and family-wide events are included for the kid",
     "wallboard-my-week/week-view.test::HC-37 slice 2: kid switch > c4: Edial's week has no item of Loui, no kid-less card and no parent card; Loui's has none of Edial's",
+    "wallboard-my-week/week-view.test::HC-37 slice 2: kid switch > c4: the kid switch lists Loui and Edial (built from the week response) and the last choice is remembered on the device",
     "wallboard-my-week/week-view.test::HC-37 slice 2: safe rendering > c13: a title with markup comes back as data, not as a script, and the response carries no token",
     "wallboard-my-week/week-view.test::HC-37 slice 2: safe rendering > c13: the page stays CSP-friendly: no inline script bodies, no inline event handlers, no eval",
     "wallboard-my-week/week-view.test::HC-37 slice 2: safe rendering > c13: titles are set as text, the token is never in a path or query, the page sends it as a bearer header",
@@ -619,5 +623,5 @@
     "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: the very first tick of the 07:xx hour queues it (no wait until 08:00, no jitter): a single run at 07:00 is enough",
     "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: when the first tick of the hour is later (07:30, 07:59) the mail is queued then, still before 08:00"
   ],
-  "sha": "b7535d3"
+  "sha": "93b99c3"
 }
