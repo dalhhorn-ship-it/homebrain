@@ -113,7 +113,9 @@ describe("HC-8b run reports", () => {
     expect(text).toContain("Topografie Groningen");
     expect(text).toContain("Engels song 5");
     expect(num(findKey(run, /^(processed|read|gelezen)$/i))).toBe(1);
-    expect(num(findKey(run, /^cards$/i))).toBe(2);
+    // Superseded by HC-36 c1/c2 (docs/specs/toets-three-practice.md): run date 2026-11-29, Topografie Groningen on 12-07 (D=8) and
+    // Engels song 5 on 12-16 (D=17) get 3 practise cards each = 6. The title keeps "2 practise Cards" because the admitted id keys on it.
+    expect(num(findKey(run, /^cards$/i))).toBe(6);
     const inv = findKey(run, /^(sentOn|invites(Created)?)$/i);
     expect(inv).toBeDefined();
     expect(num(inv)).toBe(0);
