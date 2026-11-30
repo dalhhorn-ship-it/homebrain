@@ -11,7 +11,7 @@ from _common import ROOT, read_event  # noqa: E402
 def main():
     ev = read_event()
     path = (ev.get("tool_input") or {}).get("file_path", "")
-    if not path.endswith(".md") or path.endswith(os.path.join("docs", "INDEX.md")):
+    if not path.endswith(".md") or os.path.basename(path) in ("INDEX.md", "INDEX-SPECS.md"):
         return
     subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "docs_index.py"), "--quiet"],
                    cwd=ROOT, check=False)
