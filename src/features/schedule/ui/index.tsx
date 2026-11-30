@@ -1,0 +1,125 @@
+// UI contribution of schedule: Meer, Schema (per-kid list; add, edit, end an entry; edit exception periods).
+import { useState } from "preact/hooks";
+import { api, usePoll } from "../../../ui/api";
+import { Empty, ErrorNote } from "../../../ui/components";
+import type { SectionProps, UiContribution } from "../../../ui/registry";
+import { DAY_PARTS, validityLabel, whenLabel, type ExceptionPeriod, type ScheduleEntry } from "../domain/schedule";
+
+const DAYS = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"];
+interface Kid { id: string; name: string }
+const val = (e: Event) => (e.target as HTMLInputElement).value;
+
+export function body(f: { kid_id: string; title: string; place: string; weekday: number; mode: string; start: string; end: string; part: string; from: string; until: string; skip: boolean; exceptions: ExceptionPeriod[] }) {
+  return {
+    kid_id: f.kid_id, title: f.title, place: f.place.trim() || null, weekday: f.weekday,
+    start_time: f.mode === "time" ? f.start : null, end_time: f.mode === "time" ? f.end : null, day_part: f.mode === "time" ? null : f.part,
+    valid_from: f.from, valid_until: f.until || null, skip_school_holidays: f.skip, exceptions: f.exceptions.filter((x) => x.from && x.until),
+  };
+}
+
+function Form({ entry, kids, today, onDone }: { entry: ScheduleEntry | null; kids: Kid[]; today: string; onDone: (changed: boolean) => void }) {
+  const [kid, setKid] = useState(entry?.kid_id ?? kids[0]?.id ?? "");
+  const [title, setTitle] = useState(entry?.title ?? "");
+  const [place, setPlace] = useState(entry?.place ?? "");
+  const [weekday, setWeekday] = useState(entry?.weekday ?? 1);
+  const [mode, setMode] = useState(entry?.day_part ? "part" : "time");
+  const [start, setStart] = useState(entry?.start_time ?? "16:00");
+  const [end, setEnd] = useState(entry?.end_time ?? "17:00");
+  const [part, setPart] = useState<string>(entry?.day_part ?? "middag");
+  const [from, setFrom] = useState(entry?.valid_from ?? today);
+  const [until, setUntil] = useState(entry?.valid_until ?? "");
+  const [skip, setSkip] = useState(entry?.skip_school_holidays ?? false);
+  const [exceptions, setExceptions] = useState<ExceptionPeriod[]>(entry?.exceptions ?? []);
+  const [error, setError] = useState<string | null>(null);
+  const setEx = (i: number, k: "from" | "until", v: string) => setExceptions(exceptions.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
+
+  async function save(ev: Event) {
+    ev.preventDefault();
+    try {
+      const b = body({ kid_id: kid, title, place, weekday, mode, start, end, part, from, until, skip, exceptions });
+      await api(entry ? `/schedule/${entry.id}` : "/schedule", { method: entry ? "PUT" : "POST", body: b });
+      onDone(true);
+    } catch { setError("Opslaan mislukt. Controleer de velden."); }
+  }
+  return (
+    <form class="card stack" onSubmit={save}>
+      <ErrorNote message={error} />
+      <label>Kind <select value={kid} onChange={(e) => setKid(val(e))}>{kids.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select></label>
+      <label>Titel <input value={title} required maxLength={120} onInput={(e) => setTitle(val(e))} /></label>
+      <label>Plaats (optioneel) <input value={place} maxLength={120} onInput={(e) => setPlace(val(e))} /></label>
+      <label>Dag <select value={weekday} onChange={(e) => setWeekday(Number(val(e)))}>{DAYS.map((d, i) => <option key={d} value={i + 1}>{d}</option>)}</select></label>
+      <label>Tijd <select value={mode} onChange={(e) => setMode(val(e))}><option value="time">Van - tot</option><option value="part">Dagdeel</option></select></label>
+      {mode === "time"
+        ? <div><label>Van <input type="time" value={start} required onInput={(e) => setStart(val(e))} /></label> <label>Tot <input type="time" value={end} required onInput={(e) => setEnd(val(e))} /></label></div>
+        : <label>Dagdeel <select value={part} onChange={(e) => setPart(val(e))}>{DAY_PARTS.map((p) => <option key={p} value={p}>{p}</option>)}</select></label>}
+      <label>Geldig vanaf <input type="date" value={from} required onInput={(e) => setFrom(val(e))} /></label>
+      <label>Tot en met (leeg = doorlopend) <input type="date" value={until} min={from} onInput={(e) => setUntil(val(e))} /></label>
+      <label><input type="checkbox" checked={skip} onChange={(e) => setSkip((e.target as HTMLInputElement).checked)} /> Niet in schoolvakanties</label>
+      <fieldset>
+        <legend>Uitzonderingen (geen afspraak)</legend>
+        <p class="muted">Elk jaar: MM-DD (bijv. 12-24 t/m 01-01). Eenmalig: JJJJ-MM-DD.</p>
+        {exceptions.map((x, i) => (
+          <div key={i}>
+            <input aria-label="Uitzondering van" value={x.from} placeholder="12-24" onInput={(e) => setEx(i, "from", val(e))} /> t/m{" "}
+            <input aria-label="Uitzondering tot en met" value={x.until} placeholder="01-01" onInput={(e) => setEx(i, "until", val(e))} />{" "}
+            <button type="button" class="btn slim" onClick={() => setExceptions(exceptions.filter((_, j) => j !== i))}>Weg</button>
+          </div>
+        ))}
+        <button type="button" class="btn slim" onClick={() => setExceptions([...exceptions, { from: "", until: "" }])}>+ Periode</button>
+      </fieldset>
+      <div><button type="submit" class="btn">Opslaan</button> <button type="button" class="btn slim" onClick={() => onDone(false)}>Annuleren</button></div>
+    </form>
+  );
+}
+
+export function SchemaList({ entries, kids, onEdit, onEnd }: { entries: ScheduleEntry[]; kids: Kid[]; onEdit: (e: ScheduleEntry) => void; onEnd: (e: ScheduleEntry) => void }) {
+  if (!entries.length) return <Empty>Nog geen vaste afspraken.</Empty>;
+  return (
+    <div>
+      {kids.map((k) => {
+        const mine = entries.filter((e) => e.kid_id === k.id);
+        return mine.length ? (
+          <section key={k.id}>
+            <h3>{k.name}</h3>
+            <ul class="rows card">
+              {mine.map((e) => (
+                <li key={e.id}>
+                  <span class="grow">{e.title}{e.place ? `, ${e.place}` : ""} <span class="muted">{DAYS[e.weekday - 1]} {whenLabel(e)} · {validityLabel(e)}</span></span>
+                  <button type="button" class="btn slim" onClick={() => onEdit(e)}>Wijzig</button>
+                  {e.valid_until ? null : <button type="button" class="btn slim" onClick={() => onEnd(e)}>Beëindig</button>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null;
+      })}
+    </div>
+  );
+}
+
+function Schema(p: SectionProps) {
+  const { data, error, reload } = usePoll<{ entries: ScheduleEntry[] }>("/schedule", p.onUnauthorized, 60_000);
+  const { data: cal } = usePoll<{ kids: Kid[]; today: string }>("/views/calendar", p.onUnauthorized, 60_000);
+  const [editing, setEditing] = useState<ScheduleEntry | "new" | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  if (!data || !cal) return <div><ErrorNote message={error} /><p class="muted">Laden...</p></div>;
+  async function end(e: ScheduleEntry) {
+    const until = cal!.today > e.valid_from ? cal!.today : e.valid_from;
+    try {
+      await api(`/schedule/${e.id}`, { method: "PUT", body: body({ kid_id: e.kid_id, title: e.title, place: e.place ?? "", weekday: e.weekday, mode: e.day_part ? "part" : "time", start: e.start_time ?? "", end: e.end_time ?? "", part: e.day_part ?? "", from: e.valid_from, until, skip: e.skip_school_holidays, exceptions: e.exceptions }) });
+      setNote(null); await reload();
+    } catch { setNote("Beëindigen mislukt."); }
+  }
+  if (editing) return <Form entry={editing === "new" ? null : editing} kids={cal.kids} today={cal.today} onDone={(changed) => { setEditing(null); if (changed) void reload(); }} />;
+  return (
+    <div>
+      <ErrorNote message={error ?? note} />
+      <p><button type="button" class="btn" onClick={() => setEditing("new")}>+ Afspraak</button></p>
+      <SchemaList entries={data.entries} kids={cal.kids} onEdit={setEditing} onEnd={end} />
+    </div>
+  );
+}
+
+export const ui: UiContribution = {
+  meerSections: [{ id: "schema", title: "Schema", order: 25, component: Schema }],
+};

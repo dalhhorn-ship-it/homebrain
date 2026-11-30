@@ -58,7 +58,7 @@ export async function planImport(opts: ImportOptions): Promise<ImportPlan> {
   const db = new NodeSqliteDb();
   try {
     applyMigrations(db, opts.migrationsDir);
-    db.exec("DELETE FROM groups; DELETE FROM kids;"); // scratch only: mirror the live rows so ids match production
+    db.exec("DELETE FROM schedule_entries; DELETE FROM groups; DELETE FROM kids;"); // scratch only: mirror the live rows so ids match production
     for (const k of opts.kids) db.raw.prepare("INSERT INTO kids (id, name) VALUES (?, ?)").run(k.id, k.name);
     for (const g of opts.groups) db.raw.prepare("INSERT INTO groups (name, kid_id) VALUES (?, ?)").run(g.name, g.kid_id);
 
