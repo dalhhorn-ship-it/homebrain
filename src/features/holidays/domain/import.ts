@@ -124,9 +124,11 @@ export async function importSchoolCalendar(store: Store, db: Db, source: SchoolC
           visibility: "work", status: unknown ? "proposed" : "confirmed",
         },
       }, r, label);
-      if (dateId && unknown) {
-        const open = (await store.listReviewItems("open")).some((x) => x.target_id === dateId && x.reason === "unknown_group");
-        if (!open) await store.createReviewItem({ targetType: "date", targetId: dateId, reason: "unknown_group" });
+      if (dateId) {
+        const open = (await store.listReviewItems("open")).filter((x) => x.target_id === dateId && x.reason === "unknown_group");
+        if (unknown && !open.length) await store.createReviewItem({ targetType: "date", targetId: dateId, reason: "unknown_group" });
+        // The group resolves now: the question is answered, so the item must not linger in the review list.
+        if (!unknown) for (const x of open) await store.setReviewState(x.id, "approved");
       }
     } catch (err) {
       r.errors.push(`${label}: ${err instanceof Error ? err.message : "error"}`);

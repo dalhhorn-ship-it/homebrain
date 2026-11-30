@@ -90,6 +90,22 @@ export function inOfficeHours(d: DateRow, officeHours: string | undefined): bool
   return p.weekday <= 5 && mins >= open && mins < close;
 }
 
+/**
+ * Weekday (Mon-Fri, by the start day) and the event overlaps office hours: it starts before close and ends after open, so an
+ * event running past close, or starting before open and running into the day, is busy; one starting at/after close is not.
+ * Without an end it is a point at its start time (same as inOfficeHours). All-day Dates never.
+ */
+export function overlapsOfficeHours(d: DateRow, officeHours: string | undefined): boolean {
+  if (d.all_day) return false;
+  if (!d.end) return inOfficeHours(d, officeHours);
+  const [open, close] = parseOfficeHours(officeHours);
+  const s = localParts(new Date(d.start));
+  const e = localParts(new Date(d.end));
+  const startMin = s.hour * 60 + s.minute;
+  const endMin = e.date === s.date ? e.hour * 60 + e.minute : Infinity; // ends on a later day: runs through the whole start day
+  return s.weekday <= 5 && startMin < close && endMin > open;
+}
+
 /** Study days and school holiday periods (one event per holiday Date, i.e. per period) as free, neutral all-day events. */
 export const workFreeTarget: CalendarTarget = {
   id: WORK_FREE_TARGET,
@@ -118,7 +134,7 @@ export const workBusyTarget: CalendarTarget = {
     if (!to.length) return [];
     const out: DesiredItem[] = [];
     for (const d of dates) {
-      if (!(d.status === "confirmed" && d.kind === "event" && d.attend && canReachWorkCalendar(d.visibility) && inOfficeHours(d, ctx.env.OFFICE_HOURS))) continue;
+      if (!(d.status === "confirmed" && d.kind === "event" && d.attend && canReachWorkCalendar(d.visibility) && overlapsOfficeHours(d, ctx.env.OFFICE_HOURS))) continue;
       // Only the "Wie gaat er?" card counts; test_date_id links practise cards to tests and must not make an event busy.
       const card = await ctx.db.prepare("SELECT owner FROM cards WHERE system_key = ?").bind(`attend|${d.id}`).first<{ owner: string }>();
       if (card?.owner !== "Dan") continue;

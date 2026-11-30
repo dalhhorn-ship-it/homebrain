@@ -173,6 +173,7 @@ describe("unknown group later becomes known", () => {
     expect(r.errors).toEqual([]);
     const [d] = await store.listDates();
     expect(d).toMatchObject({ status: "confirmed", kid_id: "loui" });
+    expect(await store.listReviewItems("open")).toEqual([]);
   });
 });
 

@@ -4,7 +4,7 @@ import { createTestApp } from "../../../platform/testing";
 import { runPublisher } from "../server";
 import { newStandinCalendar } from "./adapter";
 import { fakeDelivery } from "./fake-delivery";
-import { inOfficeHours, parseOfficeHours, workTargets } from "./targets";
+import { inOfficeHours, overlapsOfficeHours, parseOfficeHours, workTargets } from "./targets";
 
 const WORK = "dan-work@example.test";
 function setup(env: Record<string, string> = { WORK_EMAIL_DAN: WORK }) {
@@ -32,6 +32,18 @@ describe("office hours", () => {
     expect(inOfficeHours(await mk("2026-12-09T18:00:00Z"), undefined)).toBe(false);
     expect(inOfficeHours(await mk("2026-12-12T09:00:00Z"), undefined)).toBe(false);
     expect(inOfficeHours(await mk("2026-12-10", true), undefined)).toBe(false);
+  });
+  it("overlap: running past close or in from before open is busy; starting at/after close is not", async () => {
+    const { store } = setup();
+    const mk = async (start: string, end: string | null) =>
+      (await store.createDate({ ...attend(start), title: `Open ${start}${end}`, end } as never)).date;
+    // 2026-12-09 is a Wednesday; December = CET (UTC+1), office hours default 08:30-17:30 local = 07:30-16:30Z.
+    expect(overlapsOfficeHours(await mk("2026-12-09T16:00:00Z", "2026-12-09T18:00:00Z"), undefined)).toBe(true);
+    expect(overlapsOfficeHours(await mk("2026-12-09T06:00:00Z", "2026-12-09T08:00:00Z"), undefined)).toBe(true);
+    expect(overlapsOfficeHours(await mk("2026-12-09T06:00:00Z", "2026-12-09T07:00:00Z"), undefined)).toBe(false);
+    expect(overlapsOfficeHours(await mk("2026-12-09T16:30:00Z", "2026-12-09T18:00:00Z"), undefined)).toBe(false);
+    expect(overlapsOfficeHours(await mk("2026-12-12T09:00:00Z", "2026-12-12T10:00:00Z"), undefined)).toBe(false);
+    expect(overlapsOfficeHours(await mk("2026-12-09T09:00:00Z", null), undefined)).toBe(true);
   });
 });
 

@@ -34,7 +34,8 @@ class NodeStatement implements DbStatement {
 }
 
 function toParam(v: unknown): Param {
-  if (v === undefined || v === null) return null;
+  if (v === undefined) throw new TypeError("undefined bind value (D1 rejects it; pass null)");
+  if (v === null) return null;
   if (typeof v === "boolean") return v ? 1 : 0;
   if (typeof v === "number" || typeof v === "bigint" || typeof v === "string") return v;
   throw new TypeError("unsupported bind value");

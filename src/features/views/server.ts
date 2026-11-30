@@ -81,11 +81,9 @@ app.patch("/views/cards/:id", async (c) => {
   const { column, placeAfter, ...fields } = v.data;
   try {
     if (placeAfter === id) throw new ValidationError("cannot place a card after itself");
-    // Validate the placement before any write so a bad request changes nothing.
-    if (placeAfter && !(await s.listCards()).some((x) => x.id === placeAfter && columnOf(x) === (column ?? columnOf(cur)))) throw new ValidationError("placeAfter is not a card in the target column");
-    await s.updateCard(id, fields);
+    // One batch: a bad placement (checked against the same column notion as placeCard) or a failed write changes nothing.
     const target = column ?? columnOf(cur);
-    if (placeAfter !== undefined || target !== columnOf(cur)) await s.placeCard(id, target, placeAfter ?? null);
+    await s.editCard(id, fields, placeAfter !== undefined || target !== columnOf(cur) ? { column: target, placeAfter: placeAfter ?? null } : undefined);
   } catch (e) {
     if (e instanceof ValidationError) return c.json({ error: "invalid" }, 400);
     throw e;
