@@ -8,9 +8,10 @@
 - Draft PRD waiting for Dan: docs/specs/wallboard-both-kids.md ("Allebei" view; 2 questions).
 
 ## Before asking Dan for "push"
-- Final reviewer over the whole range with `Review: ship` trailer (docs/policies/merge-gate.md), full `python3 scripts/gate.py --no-record` green, `acceptance.py baseline`, `bash scripts/check.sh`.
-- Live steps needing his yes (docs/DEPLOY-CHECKLIST.md): migrations 0023 (School seed), 0024 (date notes), 0025 (wall ticks), 0026 (settings audit, HC-38), practice top-up (dry run, then apply); tablet reloads once.
-- Open with Dan: rev 3 tile order ok?; wallboard-both-kids PRD; earlier items untouched (HC-33 slices 4-8 on branch ccr-f66ed294-lykon3; delivery config REPLACE_WITH_ ids; 'Uitnodigingen FOUT').
+- All six items HC-34..39 built and ticked; acceptance 621/621 admitted and passing; stale tests retired at Dan's yes; origin/main (5766ca3) merged into the branch.
+- `python3 scripts/gate.py --no-record` vs origin/main: only two failures left: (a) `review-missing`: re-review running (background), needs a `Review: ship` trailer written by the reviewer; (b) `protected-path, baseline-shrunk`: the branch's commits carry `Acceptance-Change:` trailers with comma-separated slugs, which the gate rejects (one approved PRD slug per trailer line, slug must be in manifest `prds`; the removed HC-23 suite goes under settings-channel-toggles). Main is updated by squash: the squash commit must carry one `Acceptance-Change: <slug>` line per touched suite (written by the test-writer), `Refs:` and `Review: ship`; then run the gate on that commit. Do not rewrite pushed history.
+- Live steps needing Dan's yes (docs/DEPLOY-CHECKLIST.md): migrations 0023 (School seed), 0024 (date notes), 0025 (wall ticks), 0026 (settings audit), practice top-up (dry run, then apply); tablet reloads once.
+- Open with Dan: explicit approval of docs/specs/wallboard-both-kids.md (he answered "allebei" = default Allebei; not built); earlier items untouched (HC-33 slices 4-8 on branch ccr-f66ed294-lykon3; delivery config REPLACE_WITH_ ids; 'Uitnodigingen FOUT').
 
 ## How to work here
 - PRD gate: product-manager PRD -> present -> explicit approval -> test-writer -> build. A change to acceptance criteria goes back to Dan as a PRD revision.
