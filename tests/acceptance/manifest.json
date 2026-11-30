@@ -2272,7 +2272,7 @@
       "reference": null,
       "sha": "d20d5e4"
     },
-    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c59: chips, switches, '\u2039 Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (360px)": {
+    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c59: chips, switches, '‹ Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (360px)": {
       "before": "fail",
       "criterion": "59",
       "date": "2026-11-30",
@@ -2280,7 +2280,7 @@
       "reference": null,
       "sha": "d20d5e4"
     },
-    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c59: chips, switches, '\u2039 Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (390px)": {
+    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c59: chips, switches, '‹ Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (390px)": {
       "before": "fail",
       "criterion": "59",
       "date": "2026-11-30",
@@ -2296,7 +2296,7 @@
       "reference": null,
       "sha": "d20d5e4"
     },
-    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c61: a touch layout shows no keyboard-shortcut hint (\u2318K) anywhere, also in the search dialog": {
+    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c61: a touch layout shows no keyboard-shortcut hint (⌘K) anywhere, also in the search dialog": {
       "before": "fail",
       "criterion": "61",
       "date": "2026-11-30",
@@ -4055,6 +4055,382 @@
       "prd": "wallboard-my-week",
       "reference": null,
       "sha": "508b2e8"
+    },
+    "top-tabs-schema-nieuws-things/phone.back.ui.test::HC-35 phone: Back closes the menu > c17: with the menu open, the browser/phone Back closes it, stays on the section and does not leave the app": {
+      "before": "fail",
+      "criterion": "17",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/phone.menu.ui.test::HC-35 phone: the hamburger replaces the bottom bar > c15: no bottom tab bar; a 44 px 'Menu' button showing the current section is visible, also after switching section (360px)": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/phone.menu.ui.test::HC-35 phone: the hamburger replaces the bottom bar > c15: no bottom tab bar; a 44 px 'Menu' button showing the current section is visible, also after switching section (390px)": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/phone.menu.ui.test::HC-35 phone: the hamburger replaces the bottom bar > c16: tapping the hamburger lists all eight destinations in tab order, one per row, each at least 44 px tall, the current one marked aria-current": {
+      "before": "fail",
+      "criterion": "16",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/phone.menu.ui.test::HC-35 phone: the hamburger replaces the bottom bar > c16: the marked row follows the section (after Schema the Schema row is the current one)": {
+      "before": "fail",
+      "criterion": "16",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/phone.menu.ui.test::HC-35 phone: the hamburger replaces the bottom bar > c17 + Scope: choosing Meer closes the menu and shows the Meer menu": {
+      "before": "fail",
+      "criterion": "17",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/phone.menu.ui.test::HC-35 phone: the hamburger replaces the bottom bar > c17: Escape closes the menu without navigating": {
+      "before": "fail",
+      "criterion": "17",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/phone.menu.ui.test::HC-35 phone: the hamburger replaces the bottom bar > c17: a tap outside the panel closes the menu without navigating": {
+      "before": "fail",
+      "criterion": "17",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/phone.menu.ui.test::HC-35 phone: the hamburger replaces the bottom bar > c17: choosing a row opens that section and closes the menu": {
+      "before": "fail",
+      "criterion": "17",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/phone.menu.ui.test::HC-35 phone: the hamburger replaces the bottom bar > c19: the hamburger has an accessible name and aria-expanded that follows the menu state": {
+      "before": "fail",
+      "criterion": "19",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/phone.menu.ui.test::HC-35 tablet and laptop keep all eight top tabs > c18: all eight tabs show in the top bar in order and no hamburger appears (1280px)": {
+      "before": "fail",
+      "criterion": "18",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/phone.menu.ui.test::HC-35 tablet and laptop keep all eight top tabs > c18: all eight tabs show in the top bar in order and no hamburger appears (820px)": {
+      "before": "fail",
+      "criterion": "18",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice1.schema.api.test::HC-35 slice 1: seeded schedule data > c3: edial has School 08:30-14:30 on Mon, Tue, Thu, Fri and 08:30-12:00 on Wed, each with 'Niet in schoolvakanties' on": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice1.schema.api.test::HC-35 slice 1: seeded schedule data > c3: loui has School 08:30-14:30 on Mon, Tue, Thu, Fri and 08:30-12:00 on Wed, each with 'Niet in schoolvakanties' on": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice1.schema.live.ui.test::HC-35 slice 1: the week follows the entries > c5: ending an entry rewrites it, reloads /schedule and the week shows the day as 'Niets gepland' again": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c1: the Schema tab shows Maandag to Zondag in order for each kid (2026-11-25)": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c1: the Schema tab shows Maandag to Zondag in order for each kid (2027-01-06)": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c1: the entry list with '+ Afspraak' stays on the page below the week": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c1: with no entries at all the seven days still show for each kid": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c2: a day without an occurrence for a kid shows 'Niets gepland' (Loui only Monday BSO, Edial nothing: 6 + 7)": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c2: with School Mon-Fri for both kids only Saturday and Sunday are 'Niets gepland' (2 per kid)": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c3: School shows 08:30-14:30 on four days and 08:30-12:00 on Wednesday for Loui and Edial": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c4: BSO, Karate and Judo show in the week with their times (Karate and Judo 09:45-10:45)": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c6: Schema sits in the top bar between Kalender and Toetsen and is no longer listed in Meer": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c6: the 'Schema' link in Week van Loui opens the Schema top tab": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c6: the section id 'schema' (onOpenSection, as used by the Loui week link) opens the Schema top tab": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice2.schoolnieuws.ui.test::HC-35 slice 2: Schoolnieuws tab > c7: Meer no longer lists Schoolnieuws": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice2.schoolnieuws.ui.test::HC-35 slice 2: Schoolnieuws tab > c7: the top bar has a Schoolnieuws tab; tapping it shows the archive with the news text": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice2.schoolnieuws.ui.test::HC-35 slice 2: Schoolnieuws tab > c8: the section id 'schoolnieuws' (onOpenSection) switches to the Schoolnieuws top tab": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.plan.ui.test::HC-35 slice 3: + Agenda opens the Plan sheet prefilled > c11: '+ Agenda' on an item with 'za 12 dec' prefills title, type Uitje, the link in Notities and the date 2026-12-12; nothing is saved yet": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.plan.ui.test::HC-35 slice 3: + Agenda opens the Plan sheet prefilled > c11: an ISO date in the item (2026-12-20) fills the date": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.plan.ui.test::HC-35 slice 3: + Agenda opens the Plan sheet prefilled > c11: an item without a date leaves the date empty for Dan to choose": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.plan.ui.test::HC-35 slice 3: + Agenda opens the Plan sheet prefilled > c11: an item without a link still opens the sheet with title and type; the notes carry no link": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.plan.ui.test::HC-35 slice 3: + Agenda opens the Plan sheet prefilled > c11: every idea card has a '+ Agenda' button": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.plan.ui.test::HC-35 slice 3: confirm or cancel > c12: cancelling (the close control of the sheet) creates nothing": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.plan.ui.test::HC-35 slice 3: confirm or cancel > c12: confirming sends one create request with title, type uitje, the date and the link in the body": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.plan.ui.test::HC-35 slice 3: confirm or cancel > c12: the event the sheet sends is accepted by the real API and stores its title and link (the link travels with the event)": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.things.ui.test::HC-35 slice 3: idea cards > c10: an item without a valid http/https link shows 'geen link' and no Bron": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.things.ui.test::HC-35 slice 3: idea cards > c10: javascript:, data: and ftp: links never become links; those items say 'geen link'": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.things.ui.test::HC-35 slice 3: idea cards > c13: a brief without list items renders its headings and paragraphs, with no card, no 'geen link' and no '+ Agenda'": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.things.ui.test::HC-35 slice 3: idea cards > c13: with a brief that has list items, text outside the items (headings, paragraphs) still renders": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.things.ui.test::HC-35 slice 3: idea cards > c13: with no brief stored the existing empty text shows and nothing breaks": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.things.ui.test::HC-35 slice 3: idea cards > c9: an item with an http/https link shows a link 'Bron' to that URL that opens in a new tab with rel noopener noreferrer": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.things.ui.test::HC-35 slice 3: idea cards > c9: every list item of the brief (numbered and bullet) shows as a card with its text, in order": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.things.ui.test::HC-35 slice 3: idea cards > c9: with several links in one item the first http/https link is the Bron": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.things.ui.test::HC-35 slice 3: the Things to do tab > c14: the old section id 'uitjes' (onOpenSection) opens the Things to do tab with the ideas": {
+      "before": "fail",
+      "criterion": "14",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
+    },
+    "top-tabs-schema-nieuws-things/slice3.things.ui.test::HC-35 slice 3: the Things to do tab > c14: the top bar labels the tab 'Things to do'; there is no 'Uitjes' tab and Meer lists neither": {
+      "before": "fail",
+      "criterion": "14",
+      "date": "2026-11-30",
+      "prd": "top-tabs-schema-nieuws-things",
+      "reference": null,
+      "sha": "b17c9e8"
     }
   },
   "prds": {
@@ -5037,8 +5413,8 @@
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: the month grid on a phone > c58: on a phone with no stored choice Kalender opens in Week; Maand is one tap away and the choice is remembered"
         ],
         "59": [
-          "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c59: chips, switches, '\u2039 Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (360px)",
-          "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c59: chips, switches, '\u2039 Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (390px)"
+          "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c59: chips, switches, '‹ Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (360px)",
+          "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c59: chips, switches, '‹ Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (390px)"
         ],
         "6": [
           "mobile-ux-act-paths/forms.ui.test::HC-32 slice 2: shared form look > c6: each label sits above its own full-width field, no label shares a line with another field (360px)"
@@ -5047,7 +5423,7 @@
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c60: on the login screen at 360 px the text keeps a side margin of at least 16 px"
         ],
         "61": [
-          "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c61: a touch layout shows no keyboard-shortcut hint (\u2318K) anywhere, also in the search dialog"
+          "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c61: a touch layout shows no keyboard-shortcut hint (⌘K) anywhere, also in the search dialog"
         ],
         "62": [
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: touch targets, login, shortcuts, top bar > c62: at 768 px the top bar stays on one line, the range label and + Plan do not wrap",
@@ -5644,7 +6020,7 @@
       "c4/c5: the chip remove control is found by name (a button named like 'Filter Kind wissen', or an x). The Deadline option labels are not named; the test tries each option until one narrows the list.",
       "c5: tap-outside and Escape are exercised through fake document listeners (pointerdown/mousedown/click) or a backdrop element with onClick; an implementation that closes via refs and Node.contains only is not reachable in this renderer.",
       "c6: 'if present' forms: tested are + Plan (current form, not the unapproved Quick-plan modal HC-29), Controleren edit, Week van Loui (week picker), Automatisering (run row, no fields) and Schema (HC-28). Checkboxes are exempt from 'label above field'; controls with only an aria-label (Voorbereiding rows) are exempt from c6 but not from c7/c8. Stacking and full width are resolved from the shipped CSS, not measured.",
-      "c7: 44 px is read from the resolved stylesheet (height, min-height, padding + line-height). Anchors (for example 'Print week') and the sub-bar '\u2039 Meer' button are out of scope here ('input, select and button'; '\u2039 Meer' belongs to c59).",
+      "c7: 44 px is read from the resolved stylesheet (height, min-height, padding + line-height). Anchors (for example 'Print week') and the sub-bar '‹ Meer' button are out of scope here ('input, select and button'; '‹ Meer' belongs to c59).",
       "c9: the + Plan sheet currently also holds a second form 'Of schrijf het kort op' with its own button 'Bewaar als concept'. Unclear whether that button counts against 'exactly one primary action'. Assumption: only the button named exactly 'Opslaan' is the primary action (exactly one), and exactly one control dismisses the sheet (Annuleren; no 'Sluiten').",
       "c10: 'fully readable (wraps or scrolls inside its field)' for an <input> cannot be measured without layout. Assumption: a textarea (wraps) passes; a single-line input passes only if the full title is also shown as plain text in the same row.",
       "c11: 'looks like a normal list row' is subjective. Assumption: the run row button has its own background and border declared (no default button chrome), is at least 44 px high and spans the row; an opened report sits on its own line, nothing absolute or nowrap.",
@@ -5678,7 +6054,7 @@
       "c47-c52: the real App, real polling and fetch run against a fake network (conn.ts). 'No connection' = fetch rejects; hanging requests and timeouts are not tested. c48 is checked at 5000 ms on fake timers; c49 holds the refresh answer back and expects the old content at once, then the new content after release; c50 holds the tick write back, expects the new state at 100 ms, then fails the write and expects the old state and a message (niet gelukt/mislukt/lukte niet/kon niet/niet opgeslagen); c51 uses a history stack that fires popstate and hashchange: the + Plan sheet, a Meer section and the board card drawer must close before the app is left; c52 allows only the localStorage key hb.tasksView, forbids IndexedDB and any Cache Storage put of an /api response, expects public/sw.js to leave /api alone, and expects a new session offline to show none of the earlier content.",
       "c53/c54: no marker or legend markup is named. Markers = day-cell children without letters or digits (dots, bars, glyphs) with a class or data attribute; at least three on a day with a test, an event and a deadline, each with a different signature (class/data-kind, fill, glyph, shape); none painted like the holiday or study-day tint. A legend = an element called 'Legenda' (button or block; opened with one tap if needed) that names toets, afspraak/activiteit and deadline. Task markers are not tested: the calendar feed carries Dates only.",
       "c55: the button is named exactly '+ Plan op deze dag'; it opens the + Plan sheet. c56: 'visible without scrolling the filter row' = the sub-bar wraps (or the buttons end inside the width) and nothing in between scrolls sideways; the selected day's list must start at least 20 px above the end of the first viewport (estimate). c57: today = 2026-11-30; the greyed December days after today must have the opacity and text colour of a normal day. c58: 'remembered' = Maand is still selected after a reload (a UI preference may be stored).",
-      "c59: the controls counted are chips, icon buttons (range arrows, search), + Plan, the range label, the Bord/Lijst and Mijn taken/Niet toegewezen switches, role=switch, '\u2039 Meer' and search results; width and height must both reach 44 px in the resolved CSS (content-based estimate where the CSS declares nothing). c60: side margin = margin + padding of the login <main> (an auto margin counts only above the max-width). c61: 'touch layout' = the phone layout; text, title, aria-label and placeholder are searched for the shortcut hint. c62: top bar fit = estimated natural widths of the bar's items plus gaps, and white-space nowrap on the range label and + Plan, at 768/820/900 px on Overzicht and Kalender.",
+      "c59: the controls counted are chips, icon buttons (range arrows, search), + Plan, the range label, the Bord/Lijst and Mijn taken/Niet toegewezen switches, role=switch, '‹ Meer' and search results; width and height must both reach 44 px in the resolved CSS (content-based estimate where the CSS declares nothing). c60: side margin = margin + padding of the login <main> (an auto margin counts only above the max-width). c61: 'touch layout' = the phone layout; text, title, aria-label and placeholder are searched for the shortcut hint. c62: top bar fit = estimated natural widths of the bar's items plus gaps, and white-space nowrap on the range label and + Plan, at 768/820/900 px on Overzicht and Kalender.",
       "c63: the board column rename also implies 'Taak toevoegen in Nieuw' (names follow the column). The Schema form's 'Weg' (exception row) is not tested (the row exists only inside the form). The hint for 'Project (optioneel)' is read as at least 20 characters of explanatory text in or next to the label, or an aria-describedby. 'Claude' is searched in the text, title, aria-label and placeholder of every tab, every Meer section and + Plan, plus the run payload the server sends for a failed run (today: 'Het antwoord van Claude was geen geldige JSON.').",
       "c65: 'one h1 that describes the screen' = exactly one h1 whose text names the tab (Overzicht, Kalender, Toetsen, Taken, Meer) or the Meer section (Controleren, Schoolnieuws, Automatisering, Week van Loui).",
       "ipad-kanban-board c3/c4 (Triage -> Nieuw) are changed together with the HC-32 build of criterion 63 (see the commit with Acceptance-Change: ipad-kanban-board)."
@@ -5714,6 +6090,35 @@
       "c9: the format of the fetch time (no Updated line) is not named; the test only requires a date or time near 'Bijgewerkt:'. c10: the Dutch empty-state wording is not named; the test requires 'nog' or 'geen' and no null/undefined text.",
       "c11: 'digest' is checked by running registered jobs whose name contains 'digest' (as the HC-13 tests do), plus the views, Loui's week, calendar stand-in and dates/cards counts.",
       "The Meer screen test relies on src/generated/features.ui.ts (gitignored, built by tools/gen-features.mjs) including the Uitjes feature UI; the generator must be run after the feature is added."
+    ],
+    "top-tabs-schema-nieuws-things": [
+      "c3/c4: How is a 'school holiday day' (School absent) and the BSO gap 24 Dec to 1 Jan stored, and where does the Schema week get its holiday knowledge (entry exceptions, holidays table, skip_school_holidays flag, new endpoint)? Only skip_school_holidays=true on seeded School entries is locked; the BSO gap already holds in Loui's week page today (HC-28), so no test of its own.",
+      "c3: Are School entries seeded one per kid and weekday (10 entries titled exactly 'School')? Test assumes the existing single-weekday entry shape.",
+      "c1/c2: Is the week derived client-side from GET /api/app/schedule or served by a new endpoint (name, shape)? UI tests feed /schedule (existing shape plus kid_name) and assume per-kid blocks above the entry list.",
+      "c2: The 'hint to add School' of the empty Schema has no wording; not tested.",
+      "c5: Labels/fields of the add and change forms are not named; only ending an entry (Beeindig) is tested. Is there a confirm step after Beeindig?",
+      "c6: Besides the top tab and onOpenSection('schema') no mechanism for 'agenda links' is named; tested via onOpenSection and the Schema button in Week van Loui.",
+      "c8: 'including a focused item': onOpenSection takes only an id; no focus channel for Schoolnieuws is named; focused-item part not tested.",
+      "c7: 'exactly as in Meer today' is tested as 'the archive news text shows'; no byte-for-byte comparison.",
+      "c9/c10: Card title (item text minus link/date?) and card markup are not named; cards are found as smallest li/article holding the item text, Bron as an anchor whose text is exactly 'Bron'. Item with a javascript: link followed by a later https link: Bron or 'geen link'? Not tested.",
+      "c11: JSON field name for the notes in the plan request/event is not named (tests search the whole body for the link); sheet label assumed 'Notities'; the field may sit behind 'Meer opties' (found by label either way).",
+      "c11: Year handling of 'za 12 dec' (no year) unspecified; only the frozen clock 2026-11-25 is used (-> 2026-12-12). A past date is not tested.",
+      "c11/c12: 'Voor wie' for an Uitje from + Agenda is unspecified; tests confirm without touching it.",
+      "c12: Stored level and calendar-sync description of the Uitje are not observable via a named read API; the test replays the sheet's request body against POST /api/app/plan and looks for title and link in stored rows.",
+      "c15-c19: hamburger found as a button named /Menu/, rows as buttons named exactly like the eight destinations; panel role/label unnamed. Focus into panel / kept inside / returned to hamburger is not observable with the vnode renderer: manual.",
+      "c15: 'no horizontal scroll' and '44 px' approximated from shipped CSS; real-viewport check manual.",
+      "c18: tab bar on tablet/laptop assumed to stay nav[aria-label=Hoofdmenu] with the eight buttons in order."
+    ],
+    "wallboard-my-week": [
+      "c6: Do done tasks count toward '+N meer'? ADR 0016 says more = the rest of the ordered list (done included, so 9 open + 1 done gives +3), the PRD says '9 qualifying tasks' only. The 9-open-task test pins +2; the 9-open-plus-1-done test accepts +2 or +3.",
+      "c5: Where does 'te laat' sit (tile, tag, separate list)? The PRD says only 'shown as te laat'; ADR gives the data flag `late`. Tests check the flag/word through the week JSON, not the DOM.",
+      "c2: The ADR keeps loui-week's rule that an event shows only with attend=true (PRD: 'confirmed, family-visible dated items, family-wide events included'). Tests set attend=true on events; whether a family event without attend should show is not tested.",
+      "c7/c8/c11/c12/c4 (DOM-only, stay manual on a real iPad): tile ticks at once and is restored on failure with 'Opslaan lukte niet, probeer opnieuw'; idle return after 5 minutes (needs timers); kid choice kept after reload; controls >= 44px and no page scroll at 1024x768; empty-day and empty-week texts in the rendered DOM. Locked tests only grep the shipped page source for these strings, the 5 minute constant, localStorage, and the controls.",
+      "c20: second half (a failed item may be re-queued, an uncertain one never) is not locked: PRD says 'may'; ADR rule 'skip unless outbox.latest is absent or failed' needs a failing delivery ack, not tested. One-mail-per-week across reruns and delivery is locked.",
+      "c21: 'Sunday digest byte-identical' is not tested here (covered by the digest suites and digest-regression).",
+      "c24 is manual (Gmail print preview). The locked c24 test only checks that no table/cell has a fixed width above ~1000px.",
+      "Rate limit (ADR: 30 successful ticks per minute per isolate, 429) is not tested: its scope (isolate-global) would couple tests in one process.",
+      "ADR open point for Dan, not a test: the delivery run claims once a day at 07:15, so the Saturday 08:xx mail goes out Sunday 07:15 unless a Saturday delivery run is added or the slot moves to 07:00 (c18 locks 08:00 plus jitter)."
     ]
   }
 }
