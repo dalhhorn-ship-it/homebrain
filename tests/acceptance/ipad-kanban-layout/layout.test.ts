@@ -131,10 +131,18 @@ describe("HC-24 iPad layout shell", () => {
   });
 
   it("c11: phone layout has a bottom tab bar, every tab reachable, agenda then tasks then news", async () => {
+    // (test id kept; its title says bottom tab bar, the rule is now the Menu hamburger.) Revised by HC-35 c15/c16 (docs/specs/top-tabs-schema-nieuws-things.md): the phone bottom tab bar is replaced by a "Menu" button
+    // that opens a panel (nav "Hoofdmenu") listing every destination. This registry is empty, so only the five core tabs exist here.
     const m = await mountShell("phone");
     expect(m.tree[0]!.props["data-layout"]).toBe("phone");
-    expect(m.byAttr("data-tabbar", "bottom").length).toBeGreaterThan(0);
+    expect(m.byAttr("data-tabbar", "bottom"), "no bottom tab bar on phone").toHaveLength(0);
+    expect(hoofdmenu(m), "tab list is hidden until the menu is opened").toBeUndefined();
+    const burger = m.all((n) => n.tag === "button" && n.props["data-menu"] === "button")[0];
+    expect(burger, "Menu hamburger button").toBeTruthy();
+    expect(burger!.props["aria-label"]).toBe("Menu");
+    await m.click(burger!);
     expect(m.buttons(hoofdmenu(m)!.kids).map((b) => m.text([b]))).toEqual(["Overzicht", "Kalender", "Toetsen", "Taken", "Meer"]);
+    await m.click(m.buttons(hoofdmenu(m)!.kids).find((b) => m.text([b]) === "Overzicht")!); // choose a row: the menu closes
     const flat = order(m);
     const news = m.all((n) => /Schoolnieuws/.test(nameOf(n)) && n.props["aria-expanded"] !== undefined)[0]!;
     expect(flat.indexOf(pane(m, "agenda"))).toBeLessThan(flat.indexOf(pane(m, "tasks")));

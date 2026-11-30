@@ -60,11 +60,13 @@ describe("HC-28 Schema API", () => {
 
   it("c6: a day-part entry (ochtend, middag, hele dag) is accepted", async () => {
     const s = await setup();
+    // HC-35 c3 (migration 0023 seeds 10 School entries): count relative to what is seeded instead of an absolute 7
+    const before = (await listSchedule(s)).length;
     for (const [i, part] of ["ochtend", "middag", "hele dag"].entries()) {
       const r = await createEntry(s, { kid: s.k.edial, title: `Deel ${i}`, weekday: 2, dayPart: part, from: "2026-12-01" });
       expect(r.status, part).toBeLessThan(300); expect(r.status).toBeGreaterThanOrEqual(200);
     }
-    expect((await listSchedule(s)).length).toBe(7);
+    expect((await listSchedule(s)).length).toBe(before + 3);
   });
 
   it("c7: ending an entry (valid_until set through PUT) is reflected in the list on reload", async () => {
