@@ -1,5 +1,6 @@
 // Sunday digest (HC-13): schedule decision and the pure builder. Dutch, plain text plus simple HTML.
 // Newsletter text is shown only as a short inert headline; nothing here can add recipients or actions (ADR 0003).
+import type { Row } from "../../../core/channels";
 import type { CardRow, DateRow, Owner, SummaryRow } from "../../../core/model";
 import { addDays, localParts } from "../../../platform/clock";
 import { sanitiseTitle } from "../../delivery/domain/sanitise";
@@ -44,6 +45,8 @@ export interface DigestInput {
   reviewOpen: number;
   runs: RunLine[];
   appUrl: string;
+  /** HC-38 Weekmail kind gate per row (default: everything shows). Applies to open cards by type and week dates by kind. */
+  allow?: (row: Row) => boolean;
 }
 
 export interface Digest { subject: string; text: string; html: string }
@@ -57,7 +60,8 @@ export function buildDigest(i: DigestInput): Digest {
   const base = i.appUrl.replace(/\/+$/, "");
   const sections: { title: string | null; lines: string[] }[] = [];
 
-  const open = i.cards.filter((c) => c.status === "open");
+  const allow = i.allow ?? (() => true);
+  const open = i.cards.filter((c) => c.status === "open" && allow(c.type));
   const byDue = (a: CardRow, b: CardRow) => (a.due ?? "9999").localeCompare(b.due ?? "9999") || a.title.localeCompare(b.title);
   const mine = open.filter((c) => c.owner === i.me).sort(byDue);
   const other = open.filter((c) => c.owner !== i.me && c.owner !== "Unassigned").sort(byDue);
@@ -67,7 +71,7 @@ export function buildDigest(i: DigestInput): Digest {
 
   const day = (d: DateRow) => (d.all_day ? d.start.slice(0, 10) : localParts(new Date(d.start)).date);
   const week = i.dates
-    .filter((d) => d.status !== "rejected" && d.visibility !== "work" && day(d) >= monday && day(d) <= sunday)
+    .filter((d) => d.status !== "rejected" && d.visibility !== "work" && allow(d.kind) && day(d) >= monday && day(d) <= sunday)
     .sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
   const dateLines = week.map((d) => {
     const t = d.all_day ? "" : ` ${localParts(new Date(d.start)).time}`;

@@ -1,12 +1,16 @@
 // "Mijn week" read model (HC-37, ADR 0016): one kid's Monday-to-Sunday week as the wall, the A4 print and the Saturday mail show it.
 // Pure: rows in, a model out. Titles only: no notes, owners, source links, mail text or other kids' items. Card ids are the only ids
 // exposed (the wall needs one to tick).
+import { channelAllows, DEFAULTS, type Row } from "../../../core/channels";
 import type { CardRow, DateRow } from "../../../core/model";
 import { addDays, localParts } from "../../../platform/clock";
 import type { ScheduleEntry } from "../../schedule/domain/schedule";
 import { holidaySpans, studyDays, weekGrid } from "../../schedule/domain/week";
 
-export type Tag = "School" | "BSO" | "Sport" | "Toets" | "Event";
+export type Tag = "School" | "BSO" | "Sport" | "Toets" | "Event" | "Verjaardag" | "Deadline" | "Overig";
+const KIND_TAG = { test: "Toets", event: "Event", birthday: "Verjaardag", deadline: "Deadline", other: "Overig" } as const;
+/** The Wandscherm defaults (HC-38): what the wall showed before there were settings. */
+export const WALL_DEFAULT_ALLOW = (row: Row): boolean => channelAllows(DEFAULTS, "wandscherm", row);
 export interface Block { start: string | null; end: string | null; title: string; tag: Tag }
 export interface DayView { date: string; note: string | null; blocks: Block[] }
 export interface TaskView { id: string; title: string; due: string; done: boolean; late: boolean }
@@ -27,6 +31,8 @@ export interface MyWeekInput {
   dates: DateRow[]; cards: CardRow[]; entries: ScheduleEntry[];
   /** First and last Monday the caller allows; prev/next are null beyond them. */
   bounds?: { min: string; max: string };
+  /** HC-38 kind gate per row (default: the Wandscherm defaults). Only a gate: status, visibility, kid and attend rules stay here. */
+  allow?: (row: Row) => boolean;
 }
 
 const dateOf = (d: DateRow) => (d.all_day ? d.start.slice(0, 10) : localParts(new Date(d.start)).date);
@@ -58,18 +64,23 @@ const byStart = (a: Block, b: Block) => (a.start ?? "").localeCompare(b.start ??
 
 export function buildMyWeek(input: MyWeekInput): MyWeek {
   const { monday, today, kid, dates, cards } = input;
+  const allow = input.allow ?? WALL_DEFAULT_ALLOW;
   const sunday = addDays(monday, 6);
   const grid = weekGrid(input.entries, holidaySpans(dates), monday, [kid], studyDays(dates))[0]!;
-  const breaks = dates.filter((d) => (d.kind === "holiday" || d.kind === "study_day") && d.status === "confirmed" && d.visibility !== "work");
+  // holidaySpans/studyDays above are not gated: hiding the Vakanties note never brings School back.
+  const breaks = dates.filter((d) => (d.kind === "holiday" || d.kind === "study_day") && allow(d.kind) && d.status === "confirmed" && d.visibility !== "work");
   const days: DayView[] = grid.days.map((cell) => {
-    const blocks: Block[] = cell.items.map((o) => ({ start: o.start, end: o.end, title: o.title, tag: tagOf(o.title, o.dayPart) }));
+    const blocks: Block[] = (allow("schedule") ? cell.items : []).map((o) => ({ start: o.start, end: o.end, title: o.title, tag: tagOf(o.title, o.dayPart) }));
     for (const d of dates) {
       if (d.status !== "confirmed" || d.visibility === "work" || dateOf(d) !== cell.date) continue;
       const own = d.kid_id === kid.id;
-      // tests of every layer (family, cockpit) show: the kid's own and the kid-less ones; events only when family and attended
-      if (d.kind === "test" ? !(own || d.kid_id === null) : !(d.kind === "event" && d.visibility === "family" && d.attend && (own || d.kid_id === null))) continue;
+      const tag = (KIND_TAG as Record<string, Tag>)[d.kind];
+      if (!tag || !allow(d.kind)) continue;
+      // tests of every layer (family, cockpit) show: the kid's own and the kid-less ones; events only when family and attended;
+      // birthdays, deadlines and "overig" (off by default) show for the own kid and kid-less items
+      if (d.kind === "event" ? !(d.visibility === "family" && d.attend && (own || d.kid_id === null)) : !(own || d.kid_id === null)) continue;
       const end = d.end && !d.all_day && endDayOf(d) === cell.date ? timeOf(d.end) : null;
-      blocks.push({ start: d.all_day ? null : timeOf(d.start), end, title: d.title, tag: d.kind === "test" ? "Toets" : "Event" });
+      blocks.push({ start: d.all_day ? null : timeOf(d.start), end, title: d.title, tag });
     }
     blocks.sort(byStart);
     const note = breaks.find((d) => dateOf(d) <= cell.date && endDayOf(d) >= cell.date)?.title ?? null;
@@ -77,7 +88,7 @@ export function buildMyWeek(input: MyWeekInput): MyWeek {
   });
 
   const pool = cards
-    .filter((c) => c.kid_id === kid.id && (TASK_TYPES as readonly string[]).includes(c.type) && c.due
+    .filter((c) => c.kid_id === kid.id && (TASK_TYPES as readonly string[]).includes(c.type) && allow(c.type as Row) && c.due
       && ((c.due >= monday && c.due <= sunday) || (c.status === "open" && c.due < monday && c.due < today)))
     .map((c): TaskView => ({ id: c.id, title: c.title, due: c.due!, done: c.status === "done", late: c.status === "open" && c.due! < today }))
     .sort((a, b) => a.due.localeCompare(b.due) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id)); // not by done: ticking never moves or drops a tile

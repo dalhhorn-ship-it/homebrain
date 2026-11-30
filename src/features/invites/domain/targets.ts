@@ -1,14 +1,15 @@
 // Calendar target contract (ADR 0004). The registry collects `calendarTargets` from every feature: HC-11 supplies
 // the Family master, HC-12 adds work targets by exporting more CalendarTarget objects. Targets only describe
 // the wanted events; the publisher owns ids, idempotency, budgets and recipient guarding.
-import type { DateRow } from "../../../core/model";
+import { channelAllows, loadChannelSettings } from "../../../core/channels";
+import { DATE_KINDS, type DateRow } from "../../../core/model";
 import { startDateOf } from "../../../core/dedup";
 import { addDays, localParts } from "../../../platform/clock";
 import type { Db } from "../../../platform/db";
 import { DEFAULT_OFFICE_HOURS, type Env } from "../../../env";
 import { canReachWorkCalendar } from "../../../core/model";
 import { firstSafeUrl } from "../../../core/safe-url";
-import { DEFAULT_ENABLED, loadSettings } from "./settings";
+import { DEFAULT_ENABLED } from "./settings";
 
 export interface Parent { email: string; owner: "Dan" | "Partner" }
 export interface DesiredEvent {
@@ -47,8 +48,8 @@ export const familyTarget: CalendarTarget = {
   id: FAMILY_CALENDAR,
   budgetKey: "family",
   async desired(dates, ctx) {
-    const family = await loadSettings(ctx.db).then((s) => s.family);
-    const enabled = Object.keys(family).filter((k) => family[k as keyof typeof family]);
+    const settings = await loadChannelSettings(ctx.db); // HC-38: the Agenda column, through the shared predicate
+    const enabled = DATE_KINDS.filter((k) => channelAllows(settings, "agenda", k));
     // Unticking a kind leaves invites already sent as they are (HC-23): they stay desired, so nothing is cancelled.
     const sent = new Set((await ctx.db.prepare("SELECT item_key FROM calendar_events WHERE target = ? AND state = 'sent'").bind(FAMILY_CALENDAR).all<{ item_key: string }>()).results.map((r) => r.item_key));
     return dates

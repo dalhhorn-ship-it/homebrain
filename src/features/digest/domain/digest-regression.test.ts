@@ -48,3 +48,33 @@ describe("digest regression", () => {
     for (const s of ["Zwemspullen meenemen", "Schoolfeest", "Rekentoets hoofdstuk 4", "Nieuwsbericht 01"]) expect(text).toContain(s);
   });
 });
+
+describe("HC-38 Weekmail gate (allow)", () => {
+  const fx = (over: Record<string, unknown> = {}) => week({
+    cards: [card({ id: "a", title: "Taakje", due: "2026-12-09" }), card({ id: "b", title: "Oefenen breuken", type: "oefenen", due: "2026-12-09" }), card({ id: "c", title: "Gymtas", type: "meenemen", owner: "Unassigned", due: "2026-12-09" })],
+    dates: [
+      date({ id: "d1", title: "Schoolfeest", kind: "event" }), date({ id: "d2", title: "Rekentoets", kind: "test", kid_id: "loui" }),
+      date({ id: "d3", title: "Jarig", kind: "birthday" }), date({ id: "d4", title: "Inleveren", kind: "deadline" }),
+    ], ...over,
+  });
+  it("regression: no allow equals an allow-everything gate, byte for byte; nothing is hidden by default", () => {
+    const a = fx();
+    expect(a).toEqual(fx({ allow: () => true }));
+    for (const t of ["Taakje", "Oefenen breuken", "Gymtas", "Schoolfeest", "Rekentoets", "Jarig", "Inleveren"]) expect(a.text).toContain(t);
+  });
+  it("Weekmail off for a date kind removes it from the digest text and html; other kinds stay", () => {
+    const over = { allow: (r: string) => r !== "test" && r !== "birthday" };
+    const w = week({ ...over, cards: [], dates: [date({ id: "d2", title: "Rekentoets", kind: "test", kid_id: "loui" }), date({ id: "d3", title: "Jarig", kind: "birthday" }), date({ id: "d1", title: "Schoolfeest", kind: "event" })] });
+    expect(w.text + w.html).not.toMatch(/Rekentoets|Jarig/);
+    expect(w.text).toContain("Schoolfeest");
+  });
+  it("Weekmail off for a card type removes those open cards (also the unassigned section)", () => {
+    const w = week({ allow: (r: string) => r !== "oefenen" && r !== "meenemen", dates: [], cards: [card({ id: "a", title: "Taakje", due: "2026-12-09" }), card({ id: "b", title: "Oefenen breuken", type: "oefenen" }), card({ id: "c", title: "Gymtas", type: "meenemen", owner: "Unassigned" })] });
+    expect(w.text).toContain("Taakje");
+    expect(w.text + w.html).not.toMatch(/Oefenen breuken|Gymtas/);
+  });
+  it("a mail with nothing left follows the existing empty-week rule", () => {
+    const w = build({ allow: () => false, dates: [date({ title: "Schoolfeest" })], cards: [card({})] });
+    expect(w.text).toContain("Rustige week, niets bijzonders");
+  });
+});

@@ -1,6 +1,7 @@
 // Sunday digest job (HC-13): every 15 min tick, queues the digest at Sunday 07:xx Amsterdam, once per parent per week.
 // Since ADR 0007 the job writes one mail item per parent to the outbox; the delivery run sends it, and the ack records digests_sent.
 import { paused, type Env } from "../../env";
+import { channelAllows, loadChannelSettings } from "../../core/channels";
 import type { SummaryRow } from "../../core/model";
 import { createStore } from "../../core/store";
 import { addDays, type Clock } from "../../platform/clock";
@@ -68,10 +69,12 @@ export async function runDigest(ctx: { env: Env; db: Db; clock: Clock }): Promis
     };
   });
 
+  const settings = await loadChannelSettings(ctx.db); // HC-38: the digest follows Weekmail alone
+  const allow = (row: Parameters<typeof channelAllows>[2]) => channelAllows(settings, "weekmail", row);
   const appUrl = safeAppUrl(ctx.env.APP_URL);
   if (ctx.env.APP_URL && !appUrl) errors.push("digest:app_url_not_https"); // mail goes out without links
   for (const p of todo) {
-    const d = buildDigest({ me: p.owner, slotDate: slot, cards, dates, summaries: summaries.results, reviewOpen: review.length, runs, appUrl });
+    const d = buildDigest({ me: p.owner, slotDate: slot, cards, dates, summaries: summaries.results, reviewOpen: review.length, runs, appUrl, allow });
     try {
       const q = await outbox.enqueue({ op: "mail.send", target, itemKey: p.email, payload: () => ({ to: p.email, subject: d.subject, text: d.text, html: d.html }) });
       if (q.kind === "queued") n++;
