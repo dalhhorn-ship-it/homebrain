@@ -61,7 +61,7 @@ Part B (parent app)
 15. Given a parent-app view, then the tasks show done or open and cannot be ticked; at 390px width the page has no horizontal scroll of the page itself.
 16. Given no active link, when "Link maken" is used, then the link is shown once with "Link kopiëren"; given an active link, "Link intrekken" asks confirmation and then the wall shows "Deze link werkt niet meer"; "Laatste vinkjes op het wandscherm" shows the last 20 ticks on this same page.
 17. Given filter "Allebei" and a week with 7 blocks in a cell and 9 tasks for one kid, when "Afdrukken (A4)" is pressed, then one print tab opens with exactly one A4 landscape page containing both kids and the print dialog opens; with filter Loui or Edial it is one page for that kid.
-18. Given the print page, then it is readable in black and white (kid name plus a line-style cue), shows "+N meer" beyond 7 tasks per kid, and is reachable only with a parent session (the wall token still gets 404 there).
+18. Given the print page, then it is readable in black and white (kid name plus a line-style cue), shows "+N meer" beyond 7 tasks per kid, and is reachable only with a parent session (the wall token still gets 401 there, as today).
 19. Given the Saturday mail, then its content is unchanged and its "Print in de app" link opens the one-page "Allebei" print.
 20. Given the old screens, then the "Binnenkort" block, "Schema" button and week date picker are gone and Meer > Schema still works.
 
@@ -81,3 +81,4 @@ M-L overall, two slices: (1) Part A, tablet "Allebei" with fit check; (2) Part B
 - "4 allebei": default on a tablet without a saved choice is "Allebei".
 - Request to replace Week van Loui / Week van Edial by this view, with filter on 1 or 2 kids, link and single-A4 print on that page (folded in as Part B). 
 - Dan 2026-11-30 "ok ja op alle drie de vragen akkoord": PRD approved; parent view read-only (yes); drop "Binnenkort" (yes); third kid out of scope, "Allebei" shows the first two (yes).
+- Dan 2026-11-30 "ok ja 1-3": AC 18 corrected from 404 to 401 for the wall token on the print page (matches ADR 0016 and HC-37 tests); re-point 18 old test ids to "Mijn week" and retire 3 superseded ids (kalender-polish c63, wallboard-my-week print c17, slice1.schema c6), per tests/acceptance/wallboard-both-kids/SUPERSEDED.md.
