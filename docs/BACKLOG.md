@@ -57,6 +57,8 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 
 - [ ] HC-30 Sunday digest email in the app's design: shared tokens, email-safe HTML cards, Schoolnieuws cap, htmlBody + plain-text send (M, 3 slices) (docs/specs/digest-email-design.md)
 
+- [ ] HC-31 Uitjes: read-only ideas list (from Dan's Markdown file) under Meer, grouped by month, filter week/month/all; never in calendars (M, 3 slices) (docs/specs/uitjes-ideas.md)
+
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.
 
