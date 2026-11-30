@@ -1,6 +1,6 @@
 # PRD: Schema, Schoolnieuws and Things to do as top tabs
 
-> Status: draft · Owner: product-manager · Backlog: not yet added (proposed: M6, three slices) · Revises: docs/specs/uitjes-ideas.md (approved 2026-11-30), see Non-goals
+> Status: approved · 2026-11-30 · by user in chat ("akkoord"; phone = hamburger menu, school hours given; notes field per recommendation, live schema change still needs Dan's yes) · Owner: product-manager · Backlog: M6 / HC-35 · Revises: docs/specs/uitjes-ideas.md (approved 2026-11-30), see Non-goals
 
 ## Problem
 Dan (parent, Dutch UI) wants Schema, Schoolnieuws and Uitjes one tap away, not behind Meer. His words: "maak schema een tab in boven menu toon altijd alle dagen van de week dus vul ook in school etc / maak schoolnieuws ook een boven tab / Zelfde voor uitjes, noem het things to do. Zorg dat uitjes altijd de link hebben naar de source data (dus bijv een museum pagina). Sta toe om een uitje als agenda event toe te voegen".
@@ -21,13 +21,13 @@ Faster daily use of the three sections by both parents; traces to GOAL.md "famil
 ## Scope
 Three independently shippable slices. Tab order after all three: Overzicht, Kalender, Schema, Toetsen, Taken, Schoolnieuws, Things to do, Meer.
 
-**Slice 1 (M): Schema tab, always seven days.** Move Schema from Meer to a top tab. Show this week Monday to Sunday, per kid, each day listing its occurrences (school, BSO, sports); a day without any shows "Niets gepland". The current entry list with Wijzig, Beëindig and "+ Afspraak" stays below the week (editing is unchanged). School hours are entered as normal entries titled "School" with "Niet in schoolvakanties" on, via the existing form (open question 1). Recommendation on shape: week of the current week only, no stepping, to keep it small.
+**Slice 1 (M): Schema tab, always seven days.** Move Schema from Meer to a top tab. Show this week Monday to Sunday, per kid, each day listing its occurrences (school, BSO, sports); a day without any shows "Niets gepland". The current entry list with Wijzig, Beëindig and "+ Afspraak" stays below the week (editing is unchanged). School hours are seeded as fixed entries titled "School" with "Niet in schoolvakanties" on: 08:30-14:30 on Mon, Tue, Thu, Fri and 08:30-12:00 on Wed, for both Loui and Edial (see Answered and Assumptions); afterwards editable via the existing form. Recommendation on shape: week of the current week only, no stepping, to keep it small.
 
 **Slice 2 (S): Schoolnieuws tab.** Same content as today's Meer section, now a top tab; removed from the Meer list.
 
-**Slice 3 (M): Things to do tab.** Rename Uitjes to "Things to do", top tab, removed from Meer. Each Markdown list item (bullet or numbered) is rendered as an idea card: title text, source link shown as a clear "Bron" link (first http/https link in the item), or a visible "geen link" marker. A "+ Agenda" button opens the Plan sheet prefilled with title, type Uitje, the link in the notes, and the date when one can be read from the item (Dutch "za 12 dec" or ISO date); otherwise the date stays empty for Dan to choose. Dan confirms before saving. Text outside list items (headings, paragraphs) renders as today. Needs a small, optional notes field on the Plan sheet and its event (open question 3). Suggested line for Dan's own weekly Claude task, to be pasted by him: "Zet bij elk uitje een regel met de datum (als die er is) en de directe link naar de bron (museum- of organisatiepagina) in Markdown-linkvorm. Geen uitje zonder link."
+**Slice 3 (M): Things to do tab.** Rename Uitjes to "Things to do", top tab, removed from Meer. Each Markdown list item (bullet or numbered) is rendered as an idea card: title text, source link shown as a clear "Bron" link (first http/https link in the item), or a visible "geen link" marker. A "+ Agenda" button opens the Plan sheet prefilled with title, type Uitje, the link in the notes, and the date when one can be read from the item (Dutch "za 12 dec" or ISO date); otherwise the date stays empty for Dan to choose. Dan confirms before saving. Text outside list items (headings, paragraphs) renders as today. Needs a small, optional notes field on the Plan sheet and its event (open question 1). Suggested line for Dan's own weekly Claude task, to be pasted by him: "Zet bij elk uitje een regel met de datum (als die er is) en de directe link naar de bron (museum- of organisatiepagina) in Markdown-linkvorm. Geen uitje zonder link."
 
-**Phone (all slices).** Today the five tabs sit in a bottom bar (HC-33, src/ui/chrome.tsx). Eight tabs at 360 px is about 45 px each: too small for the 44 px tap rule. Recommendation: on phone, one horizontally scrollable tab row, 44 px targets, the active tab scrolled into view, a faded edge as scroll hint; on tablet and laptop all eight show. Alternative rejected: keeping the three under Meer on phone, since that is the problem Dan is describing.
+**Phone (all slices), decided by Dan: hamburger menu.** Today the phone shell (src/ui/App.tsx, TabNav in src/ui/chrome.tsx) shows the five tabs as a fixed bottom bar; tablet and laptop show them in the top bar. Shape: on phone the bottom bar is replaced by one hamburger button (label "Menu", showing the current section name beside the icon so Dan knows where he is). It opens a menu panel listing all eight destinations in the tab order, one per row, 44 px tall, the current one marked. Choosing a row goes there and closes the menu; Escape, a tap outside, or the phone Back button also closes it. Focus moves to the first row on open (or the current one), is kept inside, and returns to the hamburger on close. Tablet and laptop keep all eight as top tabs. HC-33 (docs/specs/mobile-ux-act-paths.md) does not rely on the bottom bar for act paths; its line "the bottom tab bar stays as is" is superseded for phone only. What stays on phone: top bar with search and "+ Plan", sheets, the "Lijst" layout, Back closing sheet/drawer/Meer section. Where the hamburger sits (bottom-left of the old bar position for thumb reach) is left to the architect, as long as it is always visible. Tapping Meer's row still opens the Meer menu.
 
 **Deep links.** The section ids "schema", "schoolnieuws" and "uitjes" keep working: opening one (week link to Schema, `onOpenSection`, agenda links) switches to the matching top tab.
 
@@ -41,7 +41,7 @@ Three independently shippable slices. Tab order after all three: Overzicht, Kale
 Slice 1
 1. Given any week, when I open the Schema tab, then Maandag to Zondag all show for each kid, in that order.
 2. Given a day with no occurrence for a kid, then that day shows "Niets gepland".
-3. Given a School entry (Mon-Fri 08:30-14:00, not in school holidays) and a school holiday day, then school shows on normal days and not on the holiday day.
+3. Given the seeded School entries, then for Loui and Edial School shows 08:30-14:30 on Mon, Tue, Thu, Fri and 08:30-12:00 on Wed, and not on a school holiday day.
 4. Given the seeded BSO, Karate and Judo entries, then they show on their weekdays, and BSO is absent 24 Dec to 1 Jan.
 5. Given the week view, when I add, change or end an entry, then the week updates after save.
 6. Given the top bar, then Schema sits there and is no longer listed in Meer; the Loui week link to Schema opens this tab.
@@ -59,20 +59,29 @@ Slice 3
 14. Given the tab is labelled "Things to do" and the old "uitjes" deep link, then it opens this tab.
 
 Phone (each slice, for the tabs it adds)
-15. Given 360 px width, then all tabs are reachable by scrolling the tab row, with 44 px tap areas, no horizontal page scroll, and the active tab is visible.
+15. Given phone width (under 744 px), then no bottom tab bar shows; a "Menu" hamburger button (44 px, showing the current section) is always visible, with no horizontal page scroll.
+16. Given the hamburger, when I tap it, then a panel lists all eight destinations in tab order, each row 44 px tall, the current one marked (aria-current), and focus moves into the panel.
+17. Given the open menu, when I choose a row, then that section opens and the menu closes; when I press Escape, tap outside or press Back, then it closes without navigating and focus returns to the hamburger.
+18. Given tablet or laptop width, then all eight show as top tabs and no hamburger appears.
+19. Given the menu is open or closed, then the hamburger has an accessible name and aria-expanded reflecting its state.
 
 ## UX / behaviour notes
 Empty Schema (no entries): the seven days still show, each "Niets gepland", plus a hint to add School. A date read from an idea that is already past still opens the sheet; Dan decides. Dutch UI; "Things to do" is English by Dan's choice.
 
 ## Risks and assumptions
 - Riskiest: the free-form file may not hold links or dates in a form the app can read, so many cards show "geen link"/no date. Cheap test: build slice 3 against the real current brief first. The marker plus the prompt line is the mitigation.
-- Assumption: school hours are the same every weekday per kid unless Dan says otherwise (question 1).
+- Assumption (Dan can correct): Dan gave one set of hours, not per kid, so Loui and Edial get the same School hours.
+- Data change: seeding School entries writes stored data on the live database. It needs Dan's explicit yes at ship time, like any data migration; not done as a side effect of deploy.
+- Phone navigation changes from always-visible bottom bar to a menu one tap deeper; accepted by Dan's choice. Supersedes the HC-33 bottom-bar line for phone.
 - Plan notes field touches the event storage and calendar sync; it needs an architect check (ADR if the schema changes).
 
 ## Effort and sequencing
-Slice 1 M, slice 2 S, slice 3 M (plus the notes field, small). Value lane. Order by value over effort and risk: 2 (cheapest, proves the tab and deep-link mechanism and the phone tab row), then 1, then 3 (riskiest, depends on question 3 and the real brief).
+Slice 1 M, slice 2 S, slice 3 M (plus the notes field, small). Value lane. Order by value over effort and risk: 2 (cheapest, proves the tab and deep-link mechanism and the phone hamburger menu), then 1, then 3 (riskiest, depends on the open question and the real brief).
+
+## Answered
+2026-11-30, Dan in chat, verbatim: "telefoon hamburger menu. Schooltijden: 0830-1430 en op woensdag 0830-1200".
+- Phone tabs: hamburger menu (shape under Scope, Phone).
+- School times: 08:30-14:30, Wednesday 08:30-12:00 (applied to both kids, assumption above).
 
 ## Open questions
-1. School times: which hours per kid, and do they differ per weekday (e.g. Wednesday short)? Recommendation: Dan gives the times once; they are entered as "School" entries, off in school holidays. The app cannot guess them.
-2. Phone tabs: scrollable single row (recommended) or only five bottom tabs with the other three under Meer?
-3. Allow a small optional "Notities" field on the Plan sheet (and in the calendar event description) to hold the link? Recommendation: yes; without it the link cannot travel with the event.
+1. Allow a small optional "Notities" field on the Plan sheet (and in the calendar event description) to hold the link? Recommendation: yes; without it the link cannot travel with the event.

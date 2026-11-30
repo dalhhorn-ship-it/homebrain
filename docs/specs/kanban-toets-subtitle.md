@@ -1,6 +1,6 @@
 # PRD: Toets-datum als subtitel op taakkaarten
 
-> Status: draft · Owner: product-manager · Backlog: not yet added (small UI change)
+> Status: approved · 2026-11-30 · by user in chat ("akkoord") · Owner: product-manager · Backlog: M6 / HC-34
 
 ## Problem
 Dan (parent) sees practice cards on the Taken board such as "Oefenen: Topografie 'Groningen'" (kid Loui, due "za 5 dec"). The card shows only the practice moment's own due date. The date of the test it prepares for is not on the card, so he cannot tell how close the test is without opening the Toetsen tab.

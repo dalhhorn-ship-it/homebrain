@@ -1,7 +1,7 @@
 {"generated_by": "scripts/docs_index.py", "code_graph": "codegraph (docs/CODEMAP.md)",
  "nodes": [
   {"id": "CLAUDE.md", "title": "CLAUDE.md", "lines": 42, "summary": "Always-loaded instructions. Keep short and stable (it is paid every turn). Details live\u2026"},
-  {"id": "docs/BACKLOG.md", "title": "Backlog", "lines": 73, "summary": "Milestones and work items; the dashboard reads this file. Seeded by `choose-path`,\u2026"},
+  {"id": "docs/BACKLOG.md", "title": "Backlog", "lines": 75, "summary": "Milestones and work items; the dashboard reads this file. Seeded by `choose-path`,\u2026"},
   {"id": "docs/DEPLOY-CHECKLIST.md", "title": "Deploy checklist and rollback plan", "lines": 106, "summary": "For Dan, every deploy. Names only, never values. Sources: src/env.ts, wrangler.jsonc,\u2026"},
   {"id": "docs/GOAL.md", "title": "Goal", "lines": 63, "summary": "Parent OS (`parent-os`, formerly Home Copilot): a quiet family assistant that keeps\u2026"},
   {"id": "docs/OPERATING-MODEL.md", "title": "Operating model", "lines": 71, "summary": "How this project is built: chosen path(s), rigor, agents, practices, gates, budgets.\u2026"},
@@ -106,15 +106,17 @@
   {"id": "docs/specs/ipad-kanban-board.md", "title": "PRD: Kanban board in Taken", "lines": 72, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by mission ipad-kanban \u00b7 Owner: product-manager \u00b7\u2026"},
   {"id": "docs/specs/ipad-kanban-layout.md", "title": "PRD: iPad layout shell (top bar, sub-bar, locked panes, Overzicht split)", "lines": 61, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by mission ipad-kanban \u00b7 Owner: product-manager \u00b7\u2026"},
   {"id": "docs/specs/ipad-kanban-mail-data.md", "title": "PRD: First data from the school mail (add-only import)", "lines": 59, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by mission ipad-kanban \u00b7 Owner: product-manager \u00b7\u2026"},
-  {"id": "docs/specs/kanban-toets-subtitle.md", "title": "PRD: Toets-datum als subtitel op taakkaarten", "lines": 50, "summary": "Status: draft \u00b7 Owner: product-manager \u00b7 Backlog: not yet added (small UI change)"},
+  {"id": "docs/specs/kanban-toets-subtitle.md", "title": "PRD: Toets-datum als subtitel op taakkaarten", "lines": 50, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"akkoord\") \u00b7 Owner: product-manager \u00b7\u2026"},
   {"id": "docs/specs/landing-hero-visual.md", "title": "PRD: Landing hero visual (\"Noise in, calm out\")", "lines": 77, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by user in chat (revision with top tabs re-approved\u2026"},
   {"id": "docs/specs/landing-page.md", "title": "PRD: Landing page", "lines": 90, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by user in chat (scope revisions 2026-11-29, Dan in\u2026"},
   {"id": "docs/specs/mobile-ux-act-paths.md", "title": "PRD: Phone \"act\" paths \u2014 make Taken, + Plan, Controleren, Loui's week and the rest as finished as the read paths", "lines": 202, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Ok bouw\"; the 10 defaults apply, Q7:\u2026"},
   {"id": "docs/specs/morning-schedule.md", "title": "PRD: Morning schedule (digest 07:00, triage 06:30, delivery 07:15)", "lines": 42, "summary": "Status: approved \u00b7 2026-11-29 \u00b7 by user in chat \u00b7 Owner: product-manager \u00b7 Backlog:\u2026"},
   {"id": "docs/specs/quick-plan-modal.md", "title": "PRD: Quick plan modal (grid, inline validation, instant Dutch parsing)", "lines": 55, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Ok\", open questions on their\u2026"},
   {"id": "docs/specs/socialschools-drive-card.md", "title": "PRD: Social Schools klassenbrief card for Dan", "lines": 40, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Ja\") \u00b7 Owner: product-manager \u00b7\u2026"},
-  {"id": "docs/specs/top-tabs-schema-nieuws-things.md", "title": "PRD: Schema, Schoolnieuws and Things to do as top tabs", "lines": 78, "summary": "Status: draft \u00b7 Owner: product-manager \u00b7 Backlog: not yet added (proposed: M6, three\u2026"},
-  {"id": "docs/specs/uitjes-ideas.md", "title": "PRD: Uitjes (weekend brief in the app)", "lines": 51, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Ok\", source = Drive Key\u2026"}
+  {"id": "docs/specs/toets-three-practice.md", "title": "PRD: Elke toets standaard 3x oefenen", "lines": 53, "summary": "Status: draft \u00b7 Owner: product-manager \u00b7 Backlog: not yet scheduled (BACKLOG untouched\u2026"},
+  {"id": "docs/specs/top-tabs-schema-nieuws-things.md", "title": "PRD: Schema, Schoolnieuws and Things to do as top tabs", "lines": 87, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"akkoord\"; phone = hamburger menu,\u2026"},
+  {"id": "docs/specs/uitjes-ideas.md", "title": "PRD: Uitjes (weekend brief in the app)", "lines": 51, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Ok\", source = Drive Key\u2026"},
+  {"id": "docs/specs/wallboard-my-week.md", "title": "PRD: Wallboard \"Mijn week\" with tickable week tasks", "lines": 77, "summary": "Status: draft \u00b7 Owner: product-manager \u00b7 Backlog: not yet added (to be proposed after\u2026"}
  ],
  "edges": [
   {"from": "CLAUDE.md", "to": "docs/BACKLOG.md"},
@@ -155,12 +157,14 @@
   {"from": "docs/BACKLOG.md", "to": "docs/specs/ipad-kanban-board.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/ipad-kanban-layout.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/ipad-kanban-mail-data.md"},
+  {"from": "docs/BACKLOG.md", "to": "docs/specs/kanban-toets-subtitle.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/landing-hero-visual.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/landing-page.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/mobile-ux-act-paths.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/morning-schedule.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/quick-plan-modal.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/socialschools-drive-card.md"},
+  {"from": "docs/BACKLOG.md", "to": "docs/specs/top-tabs-schema-nieuws-things.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/uitjes-ideas.md"},
   {"from": "docs/DEPLOY-CHECKLIST.md", "to": "automation/delivery/PROMPT.md"},
   {"from": "docs/DEPLOY-CHECKLIST.md", "to": "docs/decisions/0003-threat-model.md"},
@@ -367,9 +371,12 @@
   {"from": "docs/specs/morning-schedule.md", "to": "automation/delivery/RUNBOOK.md"},
   {"from": "docs/specs/morning-schedule.md", "to": "automation/triage/RUNBOOK.md"},
   {"from": "docs/specs/socialschools-drive-card.md", "to": "automation/triage/PROMPT.md"},
+  {"from": "docs/specs/toets-three-practice.md", "to": "docs/specs/kanban-toets-subtitle.md"},
   {"from": "docs/specs/top-tabs-schema-nieuws-things.md", "to": "docs/GOAL.md"},
+  {"from": "docs/specs/top-tabs-schema-nieuws-things.md", "to": "docs/specs/mobile-ux-act-paths.md"},
   {"from": "docs/specs/top-tabs-schema-nieuws-things.md", "to": "docs/specs/uitjes-ideas.md"},
   {"from": "docs/specs/uitjes-ideas.md", "to": "docs/GOAL.md"},
-  {"from": "docs/specs/uitjes-ideas.md", "to": "docs/reference/uitjes/2026-12.md"}
+  {"from": "docs/specs/uitjes-ideas.md", "to": "docs/reference/uitjes/2026-12.md"},
+  {"from": "docs/specs/wallboard-my-week.md", "to": "docs/specs/hc-phase1b-loui.md"}
  ]
 }
