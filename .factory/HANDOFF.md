@@ -7,6 +7,7 @@
 - Offered Dan: a test digest in the new HTML design to dalhhorn@gmail.com.
 
 ## Open
+- 2026-11-30 calendar week view fix (CSS only, laptop: 7 equal columns, stacked cards; 9261f99) pushed to main at Dan's 'ok push'. Gate acceptance flaked once on HC-23 c8 under load (passes alone and on rerun).
 - Test invite + digest sent to dalhhorn@gmail.com 2026-11-30 (OK). Digest '- - ' bug fixed on branch. 'Uitnodigingen FOUT' in run reports not yet investigated. Delivery config.json still REPLACE_WITH_ calendar ids.
 - Live data 2026-11-30: Edial class letter dates (Sinterklaas 4 Dec 13:00, kersttrui + kerstdiner 17 Dec, last school day 18 Dec 12:00, instroomgroep 5 Jan, juffendag 10 Feb, schoolfotograaf 5 Apr; dedup_key manual:*) + card doosjes/inpakpapier due 3 Dec.
 - Social Schools: not logging in. Drive folder 'Key docs' (1MXzSheMWOHFJ7Bg1fwfW-zjcs104pQhB) is now drive.folderId for newsletters AND holds uitjes.md (Dan's own weekly Claude task writes it). Standing card manual:socialschools-nieuwsbrief-drive set done after HC-32 went live.
