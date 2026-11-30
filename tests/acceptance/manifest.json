@@ -1,5 +1,229 @@
 {
   "admitted": {
+    "calendar-recurring-maillinks/defaults.ui.test::HC-28 small UI defaults > c23: a fresh Taken tab has scope Alles selected and shows cards of every owner": {
+      "before": "fail",
+      "criterion": "23",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/defaults.ui.test::HC-28 small UI defaults > c24: Toetsen are grouped under a heading per kid, in date order; a test without a kid sits under 'Onbekend kind' with a prompt to pick one": {
+      "before": "fail",
+      "criterion": "24",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/holiday-tint.ui.test::HC-28 holiday tint (Kalender) > c1: days 19..31 of a holiday Date 2026-12-19..2027-01-03 carry a tint different from a normal day and a normal weekend day; the name shows once": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/holiday-tint.ui.test::HC-28 holiday tint (Kalender) > c2: a study_day Date is tinted and shows its name in Kalender": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/mail-links.test::HC-28 Open mail anchor (Overzicht agenda card) > c17: an item with a stored RFC Message-ID gets an Open mail anchor with the exact rfc822msgid URL, new tab, rel noopener": {
+      "before": "fail",
+      "criterion": "17",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/mail-links.test::HC-28 Open mail anchor (Overzicht agenda card) > c18: an item whose mail source has only a Gmail message id links to the assistant account and says so": {
+      "before": "fail",
+      "criterion": "18",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/mail-links.test::HC-28 Open mail anchor (Overzicht agenda card) > c19: an item without a mail source link has no Open mail element, next to one that has": {
+      "before": "fail",
+      "criterion": "19",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/mail-links.test::HC-28 triage prompt and sanitising > c21: the triage prompt tells the run to pass the RFC Message-ID as rfcMessageId (static check; the prompt fixture run itself needs a model)": {
+      "before": "fail",
+      "criterion": "21",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/mail-links.test::HC-28 triage prompt and sanitising > c22: URLs in a mail-derived summary are still stripped when the mail carries an rfcMessageId": {
+      "before": "fail",
+      "criterion": "22",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/mail-links.test::HC-28 triage rfcMessageId > c20: a malformed rfcMessageId (space, over 300 chars, control character) is rejected or dropped, never stored": {
+      "before": "fail",
+      "criterion": "20",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/mail-links.test::HC-28 triage rfcMessageId > c20: a triage POST with rfcMessageId is stored and returned by the views; without it the POST still validates": {
+      "before": "fail",
+      "criterion": "20",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/schedule.api.test::HC-28 Schema API > c5: the migration seeds BSO Hoenstraat, BSO CompaNanny, Karate (Loui) and Judo (Edial) with the PRD values": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/schedule.api.test::HC-28 Schema API > c6: a day-part entry (ochtend, middag, hele dag) is accepted": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/schedule.api.test::HC-28 Schema API > c6: a signed-in parent can create and update an entry and it is listed; no session gets 401; invalid input gets 400 and stores nothing": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/schedule.api.test::HC-28 Schema API > c7: ending an entry (valid_until set through PUT) is reflected in the list on reload": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/week.test::HC-28 Binnenkort block (Loui's week) > c25: an empty block says 'Niets belangrijks de 2 weken erna'": {
+      "before": "fail",
+      "criterion": "25",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/week.test::HC-28 Binnenkort block (Loui's week) > c25: lists Loui's important items of the 2 weeks after W in date order, with weekday and date; not Edial's, not items inside or beyond": {
+      "before": "fail",
+      "criterion": "25",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/week.test::HC-28 Binnenkort block (Loui's week) > c25: the block is capped at 6 items and then says '+N meer'": {
+      "before": "fail",
+      "criterion": "25",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c10: an entry with skip_school_holidays does not show inside a holiday; with the flag off it does": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c12: an empty week shows Maandag..Zondag as separate days, and School on every weekday": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c13: a holiday Date and a study day on weekdays show their name instead of School": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c14: regression, a practise card due Sat 2026-12-05 for a test on Mon 2026-12-07 shows on Saturday of the week of 2026-11-30; the test shows on Monday of the next week": {
+      "before": "fail",
+      "criterion": "14",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c15: Loui's Schema entries show on their day (BSO as 'middag (na school)', Karate with its time) and Edial's Judo never shows": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c16: the print page is A4 and carries all 7 days plus the Binnenkort block (font size and clipping are manual)": {
+      "before": "fail",
+      "criterion": "16",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c26: Wednesday reads 'School (korte dag)', the other school days just 'School'": {
+      "before": "fail",
+      "criterion": "26",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c27: the seeded BSO entries do not occur between 24 Dec and 1 Jan, but do the days around it": {
+      "before": "fail",
+      "criterion": "27",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c8: Loui's Karate runs on Saturdays 2027-01-09 and 2027-03-06 (Judo of Edial is not in Loui's week)": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
+    "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c9: BSO Hoenstraat shows on Monday 2026-12-07 and BSO CompaNanny on Wednesday, none before 2026-11-30": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-30",
+      "prd": "calendar-recurring-maillinks",
+      "reference": null,
+      "sha": "555b8f6"
+    },
     "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c1: a valid Access token for each allowlisted parent signs that parent in": {
       "before": "fail",
       "criterion": "1",
@@ -1338,6 +1562,87 @@
     }
   },
   "prds": {
+    "calendar-recurring-maillinks": {
+      "criteria": {
+        "1": [
+          "calendar-recurring-maillinks/holiday-tint.ui.test::HC-28 holiday tint (Kalender) > c1: days 19..31 of a holiday Date 2026-12-19..2027-01-03 carry a tint different from a normal day and a normal weekend day; the name shows once"
+        ],
+        "10": [
+          "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c10: an entry with skip_school_holidays does not show inside a holiday; with the flag off it does"
+        ],
+        "12": [
+          "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c12: an empty week shows Maandag..Zondag as separate days, and School on every weekday"
+        ],
+        "13": [
+          "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c13: a holiday Date and a study day on weekdays show their name instead of School"
+        ],
+        "14": [
+          "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c14: regression, a practise card due Sat 2026-12-05 for a test on Mon 2026-12-07 shows on Saturday of the week of 2026-11-30; the test shows on Monday of the next week"
+        ],
+        "15": [
+          "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c15: Loui's Schema entries show on their day (BSO as 'middag (na school)', Karate with its time) and Edial's Judo never shows"
+        ],
+        "16": [
+          "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c16: the print page is A4 and carries all 7 days plus the Binnenkort block (font size and clipping are manual)"
+        ],
+        "17": [
+          "calendar-recurring-maillinks/mail-links.test::HC-28 Open mail anchor (Overzicht agenda card) > c17: an item with a stored RFC Message-ID gets an Open mail anchor with the exact rfc822msgid URL, new tab, rel noopener"
+        ],
+        "18": [
+          "calendar-recurring-maillinks/mail-links.test::HC-28 Open mail anchor (Overzicht agenda card) > c18: an item whose mail source has only a Gmail message id links to the assistant account and says so"
+        ],
+        "19": [
+          "calendar-recurring-maillinks/mail-links.test::HC-28 Open mail anchor (Overzicht agenda card) > c19: an item without a mail source link has no Open mail element, next to one that has"
+        ],
+        "2": [
+          "calendar-recurring-maillinks/holiday-tint.ui.test::HC-28 holiday tint (Kalender) > c2: a study_day Date is tinted and shows its name in Kalender"
+        ],
+        "20": [
+          "calendar-recurring-maillinks/mail-links.test::HC-28 triage rfcMessageId > c20: a malformed rfcMessageId (space, over 300 chars, control character) is rejected or dropped, never stored",
+          "calendar-recurring-maillinks/mail-links.test::HC-28 triage rfcMessageId > c20: a triage POST with rfcMessageId is stored and returned by the views; without it the POST still validates"
+        ],
+        "21": [
+          "calendar-recurring-maillinks/mail-links.test::HC-28 triage prompt and sanitising > c21: the triage prompt tells the run to pass the RFC Message-ID as rfcMessageId (static check; the prompt fixture run itself needs a model)"
+        ],
+        "22": [
+          "calendar-recurring-maillinks/mail-links.test::HC-28 triage prompt and sanitising > c22: URLs in a mail-derived summary are still stripped when the mail carries an rfcMessageId"
+        ],
+        "23": [
+          "calendar-recurring-maillinks/defaults.ui.test::HC-28 small UI defaults > c23: a fresh Taken tab has scope Alles selected and shows cards of every owner"
+        ],
+        "24": [
+          "calendar-recurring-maillinks/defaults.ui.test::HC-28 small UI defaults > c24: Toetsen are grouped under a heading per kid, in date order; a test without a kid sits under 'Onbekend kind' with a prompt to pick one"
+        ],
+        "25": [
+          "calendar-recurring-maillinks/week.test::HC-28 Binnenkort block (Loui's week) > c25: an empty block says 'Niets belangrijks de 2 weken erna'",
+          "calendar-recurring-maillinks/week.test::HC-28 Binnenkort block (Loui's week) > c25: lists Loui's important items of the 2 weeks after W in date order, with weekday and date; not Edial's, not items inside or beyond",
+          "calendar-recurring-maillinks/week.test::HC-28 Binnenkort block (Loui's week) > c25: the block is capped at 6 items and then says '+N meer'"
+        ],
+        "26": [
+          "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c26: Wednesday reads 'School (korte dag)', the other school days just 'School'"
+        ],
+        "27": [
+          "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c27: the seeded BSO entries do not occur between 24 Dec and 1 Jan, but do the days around it"
+        ],
+        "5": [
+          "calendar-recurring-maillinks/schedule.api.test::HC-28 Schema API > c5: the migration seeds BSO Hoenstraat, BSO CompaNanny, Karate (Loui) and Judo (Edial) with the PRD values"
+        ],
+        "6": [
+          "calendar-recurring-maillinks/schedule.api.test::HC-28 Schema API > c6: a day-part entry (ochtend, middag, hele dag) is accepted",
+          "calendar-recurring-maillinks/schedule.api.test::HC-28 Schema API > c6: a signed-in parent can create and update an entry and it is listed; no session gets 401; invalid input gets 400 and stores nothing"
+        ],
+        "7": [
+          "calendar-recurring-maillinks/schedule.api.test::HC-28 Schema API > c7: ending an entry (valid_until set through PUT) is reflected in the list on reload"
+        ],
+        "8": [
+          "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c8: Loui's Karate runs on Saturdays 2027-01-09 and 2027-03-06 (Judo of Edial is not in Loui's week)"
+        ],
+        "9": [
+          "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c9: BSO Hoenstraat shows on Monday 2026-12-07 and BSO CompaNanny on Wednesday, none before 2026-11-30"
+        ]
+      },
+      "prd": "docs/specs/calendar-recurring-maillinks.md"
+    },
     "hc-connectors-access": {
       "criteria": {
         "1": [
@@ -1933,6 +2238,23 @@
     }
   },
   "questions": {
+    "calendar-recurring-maillinks": [
+      "c6/c27: the JSON field names and casing of /api/app/schedule are not named (kid as id or name; start/end time, day part, valid_from/valid_until, skip_school_holidays). Tests try snake_case and camelCase, kid id and kid name, and keep the first body accepted. Also open: how an exception period is sent and returned (c27 is tested only through the seeded BSO exceptions in Loui's week) and what DELETE does (tests use PUT with valid_until to end an entry). Recommend the PRD names the body.",
+      "c7: the Schema screen is a feature UI (Meer -> Schema) that the test Shell registry does not mount and whose poll path is not named; add/edit/end form, grouping per kid, 'doorlopend' and 't/m <date>' are manual. Recommend naming the fetch path or aria-labels.",
+      "c1/c2/c4: no markup hook is named for the holiday tint. c1/c2 check it differentially (class/style/data-* of the Kalender day buttons differ from a normal day, name once in the grid). c4 (Overzicht row tint and name once) is not tested: the row markup is not named. Recommend a data-tint attribute (e.g. data-tint=holiday|study_day) on day cells and agenda rows.",
+      "c3: contrast of tint tokens in both themes: the palette module/token names are not named; not tested.",
+      "c8/c9/c11/c26: Kalender and Overzicht occurrences (Schema entries, 'School (korte dag)') have no named feed: /api/app/views/calendar and /overview gain no stated fields or range parameter. Tested only through Loui's week; Edial's Judo on 2027-01-09 and the time ordering of c11 are not tested. Recommend naming the view fields (e.g. occurrences[] with date, kidId, title, time/dayPart) and a from/to range.",
+      "c12: the locked hc-phase1b-loui c3 expects 'Geen toetsen of afspraken deze week' on an empty week and an A4 page; c12 says no bare 'Geen ...' empty state replaces the week. Not tested here; the old test may need updating if the sentence goes away.",
+      "c13: national holidays (civil holidays on a weekday, e.g. 25 Dec) are named but their source (computed or a Date) is not; only holiday and study_day Dates are tested.",
+      "c16: font >= 12pt body and 'no clipped content' on one A4 page: only @page A4 and all seven days plus Binnenkort are tested; the rest is manual (print preview).",
+      "c17-c19: 'important' is not defined anywhere in the model (no field, kind or flag). Tests use Dates of kind test as the important item; kanban card, inspector and review item placements are not tested (only the Overzicht agenda card). Recommend defining it (kinds test/deadline, or a flag).",
+      "c17: href encoding of the Message-ID (angle brackets kept or stripped) is not stated; tests use an id without brackets and encodeURIComponent. c18: the exact Gmail-id URL form is not stated; tests only require the id in the href, no rfc822msgid, and 'assistentaccount' in the label.",
+      "c20: 'rejected or dropped' for a malformed id: tests accept any 4xx (below 500) or a 2xx where the value is never stored. c21: the prompt fixture run needs a model; only a static check that automation/triage/PROMPT.md names rfcMessageId and Message-ID is tested.",
+      "c24: 'prompt to pick one' wording and kid colour are not named; tests check a heading containing 'Onbekend kind' and a section text matching /kies|kind/i.",
+      "c25: the 'Binnenkort' item row format (weekday + date) is only checked loosely (a Dutch weekday name appears); 'marked deadline' on a card has no field (cards linked to a test are used).",
+      "c28: week per kid under Meer ('Week van Loui' / 'Week van Edial', URL with the kid, icons for Edial) has no named route, kid parameter or component; not tested. Recommend /api/app/week?kid=<id> (and keep /api/app/loui-week as alias) and a route name for the URL.",
+      "c23: layout c7 (Overzicht task pane defaults to Mijn taken) is unchanged because c23 names only the Taken tab; board.ui c1/c2 (ipad-kanban-board) were updated to the new default."
+    ],
     "hc-connectors-access": [
       "How the JWKS fetch is stubbed is not specified: tests replace global fetch for https://$ACCESS_TEAM_DOMAIN/cdn-cgi/access/certs. Recommend the verifier uses global fetch with exactly that URL (as in ADR 0007).",
       "c4: PRD says refused; ADR says 401. Tests accept 401, 403 or 503 for a JWKS failure/empty key set or missing ACCESS_AUD/ACCESS_TEAM_DOMAIN. Recommend 401 (ADR).",
