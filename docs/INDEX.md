@@ -92,6 +92,7 @@
 | docs/reference/copilothome/design-system/platforms.md | 37 | Platforms |
 | docs/reference/ipad/layout-feedback.md | 32 | Layout Feedback: iPad… |
 | docs/reference/ipad/tasks-kanban-layout.md | 43 | Layout Spec: Tasks… |
+| docs/reviews/ux-review-2026-11-30.md | 262 | UX review, 2026-11-30 — sections: 1. Verdict:19, 2. What…:25, 3.…:38, 4.…:219, 5. Not tested:251 |
 | docs/security/audit-2026-11-29.md | 60 | Skill:… — sections: Summary for…:5, Method and…:11, Coverage:14, Findings:32, Accepted by…:57 |
 | docs/specs/_TEMPLATE.md | 33 | PRD: <feature name> |
 | docs/specs/calendar-recurring-maillinks.md | 87 | PRD: Calendar… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:17, Non-goals:32, Acceptance…:40, UX /…:70, Risks and…:75, Effort and…:81, Answered…:84 |
