@@ -38,3 +38,22 @@ export function weekFor(data: MyWeekData, kidId: string | undefined, day: string
   if (!kid) return null;
   return buildMyWeek({ ...data, kid, monday: mondayOfWeek(day), bounds: bounded ? weekBounds(data.today) : undefined, allow: allowFor(data.settings, mail) });
 }
+
+/** Kids for a `kid` parameter: "both" = the first two kids by name (one when there is one); otherwise the single-kid rule of weekFor. */
+export function weeksFor(data: MyWeekData, kidParam: string | undefined, day: string, opts: { bounded?: boolean; mail?: boolean } = {}): MyWeek[] {
+  const ids = kidParam === "both" ? data.kids.slice(0, 2).map((k) => k.id) : [kidParam];
+  return ids.map((id) => weekFor(data, id, day, opts.bounded ?? true, opts.mail ?? false)).filter((w): w is MyWeek => !!w);
+}
+
+export type WeekRead = { status: 200; body: MyWeek | { weeks: MyWeek[] } } | { status: 400 | 404; body: { error: string } };
+
+/** The shared read of the wall and the parent app: validates ?week (civil day, -4..+8 weeks), returns one MyWeek or `{ weeks }` for kid=both. */
+export function readWeek(data: MyWeekData, kidParam: string | undefined, weekParam: string | undefined): WeekRead {
+  if (weekParam !== undefined && !isCivilDay(weekParam)) return { status: 400, body: { error: "invalid_week" } };
+  const monday = mondayOfWeek(weekParam ?? data.today);
+  const { min, max } = weekBounds(data.today);
+  if (monday < min || monday > max) return { status: 400, body: { error: "week_out_of_range" } };
+  const weeks = weeksFor(data, kidParam, monday);
+  if (!weeks.length) return { status: 404, body: { error: "no_kids" } };
+  return { status: 200, body: kidParam === "both" ? { weeks } : weeks[0]! };
+}

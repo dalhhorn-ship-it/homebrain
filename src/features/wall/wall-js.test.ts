@@ -4,7 +4,7 @@ import vm from "node:vm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const SRC = readFileSync("public/wall.js", "utf8");
-const IDS = ["hint", "nav", "tasks-h", "kids", "prev", "today", "next", "weeklabel", "days", "tiles", "progress", "more", "empty"];
+const IDS = ["hint", "nav", "tasks", "both", "tasks-h", "kids", "prev", "today", "next", "weeklabel", "days", "tiles", "progress", "more", "empty"];
 
 class El {
   children: El[] = []; attrs: Record<string, string> = {}; listeners: Record<string, (() => void)[]> = {};
@@ -68,9 +68,9 @@ afterEach(() => vi.useRealTimers());
 
 describe("wall.js", () => {
   it("renders the week: header, seven columns, today labelled, blocks as text, free day, tasks, progress, +N meer", async () => {
-    const w = boot({ respond: () => ({ status: 200, body: week() }) });
+    const w = boot({ stored: "L", respond: () => ({ status: 200, body: week() }) });
     await flush();
-    expect(w.calls[0]!.url).toBe("/api/wall/week");
+    expect(w.calls[0]!.url).toBe("/api/wall/week?kid=L");
     expect(w.calls[0]!.init.headers.Authorization).toBe("Bearer abcdefghijklmnopqrstuvwx");
     expect(w.els["weeklabel"]!.textContent).toBe("Week 49 · 30 november t/m 6 december");
     const days = find(w.els["days"]!, (x) => x.className.startsWith("day"));
@@ -82,7 +82,7 @@ describe("wall.js", () => {
     expect(days[0]!.textContent).toContain("<b>School</b>"); // literal text, not markup
     expect(days[0]!.textContent).not.toContain("Vrije dag");
     expect(days[1]!.textContent).toContain("Vrije dag, geen vaste blokken");
-    expect(find(w.els["kids"]!, (x) => x.tag === "button").map((b) => [b.textContent, b.attrs["aria-pressed"]])).toEqual([["Edial", "false"], ["Loui", "true"]]);
+    expect(find(w.els["kids"]!, (x) => x.tag === "button").map((b) => [b.textContent, b.attrs["aria-pressed"]])).toEqual([["Edial", "false"], ["Loui", "true"], ["Allebei", "false"]]);
     expect(w.els["progress"]!.textContent).toBe("1 / 2 klaar");
     expect(w.els["more"]!.textContent).toBe("+2 meer");
     expect(tile(w.els, "c1").attrs["aria-checked"]).toBe("false");
@@ -109,7 +109,7 @@ describe("wall.js", () => {
   });
 
   it("<, > and Vandaag move the week; the buttons stop at the bounds", async () => {
-    const w = boot({ respond: () => ({ status: 200, body: week() }) });
+    const w = boot({ stored: "L", respond: () => ({ status: 200, body: week() }) });
     await flush();
     w.els["next"]!.click(); await flush();
     expect(w.calls[1]!.url).toContain("week=2026-12-07");
@@ -181,7 +181,7 @@ describe("wall.js", () => {
   });
 
   it("an out-of-range week falls back to this week", async () => {
-    const w = boot({ respond: (c) => (c.url.includes("week=") ? { status: 400, body: { error: "week_out_of_range" } } : { status: 200, body: week() }) });
+    const w = boot({ stored: "L", respond: (c) => (c.url.includes("week=") ? { status: 400, body: { error: "week_out_of_range" } } : { status: 200, body: week() }) });
     await flush();
     w.els["next"]!.click(); await flush();
     expect(w.calls.at(-1)!.url).toBe("/api/wall/week?kid=L");
@@ -210,5 +210,76 @@ describe("wall.js", () => {
     expect(w.calls).toHaveLength(n); // touched in between: still on the other week
     vi.advanceTimersByTime(60_000 + 1000); await flush();
     expect(w.calls.at(-1)!.url).toBe("/api/wall/week?kid=E");
+  });
+
+  describe("Allebei (HC-40)", () => {
+    const KIDS = [{ id: "E", name: "Edial" }, { id: "L", name: "Loui" }];
+    const tasks = (p: string, n: number, more = 0) => ({ tasks: Array.from({ length: n }, (_, i) => ({ id: `${p}${i}`, title: `Taak ${p}${i}`, due: "2026-12-03", done: i === 0, late: false })), more });
+    const both = (over: object[] = [{}, {}]) => ({ weeks: [week({ kid: KIDS[0], kids: KIDS, ...tasks("e", 2), ...over[0] }), week({ kid: KIDS[1], kids: KIDS, ...tasks("l", 3, 2), ...over[1] })] });
+    const serve = (c: Call) => ({ status: 200, body: c.url.includes("kid=both") ? both() : week({ kid: { id: c.url.includes("kid=E") ? "E" : "L", name: "x" }, kids: KIDS }) });
+
+    it("defaults to Allebei: reads kid=both, two kid rows of seven cells, Vrij, two panels with progress and +N meer", async () => {
+      const w = boot({ respond: serve });
+      await flush();
+      expect(w.calls[0]!.url).toBe("/api/wall/week?kid=both");
+      expect(w.els["both"]!.hidden).toBe(false);
+      expect(w.els["days"]!.hidden).toBe(true);
+      const rows = find(w.els["both"]!, (x) => x.className.startsWith("row kid-"));
+      expect(rows.map((r) => r.className)).toEqual(["row kid-a", "row kid-b"]);
+      expect(rows.map((r) => r.children[0]!.textContent)).toEqual(["Edial", "Loui"]);
+      for (const r of rows) expect(find(r, (x) => x.className.startsWith("cell"))).toHaveLength(7);
+      expect(rows[0]!.textContent).toContain("<b>School</b>");
+      expect(rows[0]!.textContent).toContain("Vrij");
+      const panels = find(w.els["both"]!, (x) => x.className.startsWith("panel kid-"));
+      expect(panels.map((p) => p.children[0]!.textContent)).toEqual(["Edial1 / 2 klaar", "Loui1 / 3 klaar+2 meer"]);
+      expect(find(w.els["kids"]!, (x) => x.tag === "button").map((b) => [b.textContent, b.attrs["aria-pressed"]])).toEqual([["Edial", "false"], ["Loui", "false"], ["Allebei", "true"]]);
+    });
+
+    it("the switch saves the choice (including Allebei) and a saved single kid is read singly", async () => {
+      const w = boot({ stored: "E", respond: serve });
+      await flush();
+      expect(w.calls[0]!.url).toBe("/api/wall/week?kid=E");
+      find(w.els["kids"]!, (x) => x.textContent === "Allebei")[0]!.click();
+      await flush();
+      expect(w.calls[1]!.url).toBe("/api/wall/week?kid=both");
+      expect(w.store["wall.kid"]).toBe("both");
+    });
+
+    it("a saved kid that is gone falls back to Allebei", async () => {
+      const w = boot({ stored: "gone", respond: serve });
+      await flush();
+      expect(w.calls.map((c) => c.url)).toEqual(["/api/wall/week?kid=gone", "/api/wall/week?kid=both"]);
+      expect(w.store["wall.kid"]).toBe("both");
+    });
+
+    it("one kid: no Allebei in the switch, single view", async () => {
+      const one = [{ id: "L", name: "Loui" }];
+      const w = boot({ respond: () => ({ status: 200, body: { weeks: [week({ kids: one })] } }) });
+      await flush();
+      expect(w.els["both"]!.hidden).toBe(true);
+      expect(find(w.els["kids"]!, (x) => x.tag === "button").map((b) => b.textContent)).toEqual(["Loui"]);
+    });
+
+    it("a tap in a panel ticks at once and updates only that panel's progress, then reloads Allebei", async () => {
+      const w = boot({ respond: (c) => (c.init?.method === "POST" ? { status: 200, body: { id: "x", done: true, changed: true } } : serve(c)) });
+      await flush();
+      const t = find(w.els["both"]!, (x) => x.tag === "button" && x.attrs["data-id"] === "l1")[0]!;
+      t.click();
+      expect(t.attrs["aria-checked"]).toBe("true");
+      const panels = find(w.els["both"]!, (x) => x.className.startsWith("panel kid-"));
+      expect(panels[1]!.textContent).toContain("2 / 3 klaar");
+      expect(panels[0]!.textContent).toContain("1 / 2 klaar");
+      await flush();
+      expect(w.calls.at(-1)!.url).toBe("/api/wall/week?kid=both");
+    });
+
+    it("idle return restores Allebei", async () => {
+      const w = boot({ search: "?refresh=3600000", respond: serve });
+      await flush();
+      w.els["next"]!.click(); await flush();
+      expect(w.calls.at(-1)!.url).toContain("kid=both&week=2026-12-07");
+      vi.advanceTimersByTime(5 * 60_000 + 1000); await flush();
+      expect(w.calls.at(-1)!.url).toBe("/api/wall/week?kid=both");
+    });
   });
 });
