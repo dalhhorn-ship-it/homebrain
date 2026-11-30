@@ -202,7 +202,7 @@ If scope gets tight, cut in the review's order: slice 8, then slice 7 except cri
 10. Schoolnieuws: onderwerp en afzender van de mail mogen bij elke samenvatting getoond worden (alleen aan jullie twee zichtbaar). Is het onderwerp niet opgeslagen, dan tonen we afzender en datum.
 
 ## Amendment A1 (2026-11-30): Loui's wall shows all his confirmed tests
-Status: draft, awaiting Dan's approval. Effort: S.
+Status: approved · 2026-11-30 · by user in chat ("Ok progress and implement"; practise moments follow the test rule). Effort: S.
 
 **Problem.** Criterion 38 is built (`selectLouiExtras`) but only shows tests with visibility "family". Tests almost always have "cockpit" (UI: "Alleen in de app"): triage creates mail dates as cockpit, + Plan defaults "toets" to cockpit, accepting in Controleren keeps it. So the "Alleen Loui" wall is in practice empty of tests.
 
