@@ -28,9 +28,12 @@ describe("HC-32 slice 1: banner and Meer count", () => {
       expect(t, "the proposals are listed").toContain("Voorstel 1");
       expect(t).toContain("Voorstel 2");
       // the Meer menu lists the sections; it must not be what the banner leads to
-      // HC-35 c6/c7: Schoolnieuws is a top tab now (visible on tablet), so the Meer menu is recognised by "Week van Loui" instead
-      expect(m.button(/^Week van Loui/), "Meer menu entry Week van Loui").toBeUndefined();
+      // HC-35 c6/c7: Schoolnieuws is a top tab now (visible on tablet), so the Meer menu is recognised by "Mijn week" instead
+      expect(m.button(/^Mijn week/), "Meer menu entry Mijn week").toBeUndefined();
       expect(m.button("Automatisering"), "Meer menu entry Automatisering").toBeUndefined();
+      // the marker is only meaningful if the Meer menu itself carries it (HC-40: Meer lists "Mijn week")
+      await gotoTab(m, "Meer");
+      expect(m.button(/^Mijn week/), "the Meer menu lists Mijn week").toBeTruthy();
     });
   }
 

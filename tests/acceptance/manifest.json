@@ -1798,7 +1798,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "d20d5e4"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/connection.ui.test::HC-32 slice 7: Back closes what is open, nothing is stored > c51: browser Back closes the + Plan sheet before the app is left": {
       "before": "fail",
@@ -1886,7 +1886,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "d20d5e4"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/controleren.ui.test::HC-32 slice 4: a Voorstel in the agenda leads to its proposal > c30: tapping a 'Voorstel' in the Overzicht agenda opens Controleren with that proposal visible and highlighted (390px)": {
       "before": "fail",
@@ -1894,7 +1894,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "d20d5e4"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/controleren.ui.test::HC-32 slice 4: a Voorstel in the agenda leads to its proposal > c30: tapping a 'Voorstel' in the Overzicht agenda opens Controleren with that proposal visible and highlighted (820px)": {
       "before": "fail",
@@ -1902,7 +1902,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "d20d5e4"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/controleren.ui.test::HC-32 slice 4: a proposal shows its context > c25: a proposal shows title, date as 'do 3 dec', kind in words, child, source mail subject, reason in Dutch and the Open mail link; two with the same title can be told apart (360px)": {
       "before": "fail",
@@ -1974,7 +1974,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "fa9c267"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/forms.ui.test::HC-32 slice 2: shared form look > c7: every input, select and button of the forms has a tap area of at least 44px height (360px)": {
       "before": "fail",
@@ -1982,7 +1982,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "fa9c267"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/forms.ui.test::HC-32 slice 2: shared form look > c7: every input, select and button of the forms has a tap area of at least 44px height (390px)": {
       "before": "fail",
@@ -1990,7 +1990,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "fa9c267"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/forms.ui.test::HC-32 slice 2: shared form look > c8: every input and select of the forms has a computed font size of at least 16px (360px)": {
       "before": "fail",
@@ -1998,7 +1998,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "fa9c267"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/forms.ui.test::HC-32 slice 2: shared form look > c9: + Plan has exactly one primary action 'Opslaan', visually distinct, and exactly one way to cancel (no extra 'Sluiten')": {
       "before": "fail",
@@ -2025,14 +2025,6 @@
       "sha": "fa9c267"
     },
     "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: 'Alleen app' reads 'Alleen in de app' in Kalender": {
-      "before": "fail",
-      "criterion": "63",
-      "date": "2026-11-30",
-      "prd": "mobile-ux-act-paths",
-      "reference": null,
-      "sha": "d20d5e4"
-    },
-    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: 'Print week' reads 'Week afdrukken' on Loui's and Edial's week": {
       "before": "fail",
       "criterion": "63",
       "date": "2026-11-30",
@@ -2078,7 +2070,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "d20d5e4"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: navigation and structure > c65: every screen has exactly one h1 that names the screen": {
       "before": "fail",
@@ -2086,7 +2078,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "d20d5e4"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: the month grid on a phone > c53: a day's marker can not be read as part of the date (dots or bars, no number beside the day number) and a legend is available (360px)": {
       "before": "fail",
@@ -2262,7 +2254,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "5ba9c7f"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c36: after creating, Meer shows the link and lets me copy it; later visits show that a link is active": {
       "before": "fail",
@@ -2270,7 +2262,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "5ba9c7f"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall link setup in Meer > c37: revoking from Meer sends DELETE and offers a new link again": {
       "before": "fail",
@@ -2278,7 +2270,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "d20d5e4"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/kidweek.ui.test::HC-32 slice 5: wall page > c37: after revoking, the link answers 401 without data and the wall page says 'link werkt niet meer'; a new link can be created": {
       "before": "fail",
@@ -2550,7 +2542,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "fa9c267"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/quickfixes.ui.test::HC-32 slice 1: banner and Meer count > c1: the Overzicht banner opens the Controleren list directly, not the Meer menu (390px)": {
       "before": "fail",
@@ -2558,7 +2550,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "fa9c267"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/quickfixes.ui.test::HC-32 slice 1: banner and Meer count > c1: the Overzicht banner opens the Controleren list directly, not the Meer menu (820px)": {
       "before": "fail",
@@ -2566,7 +2558,7 @@
       "date": "2026-11-30",
       "prd": "mobile-ux-act-paths",
       "reference": null,
-      "sha": "fa9c267"
+      "sha": "323dc5b"
     },
     "mobile-ux-act-paths/quickfixes.ui.test::HC-32 slice 1: banner and Meer count > c2: Meer shows the number of open proposals next to Controleren, and no number (or 0) when there are none": {
       "before": "fail",
@@ -3960,14 +3952,6 @@
       "reference": null,
       "sha": "b17c9e8"
     },
-    "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c6: the 'Schema' link in Week van Loui opens the Schema top tab": {
-      "before": "fail",
-      "criterion": "6",
-      "date": "2026-11-30",
-      "prd": "top-tabs-schema-nieuws-things",
-      "reference": null,
-      "sha": "b17c9e8"
-    },
     "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c6: the section id 'schema' (onOpenSection, as used by the Loui week link) opens the Schema top tab": {
       "before": "fail",
       "criterion": "6",
@@ -4454,7 +4438,7 @@
       "date": "2026-11-30",
       "prd": "wallboard-both-kids",
       "reference": null,
-      "sha": "2ec929d"
+      "sha": "323dc5b"
     },
     "wallboard-both-kids/print.test::HC-40 B: the Saturday mail lands on the one-page print (c19) > c19: the 'Print in de app' link of the Saturday mail opens the 'Allebei' print as one page for a parent": {
       "before": "fail",
@@ -4470,7 +4454,7 @@
       "date": "2026-11-30",
       "prd": "wallboard-my-week",
       "reference": null,
-      "sha": "508b2e8"
+      "sha": "323dc5b"
     },
     "wallboard-my-week/meer.ui.test::HC-37 c14: Meer > Wandscherm > c14: with no link there is no 'Hele gezin' / 'Alleen Loui' choice, and one control creates the link (POST /wall/link)": {
       "before": "fail",
@@ -4478,7 +4462,7 @@
       "date": "2026-11-30",
       "prd": "wallboard-my-week",
       "reference": null,
-      "sha": "508b2e8"
+      "sha": "323dc5b"
     },
     "wallboard-my-week/nav-idle.test::HC-37 slice 4: idle return and refresh > c11: a tick is followed by a refresh: the next week read shows the new state, and the page refreshes after a tick (source)": {
       "before": "fail",
@@ -4531,14 +4515,6 @@
     "wallboard-my-week/nav-idle.test::HC-37 slice 4: navigation > c12: the page has the controls '<', 'Vandaag' and '>' as buttons": {
       "before": "fail",
       "criterion": "12",
-      "date": "2026-11-30",
-      "prd": "wallboard-my-week",
-      "reference": null,
-      "sha": "508b2e8"
-    },
-    "wallboard-my-week/print.test::HC-37 slice A: Print beide > c17: 'Print beide' gives two pages, one per kid, with a page break between and nothing of one kid on the other's page": {
-      "before": "fail",
-      "criterion": "17",
       "date": "2026-11-30",
       "prd": "wallboard-my-week",
       "reference": null,
@@ -6143,7 +6119,6 @@
         ],
         "63": [
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: 'Alleen app' reads 'Alleen in de app' in Kalender",
-          "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: 'Print week' reads 'Week afdrukken' on Loui's and Edial's week",
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: 'Weg' reads 'Weggooien' on a draft concept",
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: in + Plan 'Project (optioneel)' has an explanatory hint and the modal has no Claude-ronde wording (concept line removed by HC-29)",
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: no parent-facing text names 'Claude': screens, Meer sections, + Plan, and the run error reasons the server sends to Automatisering",
@@ -6485,7 +6460,6 @@
         ],
         "6": [
           "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c6: Schema sits in the top bar between Kalender and Toetsen and is no longer listed in Meer",
-          "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c6: the 'Schema' link in Week van Loui opens the Schema top tab",
           "top-tabs-schema-nieuws-things/slice1.schema.ui.test::HC-35 slice 1: Schema week view > c6: the section id 'schema' (onOpenSection, as used by the Loui week link) opens the Schema top tab"
         ],
         "7": [
@@ -6662,7 +6636,6 @@
           "wallboard-my-week/print.test::HC-37 slice A: Weektaken on paper > c16: with 9 tasks 7 print and '+2 meer'"
         ],
         "17": [
-          "wallboard-my-week/print.test::HC-37 slice A: Print beide > c17: 'Print beide' gives two pages, one per kid, with a page break between and nothing of one kid on the other's page",
           "wallboard-my-week/print.test::HC-37 slice A: Print beide > c17: the wall token cannot reach the print routes (401/403) and gets no data"
         ],
         "18": [

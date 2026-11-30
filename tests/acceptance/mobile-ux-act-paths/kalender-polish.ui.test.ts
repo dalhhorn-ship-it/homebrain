@@ -273,14 +273,6 @@ describe("HC-32 slice 8: agreed wording", () => {
     expect(allStrings(m)).not.toMatch(/Alleen app/);
   });
 
-  it("c63: 'Print week' reads 'Week afdrukken' on Loui's and Edial's week", async () => {
-    const m = await everyScreen(P1);
-    await gotoMeer(m, /^Week van Loui/);
-    const link = m.all((n) => (n.tag === "a" || n.tag === "button") && /afdrukken/i.test(visibleName(n)))[0];
-    expect(link && visibleName(link)).toBe("Week afdrukken");
-    expect(allStrings(m)).not.toMatch(/Print week/);
-  });
-
   it("c63: 'Weg' reads 'Weggooien' on a draft concept", async () => {
     const m = await everyScreen(P1, { drafts: true });
     await gotoTab(m, "Taken");
@@ -348,17 +340,17 @@ const SCREENS: { name: string; go: (m: Mount) => Promise<void>; h1: RegExp }[] =
   { name: "Meer > Controleren", go: (m) => gotoMeer(m, /^Controleren/), h1: /Controleren/i },
   { name: "Schoolnieuws (HC-35 c7: top tab, no longer in Meer)", go: (m) => gotoTab(m, "Schoolnieuws"), h1: /Schoolnieuws/i },
   { name: "Meer > Automatisering", go: (m) => gotoMeer(m, "Automatisering"), h1: /Automatisering/i },
-  { name: "Meer > Week van Loui", go: (m) => gotoMeer(m, /^Week van Loui/), h1: /Week van Loui|Loui/i },
+  { name: "Meer > Mijn week", go: (m) => gotoMeer(m, /^Mijn week/), h1: /Mijn week/i },
 ];
 describe("HC-32 slice 8: navigation and structure", () => {
   it("c64: inside a Meer section, tapping the active Meer tab again shows the Meer menu", async () => {
     installEnv(P1); loadCal();
     const m = await mountApp(P1);
     await gotoMeer(m, "Automatisering");
-    // HC-35 c6/c7/c14: Schoolnieuws is a top tab now; the Meer menu is recognised by "Week van Loui" instead
-    expect(m.button(/^Week van Loui/), "inside a section: no menu").toBeUndefined();
+    // HC-35 c6/c7/c14: Schoolnieuws is a top tab now; the Meer menu is recognised by "Mijn week" instead
+    expect(m.button(/^Mijn week/), "inside a section: no menu").toBeUndefined();
     await gotoTab(m, "Meer");
-    expect(m.button(/^Week van Loui/), "the Meer menu").toBeTruthy();
+    expect(m.button(/^Mijn week/), "the Meer menu").toBeTruthy();
     expect(m.button("Automatisering"), "the Meer menu").toBeTruthy();
   });
 

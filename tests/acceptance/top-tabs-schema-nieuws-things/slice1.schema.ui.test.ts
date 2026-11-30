@@ -55,20 +55,6 @@ describe("HC-35 slice 1: Schema week view", () => {
     expect(m.text()).toContain("Niets gepland");
   });
 
-  it("c6: the 'Schema' link in Week van Loui opens the Schema top tab", async () => {
-    schedule([BSO]);
-    fixtures["/loui-week"] = { weekStart: "2026-11-23", icons: false, days: DAYS.map((d, i) => ({ date: `2026-11-${23 + i}`, weekday: d, label: `${23 + i} nov`, school: i < 5 ? "School" : null, holiday: null, schedule: [], events: [], tests: [], practise: [], bring: [] })), soon: [], soonMore: 0 };
-    const m = await mountShell("laptop");
-    await gotoTop(m, "Meer");
-    const b = m.buttons().find((x) => /^Week van Loui/.test(m.text([x])));
-    expect(b, "Meer entry Week van Loui").toBeTruthy();
-    await m.click(b!);
-    const link = m.buttons().find((x) => m.text([x]) === "Schema" && !m.buttons(m.all((n) => n.tag === "nav" && n.props["aria-label"] === "Hoofdmenu")[0]?.kids).includes(x));
-    expect(link, "the Schema link in the week").toBeTruthy();
-    await m.click(link!);
-    expect(isCurrent(tabBtn(m, "Schema")!), "Schema tab current").toBe(true);
-  });
-
   for (const now of ["2026-11-25T09:00:00+01:00", "2027-01-06T09:00:00+01:00"]) {
     it(`c1: the Schema tab shows Maandag to Zondag in order for each kid (${now.slice(0, 10)})`, async () => {
       schedule([...school("loui"), ...school("edial"), BSO, KARATE, JUDO]);

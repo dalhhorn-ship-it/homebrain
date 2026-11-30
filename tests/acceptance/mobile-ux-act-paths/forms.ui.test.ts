@@ -35,8 +35,8 @@ async function openReviewEdit(vp: VP): Promise<Form> {
 async function openWeek(vp: VP): Promise<Form> {
   installEnv(vp); loadAll();
   const m = await mountApp(vp);
-  await gotoMeer(m, /^Week van Loui/);
-  return { name: "Week van Loui", m, root: mainOf(m) };
+  await gotoMeer(m, /^Mijn week/);
+  return { name: "Mijn week", m, root: mainOf(m) };
 }
 async function openAutomatisering(vp: VP): Promise<Form> {
   installEnv(vp); loadAll();

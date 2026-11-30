@@ -57,11 +57,12 @@ describe("HC-40 B: print readable in black and white, parents only", () => {
     expect(p.html, "no colour-only cue: no coloured text or background on the paper").not.toMatch(/(?<![-\w])(?:background(?:-color)?|color)\s*:\s*#(?!000\b|000000|fff\b|ffffff|eee\b|ddd\b|ccc\b|[0-9a-f])[0-9a-f]{3,6}/i);
     expect(p.text).toMatch(/\+\s*2\s*meer/);
     const l = await s.link();
-    for (const h of [{ authorization: `Bearer ${l.token}` }, {}] as Record<string, string>[]) {
-      const r = await s.t.request(`/api/app/my-week/print?kid=both&week=2026-12-02`, { headers: h, redirect: "manual" });
-      expect([401, 403, 404], "wall token / anonymous").toContain(r.status);
-      expect(await r.text()).not.toContain("Toets van Edial");
-    }
+    const wall = await s.t.request(`/api/app/my-week/print?kid=both&week=2026-12-02`, { headers: { authorization: `Bearer ${l.token}` }, redirect: "manual" });
+    expect(wall.status, "wall token: 401, as today (PRD AC 18)").toBe(401);
+    expect(await wall.text()).not.toContain("Toets van Edial");
+    const anon = await s.t.request(`/api/app/my-week/print?kid=both&week=2026-12-02`, { headers: {}, redirect: "manual" });
+    expect([401, 403, 404], "anonymous").toContain(anon.status);
+    expect(await anon.text()).not.toContain("Toets van Edial");
   });
 });
 
