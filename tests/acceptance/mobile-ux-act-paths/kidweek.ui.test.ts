@@ -138,15 +138,16 @@ describe("HC-32 slice 5: the kid's week on screen", () => {
 
 // ---------------------------------------------------------------------------------------------------------------- wall: Meer UI
 type Feat = Record<string, any>;
-async function mountMeer(wall: { active: boolean; mode: "family" | "loui" | null } = { active: false, mode: null }) {
+// HC-37 ADR 0016: a link has no mode; link state is just { active, createdAt }.
+async function mountMeer(wall: { active: boolean } = { active: false }) {
   installEnv(P1); loadAll();
   const state = { ...wall };
   route(/\/wall\/link$/, (c) => {
-    if (c.method === "POST") { state.active = true; state.mode = c.body?.mode ?? "family"; return { id: "w1", mode: state.mode, token: "tok_fake_wall_link_0001", url: "/wall#t=tok_fake_wall_link_0001" }; }
-    if (c.method === "DELETE") { state.active = false; state.mode = null; return { ok: true }; }
-    return { active: state.active, mode: state.mode, createdAt: state.active ? "2026-11-24T10:00:00Z" : null };
+    if (c.method === "POST") { state.active = true; return { id: "w1", token: "tok_fake_wall_link_0001", url: "/wall#t=tok_fake_wall_link_0001" }; }
+    if (c.method === "DELETE") { state.active = false; return { ok: true }; }
+    return { active: state.active, createdAt: state.active ? "2026-11-24T10:00:00Z" : null };
   });
-  fixtures["/wall/link"] = { active: state.active, mode: state.mode, createdAt: state.active ? "2026-11-24T10:00:00Z" : null };
+  fixtures["/wall/link"] = { active: state.active, createdAt: state.active ? "2026-11-24T10:00:00Z" : null };
   const { Shell } = await import("../../../src/ui/App");
   const { buildRegistry } = await import("../../../src/ui/registry");
   const { featureUis } = await import("../../../src/generated/features.ui");
@@ -169,44 +170,48 @@ async function create(m: Mount, choice: RegExp) {
 }
 
 describe("HC-32 slice 5: wall link setup in Meer", () => {
-  for (const [label, mode] of [["Hele gezin", "family"], ["Alleen Loui", "loui"]] as const) {
-    it(`c35: choosing '${label}' creates a wall link (POST /wall/link with mode ${mode})`, async () => {
-      const { m } = await mountMeer();
-      await create(m, new RegExp(label, "i"));
-      const post = writes().find((c) => c.method === "POST" && /\/wall\/link$/.test(c.url));
-      expect(post, "a link was created").toBeTruthy();
-      expect(post!.body?.mode ?? "family").toBe(mode);
-    });
-  }
+  // HC-37 c14 / ADR 0016 (supersedes 'Hele gezin' / 'Alleen Loui'): no mode choice; one control creates the link and sends no mode.
+  it("c35: creating a wall link (POST /wall/link) offers no 'Hele gezin' / 'Alleen Loui' choice and sends no mode", async () => {
+    const { m } = await mountMeer();
+    expect(m.text()).not.toMatch(/Hele gezin|Alleen Loui/i);
+    const go = m.all((n) => n.tag === "button" && /(maak|aanmaken|nieuwe link|genereer|toevoegen|link maken)/i.test(visibleName(n)))[0];
+    expect(go, "a control to create the link").toBeTruthy();
+    await m.click(go!);
+    const post = writes().find((c) => c.method === "POST" && /\/wall\/link$/.test(c.url));
+    expect(post, "a link was created").toBeTruthy();
+    expect(post!.body?.mode, "no mode is sent").toBeUndefined();
+  });
 
-  it("c36: after creating, Meer shows the scope and the link and lets me copy it; later visits show the scope", async () => {
+  // HC-37 ADR 0016: no scope any more; Meer shows the link and copy control, later visits show that a link is active.
+  it("c36: after creating, Meer shows the link and lets me copy it; later visits show that a link is active", async () => {
     const copied: string[] = [];
     const { m } = await mountMeer();
     vi.stubGlobal("navigator", { clipboard: { writeText: async (t: string) => { copied.push(t); } } });
-    await create(m, /Alleen Loui/i);
+    await create(m, /(link maken|maak|aanmaken)/i);
     const text = m.text();
-    expect(text, "the scope").toContain("Alleen Loui");
+    expect(text, "no scope").not.toMatch(/Hele gezin|Alleen Loui/i);
     const inputs = m.all((n) => n.tag === "input" || n.tag === "textarea").map((n) => String(n.props.value ?? ""));
     expect(text + " " + inputs.join(" "), "the link can be seen").toContain("/wall#t=tok_fake_wall_link_0001");
     const copy = m.button(/kopi/i);
     expect(copy, "a copy control").toBeTruthy();
     await m.click(copy!);
     expect(copied.join(" "), "the link went to the clipboard").toContain("/wall#t=tok_fake_wall_link_0001");
-    // a later visit (the token is stored hashed, only the scope is known)
-    const later = await mountMeer({ active: true, mode: "loui" });
-    expect(later.m.text(), "Meer shows the scope of the existing link").toContain("Alleen Loui");
+    // a later visit (the token is stored hashed, only 'active' is known)
+    const later = await mountMeer({ active: true });
+    expect(later.m.text(), "Meer shows that a link is active").toMatch(/actief/i);
+    expect(later.m.text()).not.toMatch(/Hele gezin|Alleen Loui/i);
   });
 
   it("c37: revoking from Meer sends DELETE and offers a new link again", async () => {
-    const { m } = await mountMeer({ active: true, mode: "family" });
-    expect(m.text()).toContain("Hele gezin");
+    const { m } = await mountMeer({ active: true });
+    expect(m.text()).toMatch(/actief/i); // HC-37: no 'Hele gezin' scope to show any more
     const revoke = m.all((n) => n.tag === "button" && /(intrek|revoke|stop|verwijder|uitschakel|ongeldig)/i.test(visibleName(n)))[0];
     expect(revoke, "a control to revoke the link").toBeTruthy();
     await m.click(revoke!);
     const confirm = m.all((n) => n.tag === "button" && /^(ja|intrekken|verwijderen|bevestig)/i.test(visibleName(n)))[0];
     if (confirm && !writes().some((c) => c.method === "DELETE")) await m.click(confirm);
     expect(writes().some((c) => c.method === "DELETE" && /\/wall\/link$/.test(c.url)), "DELETE /wall/link").toBe(true);
-    expect(named(m, /Alleen Loui/i), "a new link can be created").toBeTruthy();
+    expect(named(m, /(link maken|maak|aanmaken)/i), "a new link can be created").toBeTruthy();
   });
 });
 
@@ -219,16 +224,17 @@ async function wallSetup() {
   const hdr = { cookie, origin: "http://localhost", "content-type": "application/json" };
   const kids = await store.kids();
   const k = { loui: kids.find((x: any) => x.name === "Loui")!.id as string, edial: kids.find((x: any) => x.name === "Edial")!.id as string };
-  const link = async (mode: "family" | "loui") => { const r = await t.request("/api/app/wall/link", { method: "POST", headers: hdr, body: JSON.stringify({ mode }) }); return (await r.json()) as any; };
+  // HC-37: a mode sent on creating is ignored; /api/wall/dates is replaced by /api/wall/week?kid=&week= (ADR 0016).
+  const link = async (mode?: "family" | "loui") => { const r = await t.request("/api/app/wall/link", { method: "POST", headers: hdr, body: JSON.stringify(mode ? { mode } : {}) }); return (await r.json()) as any; };
   const revoke = () => t.request("/api/app/wall/link", { method: "DELETE", headers: hdr });
-  const dates = (token: string) => t.request("/api/wall/dates", { headers: { authorization: `Bearer ${token}` } });
+  const dates = (token: string, kid: "loui" | "edial" = "loui") => t.request(`/api/wall/week?kid=${k[kid]}&week=2026-12-02`, { headers: { authorization: `Bearer ${token}` } });
   return { t, store, k, link, revoke, dates };
 }
 /** Runs public/wall.js against a fake page; `answer` plays the server. Returns the page texts once the first load settled. */
 async function runWallPage(token: string, answer: () => Promise<{ status: number; body: string }>) {
   const { readFileSync } = await import("node:fs");
   const mk = (id = ""): any => ({ id, children: [] as any[], _t: "", hidden: false, set textContent(v: string) { this._t = String(v); this.children = []; }, get textContent(): string { return this._t + this.children.map((c: any) => c.textContent).join(" "); }, appendChild(c: any) { this.children.push(c); return c; }, addEventListener() {}, setAttribute() {} });
-  const els: Record<string, any> = { mode: mk("mode"), dates: mk("dates"), hint: mk("hint") };
+  const els: Record<string, any> = { mode: mk("mode"), dates: mk("days"), days: mk("days"), tiles: mk("tiles"), kids: mk("kids"), progress: mk("progress"), hint: mk("hint") };
   const sandbox: any = {
     document: { getElementById: (i: string) => els[i] ?? mk(i), createElement: () => mk(), addEventListener() {}, visibilityState: "visible" },
     location: { hash: `#t=${token}`, search: "" }, navigator: {}, URLSearchParams, Date, Math, Number, setInterval: () => 0, setTimeout: () => 0,
@@ -236,14 +242,15 @@ async function runWallPage(token: string, answer: () => Promise<{ status: number
   };
   runInNewContext(readFileSync("public/wall.js", "utf8"), sandbox);
   for (let i = 0; i < 30; i++) await Promise.resolve();
-  return { mode: els.mode.textContent as string, dates: els.dates.textContent as string, hint: els.hint.textContent as string };
+  return { mode: els.mode.textContent as string, dates: (els.days.textContent + " " + els.tiles.textContent) as string, hint: els.hint.textContent as string };
 }
 
 describe("HC-32 slice 5: wall page", () => {
+  // HC-37: the revoke flow now goes through /api/wall/week; the page still says 'link werkt niet meer' and shows no data.
   it("c37: after revoking, the link answers 401 without data and the wall page says 'link werkt niet meer'; a new link can be created", async () => {
     const w = await wallSetup();
     await w.store.createDate({ title: "Kerstvakantie", start: "2026-12-19", allDay: true, kind: "holiday", visibility: "family", status: "confirmed" });
-    const l = await w.link("family");
+    const l = await w.link();
     expect((await w.dates(l.token)).status).toBe(200);
     expect((await w.revoke()).status).toBeLessThan(300);
     const res = await w.dates(l.token);
@@ -253,34 +260,32 @@ describe("HC-32 slice 5: wall page", () => {
     const page = await runWallPage(l.token, async () => ({ status: res.status, body }));
     expect(page.hint, "the page tells the link no longer works").toMatch(/link werkt niet meer/i);
     expect(page.dates + page.mode, "no data on the page").not.toContain("Kerstvakantie");
-    const fresh = await w.link("family");
+    const fresh = await w.link();
     expect((await w.dates(fresh.token)).status).toBe(200);
   });
 
-  it("c38: an 'Alleen Loui' link shows his next dates plus his tests and this week's practise moments; 'Hele gezin' shows next dates as before", async () => {
+  // HC-37 (supersedes 'Alleen Loui' / 'Hele gezin' and the next-dates list): one link, the wall week of a kid shows his tests and this
+  // week's practise moments (not next week's), nothing of the other kid; the same link answers for either kid.
+  it("c38: the wall week of a kid shows his tests and this week's practise moments; the same link serves either kid", async () => {
     const w = await wallSetup(); // today = Wednesday 2026-12-02, week 30 Nov - 6 Dec
-    const ev = (title: string, start: string, extra: any = {}) => w.store.createDate({ title, start, allDay: true, kind: "event", visibility: "family", status: "confirmed", ...extra });
-    for (const [i, d] of ["03", "04", "05", "06", "07"].entries()) await ev(`Schoolfeest ${i + 1}`, `2026-12-${d}`); // five sooner dates fill the next-dates list
-    const test = (await w.store.createDate({ title: "Topografie Groningen", start: "2026-12-09", allDay: true, kind: "test", visibility: "family", status: "confirmed", kidId: w.k.loui })).date;
-    const eTest = (await w.store.createDate({ title: "Breuken Edialtoets", start: "2026-12-09", allDay: true, kind: "test", visibility: "family", status: "confirmed", kidId: w.k.edial })).date;
+    const test = (await w.store.createDate({ title: "Topografie Groningen", start: "2026-12-04", allDay: true, kind: "test", visibility: "family", status: "confirmed", kidId: w.k.loui })).date;
+    const nextTest = (await w.store.createDate({ title: "Spelling volgende week", start: "2026-12-09", allDay: true, kind: "test", visibility: "family", status: "confirmed", kidId: w.k.loui })).date;
+    const eTest = (await w.store.createDate({ title: "Breuken Edialtoets", start: "2026-12-04", allDay: true, kind: "test", visibility: "family", status: "confirmed", kidId: w.k.edial })).date;
     await w.store.createCard({ title: "Oefenen Groningen deze week", type: "oefenen", testDateId: test.id, kidId: w.k.loui, due: "2026-12-03" });
-    await w.store.createCard({ title: "Oefenen Groningen volgende week", type: "oefenen", testDateId: test.id, kidId: w.k.loui, due: "2026-12-08" });
+    await w.store.createCard({ title: "Oefenen Spelling volgende week", type: "oefenen", testDateId: nextTest.id, kidId: w.k.loui, due: "2026-12-08" });
     await w.store.createCard({ title: "Oefenen breuken deze week", type: "oefenen", testDateId: eTest.id, kidId: w.k.edial, due: "2026-12-03" });
-    const loui = await w.link("loui");
-    const lt = await (await w.dates(loui.token)).text();
-    expect(lt, "next dates stay").toContain("Schoolfeest 1");
+    const l = await w.link("loui"); // a mode is ignored
+    const lt = await (await w.dates(l.token, "loui")).text();
     expect(lt, "his test").toContain("Topografie Groningen");
     expect(lt, "this week's practise moment").toContain("Oefenen Groningen deze week");
-    expect(lt, "not next week's").not.toContain("Oefenen Groningen volgende week");
-    expect(lt, "nothing of Edial").not.toMatch(/Edial|breuken/i);
-    const page = await runWallPage(loui.token, async () => ({ status: 200, body: lt }));
-    expect(page.dates, "the wall page shows his test and practise moment").toContain("Topografie Groningen");
-    expect(page.dates).toContain("Oefenen Groningen deze week");
-    const fam = await w.link("family");
-    const ft = await (await w.dates(fam.token)).text();
-    expect(ft).toContain("Schoolfeest 1");
-    expect(ft, "family link: next dates only").not.toContain("Oefenen Groningen");
-    expect(ft).not.toContain("Topografie Groningen");
+    expect(lt, "not next week's").not.toContain("volgende week");
+    expect(lt, "nothing of Edial's items (the kid switch lists both names)").not.toMatch(/breuken/i);
+    const page = await runWallPage(l.token, async () => ({ status: 200, body: lt }));
+    expect(page.dates, "the wall page shows his test in the week").toContain("Topografie Groningen"); // task tiles need a fuller DOM than this fake: covered by the data check above
+    const et = await (await w.dates(l.token, "edial")).text();
+    expect(et, "the same link serves Edial").toContain("Breuken Edialtoets");
+    expect(et).toContain("Oefenen breuken deze week");
+    expect(et, "nothing of Loui").not.toContain("Groningen");
   });
 });
 

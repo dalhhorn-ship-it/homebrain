@@ -30,14 +30,16 @@ async function setup() {
     const r = await t.request("/print", { headers: { cookie } });
     return r.status === 404 ? t.request("/api/app/loui-week/print", { headers: { cookie } }) : r;
   };
+  // HC-37 ADR 0016: a link has no mode; a mode sent on creating is ignored (c8 sends one on purpose).
   const link = async (mode?: "family" | "loui") => {
     const res = await t.request("/api/app/wall/link", { method: "POST", headers: hdr, body: JSON.stringify(mode ? { mode } : {}) });
     const body: any = await res.json();
     return { status: res.status, body, token: String(body.token ?? "") };
   };
   const revoke = () => t.request("/api/app/wall/link", { method: "DELETE", headers: hdr });
-  const dates = (token?: string, init: RequestInit = {}) =>
-    t.request("/api/wall/dates", { ...init, headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...(init.headers as any) } });
+  // HC-37: /api/wall/dates is gone; the wall reads GET /api/wall/week?kid=&week= (any day of the week, kid id).
+  const dates = (token?: string, init: RequestInit = {}, kid: "loui" | "edial" = "loui") =>
+    t.request(`/api/wall/week?kid=${k[kid]}&week=2026-12-02`, { ...init, headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...(init.headers as any) } });
   return { t, store, k, cookie, hdr, week, print, link, revoke, dates };
 }
 type S = Awaited<ReturnType<typeof setup>>;
@@ -124,11 +126,10 @@ describe("HC-14 Loui's week (API and print)", () => {
 });
 
 describe("HC-15 wall mode", () => {
+  // HC-37 ADR 0016 (supersedes "next 3-5 key dates"): the token returns the kid's week data and nothing else; it is header-only.
   it("c5: with a created link the token returns the next 3-5 key dates sorted by date and nothing else; the token is header-only", async () => {
     const s = await setup();
     await seedWall(s);
-    for (const [i, title] of ["Sinterklaasviering", "Wintermarkt"].entries())
-      await s.store.createDate({ title, start: `2026-12-1${i + 1}`, allDay: true, kind: "event", visibility: "family", status: "confirmed" });
     const l = await s.link();
     expect(l.status).toBeLessThan(300);
     expect(l.token.length).toBeGreaterThanOrEqual(24);
@@ -137,19 +138,18 @@ describe("HC-15 wall mode", () => {
     const res = await s.dates(l.token);
     expect(res.status).toBe(200);
     const text = await res.text();
-    const idx = order(text, ["Studiedag", "Voorstelling Louis klas", "Schoolreisje Edialklas", "Sinterklaasviering", "Wintermarkt", "Kerstvakantie"]).filter((i) => i >= 0);
-    expect(idx.length).toBeGreaterThanOrEqual(3);
-    expect(idx.length).toBeLessThanOrEqual(5);
-    expect([...idx].sort((a, b) => a - b)).toEqual(idx);
+    expect(text).toContain("Studiedag"); // 2026-12-04 falls in the shown week, family-wide
+    expect(text).not.toContain("Kerstvakantie"); // 2026-12-19: outside the shown week, no "next dates" list any more
     expect(text).not.toContain("Facturen betalen");
     expect(text).not.toContain("Geheime samenvatting");
     expect(text).not.toContain(l.token);
-    for (const url of [`/api/wall/dates?t=${l.token}`, `/api/wall/dates/${l.token}`]) {
+    for (const url of [`/api/wall/week?t=${l.token}`, `/api/wall/week/${l.token}`]) {
       const viaUrl = await s.t.request(url);
       expect([401, 403, 404], url).toContain(viaUrl.status);
     }
   });
 
+  // HC-37: the 401 checks now go through /api/wall/week (ADR 0016).
   it("c6: a revoked, wrong or missing token gets 401 and no data; the token is stored hashed only", async () => {
     const s = await setup();
     await seedWall(s);
@@ -166,7 +166,6 @@ describe("HC-15 wall mode", () => {
       expect(res.status).toBe(401);
       const body = await res.text();
       expect(body).not.toContain("Studiedag");
-      expect(body).not.toContain("Kerstvakantie");
     }
   });
 
@@ -184,24 +183,34 @@ describe("HC-15 wall mode", () => {
     expect((await s.store.listDates()).length).toBe(before);
   });
 
+  // HC-37 c1/ADR 0016 (supersedes the modes): a link has no mode, a mode sent on creating is ignored, and the one link answers the
+  // week for either kid (kid switch on the wall).
   it("c8: 'Alleen Loui' hides Edial items but keeps family-wide dates; 'Hele gezin' shows both", async () => {
     const s = await setup();
     await seedWall(s);
-    const loui = await (await s.dates((await s.link("loui")).token)).text();
-    expect(loui).toContain("Voorstelling Louis klas");
+    for (const mode of [undefined, "loui", "family"] as const) {
+      const l = await s.link(mode);
+      expect(l.body.mode, `no mode returned (sent ${mode})`).toBeUndefined();
+      const st = await (await s.t.request("/api/app/wall/link", { headers: { cookie: s.cookie } })).json() as any;
+      expect(st.mode, "link state carries no mode").toBeUndefined();
+      expect(st.active).toBe(true);
+    }
+    const l = await s.link("loui"); // the mode is ignored: Edial's week is served too
+    const loui = await (await s.dates(l.token, {}, "loui")).text();
     expect(loui).toContain("Studiedag");
     expect(loui).not.toContain("Schoolreisje Edialklas");
-    const fam = await (await s.dates((await s.link("family")).token)).text();
-    expect(fam).toContain("Voorstelling Louis klas");
-    expect(fam).toContain("Schoolreisje Edialklas");
+    const edial = await (await s.dates(l.token, {}, "edial")).text();
+    expect(edial).toContain("Studiedag");
+    expect(edial).not.toContain("Voorstelling Louis klas");
   });
 
+  // HC-37 (supersedes "the dates data"): a new confirmed date for the kid shows as a block in that week's data on the next request.
   it("c9: a Date added in the app shows on the next wall data request; the static page refreshes on a timer", async () => {
     const s = await setup();
     await seedWall(s);
     const l = await s.link();
     expect(await (await s.dates(l.token)).text()).not.toContain("Sinterklaasviering");
-    await s.store.createDate({ title: "Sinterklaasviering", start: "2026-12-05", allDay: true, kind: "event", visibility: "family", status: "confirmed" });
+    await s.store.createDate({ title: "Sinterklaasviering", start: "2026-12-05", allDay: true, kind: "event", attend: true, visibility: "family", status: "confirmed" } as any); // attend: events are shown on the week only when attended (existing week rule)
     expect(await (await s.dates(l.token)).text()).toContain("Sinterklaasviering");
     const page = wallSource();
     expect(page).toMatch(/setInterval|setTimeout/);
