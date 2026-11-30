@@ -1,6 +1,6 @@
 // "Mijn week" (HC-37, ADR 0016). App zone: GET /api/app/my-week/print?kid=<id>|both&week=YYYY-MM-DD (A4 landscape, one page per kid).
 // The wall token never reaches this route (app zone, parent session).
-// Job `weekmail`: Saturday WEEKMAIL_HOUR (Amsterdam) plus a per-recipient jitter minute, one mail to Dan with the coming Monday-Sunday
+// Job `weekmail`: Saturday WEEKMAIL_HOUR (Amsterdam, first tick, no jitter), one mail to Dan with the coming Monday-Sunday
 // per kid, through the outbox (ADR 0007): at most once per week via the outbox row `weekmail:<monday>` (no ledger table).
 import { Hono } from "hono";
 import { createStore } from "../../core/store";
@@ -46,7 +46,7 @@ export async function runWeekmail(ctx: { env: Env; db: Db; clock: Clock }): Prom
     if (p.weekday === 6 && p.hour === WEEKMAIL_HOUR) throw new Error("weekmail: no parent with owner Dan in PARENTS, refusing to send");
     return 0;
   }
-  const saturday = weekmailSlot(now, dan.email);
+  const saturday = weekmailSlot(now);
   if (!saturday) return 0;
   const monday = addDays(saturday, 2);
   const target = `weekmail:${monday}`;

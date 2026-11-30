@@ -60,7 +60,7 @@ export function buildMyWeek(input: MyWeekInput): MyWeek {
   const { monday, today, kid, dates, cards } = input;
   const sunday = addDays(monday, 6);
   const grid = weekGrid(input.entries, holidaySpans(dates), monday, [kid])[0]!;
-  const breaks = dates.filter((d) => (d.kind === "holiday" || d.kind === "study_day") && d.status !== "rejected" && d.visibility !== "work");
+  const breaks = dates.filter((d) => (d.kind === "holiday" || d.kind === "study_day") && d.status === "confirmed" && d.visibility !== "work");
   const days: DayView[] = grid.days.map((cell) => {
     const blocks: Block[] = cell.items.map((o) => ({ start: o.start, end: o.end, title: o.title, tag: tagOf(o.title, o.dayPart) }));
     for (const d of dates) {
@@ -79,7 +79,7 @@ export function buildMyWeek(input: MyWeekInput): MyWeek {
     .filter((c) => c.kid_id === kid.id && (TASK_TYPES as readonly string[]).includes(c.type) && c.due
       && ((c.due >= monday && c.due <= sunday) || (c.status === "open" && c.due < monday && c.due < today)))
     .map((c): TaskView => ({ id: c.id, title: c.title, due: c.due!, done: c.status === "done", late: c.status === "open" && c.due! < today }))
-    .sort((a, b) => Number(a.done) - Number(b.done) || a.due.localeCompare(b.due) || a.title.localeCompare(b.title));
+    .sort((a, b) => a.due.localeCompare(b.due) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id)); // not by done: ticking never moves or drops a tile
   const tasks = pool.slice(0, TASK_MAX);
   const inRange = (m: string) => (!input.bounds || (m >= input.bounds.min && m <= input.bounds.max) ? m : null);
   return {

@@ -72,9 +72,6 @@ describe("HC-38 weekmail wiring", () => {
   });
 
   it("c4: a mail with nothing left follows the existing empty-week rule: the same mails go out as for a week with no items at all", async () => {
-    const empty = await setup();
-    await empty.mails().then(() => undefined);
-    await setOn(empty, "test", "weekmail", false); // keeps the adapter in the failing-first path
     const baseline = await setup();
     await setOn(baseline, "test", "weekmail", false);
     const e = await baseline.mails();
@@ -113,7 +110,8 @@ describe("HC-38 kill switches win", () => {
     await setOn(s, "test", "weekmail", true);
     await seedKinds(s, "M", MAIL_DAY, ["L"], ["study_day", "test"]);
     s.t.env.PAUSED = "delivery";
-    await s.mails();
+    await s.saturday();
+    await s.sunday();
     const { drainOutbox } = await import("../hc-connectors-delivery/fakes");
     await drainOutbox(s.t);
     expect(s.t.standins.outbox.sent).toHaveLength(0);

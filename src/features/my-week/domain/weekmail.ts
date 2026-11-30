@@ -8,23 +8,13 @@ import { sanitiseTitle } from "../../delivery/domain/sanitise";
 import { FREE_DAY, moreText, NO_TASKS, timeText } from "./print";
 import type { MyWeek } from "./my-week";
 
-/** Local hour (Europe/Amsterdam) in which the mail is queued, on a Saturday. One constant: the delivery run decides when it leaves (see RUNBOOK). */
-export const WEEKMAIL_HOUR = 8;
-export const JITTER_MINUTES = 45;
+/** Local hour (Europe/Amsterdam) in which the mail is queued, on a Saturday: the first job tick of the hour, no jitter (ADR 0016). The delivery run claims it at 07:15. */
+export const WEEKMAIL_HOUR = 7;
 
-/** FNV-1a (32 bit) over the UTF-8 bytes of the lower-cased address. */
-export function fnv1a(s: string): number {
-  let h = 0x811c9dc5;
-  for (const b of new TextEncoder().encode(s.trim().toLowerCase())) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
-  return h >>> 0;
-}
-/** Deterministic per-recipient minute inside the hour (0..44), so a 15-minute cron tick always lands on or after it. */
-export const jitterMinute = (email: string): number => fnv1a(email) % JITTER_MINUTES;
-
-/** The local Saturday (civil date) while the slot is open for this recipient (hour WEEKMAIL_HOUR, minute >= jitter), else null. DST-safe: wall clock. */
-export function weekmailSlot(now: Date, email: string): string | null {
+/** The local Saturday (civil date) while the slot is open (hour WEEKMAIL_HOUR), else null. Later ticks of the hour only retry after a failed item (runWeekmail). DST-safe: wall clock. */
+export function weekmailSlot(now: Date): string | null {
   const p = localParts(now);
-  return p.weekday === 6 && p.hour === WEEKMAIL_HOUR && p.minute >= jitterMinute(email) ? p.date : null;
+  return p.weekday === 6 && p.hour === WEEKMAIL_HOUR ? p.date : null;
 }
 
 export interface WeekMail { subject: string; text: string; html: string }
