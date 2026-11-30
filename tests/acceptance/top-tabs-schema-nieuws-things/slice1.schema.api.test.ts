@@ -1,9 +1,10 @@
 // HC-35 slice 1 data (PRD top-tabs-schema-nieuws-things, criteria 3-4): the seeded School entries and the regular entries, read through
-// the public API GET /api/app/schedule and (BSO holiday gap) Loui's week page, as in the HC-28 suite. JSON casing is not named by the PRD:
-// fields are found by key pattern. How a "school holiday day" or the BSO gap is stored is not named either (manifest questions): only the
-// flag "Niet in schoolvakanties" (skip_school_holidays) on School and the observable week text are checked.
+// the public API GET /api/app/schedule. JSON casing is not named by the PRD: fields are found by key pattern. How a "school holiday day"
+// is excluded is not named (manifest questions): only the flag "Niet in schoolvakanties" (skip_school_holidays) on School is checked.
+// c4's BSO/Karate/Judo weekdays and the BSO gap 24 Dec-1 Jan already hold today (HC-28 c5, c9): a test of them would pass without the
+// feature, so only the Schema week UI test (slice1.schema.ui.test.ts, c4) is locked for c4.
 import { describe, expect, it } from "vitest";
-import { daySlices, entriesOf, setup } from "../calendar-recurring-maillinks/helpers";
+import { entriesOf, setup } from "../calendar-recurring-maillinks/helpers";
 
 const text = (e: unknown) => JSON.stringify(e);
 const wd = (e: any) => Object.entries(e).find(([k]) => /weekday/i.test(k))?.[1];
@@ -34,25 +35,4 @@ describe("HC-35 slice 1: seeded schedule data", () => {
       for (const day of [6, 7]) expect(school.find((x) => wd(x) === day), `no School on weekday ${day}`).toBeFalsy();
     });
   }
-
-  it("c4: BSO Hoenstraat (Mon), BSO CompaNanny (Wed), Karate (Loui, Sat) and Judo (Edial, Sat) are still listed on their weekdays", async () => {
-    const { s, entries } = await list();
-    const by = (t: string) => entries.find((e) => String(e.title).includes(t));
-    expect([wd(by("BSO Hoenstraat")), wd(by("BSO CompaNanny")), wd(by("Karate")), wd(by("Judo"))]).toEqual([1, 3, 6, 6]);
-    expect(ofKid(s, by("Karate"), "loui")).toBe(true);
-    expect(ofKid(s, by("Judo"), "edial")).toBe(true);
-  });
-
-  it("c4: BSO shows in Loui's week before 24 Dec and again after 1 Jan, and is absent from 24 Dec to 1 Jan", async () => {
-    const { s } = await list();
-    const before = daySlices((await s.printWeek("2026-12-21")).text);
-    expect(before[0]).toContain("BSO Hoenstraat"); // Mon 21 Dec
-    expect(before[2]).toContain("BSO CompaNanny"); // Wed 23 Dec
-    const gap = daySlices((await s.printWeek("2026-12-28")).text);
-    expect(gap[0], "Mon 28 Dec").not.toContain("BSO Hoenstraat");
-    expect(gap[2], "Wed 30 Dec").not.toContain("BSO CompaNanny");
-    const after = daySlices((await s.printWeek("2027-01-04")).text);
-    expect(after[0], "Mon 4 Jan").toContain("BSO Hoenstraat");
-    expect(after[2], "Wed 6 Jan").toContain("BSO CompaNanny");
-  });
 });
