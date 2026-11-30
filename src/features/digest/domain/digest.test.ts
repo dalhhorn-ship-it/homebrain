@@ -99,3 +99,17 @@ describe("buildDigest", () => {
     expect(dutchDate("2026-01-05")).toBe("5 januari 2026");
   });
 });
+
+describe("large week", () => {
+  it("text + html of a very busy week stays under the outbox cap", async () => {
+    const { MAX_MAIL_BYTES } = await import("../../delivery/domain/outbox");
+    const long = "Een heel lange titel voor een afspraak met veel woorden erin ".repeat(2).trim();
+    const dates = Array.from({ length: 40 }, (_, i) => date({ id: `d${i}`, title: `${long} ${i}`, start: `2026-12-0${(i % 7) + 7 > 9 ? 7 : (i % 7) + 7}`.slice(0, 10), kind: i % 3 ? "event" : "test", kid_id: i % 2 ? "loui" : "edial", dedup_key: `k${i}` }));
+    const cards = Array.from({ length: 30 }, (_, i) => card({ id: `c${i}`, title: `${long} ${i}`, owner: i % 2 ? "Dan" : "Partner", due: "2026-12-10" }));
+    const summaries = Array.from({ length: 50 }, (_, i) => sum({ id: `s${i}`, text: `${long}. Meer tekst.`, created_at: `2026-12-03T10:${String(i).padStart(2, "0")}:00Z` }));
+    const d = buildDigest({ ...base, cards, dates, summaries, reviewOpen: 5 });
+    const bytes = new TextEncoder().encode(JSON.stringify({ to: "x@y.nl", subject: d.subject, text: d.text, html: d.html })).length;
+    expect(bytes).toBeLessThan(MAX_MAIL_BYTES);
+    expect(bytes).toBeLessThan(80 * 1024);
+  });
+});

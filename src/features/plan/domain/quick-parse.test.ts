@@ -57,4 +57,20 @@ describe("parseQuick", () => {
     expect(p("morgen 14:00 Loui toets")).toEqual({ title: "", date: "2026-11-26", time: "14:00", kidId: "loui", type: "toets" });
     expect(p("iets met oma")).toEqual({ title: "iets met oma" });
   });
+  it("bare hours: 1-6 are afternoon, 7-11 stay unparsed, 'om 3' works, 'om 3 december' stays a date", () => {
+    expect(p("3 uur").time).toBe("15:00");
+    expect(p("om 3").time).toBe("15:00");
+    expect(p("3u30").time).toBe("15:30");
+    expect(p("14 uur").time).toBe("14:00");
+    const r = p("9 uur");
+    expect(r.time).toBeUndefined();
+    expect(r.title).toBe("9 uur");
+    expect(p("om 8").time).toBeUndefined();
+    const d = p("om 3 december");
+    expect(d.time).toBeUndefined();
+    expect(d.date).toBe("2026-12-03");
+  });
+  it("vandaag/morgen follow the context given at parse time", () => {
+    expect(p("morgen", { ...ctx, today: "2026-12-31" }).date).toBe("2027-01-01");
+  });
 });

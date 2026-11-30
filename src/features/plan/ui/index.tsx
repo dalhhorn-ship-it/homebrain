@@ -8,6 +8,7 @@ import { LAYER_LABELS, OWNER_LABELS } from "../../../ui/format";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
 import type { PlanType, Who } from "../domain/plan";
 import { parseQuick } from "../domain/quick-parse";
+import { createTemplateLoader } from "./template-loader";
 
 export interface PlanOptions {
   me: Owner; today: string; kids: Kid[];
@@ -25,8 +26,11 @@ const FIELD_LABEL: Record<Field, string> = { title: "Titel", date: "Datum", endD
 const SERVER_FIELD: Record<string, Field> = { title: "title", date: "date", endDate: "endDate", time: "time", endTime: "time", who: "who", kidId: "who", type: "type", level: "level", projectId: "projectId" };
 const MORE_FIELDS: Field[] = ["endDate", "time", "level", "projectId"];
 
-/** Clock time in Amsterdam, HH:MM (decides whether "woensdag 14:00" can still mean today). */
-const nowTime = () => new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+/** Civil day and clock time in Amsterdam, read at parse time ("vandaag"/"morgen" must not depend on a 60 s poll). */
+const amsterdamNow = (): { today: string; now: string } => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return { today: `${p.year}-${p.month}-${p.day}`, now: `${p.hour}:${p.minute}` };
+};
 
 export function PlanForm({ options, date: initial, onClose, saved }: { options: PlanOptions; date?: string; onClose: () => void; saved?: () => void }) {
   const [title, setTitle] = useState("");
@@ -53,16 +57,30 @@ export function PlanForm({ options, date: initial, onClose, saved }: { options: 
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const loadTemplate = async (t: PlanType, d: string, ti: string, whoNow: string) => {
-    try {
-      const r = await api<{ cards: Omit<DraftCard, "on">[] }>(`/plan/template?type=${t}&date=${d}&title=${encodeURIComponent(ti || "...")}`);
-      setCards(r.cards.map((c) => ({ ...c, owner: whoNow === "parent" ? options.me : c.owner, on: true })));
-    } catch { setCards([]); }
-  };
+  // Prep cards follow type, date, title and kid (debounced); only the newest response is applied, and hand-edited cards are kept.
+  const loader = useRef<ReturnType<typeof createTemplateLoader<{ t: PlanType; d: string; ti: string; w: string }, DraftCard[]>> | null>(null);
+  if (!loader.current) {
+    loader.current = createTemplateLoader(
+      async ({ t, d, ti, w }) => {
+        const r = await api<{ cards: Omit<DraftCard, "on">[] }>(`/plan/template?type=${t}&date=${d}&title=${encodeURIComponent(ti || "...")}`);
+        return r.cards.map((c) => ({ ...c, owner: w === "parent" ? options.me : c.owner, on: true }));
+      },
+      setCards, () => setCards([]),
+    );
+  }
+  const mounted = useRef(false);
+  const cardsEdited = useRef(false);
+  useEffect(() => {
+    if (!mounted.current) { mounted.current = true; return; }
+    if (cardsEdited.current) return;
+    const h = setTimeout(() => loader.current!.load({ t: type, d: date, ti: title, w: who }), 300);
+    return () => clearTimeout(h);
+  }, [type, date, title, who]);
+  useEffect(() => () => loader.current?.cancel(), []);
   const applyType = (t: PlanType) => {
+    cardsEdited.current = false;
     setType(t);
     setLevel(options.types.find((x) => x.id === t)?.level ?? "cockpit");
-    void loadTemplate(t, date, title, who);
   };
   /** A hand edit: the field is the user's from now on (the smart bar leaves it alone) and its error clears. */
   const edit = (f: Field, set: () => void) => {
@@ -71,11 +89,11 @@ export function PlanForm({ options, date: initial, onClose, saved }: { options: 
     setAuto({ ...auto, [f]: false });
     if (errors[f]) setErrors({ ...errors, [f]: undefined });
   };
-  const patchCard = (i: number, p: Partial<DraftCard>) => setCards(cards.map((c, j) => (j === i ? { ...c, ...p } : c)));
+  const patchCard = (i: number, p: Partial<DraftCard>) => { cardsEdited.current = true; setCards(cards.map((c, j) => (j === i ? { ...c, ...p } : c))); };
 
   /** Smart bar: fill every field the user has not edited; a field an earlier parse filled and this one no longer does goes back to its default. */
   const smart = (text: string) => {
-    const r = parseQuick(text, { today: options.today, now: nowTime(), kids: options.kids, types: options.types.map((t) => t.id) });
+    const r = parseQuick(text, { ...amsterdamNow(), kids: options.kids, types: options.types.map((t) => t.id) });
     const nextAuto = { ...auto };
     const fill = (f: Field, value: string | undefined, set: (v: string) => void, dflt: string) => {
       if (touched[f]) return;

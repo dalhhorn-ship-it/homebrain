@@ -16,6 +16,12 @@ import { standinOutbox } from "./sender";
 
 const DAY = 86_400_000;
 
+/** Only an https URL is linked from the mail; anything else (http, javascript:, junk) gives "" = no links, no button. */
+export function safeAppUrl(raw: string | undefined): string {
+  if (!raw) return "";
+  try { const u = new URL(raw.trim()); return u.protocol === "https:" ? u.origin + u.pathname.replace(/\/+$/, "") : ""; } catch { return ""; }
+}
+
 /** Returns the number of digests queued. Throws a clear error when the parent config is unusable. */
 export async function runDigest(ctx: { env: Env; db: Db; clock: Clock }): Promise<number> {
   if (paused(ctx.env, "digest")) return 0; // kill switch (PAUSED): stop enqueueing
@@ -62,8 +68,10 @@ export async function runDigest(ctx: { env: Env; db: Db; clock: Clock }): Promis
     };
   });
 
+  const appUrl = safeAppUrl(ctx.env.APP_URL);
+  if (ctx.env.APP_URL && !appUrl) errors.push("digest:app_url_not_https"); // mail goes out without links
   for (const p of todo) {
-    const d = buildDigest({ me: p.owner, slotDate: slot, cards, dates, summaries: summaries.results, reviewOpen: review.length, runs, appUrl: ctx.env.APP_URL ?? "" });
+    const d = buildDigest({ me: p.owner, slotDate: slot, cards, dates, summaries: summaries.results, reviewOpen: review.length, runs, appUrl });
     try {
       const q = await outbox.enqueue({ op: "mail.send", target, itemKey: p.email, payload: () => ({ to: p.email, subject: d.subject, text: d.text, html: d.html }) });
       if (q.kind === "queued") n++;

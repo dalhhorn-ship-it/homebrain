@@ -182,3 +182,14 @@ describe("review fixes", () => {
     expect(r.status).toBe("error");
   });
 });
+
+describe("safeAppUrl", () => {
+  it("accepts https only", async () => {
+    const { safeAppUrl } = await import("./server");
+    expect(safeAppUrl("https://app.test/")).toBe("https://app.test");
+    expect(safeAppUrl("http://app.test")).toBe("");
+    expect(safeAppUrl("javascript:alert(1)")).toBe("");
+    expect(safeAppUrl("nonsense")).toBe("");
+    expect(safeAppUrl(undefined)).toBe("");
+  });
+});

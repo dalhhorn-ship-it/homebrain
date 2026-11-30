@@ -49,11 +49,22 @@ export function parseQuick(input: string, ctx: QuickContext): QuickResult {
     else rest = restore(rest, half[0]); // 7-11 is ambiguous (am/pm): leave as typed
   }
   if (!out.time) {
-    const t = take(/(?<![\w:.])(\d{1,2})[:.](\d{2})(?![\w:.])/) ?? take(/(?<![\w:.])(\d{1,2})\s?u(?:ur)?(\d{2})?(?![\w])/i);
+    const t = take(/(?<![\w:.])(\d{1,2})[:.](\d{2})(?![\w:.])/);
     if (t) {
-      const h = Number(t[1]), mi = Number(t[2] ?? 0);
+      const h = Number(t[1]), mi = Number(t[2]);
       if (h < 24 && mi < 60) out.time = `${pad(h)}:${pad(mi)}`;
       else rest = restore(rest, t[0]);
+    }
+  }
+  if (!out.time) {
+    // "14u", "3 uur", "3u30", "om 3": a bare hour 1-6 is afternoon (like "half 3"), 7-11 is ambiguous and stays unparsed.
+    const monthWords = MONTHS.map(([n]) => n).join("|");
+    const t = take(/(?<![\w:.])(\d{1,2})\s?u(?:ur)?(\d{2})?(?![\w])/i) ?? take(new RegExp(`(?<![\\w:.])om\\s+(\\d{1,2})(?![\\w:.\\-/])(?!\\s*(?:${monthWords})\\b)`, "i"));
+    if (t) {
+      const raw = Number(t[1]), mi = Number(t[2] ?? 0);
+      const h = raw >= 1 && raw <= 6 ? raw + 12 : raw;
+      if ((raw >= 7 && raw <= 11) || h >= 24 || mi >= 60) rest = restore(rest, t[0]);
+      else out.time = `${pad(h)}:${pad(mi)}`;
     }
   }
 
