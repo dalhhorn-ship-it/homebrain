@@ -16,7 +16,7 @@
   {"id": "docs/decisions/0006-gate-trailer-parsing.md", "title": "0006 \u2014 Gate reads Review and Acceptance-Change from the whole message (HC-21)", "lines": 17, "summary": "Status: accepted \u00b7 2026-11-29 \u00b7 by Dan (PRD docs/specs/gate-trailer-parsing.md)"},
   {"id": "docs/decisions/0007-connector-delivery.md", "title": "0007 \u2014 Outbound delivery through Claude connectors via an app outbox; Cloudflare Access sign-in", "lines": 106, "summary": "Status: accepted \u00b7 Date: 2026-11-29 \u00b7 by mission hc-connectors (PRDs hc-connectors-*\u2026"},
   {"id": "docs/decisions/0013-card-position.md", "title": "0013 \u2014 Card position scheme for the kanban board", "lines": 17, "summary": "Status: accepted \u00b7 Date: 2026-11-29"},
-  {"id": "docs/decisions/0014-schedule-model.md", "title": "0014 \u2014 Schema (weekly appointments) model", "lines": 16, "summary": "Status: accepted \u00b7 Date: 2026-11-30"},
+  {"id": "docs/decisions/0014-schedule-model.md", "title": "0014 \u2014 Schema (weekly appointments) model", "lines": 17, "summary": "Status: accepted \u00b7 Date: 2026-11-30"},
   {"id": "docs/decisions/0015-top-tabs-and-event-notes.md", "title": "0015 \u2014 Top tabs from the registry, event notes, School seeds, Things to do cards", "lines": 30, "summary": "Status: accepted \u00b7 Date: 2026-11-30"},
   {"id": "docs/missions/_TEMPLATE.md", "title": "Mission: <title>", "lines": 23, "summary": "Copy to docs/missions/<slug>.md with `python3 scripts/mission.py start`. Policy:\u2026"},
   {"id": "docs/missions/hc-connectors-report.md", "title": "Mission report: hc-connectors", "lines": 56, "summary": "Mission report: hc-connectors"},

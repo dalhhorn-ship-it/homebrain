@@ -11,6 +11,7 @@ vi.mock("preact/hooks", () => ({
 }));
 
 import { NewsArchiveView, ui as viewsUi } from "../features/views/ui/index";
+import { ui as scheduleUi } from "../features/schedule/ui/index";
 import { buildOverview, toCardView, toDateView, type Overview } from "../features/views/domain/views";
 import type { CardRow, DateRow } from "../core/model";
 import { buildRegistry, TABS } from "./registry";
@@ -165,7 +166,7 @@ describe("iPad shell (HC-24)", () => {
   const reg = buildRegistry({});
   const shellWith = (r: typeof reg, layout: "phone" | "tablet" | "laptop") => <Shell me="Dan" registry={r} layout={layout} onUnauthorized={() => undefined} onLogout={() => undefined} />;
   const shell = (layout: "phone" | "tablet" | "laptop") => shellWith(reg, layout);
-  const laptopReg = buildRegistry({ views: viewsUi });
+  const laptopReg = buildRegistry({ views: viewsUi, schedule: scheduleUi });
   const labels = (n: Node) => findAll(n, (p) => p["aria-label"] !== undefined).map((p) => p["aria-label"]);
 
   it("has one top bar with tabs, search and + Plan last; no sidebar, no h1", () => {
@@ -173,7 +174,7 @@ describe("iPad shell (HC-24)", () => {
     const s = squash(text(tree));
     expect(s).toContain("Overzicht Kalender Toetsen Taken Meer");
     const full = shellWith(laptopReg, "laptop");
-    expect(squash(text(full))).toContain("Overzicht Kalender Toetsen Taken Schoolnieuws Meer");
+    expect(squash(text(full))).toContain("Overzicht Kalender Schema Toetsen Taken Schoolnieuws Meer");
     expect(findAll(tree, (p) => p["aria-label"] === "Hoofdmenu" && p["data-tabbar"] === "top")).toHaveLength(1);
     expect(findAll(tree, (p) => p["aria-current"] === "page")).toHaveLength(1);
     expect(findAll(tree, (p) => p["data-locked"] !== undefined)).toHaveLength(1);
@@ -209,9 +210,9 @@ describe("iPad shell (HC-24)", () => {
     const picked: string[] = [];
     let closed = 0;
     const node = <PhoneMenuPanel tabs={laptopReg.topTabs} tab="schoolnieuws" onPick={(t) => picked.push(t)} onClose={() => { closed += 1; }} />;
-    expect(squash(text(node))).toBe("Overzicht Kalender Toetsen Taken Schoolnieuws Meer");
+    expect(squash(text(node))).toBe("Overzicht Kalender Schema Toetsen Taken Schoolnieuws Meer");
     const rows = findAll(node, (p) => p["data-row"] !== undefined);
-    expect(rows).toHaveLength(6);
+    expect(rows).toHaveLength(7);
     expect(findAll(node, (p) => p["aria-current"] === "page")).toHaveLength(1);
     (rows[1]!.onClick as () => void)();
     expect(picked).toEqual(["kalender"]);

@@ -6,6 +6,13 @@ const d = (o: Partial<DateRow>): DateRow => ({ id: "d", title: "t", start: "2026
 const c = (o: Partial<CardRow>): CardRow => ({ position: 0, id: "c", system_key: null, title: "x", notes: "", due: "2026-12-03", owner: "Dan", status: "open", column: "", type: "taak", test_date_id: null, kid_id: null, created_at: "", ...o });
 
 describe("loui week", () => {
+  it("does not repeat the seeded School entries as schedule lines (the day already has its School line)", () => {
+    const school = { id: "s", kid_id: "L", title: "School", place: null, weekday: 1, start_time: "08:30", end_time: "14:30", day_part: null, valid_from: "2026-11-30", valid_until: null, skip_school_holidays: true, exceptions: [] } as never;
+    const karate = { id: "k", kid_id: "L", title: "Karate", place: null, weekday: 6, start_time: "09:45", end_time: "10:45", day_part: null, valid_from: "2026-11-30", valid_until: null, skip_school_holidays: false, exceptions: [] } as never;
+    const w = buildLouiWeek({ monday: "2026-11-30", kid: "L", dates: [], cards: [], entries: [school, karate] });
+    expect(w.days[0]!.school).toBe("School");
+    expect(w.days.flatMap((x) => x.schedule.map((s) => s.text))).toEqual(["Karate - 09:45-10:45"]);
+  });
   it("snaps to Monday", () => { expect(mondayOf("2026-12-06")).toBe("2026-11-30"); expect(mondayOf("2026-11-30")).toBe("2026-11-30"); });
   it("lists a test on its own day without its practise moments, excludes other kid and parent cards", () => {
     const w = buildLouiWeek({ monday: "2026-11-30", kid: "L", dates: [d({ id: "t", kind: "test", kid_id: "L", title: "Topo" }), d({ id: "e", kind: "test", kid_id: "E", title: "Breuk" })], cards: [c({ type: "oefenen", test_date_id: "t", kid_id: "L" }), c({ title: "Facturen" })] });

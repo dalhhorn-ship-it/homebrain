@@ -343,3 +343,10 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 [data-layout="phone"] .search-input { min-height: var(--control-touch); font-size: 16px; }
 .cal + .section { margin-top: var(--space-3); }
 .subbar .filters.scroll { flex: 1 1 auto; min-width: 0; overflow-x: auto; padding: 2px; }
+
+/* ---- HC-35: Schema week, idea cards ---- */
+.schema-week section { margin-bottom: var(--space-4); }
+.schema-week .day-name { flex: none; width: 7.5em; }
+.schema-week li[aria-current="date"] .day-name { color: var(--beacon); }
+.week-item { display: block; }
+.section-title { margin: var(--space-4) 0 var(--space-2); font-size: 17px; line-height: 24px; font-weight: 600; }

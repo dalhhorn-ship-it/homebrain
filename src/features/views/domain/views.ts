@@ -1,7 +1,7 @@
 // View models for the app shell (pure, no I/O). The server builds these from store rows; the UI filters them.
 import { addDays, localParts } from "../../../platform/clock";
 import { mailLinkOf, type MailLink, type MailSources } from "../../../core/mail-link";
-import { occurrences, whenLabel, type ScheduleEntry } from "../../schedule/domain/schedule";
+import { isSchoolTitle, occurrences, whenLabel, type ScheduleEntry } from "../../schedule/domain/schedule";
 import type { CardRow, DateKind, DateRow, Kid, Owner, SummaryRow, Visibility } from "../../../core/model";
 
 export type Me = "Dan" | "Partner";
@@ -66,11 +66,15 @@ export function twoWeekRange(day: string): { from: string; to: string } {
 const byWhen = (a: DateView, b: DateView) => a.day.localeCompare(b.day) || (a.time ?? "").localeCompare(b.time ?? "") || a.title.localeCompare(b.title);
 const visible = (d: DateView) => d.status !== "rejected";
 
+/** ASSUMPTION pending the user's answer (ADR 0015): the seeded School entries (10 a week) stay out of Overzicht and Kalender; they show in Schema.
+ *  Flip this one constant to `false` to list School in the agenda too. */
+export const HIDE_SCHOOL_IN_AGENDA = true;
+
 /** Schema occurrences in [from, to] as agenda rows (id "schedule:<entry>:<day>", family layer, confirmed); day-part entries carry no time. */
 export function scheduleViews(entries: ScheduleEntry[], from: string, to: string, dates: DateRow[]): DateView[] {
   const spans = dates.filter((r) => r.kind === "holiday" && r.status !== "rejected").map((r) => ({ from: dayOf(r.start, r.all_day), until: r.end ? dayOf(r.end, r.all_day) : dayOf(r.start, r.all_day) }));
   const byId = new Map(entries.map((e) => [e.id, e]));
-  return occurrences(entries, from, to, spans).map((o) => ({
+  return occurrences(entries, from, to, spans).filter((o) => !(HIDE_SCHOOL_IN_AGENDA && isSchoolTitle(o.title))).map((o) => ({
     id: `schedule:${o.entryId}:${o.date}`, title: o.dayPart ? `${o.title} - ${whenLabel(byId.get(o.entryId)!)}` : o.title, day: o.date, endDay: null,
     time: o.start, allDay: o.start === null, kind: "event" as const, kidId: o.kidId, layer: "family" as const, status: "confirmed" as const, attend: false, mail: null,
   }));

@@ -21,7 +21,7 @@
 | CLAUDE.md | 42 | Always-loaded… |
 | docs/BACKLOG.md | 75 | Milestones and… — sections: Milesto…:7, Milesto…:12, Milesto…:39, Milesto…:44, Milesto…:51, Milesto…:64, Milesto…:71 |
 | docs/DEPLOY-CHECKLIST.md | 106 | For Dan, every… — sections: 1.…:5, 2.…:24, 3.…:53, 4. Go…:57, 5.…:66, 6.…:76, 7.…:91 |
-| docs/GOAL.md | 63 | Parent OS… |
+| docs/GOAL.md | 63 | Parent OS… — sections: Outcome:5, Users:16, Artifac…:22, Constra…:25, Risk…:32, Accepta…:39, Non-goa…:48, First…:55, Open…:58 |
 | docs/OPERATING-MODEL.md | 71 | How this project… — sections: Path…:5, Agents…:11, Practic…:28, Policies:37, Commands:43, Quality…:51, Deploy:60, Budgets:63, Deviati…:68 |
 | docs/TECH-DEBT.md | 55 | Known shortcuts… — sections: Open:7, Resolved:49 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for… — sections: Start…:5, Adopt…:18, The flow:38, What's…:69, Guard…:84, Autonom…:91, Commands:111, Maintai…:128, License:132 |
