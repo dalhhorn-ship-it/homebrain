@@ -15,10 +15,10 @@
 
 ## Pickup: UX review → HC-32 (branch ccr-f66ed294-lykon3, main merged in)
 - docs/reviews/ux-review-2026-11-30.md + parts -a/-b/-c (improvements 1-4, 5-8, 9-11) (+ screenshots/ux-2026-11-30/, 40 shots): independent phone review, no blockers, 8 major, 3 minor. Ran on PRE-HC-28 code (798da0d): re-check findings on current main first.
-- docs/specs/mobile-ux-act-paths.md = HC-32 (M6), DRAFT, 8 slices, 66 criteria, covers review items 1-11. Shown to Dan; he said "Ok zet de documentatie neer" = park for another thread, NOT a build approval. Needs his explicit "ok bouw" + the 10 default answers (Q7 offline storage of kids' data: explicit yes needed, default store nothing).
-- Next steps: (1) product-manager re-validates HC-32 against current main and dedupes slice 2 with HC-29 quick-plan-modal; (2) show Dan, get ok; (3) test-writer locks tests per slice; (4) build slices 1-3 first (target 19 Dec).
+- docs/specs/mobile-ux-act-paths.md = HC-32 (M6), APPROVED by Dan 2026-11-30 ("Ok bouw"), 8 slices, 66 criteria; the 10 defaults apply; Q7: store nothing on the device (no explicit yes for offline storage).
+- Build order: test-writer locks tests for slices 1-3 (criteria 1-24), then developer builds slice 1 → 2 → 3 in sequence (same UI files), reviewer, then slices 4-8. Criteria already met on current main (review ran on older code) just pass; slice 2 styles the + Plan form as it is now (HC-29 quick-plan-modal is still a draft, not built).
 - Local demo for UI checks: `npm run dev`, then "Demo-account (alleen lokaal)"; in-memory DB reseeds on restart.
 
 ## Watch out
-- PRD gate: HC-29, HC-30, HC-32 no code before Dan's ok. Each push to main needs Dan's explicit ok. Live schema changes need Dan's explicit yes.
+- PRD gate: HC-29, HC-30 no code before Dan's ok. Each push to main needs Dan's explicit ok. Live schema changes need Dan's explicit yes.
 - Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.

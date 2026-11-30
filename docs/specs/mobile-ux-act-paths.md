@@ -1,6 +1,6 @@
 # PRD: Phone "act" paths — make Taken, + Plan, Controleren, Loui's week and the rest as finished as the read paths
 
-> Status: draft · Owner: product-manager · Backlog: M6 / HC-32 · Source: docs/reviews/ux-review-2026-11-30.md (improvements 1-11, all covered) · Written 2026-11-30 at Dan's request ("dek 1 tot 11 af")
+> Status: approved · 2026-11-30 · by user in chat ("Ok bouw"; the 10 defaults apply, Q7: nothing stored on the device) · Owner: product-manager · Backlog: M6 / HC-32 · Source: docs/reviews/ux-review-2026-11-30.md (improvements 1-11, all covered) · Written 2026-11-30 at Dan's request ("dek 1 tot 11 af")
 
 > **Pickup note (2026-11-30):** renumbered HC-29 → HC-32 (HC-29/30/31 were taken on main). The UX review ran on code from before HC-28, HC-31 and the HC-29 Quick-plan draft. Before approval or build: re-run the review's checks on current main and strike what is already fixed (likely parts of review #5 Loui's week, #1 Taken default, #9 digest "- - "); align slice 2 (+ Plan form) with docs/specs/quick-plan-modal.md (HC-29) so the form is not specified twice. "HC-28 slice 2 first" for slice 5 is now met (HC-28 is live).
 
