@@ -34,7 +34,9 @@ export const feature: Feature = {
   jobs: [{
     name: "holiday-import",
     // Reference data changes a few times a year; the 15-min cron would otherwise import every quarter hour.
-    minIntervalHours: 24,
+    // School holidays are announced once a year: a successful import holds for 30 days (Dan, 2026-11-30); a failed run retries daily.
+    minIntervalHours: 24 * 30,
+    retryAfterHours: 24,
     async run({ db, clock }) {
       const store = createStore(db, clock);
       const report = await store.createRunReport({ automation: "holiday-import" });

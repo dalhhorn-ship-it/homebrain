@@ -3,3 +3,4 @@
 2026-11-29 cardPatch defaults overwrote owner/notes/column on partial PATCH; toCardView received array index as source (views.ts); avatar initial and create owner per board PRD; test type fixes (bug fix restoring approved behaviour)
 2026-11-30 bugfix: D1 rejects undefined bind values; holiday import failed live every 15 min (and any optional field left out). nullSafeDb wrapper; holiday job at most once per 24h.
 2026-11-30 bugfix: digest Schoolnieuws lines started with '- - ' (summary bullets not stripped)
+2026-11-30 chore (Dan asked): holiday import monthly; failed runs retry after a day
