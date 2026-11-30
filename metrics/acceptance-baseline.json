@@ -199,6 +199,14 @@
     "ipad-kanban-mail-data/hygiene.test::HC-27 import hygiene > c12: tracked fixtures and docs hold only example.* addresses, and the local payload folder is gitignored",
     "morning-schedule/schedule.test::morning-schedule > c3: triage RUNBOOK states 06:30 daily and delivery RUNBOOK 07:15 daily, Europe/Amsterdam",
     "morning-schedule/schedule.test::morning-schedule > c4: hc-phase1-digest, hc-connectors-delivery Scope 3 and DEPLOY-CHECKLIST no longer mention 19:00 or a post-19:00 delivery run",
+    "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c1: Nieuwsbrief in the mail gives the word Nieuwsbrief; unknown group omits it and leaves the kid unset",
+    "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c1: a marked socialschools.eu mail gives one Dan card with the fixed title, due next day, 3-step note, mail link, no review item",
+    "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c2: re-posting the same mail still leaves one card",
+    "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c3: a From with two @ (a@evil.com@socialschools.eu) does not get the drive-drop card",
+    "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c3: a quoted local part (\"x@socialschools.eu\"@evil.com) does not get the drive-drop card",
+    "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c3: the marker from a non-socialschools sender is ignored: normal card, owner Unassigned, normal title",
+    "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c4: owner/assignee fields in the payload are ignored; the owner comes from server config",
+    "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c5: PROMPT.md documents the drive_drop rule and still forbids opening attachments",
     "uitjes-ideas/api.test::HC-31 uitjes endpoint > c11: a stored brief creates nothing in dates or cards and appears in no view, week print, calendar stand-in or digest",
     "uitjes-ideas/api.test::HC-31 uitjes endpoint > c6: an authenticated POST stores the brief, GET returns it; a second POST replaces it, says replaced and keeps the previous",
     "uitjes-ideas/api.test::HC-31 uitjes endpoint > c7: a POST with the same content hash changes nothing and says unchanged",
@@ -214,5 +222,5 @@
     "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: with an 'Updated 28 Nov 2026' line the header reads 'Bijgewerkt: Updated 28 Nov 2026'",
     "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: without an Updated line the header shows 'Bijgewerkt:' with the fetch time (a date or time, not an Updated line)"
   ],
-  "sha": "1948b60"
+  "sha": "3151f50"
 }
