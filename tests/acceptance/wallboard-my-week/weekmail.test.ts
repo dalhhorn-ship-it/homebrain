@@ -10,7 +10,7 @@ import { claimMail, DELIVERY, flat, strip } from "./helpers";
 const DAN = "parent-a@example.test";
 const PARTNER = "parent-b@example.test";
 const APP = "https://app.test";
-const SAT = "2026-12-05T08:00:00+01:00";
+const SAT = "2026-12-05T07:00:00+01:00";
 
 async function setup(now: string, env: Record<string, string> = {}) {
   const t = createTestApp({ now, env: env as any });
@@ -50,11 +50,11 @@ async function seedWeek(s: Awaited<ReturnType<typeof setup>>) {
   return { loui: id("Loui"), edial: id("Edial") };
 }
 
-describe("HC-37 slice B: when the mail is queued", () => {
-  it("c18: Saturday 2026-12-05 08:00 Amsterdam (plus jitter) queues exactly one mail, to Dan only; the 07:45 run and Friday/Sunday queue nothing", async () => {
-    const s = await setup("2026-12-05T07:45:00+01:00");
+describe("HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter)", () => {
+  it("c18: Saturday 2026-12-05 07:00 Amsterdam queues exactly one mail, to Dan only; the 06:45 run and Friday/Sunday queue nothing", async () => {
+    const s = await setup("2026-12-05T06:45:00+01:00");
     await s.run();
-    expect(await s.queued(), "07:45").toHaveLength(0);
+    expect(await s.queued(), "06:45").toHaveLength(0);
     await s.day("2026-12-04", "+01:00");
     await s.day("2026-12-06", "+01:00");
     expect(await s.queued(), "Friday and Sunday").toHaveLength(0);
@@ -65,27 +65,47 @@ describe("HC-37 slice B: when the mail is queued", () => {
     expect(JSON.stringify(mails)).not.toContain(PARTNER);
   });
 
-  it("c18: the jitter keeps the mail within the first hour after 08:00 (08:59 has sent it)", async () => {
-    const s = await setup("2026-12-05T07:45:00+01:00");
-    await s.day("2026-12-05", "+01:00", "07:45", "08:59");
+  it("c18: the very first tick of the 07:xx hour queues it (no wait until 08:00, no jitter): a single run at 07:00 is enough", async () => {
+    const s = await setup("2026-12-05T06:45:00+01:00");
+    await s.run();
+    s.t.clock.set("2026-12-05T07:00:00+01:00");
+    await s.run();
     expect(await s.queued()).toHaveLength(1);
   });
 
-  it("c18: it fires once at local 08:00 across both DST changes (Saturdays 2026-10-31 and 2027-04-03, and the Saturdays before the changes)", async () => {
+  it("c18: when the first tick of the hour is later (07:30, 07:59) the mail is queued then, still before 08:00", async () => {
+    for (const hhmm of ["07:30", "07:59"]) {
+      const s = await setup("2026-12-05T06:45:00+01:00");
+      await s.run();
+      s.t.clock.set(`2026-12-05T${hhmm}:00+01:00`);
+      await s.run();
+      expect(await s.queued(), hhmm).toHaveLength(1);
+    }
+  });
+
+  it("c18: at-most-once: further ticks of the 07:xx hour and the rest of the day add no second mail", async () => {
+    const s = await setup("2026-12-05T06:45:00+01:00");
+    await s.day("2026-12-05", "+01:00", "06:45", "07:00");
+    for (const hhmm of ["07:15", "07:30", "07:45", "07:59"]) { s.t.clock.set(`2026-12-05T${hhmm}:00+01:00`); await s.run(); }
+    await s.day("2026-12-05", "+01:00", "08:00", "12:00");
+    expect(await s.queued()).toHaveLength(1);
+  });
+
+  it("c18: it fires once in the local 07:xx hour across both DST changes (Saturdays 2026-10-31 and 2027-04-03, and the Saturdays before the changes)", async () => {
     for (const [date, off] of [["2026-10-24", "+02:00"], ["2026-10-31", "+01:00"], ["2027-03-27", "+01:00"], ["2027-04-03", "+02:00"]] as const) {
       const s = await setup(`${date}T05:00:00${off}`);
-      await s.day(date, off, "05:00", "07:45"); // 07:45 local: not yet
-      expect(await s.queued(), `${date} before 08:00`).toHaveLength(0);
-      await s.day(date, off, "08:00", "10:00");
+      await s.day(date, off, "05:00", "06:45"); // 06:45 local: not yet
+      expect(await s.queued(), `${date} before 07:00`).toHaveLength(0);
+      await s.day(date, off, "07:00", "10:00");
       const m = await s.queued();
       expect(m, date).toHaveLength(1);
       expect(m[0]!.to).toBe(DAN);
     }
   });
 
-  it("c18: every other weekday at 08:00 queues nothing", async () => {
-    const s = await setup("2026-12-07T08:00:00+01:00");
-    for (const d of ["2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-13"]) await s.day(d, "+01:00", "07:45", "09:00");
+  it("c18: every other weekday, 06:00 to 12:00, queues nothing", async () => {
+    const s = await setup("2026-12-07T06:00:00+01:00");
+    for (const d of ["2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-13"]) await s.day(d, "+01:00", "06:00", "12:00");
     expect(await s.queued()).toHaveLength(0);
   });
 });
@@ -94,7 +114,7 @@ describe("HC-37 slice B: what the mail says", () => {
   it("c19: on Saturday 5 December the mail covers Monday 7 to Sunday 13 December, with week number and range in the subject", async () => {
     const s = await setup(SAT, { APP_URL: APP });
     await seedWeek(s);
-    await s.day("2026-12-05", "+01:00", "08:00", "10:00");
+    await s.day("2026-12-05", "+01:00", "07:00", "09:00");
     const [m] = await s.queued();
     expect(m!.subject).toMatch(/Week 50/i);
     expect(m!.subject).toMatch(/7\s*t\/m\s*13\s*december/i);
@@ -108,7 +128,7 @@ describe("HC-37 slice B: what the mail says", () => {
   it("c19: each kid has a section with first name, and a page break separates the kids", async () => {
     const s = await setup(SAT, { APP_URL: APP });
     await seedWeek(s);
-    await s.day("2026-12-05", "+01:00", "08:00", "10:00");
+    await s.day("2026-12-05", "+01:00", "07:00", "09:00");
     const [m] = await s.queued();
     const text = flat(m!.text);
     expect(text).toContain("Loui");
@@ -127,7 +147,7 @@ describe("HC-37 slice B: what the mail says", () => {
     for (let i = 1; i <= 9; i++) await s.store.createCard({ title: `Opdracht ${String(i).padStart(2, "0")}`, type: "taak", kidId: k.loui, due: "2026-12-09" } as any);
     await s.store.createCard({ title: "Taak te laat", type: "taak", kidId: k.edial, due: "2026-11-25" } as any);
     await s.store.createCard({ title: "Taak volgende maand", type: "taak", kidId: k.edial, due: "2027-01-20" } as any);
-    await s.day("2026-12-05", "+01:00", "08:00", "10:00");
+    await s.day("2026-12-05", "+01:00", "07:00", "09:00");
     const [m] = await s.queued();
     for (const body of [flat(m!.text), flat(strip(m!.html))]) {
       for (let i = 1; i <= 7; i++) expect(body).toContain(`Opdracht 0${i}`);
@@ -143,7 +163,7 @@ describe("HC-37 slice B: what the mail says", () => {
     const k = await seedWeek(s);
     await s.store.createCard({ title: "Taak met notitie", type: "taak", kidId: k.loui, due: "2026-12-09", notes: "GEHEIME-NOTITIE-XYZ" } as any);
     await s.store.createCard({ title: "Ouderkaart Facturen", owner: "Partner", due: "2026-12-09" } as any);
-    await s.day("2026-12-05", "+01:00", "08:00", "10:00");
+    await s.day("2026-12-05", "+01:00", "07:00", "09:00");
     const [m] = await s.queued();
     const all = JSON.stringify(m);
     expect(all).toContain("Taak met notitie");
@@ -157,7 +177,7 @@ describe("HC-37 slice B: once per week, recipients, kill switch", () => {
   it("c20: running the job many times on the Saturday, also after delivery, gives one mail per week; the next Saturday gets its own", async () => {
     const s = await setup(SAT);
     await seedWeek(s);
-    await s.day("2026-12-05", "+01:00", "08:00", "12:00");
+    await s.day("2026-12-05", "+01:00", "07:00", "12:00");
     await s.run();
     await drainOutbox(s.t);
     expect(s.sent().filter((x) => x.to === DAN)).toHaveLength(1);
@@ -165,7 +185,7 @@ describe("HC-37 slice B: once per week, recipients, kill switch", () => {
     await s.run();
     await drainOutbox(s.t);
     expect(s.sent().filter((x) => x.to === DAN), "still one after more runs and a second delivery pass").toHaveLength(1);
-    await s.day("2026-12-12", "+01:00", "08:00", "10:00");
+    await s.day("2026-12-12", "+01:00", "07:00", "09:00");
     await drainOutbox(s.t);
     expect(s.sent().filter((x) => x.to === DAN), "next week, next mail").toHaveLength(2);
   });
@@ -174,7 +194,7 @@ describe("HC-37 slice B: once per week, recipients, kill switch", () => {
     const s = await setup(SAT, { PARENTS: JSON.stringify([{ email: PARTNER, owner: "Partner" }]) });
     await seedWeek(s);
     let thrown: unknown;
-    for (let m = 8 * 60; m <= 10 * 60; m += 15) {
+    for (let m = 7 * 60; m <= 9 * 60; m += 15) {
       s.t.clock.set(`2026-12-05T${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}:00+01:00`);
       thrown = (await s.run()) ?? thrown;
     }
@@ -185,7 +205,7 @@ describe("HC-37 slice B: once per week, recipients, kill switch", () => {
 
   it("c21: the partner never receives the weekmail, even when both parents are configured", async () => {
     const s = await setup(SAT);
-    await s.day("2026-12-05", "+01:00", "08:00", "10:00");
+    await s.day("2026-12-05", "+01:00", "07:00", "09:00");
     const mails = await s.queued();
     expect(mails.length).toBeGreaterThan(0);
     expect(mails.map((m) => m.to)).toEqual([DAN]);
@@ -193,7 +213,7 @@ describe("HC-37 slice B: once per week, recipients, kill switch", () => {
 
   it("c22: PAUSED=weekmail queues no weekmail on Saturday and the digest on Sunday is still queued", async () => {
     const s = await setup(SAT, { PAUSED: "weekmail" });
-    await s.day("2026-12-05", "+01:00", "08:00", "10:00");
+    await s.day("2026-12-05", "+01:00", "07:00", "09:00");
     expect(await s.queued()).toHaveLength(0);
     s.t.clock.set("2026-12-06T07:00:00+01:00");
     await s.runDigest();
@@ -204,7 +224,7 @@ describe("HC-37 slice B: once per week, recipients, kill switch", () => {
 
   it("c22: PAUSED=digest does not stop the weekmail, and the digest is stopped", async () => {
     const s = await setup(SAT, { PAUSED: "digest" });
-    await s.day("2026-12-05", "+01:00", "08:00", "10:00");
+    await s.day("2026-12-05", "+01:00", "07:00", "09:00");
     expect(await s.queued()).toHaveLength(1);
     s.t.clock.set("2026-12-06T07:00:00+01:00");
     await s.runDigest();
@@ -217,7 +237,7 @@ describe("HC-37 slice B: the mail markup", () => {
     const s = await setup(SAT, { APP_URL: APP });
     const k = await seedWeek(s);
     await s.store.createCard({ title: "<b>Vet</b> & <script>alert(1)</script>", type: "taak", kidId: k.loui, due: "2026-12-09" } as any);
-    await s.day("2026-12-05", "+01:00", "08:00", "10:00");
+    await s.day("2026-12-05", "+01:00", "07:00", "09:00");
     const [m] = await s.queued();
     expect(typeof m!.html).toBe("string");
     expect(typeof m!.text).toBe("string");
@@ -235,14 +255,14 @@ describe("HC-37 slice B: the mail markup", () => {
   it("c23: with an https APP_URL the mail links 'Print in de app' to the app; with none or http there is no link at all", async () => {
     const hrefs = (html: string) => [...html.matchAll(/href\s*=\s*["']([^"']*)["']/gi)].map((x) => x[1]!);
     const withUrl = await setup(SAT, { APP_URL: APP });
-    await withUrl.day("2026-12-05", "+01:00", "08:00", "10:00");
+    await withUrl.day("2026-12-05", "+01:00", "07:00", "09:00");
     const [a] = await withUrl.queued();
     expect(flat(strip(a!.html))).toContain("Print in de app");
     expect(hrefs(a!.html).length).toBeGreaterThan(0);
     for (const h of hrefs(a!.html)) expect(h.startsWith(APP), h).toBe(true);
     for (const url of ["", "http://app.test"]) {
       const s = await setup(SAT, { APP_URL: url });
-      await s.day("2026-12-05", "+01:00", "08:00", "10:00");
+      await s.day("2026-12-05", "+01:00", "07:00", "09:00");
       const [m] = await s.queued();
       expect(m, `a mail is still queued with APP_URL='${url}'`).toBeTruthy();
       expect(hrefs(m!.html), `APP_URL='${url}'`).toHaveLength(0);
@@ -254,7 +274,7 @@ describe("HC-37 slice B: print layout of the mail (c24 is manual; this is only t
   it("c24: no table or cell is fixed wider than an A4 landscape page (about 1000px), so columns cannot be cut off by a fixed width", async () => {
     const s = await setup(SAT, { APP_URL: APP });
     await seedWeek(s);
-    await s.day("2026-12-05", "+01:00", "08:00", "10:00");
+    await s.day("2026-12-05", "+01:00", "07:00", "09:00");
     const [m] = await s.queued();
     expect(m!.html).toMatch(/<table/i);
     const widths = [...m!.html.matchAll(/(?:\swidth\s*=\s*["']?|[;"'\s]width\s*:\s*)(\d+)(?:px)?(?![\d%])/gi)].map((x) => Number(x[1]));
