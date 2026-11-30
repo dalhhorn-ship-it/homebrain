@@ -1,6 +1,6 @@
 # PRD: Calendar holidays, Schema (weekly appointments), Loui's week, "Open mail" links
 
-> Status: draft · Owner: product-manager · Backlog: M5 / HC-28 · Revised 2026-11-30 (Schema replaces "recurring activity"; Loui's week added)
+> Status: approved · 2026-11-30 · by user in chat ("ok bouw") · Owner: product-manager · Backlog: M5 / HC-28 · Revised 2026-11-30 (Schema replaces "recurring activity"; Loui's week added)
 
 ## Problem
 Dan (2026-11-30) misses four things. School holidays are not visible in Kalender/Overzicht. The boys' fixed weekly appointments (BSO, karate, judo) exist nowhere because the model has only single/ranged Dates (src/core/model.ts). Loui's week (src/features/loui-week, docs/specs/hc-phase1b-loui.md) shows only "Geen toetsen of afspraken deze week" when empty, and a practise card due Sat 5 Dec for a test on Mon 7 Dec did not show in the week of 30-11. Important items carry no way back to the original mail.
