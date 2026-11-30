@@ -133,7 +133,7 @@ describe("HC-29 quick plan modal: layout", () => {
     expect(String(m.button("Meer opties", dialog(m)?.kids)!.props["aria-expanded"])).toBe("false");
   });
 
-  it("c2: labels precede their inputs; Datum+Tijd and Soort+Voor wie each share a grid row; Opslaan primary, Annuleren secondary; no text button Sluiten; one x button with aria-label Sluiten", async () => {
+  it("c2: labels precede their inputs; Datum+Tijd and Soort+Voor wie each share a grid row; Opslaan primary; no text button Sluiten and no Annuleren; the x (aria-label Sluiten) is the single close control", async () => {
     const m = await openModal();
     await openMore(m);
     for (const n of ["Titel", "Datum", "Tijd", "Soort", "Voor wie"]) {
@@ -154,15 +154,15 @@ describe("HC-29 quick plan modal: layout", () => {
       const sig = `${String(row.props.class ?? row.props.className ?? "")} ${JSON.stringify(row.props.style ?? "")}`;
       expect(sig, `${a}+${b} row is a grid`).toMatch(/grid|row/i);
     }
-    const ok = m.button("Opslaan", dialog(m)!.kids)!, no = m.button("Annuleren", dialog(m)!.kids)!;
+    const ok = m.button("Opslaan", dialog(m)!.kids)!;
     expect(String(ok.props.class ?? ok.props.className)).toMatch(/primary/);
-    expect(String(no.props.class ?? no.props.className)).toMatch(/secondary|ghost/);
+    expect(m.button("Annuleren", dialog(m)!.kids), "no Annuleren button: the x is the single close control").toBeUndefined();
     expect(m.buttons(dialog(m)!.kids).filter((b) => squash(textOf(b)) === "Sluiten"), "no bottom Sluiten text button").toHaveLength(0);
     const xs = m.buttons(dialog(m)!.kids).filter((b) => b.props["aria-label"] === "Sluiten");
     expect(xs).toHaveLength(1);
   });
 
-  it("c3: the x button and Annuleren close the modal without saving", async () => {
+  it("c3: the x button closes the modal without saving (also after typing)", async () => {
     let m = await openModal();
     await m.click(m.buttons(dialog(m)!.kids).find((b) => b.props["aria-label"] === "Sluiten")!);
     expect(dialog(m)).toBeUndefined();
@@ -170,7 +170,7 @@ describe("HC-29 quick plan modal: layout", () => {
     m = await openModal(m);
     expect(dialog(m)).toBeTruthy();
     await setField(m, "Titel", "Niet opslaan");
-    await m.click(m.button("Annuleren", dialog(m)!.kids)!);
+    await m.click(m.buttons(dialog(m)!.kids).find((b) => b.props["aria-label"] === "Sluiten")!);
     expect(dialog(m)).toBeUndefined();
     expect(writes()).toHaveLength(0);
   });

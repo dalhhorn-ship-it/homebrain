@@ -14,7 +14,7 @@ Planning an item takes one typed line plus one tap, and a failure says exactly w
 - As Dan, I want the error under the field that is wrong, in the form's own words.
 
 ## Scope
-1. Layout: labels above inputs; 2-column grid for Datum + Tijd and Soort + Voor wie (single column on narrow screens). Default visible: Titel, Datum, Voor wie (plus Soort). Behind a "Meer opties" toggle (aria-expanded): Tot en met, Tijd, Agenda, Project. Opslaan primary, Annuleren secondary/ghost, bottom "Sluiten" removed, top-right x button (aria-label "Sluiten"), Esc closes.
+1. Layout: labels above inputs; 2-column grid for Datum + Tijd and Soort + Voor wie (single column on narrow screens). Default visible: Titel, Datum, Voor wie (plus Soort). Behind a "Meer opties" toggle (aria-expanded): Tot en met, Tijd, Agenda, Project. Opslaan primary, no Annuleren button (decision 2026-11-30: HC-33 requires exactly one close control), bottom "Sluiten" removed, top-right x button (aria-label "Sluiten") is the only close control, Esc closes.
 2. Inline validation: failing field gets red border, aria-invalid="true", helper text linked by aria-describedby. Copy uses form labels ("Kies bij Voor wie een persoon"). Server 400 field errors map to fields. Non-field server or network errors show one short message next to the buttons; form values are kept.
 3. Smart input bar at top (optional), placeholder "Typ bijv. 'Zaterdag 14:00 naar oma' om automatisch in te vullen". Local, deterministic Dutch parser runs on every input and fills the fields below. Nothing saves until Opslaan. Unparsed text stays as Titel.
 
@@ -28,8 +28,8 @@ A field the user edited by hand is not overwritten by later parsing.
 
 ## Acceptance criteria
 1. Given the modal opens, then only Titel, Datum, Voor wie, Soort are visible; Tot en met, Tijd, Agenda, Project are hidden until "Meer opties" is toggled (aria-expanded flips).
-2. Given the modal is open, then labels precede inputs in DOM order, Datum+Tijd and Soort+Voor wie share a grid row, Opslaan has the primary class, Annuleren the secondary class, no button with text "Sluiten" exists at the bottom, and a top-right button has aria-label "Sluiten".
-3. Given the modal is open, when Esc is pressed or x or Annuleren is clicked, then it closes without saving.
+2. Given the modal is open, then labels precede inputs in DOM order, Datum+Tijd and Soort+Voor wie share a grid row, Opslaan has the primary class, no Annuleren button exists (decision 2026-11-30), no button with text "Sluiten" exists at the bottom, and a top-right button has aria-label "Sluiten".
+3. Given the modal is open, when Esc is pressed or x is clicked, then it closes without saving.
 4. Given Titel is empty, when Opslaan is pressed, then Titel has aria-invalid="true", aria-describedby points to a helper element with specific text, no generic banner renders, and no request is sent.
 5. Given no Voor wie is chosen, then the error text contains "Voor wie" and not "kind".
 6. Given the API returns 400 with a field error for a field, then that field shows the mapped message; given a 500 or network failure, then one message appears next to the buttons and all inputs keep their values.
