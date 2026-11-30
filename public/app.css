@@ -231,7 +231,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .review-row { display: flex; flex-direction: column; gap: 2px; }
 .review-facts { font-size: 14px; color: var(--ink); }
 .review-source { font-size: 13px; color: var(--ink-muted); overflow-wrap: anywhere; }
-.review-row.highlight { background: var(--beacon-soft); box-shadow: inset 3px 0 0 var(--beacon); padding-left: var(--space-3); border-radius: var(--radius-sm); }
+.review-row.highlight { background: var(--beacon-soft); box-shadow: inset 3px 0 0 var(--beacon); padding-left: var(--space-3); padding-right: var(--space-3); margin: 0 calc(var(--space-3) * -1); border-radius: var(--radius-sm); }
 .pill-btn { position: relative; border: 0; cursor: pointer; font: inherit; font-size: 12px; }
 .pill-btn::after { content: ""; position: absolute; inset: -12px -8px; }
 
@@ -277,3 +277,5 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .news-bullets { margin: var(--space-1) 0 0; padding-left: var(--space-4); list-style: disc; }
 .news-bullets > li { display: list-item; padding: 1px 0; overflow-wrap: anywhere; }
 .news-did { padding-top: var(--space-1); border-top: 1px solid var(--line); font-size: 13px; }
+.task-jump { display: none; }
+[data-layout="phone"] .task-jump { display: inline-flex; align-items: center; gap: var(--space-1); margin-left: auto; min-height: var(--control-touch); }

@@ -119,7 +119,8 @@ function Row({ item, kids, act, focused }: { item: ReviewEntry; kids: Kid[]; act
 /** `focusId` = a proposal id or the id of the Date/Card it points at (reached from the agenda); it is shown highlighted. */
 export function ReviewQueueView({ data, kids, act, focusId }: { data: ReviewData; kids: Kid[]; act: Actions; focusId?: string | null }) {
   if (!data.items.length) return <Empty>Niets te controleren. Alles is bijgewerkt.</Empty>;
-  return <ul class="rows card">{data.items.map((i) => <Row key={i.id} item={i} kids={kids} act={act} focused={!!focusId && (i.id === focusId || i.targetId === focusId)} />)}</ul>;
+  const lost = !!focusId && !data.items.some((i) => i.id === focusId || i.targetId === focusId);
+  return <>{lost ? <p class="muted" role="status">Voor dit voorstel valt niets meer te controleren.</p> : null}<ul class="rows card">{data.items.map((i) => <Row key={i.id} item={i} kids={kids} act={act} focused={!!focusId && (i.id === focusId || i.targetId === focusId)} />)}</ul></>;
 }
 
 function ReviewQueue(p: SectionProps) {

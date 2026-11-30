@@ -80,7 +80,11 @@ export function OverviewView(p: OverviewViewProps) {
   return (
     <TabFrame sub={review} split>
       <section class="pane" data-pane="agenda" aria-label="Agenda">
-        <div class="pane-head"><h2>Agenda</h2></div>
+        <div class="pane-head">
+          <h2>Agenda</h2>
+          {/* Phone only (CSS): the agenda can be long, so the count of my open tasks stays in view and jumps to the list. */}
+          <button type="button" class="btn slim task-jump" aria-label={`Mijn taken (${data.myCards.length}): ga naar de lijst`} onClick={() => { setLocalList("mine"); p.onList?.("mine"); document.querySelector('[data-pane="tasks"]')?.scrollIntoView?.({ block: "start" }); }}>{`Mijn taken (${data.myCards.length})`} <span aria-hidden="true">{"\u2193"}</span></button>
+        </div>
         <div class="pane-body">
           {dates.length ? <ul class="rows">{dates.map((d) => <DateItem key={d.id} date={d} kids={kids} today={data.today} onOpenProposal={p.onOpenReview} />)}</ul>
             : <Empty icon="▦" action={{ label: "+ Afspraak plannen", onClick: () => p.onPlan?.() }}>Geen afspraken in deze periode.</Empty>}
