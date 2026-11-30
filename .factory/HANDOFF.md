@@ -15,8 +15,9 @@
 
 ## HC-33 phone act paths (was HC-32 in commits/TDs; PRD docs/specs/mobile-ux-act-paths.md, approved "Ok bouw" 2026-11-30)
 - main = a59b74e: slices 1-3 + review fixes, pushed at Dan's "Push to main" 2026-11-30. Live not confirmed: factory.json has no production_url, deploy-watcher could not check; GitHub `gate` was still running.
-- Branch ccr-f66ed294-lykon3 (main merged in): slices 4-6 built (0bb356d, b5fd314, fadfb75, 2ea7bcb), check ok, real-browser checked, no migration. NOT reviewed yet, NOT on main. Locked tests c43/c45 red because of a test bug (summaryBlock picks the wrong li; TD-043): test-writer must fix.
-- Next: reviewer on slices 4-6 (wall link + per-route CSP in src/platform/app.ts are the sensitive parts) → fixes → developer builds slices 7-8 (tests connection.ui.test.ts, kalender-polish.ui.test.ts; ipad-kanban-board c3/c4 go green with "Nieuw") → `acceptance.py baseline` → karen/jenny → ask Dan before pushing main.
+- Branch ccr-f66ed294-lykon3 (pushed): ALL 8 slices built + review fixes (slices 4-6: 0bb356d b5fd314 fadfb75; 7-8: b45c265 8ce549b c7dae86; review follow-ups e33a58c; gate lint/secret fixes b21c251 4af87ef). Acceptance 340/340, check ok, lint clean, no migration. Slices 4-8 NOT on main.
+- main's GitHub `gate` is RED on a59b74e (lint + secret-in-diff, both fixed on the branch; `review-missing`). Cloudflare builds succeeded, so slices 1-3 are live. Lesson: run the FULL `python3 scripts/gate.py --no-record` before any push to main, not `--only`.
+- Next: final reviewer over d2c923b, b45c265..c7dae86, e33a58c → `Review: ship` trailer (policy docs/policies/merge-gate.md) → full gate green → `acceptance.py baseline` → ask Dan for "push" (slices 4-8) → karen/jenny, tick HC-33. Dan to check on his phone: sign-in behind Cloudflare Access when offline/expired (TD-044a), iOS zoom, keyboard over sheets.
 - Second reading of the locked tests never ran (TD-040). Sub-agents sometimes rewrite coordinator WIP commits: after each agent, `git fetch` and merge, never force-push.
 - Local demo: `npm run dev`, then "Demo-account (alleen lokaal)"; in-memory DB reseeds on restart.
 
