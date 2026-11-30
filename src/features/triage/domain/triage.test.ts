@@ -103,17 +103,21 @@ describe("Klassenbrief 4 processed on 2026-11-29", () => {
   it("makes exactly 2 test Dates with practise Cards, no calendar-level Dates, drops the past", async () => {
     const { store, deps, runId } = await run();
     const r = await submitMail(deps, runId, fx("klassenbrief-4.proposal.json"));
-    expect(r).toMatchObject({ kind: "ok", body: { outcome: "processed", created: { dates: 2, cards: 2 }, dropped: 8, review: 0 } });
+    expect(r).toMatchObject({ kind: "ok", body: { outcome: "processed", created: { dates: 2, cards: 6 }, dropped: 8, review: 0 } });
     const dates = await store.listDates();
     expect(dates.map((d) => [d.title, d.start, d.kind, d.kid_id])).toEqual([
       ["Topografie Groningen", "2026-12-07", "test", "loui"],
       ["Engels song 5", "2026-12-16", "test", "loui"],
     ]);
     expect(dates.filter((d) => d.visibility !== "cockpit")).toHaveLength(0);
-    const cards = (await store.listCards()).sort((a, b) => a.due!.localeCompare(b.due!));
+    const cards = (await store.listCards()).sort((a, b) => a.due!.localeCompare(b.due!) || a.title.localeCompare(b.title));
     expect(cards.map((c) => [c.title, c.type, c.due, c.test_date_id === dates.find((d) => c.title.endsWith(d.title))?.id])).toEqual([
-      ["Oefenen: Topografie Groningen", "oefenen", "2026-12-05", true],
-      ["Oefenen: Engels song 5", "oefenen", "2026-12-14", true],
+      ["Oefenen: Topografie Groningen", "oefenen", "2026-11-29", true],
+      ["Oefenen: Topografie Groningen", "oefenen", "2026-12-02", true],
+      ["Herhalen: Topografie Groningen", "oefenen", "2026-12-06", true],
+      ["Oefenen: Engels song 5", "oefenen", "2026-12-06", true],
+      ["Oefenen: Engels song 5", "oefenen", "2026-12-11", true],
+      ["Herhalen: Engels song 5", "oefenen", "2026-12-15", true],
     ]);
     expect(await store.sourceLinks("date", dates[0]!.id)).toEqual([{ kind: "mail", ref: "kb4-fixture" }]);
   });
@@ -126,9 +130,9 @@ describe("Klassenbrief 4 processed on 2026-11-29", () => {
     const lines = s.text.split("\n");
     expect(lines.slice(0, -1)).toHaveLength(4);
     expect(lines.slice(0, -1).every((l) => l.startsWith("- "))).toBe(true);
-    expect(lines.at(-1)).toBe("Wat we ermee deden: 2 Dates, 2 Cards, 0 voor controle, 8 verwijderd omdat voorbij.");
+    expect(lines.at(-1)).toBe("Wat we ermee deden: 2 Dates, 6 Cards, 0 voor controle, 8 verwijderd omdat voorbij.");
     expect(s).toMatchObject({ kid_id: "loui", group_name: "Groep 6B" });
-    expect(await store.summaryLinks(s.id)).toHaveLength(4);
+    expect(await store.summaryLinks(s.id)).toHaveLength(8);
   });
   it("re-run creates nothing; the run report counts the work once", async () => {
     const { db, store, deps, runId } = await run();
@@ -140,7 +144,7 @@ describe("Klassenbrief 4 processed on 2026-11-29", () => {
     expect(r).toMatchObject({ kind: "ok", body: { outcome: "already_processed", created: { dates: 0, cards: 0 } } });
     expect(await snap()).toEqual(before);
     expect(await deps.processed.processedIds(["kb4-fixture", "nope"])).toEqual(["kb4-fixture"]);
-    expect((await store.getRunReport(runId))!.counts).toMatchObject({ mails: 1, dates: 2, cards: 2, dropped: 8, droppedPast: 8, droppedBoilerplate: 0 });
+    expect((await store.getRunReport(runId))!.counts).toMatchObject({ mails: 1, dates: 2, cards: 6, dropped: 8, droppedPast: 8, droppedBoilerplate: 0 });
     const row = await db.prepare("SELECT sender FROM processed_mail WHERE message_id = ?").bind("kb4-fixture").first<{ sender: string }>();
     expect(row!.sender).toMatch(/^[^\s<>]+@[^\s<>]+$/);
     expect(row!.sender).toBe(row!.sender.toLowerCase());
@@ -149,9 +153,9 @@ describe("Klassenbrief 4 processed on 2026-11-29", () => {
     const { store, deps, runId } = await run();
     await submitMail(deps, runId, fx("klassenbrief-4.proposal.json"));
     const r = await submitMail(deps, runId, mail("kb4-again", { sentAt: "2026-11-25T08:00:00Z" }, [testItem("Topografie Groningen", 7, 12, { group: "6B" })]));
-    expect(r).toMatchObject({ kind: "ok", body: { created: { dates: 0, cards: 0 }, duplicates: 2 } });
+    expect(r).toMatchObject({ kind: "ok", body: { created: { dates: 0, cards: 0 }, duplicates: 4 } });
     expect(await store.listDates()).toHaveLength(2);
-    expect(await store.listCards()).toHaveLength(2);
+    expect(await store.listCards()).toHaveLength(6);
     expect(await store.sourceLinks("date", (await store.listDates())[0]!.id)).toHaveLength(2);
   });
 });
@@ -204,6 +208,26 @@ describe("rules", () => {
     const { store, deps, runId } = await run();
     await submitMail(deps, runId, mail("m1", { sentAt: "2026-11-28T08:00:00Z" }, [testItem("Morgen toets", 30, 11)]));
     expect((await store.listCards())[0]).toMatchObject({ due: "2026-11-29" });
+  });
+  it("three practice moments for a test 20 days out; short notice squeezes (HC-36)", async () => {
+    const { store, deps, runId } = await run();
+    await submitMail(deps, runId, mail("m1", {}, [testItem("Ver", 19, 12), testItem("D3", 2, 12), testItem("D2", 1, 12)]));
+    const by = (t: string) => store.listCards().then((cs) => cs.filter((c) => c.title.endsWith(t)).map((c) => [c.title.split(":")[0], c.due]).sort((a, b) => String(a[1]).localeCompare(String(b[1]))));
+    expect(await by("Ver")).toEqual([["Oefenen", "2026-12-09"], ["Oefenen", "2026-12-14"], ["Herhalen", "2026-12-18"]]);
+    expect(await by("D3")).toEqual([["Oefenen", "2026-11-29"], ["Oefenen", "2026-11-30"], ["Herhalen", "2026-12-01"]]);
+    expect(await by("D2")).toEqual([["Oefenen", "2026-11-29"], ["Herhalen", "2026-11-30"]]);
+  });
+  it("a test with the legacy single card ends with 3 cards on re-run, not 4", async () => {
+    const { store, deps, runId } = await run();
+    await submitMail(deps, runId, mail("m1", {}, [testItem("Oud", 19, 12)]));
+    const [d] = await store.listDates();
+    // turn the 3 cards into the legacy state: only the old single card (moment one key) remains
+    await deps.db.prepare("DELETE FROM cards WHERE system_key LIKE '%|m%'").run();
+    expect(await store.listCards()).toHaveLength(1);
+    expect((await store.listCards())[0]!.system_key).toBe(`triage|oefenen|${d!.dedup_key}`);
+    const r = await submitMail(deps, runId, mail("m2", {}, [testItem("Oud", 19, 12)]));
+    expect(r).toMatchObject({ kind: "ok", body: { created: { cards: 2 }, duplicates: 2 } });
+    expect(await store.listCards()).toHaveLength(3);
   });
   it("keeps a timed Date (UTC) and a multi-day all-day range", async () => {
     const { store, deps, runId } = await run();

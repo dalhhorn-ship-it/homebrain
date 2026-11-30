@@ -5,6 +5,7 @@ import { OWNERS, VISIBILITIES, ValidationError, isRealCivil, type CardType, type
 import type { Store } from "../../../core/store";
 import type { Db } from "../../../platform/db";
 import { localParts } from "../../../platform/clock";
+import { cardSig, practiceMoments, practiceTitle } from "../../../core/practice";
 
 export const PLAN_TYPES = ["verjaardag", "bezoek", "feest", "uitje", "afspraak", "toets", "studiedag", "anders"] as const;
 export type PlanType = (typeof PLAN_TYPES)[number];
@@ -43,7 +44,9 @@ export const TEMPLATES: Record<PlanType, TemplateCard[]> = {
   ],
   afspraak: [{ title: "Voorbereiden: {titel}", type: "taak", daysBefore: 1 }],
   toets: [
-    { title: "Oefenen: {titel}", type: "oefenen", daysBefore: 3 },
+    // Counts only: templateFor() takes the real dates and titles from practiceMoments (HC-36).
+    { title: "Oefenen: {titel}", type: "oefenen", daysBefore: 10 },
+    { title: "Oefenen: {titel}", type: "oefenen", daysBefore: 5 },
     { title: "Herhalen: {titel}", type: "oefenen", daysBefore: 1 },
   ],
   studiedag: [{ title: "Opvang regelen: {titel}", type: "taak", daysBefore: 7 }],
@@ -53,13 +56,7 @@ export const TEMPLATES: Record<PlanType, TemplateCard[]> = {
 export const DRAFT_REASON = "Concept uit Plan: controleer en vul aan";
 export const fillTitle = (t: string, title: string): string => t.replace("{titel}", title).slice(0, 500);
 
-/** Fingerprint of what a + Plan save wrote on a card; undo compares it to see whether anyone touched the card since. */
-export function cardSig(c: { title: string; owner: string; due: string | null; kidId: string | null }): string {
-  const str = JSON.stringify([c.title, c.owner, c.due, c.kidId]);
-  let h = 0x811c9dc5;
-  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
-  return `sig:${h.toString(16)}`;
-}
+export { cardSig };
 
 const civil = z.string().refine(isRealCivil, "not a real date");
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "HH:MM");
@@ -110,7 +107,8 @@ export function datePieces(b: { date: string; endDate?: string | null; time?: st
 }
 
 const dayBefore = (date: string, n: number): string => new Date(Date.parse(`${date}T00:00:00Z`) - n * 86400000).toISOString().slice(0, 10);
-export function templateFor(type: PlanType, title: string, date: string, owner: Owner = "Unassigned") {
+export function templateFor(type: PlanType, title: string, date: string, owner: Owner = "Unassigned", today?: string) {
+  if (type === "toets") return practiceMoments(date, today ?? dayBefore(date, 10)).map((m) => ({ title: fillTitle(practiceTitle(m, "{titel}"), title), type: "oefenen" as const, owner, due: m.due }));
   return TEMPLATES[type].map((t) => ({ title: fillTitle(t.title, title), type: t.type, owner, due: dayBefore(date, t.daysBefore) }));
 }
 

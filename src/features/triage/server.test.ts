@@ -31,14 +31,14 @@ describe("triage automation API", () => {
 
     const res = await post(`/runs/${runId}/mails`, fx("klassenbrief-4.proposal.json"));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ outcome: "processed", created: { dates: 2, cards: 2 }, dropped: 8, review: 0, duplicates: 0 });
+    expect(await res.json()).toEqual({ outcome: "processed", created: { dates: 2, cards: 6 }, dropped: 8, review: 0, duplicates: 0 });
     expect(await (await post("/processed-check", { messageIds: ["kb4-fixture", "x"] })).json()).toEqual({ processed: ["kb4-fixture"] });
     expect((await (await post(`/runs/${runId}/mails`, fx("klassenbrief-4.proposal.json"))).json() as { outcome: string }).outcome).toBe("already_processed");
 
     expect((await post(`/runs/${runId}/errors`, { messageId: "m9", code: "parse_failed" })).status).toBe(200);
     expect((await post(`/runs/${runId}/errors`, { messageId: "drive:f1@2026-11-28T09:00:00Z", code: "drive_skipped" })).status).toBe(200);
     const fin = await post(`/runs/${runId}/finish`, { tokensIn: 100, tokensOut: 20, leftOver: 0 });
-    expect(await fin.json()).toMatchObject({ status: "partial", counts: { mails: 1, dates: 2, cards: 2, dropped: 8, leftOver: 0 } });
+    expect(await fin.json()).toMatchObject({ status: "partial", counts: { mails: 1, dates: 2, cards: 6, dropped: 8, leftOver: 0 } });
     const report = await store.getRunReport(runId);
     expect(report).toMatchObject({ automation: "triage", tokens_in: 100, tokens_out: 20, errors: ["m9:parse_failed", "drive:f1@2026-11-28T09:00:00Z:drive_skipped"] });
     expect((await store.listDates())).toHaveLength(2);
@@ -68,5 +68,32 @@ describe("triage automation API", () => {
     const { runId } = await (await post("/runs", { automation: "triage" })).json() as { runId: string };
     const text = await (await post(`/runs/${runId}/mails`, fx("injection.proposal.json"))).text();
     expect(text).not.toMatch(/Sinterklaas|surprise/);
+  });
+});
+
+describe("practice top-up (HC-36)", () => {
+  async function seed() {
+    const t = setup();
+    const d = (await t.store.createDate({ title: "Rekenen", start: "2026-12-20", allDay: true, kind: "test", kidId: "loui", status: "confirmed" })).date;
+    const one = (await t.store.createCard({ title: "Oefenen: Rekenen", type: "oefenen", due: "2026-12-05", kidId: "loui", testDateId: d.id, systemKey: "x1" })).card;
+    await t.store.placeCard(one.id, "done", null);
+    return { ...t, d, one };
+  }
+  it("needs the bearer token", async () => {
+    const { post } = setup();
+    expect((await post("/practice-topup", {}, {})).status).toBe(401);
+  });
+  it("is a dry run unless apply is true; tops up to three, never touches done cards, and is idempotent", async () => {
+    const { post, store, d, one } = await seed();
+    expect(await (await post("/practice-topup", {})).json()).toEqual({ tests: 1, toppedUp: 1, cardsCreated: 2, applied: false });
+    expect(await store.listCards()).toHaveLength(1);
+    expect(await (await post("/practice-topup", { apply: true })).json()).toMatchObject({ cardsCreated: 2, applied: true });
+    const cards = (await store.listCards()).filter((c) => c.test_date_id === d.id);
+    expect(cards).toHaveLength(3);
+    expect(cards.map((c) => c.due).sort()).toEqual(["2026-12-05", "2026-12-10", "2026-12-15"]);
+    expect((await store.getCard(one.id))).toMatchObject({ status: "done", due: "2026-12-05" });
+    expect(await (await post("/practice-topup", { apply: true })).json()).toMatchObject({ toppedUp: 0, cardsCreated: 0 });
+    expect(await store.listCards()).toHaveLength(3);
+    expect((await post("/practice-topup", { apply: "yes" })).status).toBe(400);
   });
 });

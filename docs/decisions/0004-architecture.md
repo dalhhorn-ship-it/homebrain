@@ -51,7 +51,7 @@ Claude does the classification and reading. The **domain core** is deterministic
 - group to kid, where an unknown group goes to review
 - confidence below 0.7 going to review
 - de-dup and per-`messageId` idempotency
-- a test producing a test Date (cockpit) plus a practise Card 2 days before
+- a test producing a test Date (cockpit) plus up to three practise Cards (10, 5 and 1 day before, squeezed when the test is near; HC-36, `src/core/practice.ts`)
 - moved or cancelled producing a linked review item
 - the "Wat we ermee deden" line built from actual counts
 

@@ -104,3 +104,15 @@ Unknown values (e.g. `invite`) are silently ignored: verify each paused area sto
 | Session stolen / end all | `npx wrangler d1 execute homebrain --remote --command "DELETE FROM sessions"`. Lock out one person: remove them from `PARENTS` | Dan |
 
 Claude prepares commands and PRs for these; it never deploys, pushes to `main` or sets secrets.
+
+## One-off: top up practice cards of existing tests (HC-36)
+
+Only after the owner's explicit yes; never automatic. Tests created before HC-36 can have fewer than three practice cards. The top-up creates the missing ones (never touches done cards or edits existing cards, safe to repeat). It is an automation-zone call, so it needs the bearer token. Run from any folder; first without `apply` (dry run, only counts), then with it:
+
+```
+curl -s -X POST "$APP_URL/api/automation/v1/practice-topup" -H "Authorization: Bearer $AUTOMATION_TOKEN" -H "Content-Type: application/json" -d '{}'
+curl -s -X POST "$APP_URL/api/automation/v1/practice-topup" -H "Authorization: Bearer $AUTOMATION_TOKEN" -H "Content-Type: application/json" -d '{"apply": true}'
+```
+
+Response: `{tests, toppedUp, cardsCreated, applied}`. Code: `src/features/triage/domain/practice-topup.ts`.
+
