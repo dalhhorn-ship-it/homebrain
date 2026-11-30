@@ -10,7 +10,19 @@ export type AppEnv = { Variables: AppVars };
 export type Routes = Hono<AppEnv>;
 
 export interface JobContext { env: Env; db: Db; clock: Clock; log: Logger }
-export interface Job { name: string; run(ctx: JobContext): Promise<void> }
+export interface Job {
+  name: string;
+  /** Minimum hours between runs; the scheduler (cron every 15 min) skips the job while a run report for it is younger. */
+  minIntervalHours?: number;
+  run(ctx: JobContext): Promise<void>;
+}
+
+/** True when the job may run now: no interval, or no run report for it within the interval. */
+export async function jobDue(job: Job, db: Db, now: Date): Promise<boolean> {
+  if (!job.minIntervalHours) return true;
+  const since = new Date(now.getTime() - job.minIntervalHours * 3600_000).toISOString();
+  return !(await db.prepare("SELECT 1 FROM run_reports WHERE automation = ? AND started_at > ? LIMIT 1").bind(job.name, since).first());
+}
 
 /** Offline stand-in adapters shared between createTestApp and the feature's own adapters. */
 export interface Standins {

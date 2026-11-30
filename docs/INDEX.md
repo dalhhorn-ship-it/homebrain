@@ -94,7 +94,7 @@
 | docs/reference/ipad/tasks-kanban-layout.md | 43 | Layout Spec: Tasks Kanban… |
 | docs/security/audit-2026-11-29.md | 60 | Skill: `security-audit-run`… — sections: Summary for Dan:5, Method and…:11, Coverage:14, Findings:32, Accepted by…:57 |
 | docs/specs/_TEMPLATE.md | 33 | PRD: <feature name> |
-| docs/specs/calendar-recurring-maillinks.md | 83 | PRD: Calendar holidays,… — sections: Problem:5, Goal and…:8, Users and user…:11, Scope:17, Non-goals:32, Acceptance…:40, UX / behaviour…:66, Risks and…:71, Effort and…:77, Open questions…:80 |
+| docs/specs/calendar-recurring-maillinks.md | 87 | PRD: Calendar holidays,… — sections: Problem:5, Goal and…:8, Users and user…:11, Scope:17, Non-goals:32, Acceptance…:40, UX / behaviour…:70, Risks and…:75, Effort and…:81, Answered…:84 |
 | docs/specs/gate-trailer-parsing.md | 45 | PRD: Merge gate reads… |
 | docs/specs/hc-connectors-access.md | 47 | PRD: Parent sign-in via… |
 | docs/specs/hc-connectors-delivery.md | 61 | PRD: Real delivery via… |

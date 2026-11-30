@@ -3,6 +3,7 @@ import { features } from "./generated/features.server";
 import { jobPaused, standinInProduction, type Env } from "./env";
 import { applySecurityHeaders, createApp } from "./platform/app";
 import { nullSafeDb } from "./platform/db";
+import { jobDue } from "./platform/feature";
 import { systemClock } from "./platform/clock";
 import { createLogger } from "./platform/logger";
 
@@ -38,6 +39,7 @@ export default {
     for (const f of Object.values(features)) {
       for (const job of f.jobs ?? []) {
         if (jobPaused(env, job.name)) { log.info("job_paused", { id: job.name }); continue; } // kill switch (PAUSED)
+        if (!(await jobDue(job, ctx.db, ctx.clock.now()))) continue;
         try { await job.run(ctx); } catch (e) { log.error("job_failed", { code: e instanceof Error ? e.name : "error", id: job.name }); }
       }
     }
