@@ -19,7 +19,7 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded… |
-| docs/BACKLOG.md | 60 | Milestones and work… — sections: Milestone:…:7, Milestone:…:12, Milestone:…:39, Milestone:…:44, Milestone:…:51, Milestone:…:56 |
+| docs/BACKLOG.md | 62 | Milestones and work… — sections: Milestone:…:7, Milestone:…:12, Milestone:…:39, Milestone:…:44, Milestone:…:51, Milestone:…:58 |
 | docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every deploy.… — sections: 1. One-time…:5, 2. Config…:24, 3. Database:52, 4. Go /…:56, 5. Smoke…:65, 6. Kill…:75, 7. Rollback…:90 |
 | docs/GOAL.md | 63 | Parent OS… |
 | docs/OPERATING-MODEL.md | 71 | How this project is… — sections: Path and rigor:5, Agents and…:11, Practices…:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations…:68 |
@@ -120,3 +120,4 @@
 | docs/specs/landing-hero-visual.md | 77 | PRD: Landing hero… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:16, Non-goals:30, Acceptance…:38, UX /…:61, Risks and…:66, Effort and…:72, Open questions:75 |
 | docs/specs/landing-page.md | 90 | PRD: Landing page — sections: Problem:7, Goal and…:10, Users:14, Scope:21, Non-goals:37, Hosting and…:45, Acceptance…:54, UX notes:68, Risks:74, Effort:81, Open…:84 |
 | docs/specs/morning-schedule.md | 42 | PRD: Morning schedule… |
+| docs/specs/quick-plan-modal.md | 55 | PRD: Quick plan modal… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:16, Non-goals:24, Acceptance…:29, UX /…:43, Risks and…:46, Effort and…:49, Open questions:52 |

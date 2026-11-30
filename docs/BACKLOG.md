@@ -53,6 +53,8 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 
 - [~] HC-28 Calendar + Loui: holiday tint, Schema (weekly appointments per kid, table+API+screen), Loui's week (7 days, School, practise moments, printable), "Open mail" links (L, 3 slices) (docs/specs/calendar-recurring-maillinks.md)
 
+- [ ] HC-29 Quick plan modal: grid + Meer opties, inline field validation, instant Dutch smart-input parsing (M, 3 slices) (docs/specs/quick-plan-modal.md)
+
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.
 
