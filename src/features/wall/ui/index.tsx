@@ -80,9 +80,10 @@ export function WallSection(p: SectionProps) {
       <fieldset>
         <legend>{active ? "Nieuwe link" : "Wat toont het scherm?"}</legend>
         <div class="filters" role="group" aria-label="Wat toont het scherm?">
-          {MODES.map((m) => <button type="button" key={m.id} class="btn" aria-pressed={choice === m.id} onClick={() => setChoice(m.id)}>{m.label}</button>)}
+          {MODES.map((m) => <button type="button" key={m.id} class="btn" aria-pressed={choice === m.id} aria-describedby={m.id === "loui" && choice === "loui" ? "wall-loui-hint" : undefined} onClick={() => setChoice(m.id)}>{m.label}</button>)}
         </div>
         <p class="muted">{about}</p>
+        {choice === "loui" ? <p class="muted" id="wall-loui-hint" role="note">Deze link toont ook Loui's toetsen en oefenmomenten, ook die op "Alleen in de app" staan.</p> : null}
         <div class="form-actions"><button type="button" class="btn primary" disabled={busy} onClick={() => void create()}>{active ? "Nieuwe link maken" : "Link maken"}</button></div>
       </fieldset>
     </div>

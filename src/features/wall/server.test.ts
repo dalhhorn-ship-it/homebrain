@@ -131,22 +131,22 @@ describe("Alleen Loui wall extras (HC-32 slice 5)", () => {
     expect(weekOf("2026-12-06")).toEqual({ monday: "2026-11-30", sunday: "2026-12-06" });
     expect(weekOf("2026-11-30").monday).toBe("2026-11-30");
   });
-  it("takes only his own upcoming confirmed family tests and this week's open practise moments", () => {
+  it("takes only his own upcoming confirmed tests (not work) and this week's open practise moments", () => {
     const out = selectLouiExtras(
-      [dateRow({ title: "Mijn toets" }), dateRow({ title: "Edial", kid_id: "E" }), dateRow({ title: "Voorbij", start: "2026-11-20" }), dateRow({ title: "Voorstel", status: "proposed" }), dateRow({ title: "Werk", visibility: "work" }), dateRow({ title: "Zonder kind", kid_id: null })],
+      [dateRow({ title: "Mijn toets" }), dateRow({ title: "Edial", kid_id: "E" }), dateRow({ title: "Voorbij", start: "2026-11-20" }), dateRow({ title: "Voorstel", status: "proposed" }), dateRow({ title: "Werk", visibility: "work" }), dateRow({ title: "Zonder kind", kid_id: null }), dateRow({ title: "Cockpit", visibility: "cockpit", start: "2026-12-10" }), dateRow({ title: "Afspraak", kind: "event", visibility: "cockpit" })],
       [cardRow({ title: "Deze week" }), cardRow({ title: "Volgende week", due: "2026-12-07" }), cardRow({ title: "Klaar", status: "done" }), cardRow({ title: "Edial", kid_id: "E" }), cardRow({ title: "Taak", type: "taak" }), cardRow({ title: "Zonder datum", due: null })],
       kids, "2026-12-02");
-    expect(out.tests.map((x) => x.title)).toEqual(["Mijn toets"]);
+    expect(out.tests.map((x) => x.title)).toEqual(["Mijn toets", "Cockpit"]);
     expect(out.practise).toEqual([{ title: "Deze week", due: "2026-12-03" }]);
   });
-  it("shows a practise card only when its linked test is Loui's, confirmed and family-visible (HC-33 review point 4)", () => {
+  it("shows a practise card only when its linked test is Loui's and confirmed, any visibility but work (HC-33 A1)", () => {
     const ok = dateRow({ id: "ok", title: "Mijn toets" });
     const out = selectLouiExtras(
-      [ok, dateRow({ id: "werk", visibility: "work" }), dateRow({ id: "voorstel", status: "proposed" }), dateRow({ id: "edial", kid_id: "E" })],
-      [cardRow({ id: "1", title: "Goed", test_date_id: "ok" }), cardRow({ id: "2", title: "Werk", test_date_id: "werk" }), cardRow({ id: "3", title: "Voorstel", test_date_id: "voorstel" }),
+      [ok, dateRow({ id: "cp", visibility: "cockpit" }), dateRow({ id: "werk", visibility: "work" }), dateRow({ id: "voorstel", status: "proposed" }), dateRow({ id: "edial", kid_id: "E" })],
+      [cardRow({ id: "1", title: "Goed", test_date_id: "ok" }), cardRow({ id: "7", title: "Cockpit", test_date_id: "cp" }), cardRow({ id: "2", title: "Werk", test_date_id: "werk" }), cardRow({ id: "3", title: "Voorstel", test_date_id: "voorstel" }),
         cardRow({ id: "4", title: "Edial toets", test_date_id: "edial" }), cardRow({ id: "5", title: "Onbekend", test_date_id: "weg" }), cardRow({ id: "6", title: "Zonder toets", test_date_id: null })],
       kids, "2026-12-02");
-    expect(out.practise.map((p) => p.title)).toEqual(["Goed"]);
+    expect(out.practise.map((p) => p.title)).toEqual(["Cockpit", "Goed"]);
   });
   it("does not repeat a test that is already in the next dates, and gives nothing without a Loui", () => {
     const row = dateRow({ title: "Mijn toets" });
@@ -166,6 +166,35 @@ describe("Alleen Loui wall extras (HC-32 slice 5)", () => {
     const ft = await (await s.dates((await s.link("family")).body.token)).text();
     expect(ft).not.toContain("Oefenen kaart");
     expect(JSON.parse(ft)).not.toHaveProperty("tests");
+  });
+  it("a family link never gets Loui's cockpit test or practise cards, and a query parameter cannot switch scope (A1)", async () => {
+    const s = await setup();
+    const loui = (await s.store.kids()).find((k) => k.name === "Loui")!;
+    const test = (await s.store.createDate({ title: "Cockpit toets", start: "2026-12-15", allDay: true, kind: "test", visibility: "cockpit", status: "confirmed", kidId: loui.id })).date;
+    await s.store.createCard({ title: "Oefenen cockpit", type: "oefenen", testDateId: test.id, kidId: loui.id, due: "2026-12-04" });
+    const { body } = await s.link("family");
+    const r = await s.t.request("/api/wall/dates?mode=loui&scope=loui", { headers: { authorization: `Bearer ${body.token}` } });
+    const text = await r.text();
+    expect(text).not.toMatch(/Cockpit toets|Oefenen cockpit/);
+    expect(JSON.parse(text)).toEqual({ mode: "family", dates: expect.any(Array) });
+    const lt = JSON.parse(await (await s.dates((await s.link("loui")).body.token)).text());
+    expect(lt.tests).toEqual([{ title: "Cockpit toets", start: "2026-12-15", allDay: true }]);
+    expect(lt.practise).toEqual([{ title: "Oefenen cockpit", due: "2026-12-04" }]);
+    await s.t.request("/api/app/wall/link", { method: "DELETE", headers: s.hdr });
+    const gone = await s.dates(body.token);
+    expect(gone.status).toBe(401);
+  });
+  it("a revoked Loui link returns no test or practise data (A1)", async () => {
+    const s = await setup();
+    const loui = (await s.store.kids()).find((k) => k.name === "Loui")!;
+    const test = (await s.store.createDate({ title: "Cockpit toets", start: "2026-12-15", allDay: true, kind: "test", visibility: "cockpit", status: "confirmed", kidId: loui.id })).date;
+    await s.store.createCard({ title: "Oefenen cockpit", type: "oefenen", testDateId: test.id, kidId: loui.id, due: "2026-12-04" });
+    const { body } = await s.link("loui");
+    expect((await s.dates(body.token)).status).toBe(200);
+    await s.t.request("/api/app/wall/link", { method: "DELETE", headers: s.hdr });
+    const r = await s.dates(body.token);
+    expect(r.status).toBe(401);
+    expect(await r.text()).not.toMatch(/Cockpit toets|Oefenen cockpit/);
   });
   it("a revoked link gets 401 and no body data; creating needs a signed-in parent", async () => {
     const s = await setup();

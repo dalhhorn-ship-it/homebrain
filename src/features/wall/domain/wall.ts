@@ -31,8 +31,8 @@ export function weekOf(today: string): { monday: string; sunday: string } {
 
 /**
  * What the "Alleen Loui" wall shows on top of the next dates (HC-32 criterion 38): all his upcoming tests and the practise
- * moments due this week (Monday to Sunday) that are not done yet and belong to such a test. Only his own, only family-visible confirmed tests; card
- * titles only (no notes, owners or mail). Tests already in `shown` are not repeated.
+ * moments due this week (Monday to Sunday) that are not done yet and belong to such a test. Only his own confirmed tests, whatever their
+ * visibility except "work" (HC-33 A1, locked test A1.5: a work-visibility date never shows); card titles only (no notes, owners or mail). Tests already in `shown` are not repeated.
  */
 export function selectLouiExtras(dates: DateRow[], cards: CardRow[], kids: Kid[], today: string, shown: WallDate[] = []): { tests: WallTest[]; practise: WallPractise[] } {
   const loui = kids.find((k) => k.name.toLowerCase() === "loui");
@@ -40,13 +40,13 @@ export function selectLouiExtras(dates: DateRow[], cards: CardRow[], kids: Kid[]
   const seen = new Set(shown.map((d) => `${d.title}|${d.start}`));
   const { monday, sunday } = weekOf(today);
   const tests = dates
-    .filter((d) => d.kind === "test" && d.kid_id === loui.id && d.status === "confirmed" && d.visibility === "family" && (d.end ?? d.start).slice(0, 10) >= today && !seen.has(`${d.title}|${d.start}`))
+    .filter((d) => d.kind === "test" && d.kid_id === loui.id && d.status === "confirmed" && d.visibility !== "work" && (d.end ?? d.start).slice(0, 10) >= today && !seen.has(`${d.title}|${d.start}`))
     .sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title))
     .slice(0, WALL_EXTRA_MAX)
     .map((d) => ({ title: d.title, start: d.start, allDay: d.all_day }));
-  // A practise card has no visibility of its own: it only shows when the test it belongs to is Loui's, confirmed and
-  // family-visible. A card without a (known) test is left out.
-  const open = new Set(dates.filter((d) => d.kind === "test" && d.kid_id === loui.id && d.status === "confirmed" && d.visibility === "family").map((d) => d.id));
+  // A practise card has no visibility of its own: it only shows when the test it belongs to is Loui's and confirmed
+  // (not work-visibility). A card without a (known) test is left out.
+  const open = new Set(dates.filter((d) => d.kind === "test" && d.kid_id === loui.id && d.status === "confirmed" && d.visibility !== "work").map((d) => d.id));
   const practise = cards
     .filter((c) => c.type === "oefenen" && c.kid_id === loui.id && !!c.test_date_id && open.has(c.test_date_id) && c.status !== "done" && !!c.due && c.due >= monday && c.due <= sunday)
     .sort((a, b) => a.due!.localeCompare(b.due!) || a.title.localeCompare(b.title))
