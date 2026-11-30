@@ -11,6 +11,7 @@ export interface Env {
   ACCESS_AUD?: string; // Access application AUD tag
   PARENTS?: string; // JSON [{email, owner}]
   SENDER_ALLOWLIST?: string;
+  DRIVE_DROP_OWNER?: string; // HC-32: owner of the Social Schools Drive-drop card, "Dan" (default) or "Partner"
   AUTOMATION_TOKEN?: string;
   DELIVERY_TOKEN?: string; // ADR 0007: bearer for /api/delivery/v1 only, separate from AUTOMATION_TOKEN
   GOOGLE_CLIENT_ID?: string;

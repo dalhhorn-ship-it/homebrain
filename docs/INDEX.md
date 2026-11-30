@@ -19,31 +19,17 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded… |
-| docs/BACKLOG.md | 71 | Milestones and… — sections: Milesto…:7, Milesto…:12, Milesto…:39, Milesto…:44, Milesto…:51, Milesto…:62, Milesto…:67 |
-| docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every… — sections: 1.…:5, 2.…:24, 3.…:52, 4. Go…:56, 5.…:65, 6.…:75, 7.…:90 |
+| docs/BACKLOG.md | 73 | Milestones and… — sections: Milesto…:7, Milesto…:12, Milesto…:39, Milesto…:44, Milesto…:51, Milesto…:64, Milesto…:69 |
+| docs/DEPLOY-CHECKLIST.md | 106 | For Dan, every… — sections: 1.…:5, 2.…:24, 3.…:53, 4. Go…:57, 5.…:66, 6.…:76, 7.…:91 |
 | docs/GOAL.md | 63 | Parent OS… |
 | docs/OPERATING-MODEL.md | 71 | How this project… — sections: Path…:5, Agents…:11, Practic…:28, Policies:37, Commands:43, Quality…:51, Deploy:60, Budgets:63, Deviati…:68 |
 | docs/TECH-DEBT.md | 52 | Known shortcuts… — sections: Open:7, Resolved:47 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for… — sections: Start…:5, Adopt…:18, The flow:38, What's…:69, Guard…:84, Autonom…:91, Commands:111, Maintai…:128, License:132 |
-| docs/decisions/0000-template.md | 15 | NNNN — Title |
-| docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from… |
-| docs/decisions/0002-operating-model.md | 17 | 0002 — Operating… |
 | docs/decisions/0003-threat-model.md | 83 | 0003 — Threat… — sections: Context:5, Assets:8, Trust…:18, Threats…:36, Options…:64, Decision:69, Assumpt…:72, Residua…:78, Consequ…:82 |
 | docs/decisions/0004-architecture.md | 114 | 0004 —… — sections: Context:5, Options:8, Decision:14, Compone…:17, Data…:36, Triage…:39, Test…:60, Command…:66, Folder…:79, Secrets…:82, Risks…:85, Assumpt…:89, Build…:92, Consequ…:113 |
-| docs/decisions/0005-kill-switches.md | 24 | 0005 — Kill… |
-| docs/decisions/0006-gate-trailer-parsing.md | 17 | 0006 — Gate reads… |
 | docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound… — sections: Context:5, Options:8, Decision:17, Threat-…:60, Spikes…:72, Test…:81, Build…:89, Consequ…:99 |
-| docs/decisions/0013-card-position.md | 17 | 0013 — Card… |
-| docs/decisions/0014-schedule-model.md | 16 | 0014 — Schema… |
-| docs/missions/_TEMPLATE.md | 23 | Copy to… |
-| docs/missions/hc-connectors-report.md | 56 | Mission report:… |
 | docs/missions/hc-connectors.md | 30 | Mission: Real… — sections: Brief:17, Decisio…:20 |
-| docs/missions/hc-phase1-report.md | 79 | Mission report:… |
-| docs/missions/hc-phase1.md | 40 | Mission: Home… |
-| docs/missions/hc-phase1b-report.md | 63 | Mission report:… |
-| docs/missions/hc-phase1b.md | 31 | Mission: Parent OS… |
 | docs/missions/ipad-kanban-report.md | 70 | Mission report:… — sections: Shipped:9, Verific…:18, Live…:26, For Dan:30, Assumpt…:36, Parked:52, Cost:56, Time:62, Gate…:68 |
-| docs/missions/ipad-kanban.md | 45 | Mission: iPad… |
 | docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets… — sections: Princip…:5, By…:12, Verific…:45, Tie-bre…:56, Path…:69, Paralle…:85, Changel…:93 |
 | docs/operating-model/DECISION-TREE.md | 78 | Picks the… |
 | docs/operating-model/LEARNINGS.md | 35 | Append-only log… |
@@ -72,60 +58,25 @@
 | docs/policies/testing-and-metrics.md | 28 | Fast feedback is a… |
 | docs/policies/token-economy.md | 35 | Spend tokens on… |
 | docs/proposed-automations.md | 60 | Proposed Claude… |
-| docs/reference/copilothome/GOAL.md | 71 | Goal |
-| docs/reference/copilothome/README.md | 8 | Reference:… |
 | docs/reference/copilothome/design-system/README.md | 76 | docs/reference/copi… — sections: Princip…:3, Content…:10, Color:21, Typogra…:32, Spacing…:42, Shape…:49, Motion:55, Iconogr…:61, Using…:69 |
-| docs/reference/copilothome/design-system/components/BrowserShell/README.md | 8 | BrowserShell |
-| docs/reference/copilothome/design-system/components/Button/README.md | 10 | Button |
-| docs/reference/copilothome/design-system/components/CopilotPanel/README.md | 11 | CopilotPanel |
-| docs/reference/copilothome/design-system/components/EventCard/README.md | 9 | EventCard |
-| docs/reference/copilothome/design-system/components/Icon/README.md | 8 | Icon |
-| docs/reference/copilothome/design-system/components/ItemRow/README.md | 10 | ItemRow |
-| docs/reference/copilothome/design-system/components/Kbd/README.md | 6 | Kbd |
-| docs/reference/copilothome/design-system/components/KidAvatar/README.md | 9 | KidAvatar |
-| docs/reference/copilothome/design-system/components/NavItem/README.md | 9 | NavItem |
-| docs/reference/copilothome/design-system/components/PhoneShell/README.md | 8 | PhoneShell |
-| docs/reference/copilothome/design-system/components/Segmented/README.md | 8 | Segmented |
-| docs/reference/copilothome/design-system/components/StatusPill/README.md | 15 | StatusPill |
-| docs/reference/copilothome/design-system/components/TabBar/README.md | 9 | TabBar |
-| docs/reference/copilothome/design-system/components/TabletShell/README.md | 8 | TabletShell |
-| docs/reference/copilothome/design-system/components/TextField/README.md | 9 | TextField |
-| docs/reference/copilothome/design-system/platforms.md | 37 | Platforms |
-| docs/reference/ipad/layout-feedback.md | 32 | Layout Feedback:… |
-| docs/reference/ipad/tasks-kanban-layout.md | 43 | Layout Spec: Tasks… |
-| docs/reference/uitjes/2026-12.md | 17 | docs/reference/uitj… |
 | docs/reviews/ux-review-2026-11-30-a.md | 63 | Part of [the UX… — sections: 1.…:5, 2. +…:19, 3. The…:34, 4. The…:54 |
 | docs/reviews/ux-review-2026-11-30-b.md | 66 | Part of [the UX… — sections: 5.…:5, 6. On…:22, 7.…:34, 8. A…:50 |
 | docs/reviews/ux-review-2026-11-30-c.md | 59 | Part of [the UX… — sections: 9.…:5, 10.…:18, 11.…:31, Leave…:54 |
 | docs/reviews/ux-review-2026-11-30.md | 89 | UX review,… — sections: 1.…:19, 2.…:25, 3.…:38, 4.…:46, 5. Not…:78 |
 | docs/security/audit-2026-11-29.md | 60 | Skill:… — sections: Summary…:5, Method…:11, Coverage:14, Findings:32, Accepte…:57 |
-| docs/specs/_TEMPLATE.md | 33 | PRD: <feature name> |
 | docs/specs/calendar-recurring-maillinks.md | 87 | PRD: Calendar… — sections: Problem:5, Goal…:8, Users…:11, Scope:17, Non-goa…:32, Accepta…:40, UX /…:70, Risks…:75, Effort…:81, Answere…:84 |
-| docs/specs/digest-email-design.md | 53 | PRD: Sunday digest… |
-| docs/specs/gate-trailer-parsing.md | 45 | PRD: Merge gate… |
-| docs/specs/hc-connectors-access.md | 47 | PRD: Parent… |
-| docs/specs/hc-connectors-delivery.md | 61 | PRD: Real delivery… |
-| docs/specs/hc-connectors-drive.md | 44 | PRD: Drive input… |
 | docs/specs/hc-phase1-app.md | 63 | PRD: Parent OS… — sections: Problem:5, Goal…:8, Users…:11, Scope:18, Non-goa…:24, Accepta…:29, UX /…:46, Risks…:52, Effort…:59, Open…:62 |
-| docs/specs/hc-phase1-digest.md | 56 | PRD: Sunday digest… |
 | docs/specs/hc-phase1-foundation.md | 78 | PRD: Phase 1… — sections: Problem:5, Goal…:8, Users…:11, Scope:17, Non-goa…:37, Accepta…:44, UX /…:60, Risks…:65, Effort…:74, Open…:77 |
 | docs/specs/hc-phase1-holidays.md | 62 | PRD: Yearly import… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Non-goa…:25, Accepta…:31, UX /…:45, Risks…:50, Effort…:58, Open…:61 |
-| docs/specs/hc-phase1-invites.md | 62 | PRD: Calendar… |
-| docs/specs/hc-phase1-loui.md | 57 | PRD: Loui's week… |
-| docs/specs/hc-phase1-review-runs.md | 61 | PRD: Review queue… |
 | docs/specs/hc-phase1-triage.md | 72 | PRD: Daily triage… — sections: Problem:5, Goal…:8, Users…:11, Scope:17, Non-goa…:32, Accepta…:38, UX /…:53, Risks…:59, Effort…:68, Open…:71 |
-| docs/specs/hc-phase1b-invites.md | 48 | PRD: Invites to… |
-| docs/specs/hc-phase1b-loui.md | 50 | PRD: Loui's week… |
-| docs/specs/hc-phase1b-rebrand.md | 43 | PRD: Rebrand… |
-| docs/specs/hc-phase1b-release.md | 47 | PRD: Security… |
-| docs/specs/hc-phase1b-school-dates.md | 50 | PRD: Real school… |
-| docs/specs/ipad-kanban-agenda-cards.md | 55 | PRD: Better agenda… |
 | docs/specs/ipad-kanban-board.md | 72 | PRD: Kanban board… — sections: Problem:5, Goal…:8, Users…:11, Scope:17, Non-goa…:29, Accepta…:32, UX /…:54, Risks…:60, Effort…:68, Open…:71 |
 | docs/specs/ipad-kanban-layout.md | 61 | PRD: iPad layout… — sections: Problem:5, Goal…:8, Users…:11, Scope:17, Non-goa…:27, Accepta…:30, UX /…:45, Risks…:51, Effort…:57, Open…:60 |
 | docs/specs/ipad-kanban-mail-data.md | 59 | PRD: First data… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Non-goa…:25, Accepta…:28, UX /…:44, Risks…:47, Effort…:55, Open…:58 |
 | docs/specs/landing-hero-visual.md | 77 | PRD: Landing hero… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Non-goa…:30, Accepta…:38, UX /…:61, Risks…:66, Effort…:72, Open…:75 |
 | docs/specs/landing-page.md | 90 | PRD: Landing page — sections: Problem:7, Goal…:10, Users:14, Scope:21, Non-goa…:37, Hosting…:45, Accepta…:54, UX notes:68, Risks:74, Effort:81, Open…:84 |
 | docs/specs/mobile-ux-act-paths.md | 202 | PRD: Phone "act"… — sections: Problem:7, Goal…:10, Users…:13, Scope:23, Non-goa…:54, Accepta…:62, Traceab…:147, UX /…:166, Risks…:172, Effort…:180, Open…:192 |
-| docs/specs/morning-schedule.md | 42 | PRD: Morning… |
 | docs/specs/quick-plan-modal.md | 55 | PRD: Quick plan… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Non-goa…:24, Accepta…:29, UX /…:43, Risks…:46, Effort…:49, Open…:52 |
-| docs/specs/uitjes-ideas.md | 51 | PRD: Uitjes… |
+| docs/specs/ (19) | | _TEMPLATE, digest-email-design, gate-trailer-parsing, hc-connectors-access, hc-connectors-delivery, hc-connectors-drive, hc-phase1-digest, hc-phase1-invites, hc-phase1-loui, hc-phase1-review-runs, hc-phase1b-invites, hc-phase1b-loui, hc-phase1b-rebrand, hc-phase1b-release, hc-phase1b-school-dates, ipad-kanban-agenda-cards, morning-schedule, socialschools-drive-card, uitjes-ideas |
+| docs/decisions/ (7) | | 0000-template, 0001-use-danfactory-template, 0002-operating-model, 0005-kill-switches, 0006-gate-trailer-parsing, 0013-card-position, 0014-schedule-model |
+| docs/missions/ (7) | | _TEMPLATE, hc-connectors-report, hc-phase1-report, hc-phase1, hc-phase1b-report, hc-phase1b, ipad-kanban |
+| docs/reference/ (21) | | copilothome/GOAL, copilothome/README, copilothome/design-system/components/BrowserShell/README, copilothome/design-system/components/Button/README, copilothome/design-system/components/CopilotPanel/README, copilothome/design-system/components/EventCard/README, copilothome/design-system/components/Icon/README, copilothome/design-system/components/ItemRow/README, copilothome/design-system/components/Kbd/README, copilothome/design-system/components/KidAvatar/README, copilothome/design-system/components/NavItem/README, copilothome/design-system/components/PhoneShell/README, copilothome/design-system/components/Segmented/README, copilothome/design-system/components/StatusPill/README, copilothome/design-system/components/TabBar/README, copilothome/design-system/components/TabletShell/README, copilothome/design-system/components/TextField/README, copilothome/design-system/platforms, ipad/layout-feedback, ipad/tasks-kanban-layout, uitjes/2026-12 |
