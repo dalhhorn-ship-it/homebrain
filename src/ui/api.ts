@@ -3,6 +3,10 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
 export const POLL_MS = 5000;
 export class Unauthorized extends Error {}
+/** Non-2xx answer; `detail` is the server's `message` when it sent one (e.g. "date: Ongeldige datum"). */
+export class ApiError extends Error {
+  constructor(readonly status: number, readonly detail: string | null) { super(`HTTP ${status}`); }
+}
 
 export async function api<T>(path: string, init?: { method: string; body: unknown }): Promise<T> {
   const res = await fetch(`/api/app${path}`, {
@@ -12,7 +16,11 @@ export async function api<T>(path: string, init?: { method: string; body: unknow
     body: init ? JSON.stringify(init.body) : undefined,
   });
   if (res.status === 401) throw new Unauthorized();
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) {
+    let detail: string | null = null;
+    try { const b = (await res.json()) as { message?: unknown }; if (typeof b?.message === "string") detail = b.message; } catch { /* no JSON body */ }
+    throw new ApiError(res.status, detail);
+  }
   return (await res.json()) as T;
 }
 

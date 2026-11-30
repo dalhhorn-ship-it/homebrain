@@ -1,12 +1,13 @@
-// UI contribution of the plan feature: the "+ Plan" sheet (date + prep cards, or a free-text concept) and the
+// UI contribution of the plan feature: the "+ Plan" sheet (smart bar + fields + prep cards) and the
 // "Concepten" list at the bottom of Taken. App.tsx passes `date` (a civil day) when Kalender opens + Plan from an empty day.
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { Kid, Owner, Visibility } from "../../../core/model";
-import { api, usePoll } from "../../../ui/api";
+import { api, ApiError, usePoll } from "../../../ui/api";
 import { Empty, ErrorNote } from "../../../ui/components";
 import { LAYER_LABELS, OWNER_LABELS } from "../../../ui/format";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
 import type { PlanType, Who } from "../domain/plan";
+import { parseQuick } from "../domain/quick-parse";
 
 export interface PlanOptions {
   me: Owner; today: string; kids: Kid[];
@@ -17,68 +18,153 @@ export interface DraftCard { title: string; owner: Owner; type: string; due: str
 export const WHO_LABELS: Record<Who, string> = { family: "Gezin", child: "Kind", parent: "Ouder" };
 
 const val = (e: Event) => (e.target as HTMLInputElement).value;
+type Field = "title" | "date" | "endDate" | "time" | "who" | "type" | "level" | "projectId";
+type Errors = Partial<Record<Field, string>>;
+const FIELD_LABEL: Record<Field, string> = { title: "Titel", date: "Datum", endDate: "Tot en met", time: "Tijd", who: "Voor wie", type: "Soort", level: "Agenda", projectId: "Project" };
+/** Server issue prefix ("date: ...") to the field that shows it. */
+const SERVER_FIELD: Record<string, Field> = { title: "title", date: "date", endDate: "endDate", time: "time", endTime: "time", who: "who", kidId: "who", type: "type", level: "level", projectId: "projectId" };
+const MORE_FIELDS: Field[] = ["endDate", "time", "level", "projectId"];
+
+/** Clock time in Amsterdam, HH:MM (decides whether "woensdag 14:00" can still mean today). */
+const nowTime = () => new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
 
 export function PlanForm({ options, date: initial, onClose, saved }: { options: PlanOptions; date?: string; onClose: () => void; saved?: () => void }) {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(initial ?? options.today);
   const [endDate, setEndDate] = useState("");
   const [time, setTime] = useState("");
-  const [who, setWho] = useState<Who>("family");
-  const [kidId, setKidId] = useState(options.kids[0]?.id ?? "");
+  const [who, setWho] = useState("family"); // "", "family", "parent" or "kid:<id>"
   const [type, setType] = useState<PlanType>("anders");
   const [level, setLevel] = useState<Visibility>("cockpit");
   const [projectId, setProjectId] = useState("");
   const [cards, setCards] = useState<DraftCard[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
+  const [auto, setAuto] = useState<Partial<Record<Field, boolean>>>({});
   const [busy, setBusy] = useState(false);
+  const smartRef = useRef<HTMLInputElement | null>(null);
   useEffect(() => { if (initial) setDate(initial); }, [initial]);
+  useEffect(() => { smartRef.current?.focus(); }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
-  const loadTemplate = async (t: PlanType, d: string, ti: string) => {
+  const loadTemplate = async (t: PlanType, d: string, ti: string, whoNow: string) => {
     try {
       const r = await api<{ cards: Omit<DraftCard, "on">[] }>(`/plan/template?type=${t}&date=${d}&title=${encodeURIComponent(ti || "...")}`);
-      setCards(r.cards.map((c) => ({ ...c, owner: who === "parent" ? options.me : c.owner, on: true })));
+      setCards(r.cards.map((c) => ({ ...c, owner: whoNow === "parent" ? options.me : c.owner, on: true })));
     } catch { setCards([]); }
   };
-  const pickType = (t: PlanType) => {
+  const applyType = (t: PlanType) => {
     setType(t);
     setLevel(options.types.find((x) => x.id === t)?.level ?? "cockpit");
-    void loadTemplate(t, date, title);
+    void loadTemplate(t, date, title, who);
+  };
+  /** A hand edit: the field is the user's from now on (the smart bar leaves it alone) and its error clears. */
+  const edit = (f: Field, set: () => void) => {
+    set();
+    setTouched({ ...touched, [f]: true });
+    setAuto({ ...auto, [f]: false });
+    if (errors[f]) setErrors({ ...errors, [f]: undefined });
   };
   const patchCard = (i: number, p: Partial<DraftCard>) => setCards(cards.map((c, j) => (j === i ? { ...c, ...p } : c)));
 
+  /** Smart bar: fill every field the user has not edited; a field an earlier parse filled and this one no longer does goes back to its default. */
+  const smart = (text: string) => {
+    const r = parseQuick(text, { today: options.today, now: nowTime(), kids: options.kids, types: options.types.map((t) => t.id) });
+    const nextAuto = { ...auto };
+    const fill = (f: Field, value: string | undefined, set: (v: string) => void, dflt: string) => {
+      if (touched[f]) return;
+      if (value !== undefined) { set(value); nextAuto[f] = true; } else if (auto[f]) { set(dflt); nextAuto[f] = false; }
+    };
+    fill("date", r.date, setDate, initial ?? options.today);
+    fill("time", r.time, setTime, "");
+    fill("who", r.kidId ? `kid:${r.kidId}` : undefined, setWho, "family");
+    if (!touched.type) {
+      if (r.type) { if (r.type !== type) applyType(r.type as PlanType); nextAuto.type = true; }
+      else if (auto.type) { applyType("anders"); nextAuto.type = false; }
+    }
+    if (!touched.title) setTitle(r.title);
+    if (r.time) setMore(true);
+    setAuto(nextAuto);
+    setErrors({});
+  };
+
+  const validate = (): Errors => {
+    const e: Errors = {};
+    if (!title.trim()) e.title = "Vul een titel in.";
+    if (!date) e.date = "Kies een datum.";
+    if (!who) e.who = "Kies bij Voor wie een persoon.";
+    if (endDate && date && endDate < date) e.endDate = "Tot en met mag niet voor Datum liggen.";
+    return e;
+  };
+
   const save = async () => {
+    const e = validate();
+    setErrors(e);
+    setFormError(null);
+    if (Object.keys(e).length) { if (e.endDate) setMore(true); return; }
     setBusy(true);
-    setError(null);
+    const child = who.startsWith("kid:");
     try {
       await api("/plan", {
         method: "POST",
         body: {
-          title, date, endDate: endDate || null, time: time || null, who, kidId: who === "child" ? kidId : null, type, level,
+          title, date, endDate: endDate || null, time: time || null, who: child ? "child" : who, kidId: child ? who.slice(4) : null, type, level,
           projectId: projectId || null,
           cards: cards.filter((c) => c.on && c.title.trim()).map((c) => ({ title: c.title, owner: c.owner, type: c.type, due: c.due || null })),
         },
       });
       saved?.();
       onClose();
-    } catch {
-      setError("Opslaan is niet gelukt. Controleer titel, datum en kind.");
+    } catch (err) {
+      const status = err instanceof ApiError ? err.status : 0;
+      const m = status === 400 ? /^(\w+):\s*(.*)$/.exec((err as ApiError).detail ?? "") : null;
+      const f = m ? SERVER_FIELD[m[1]!] : undefined;
+      if (f) {
+        setErrors({ [f]: m![2] || `Controleer ${FIELD_LABEL[f]}.` });
+        if (MORE_FIELDS.includes(f)) setMore(true);
+      } else if (status === 409) setFormError("Dit staat al in de agenda.");
+      else setFormError("Opslaan lukt nu niet. Probeer het zo nog eens.");
     } finally {
       setBusy(false);
     }
   };
 
+  const hint = (f: Field) => (errors[f] ? <small class="field-error" id={`plan-err-${f}`}>{errors[f]}</small> : null);
+  const a11y = (f: Field) => ({ "aria-invalid": errors[f] ? ("true" as const) : undefined, "aria-describedby": errors[f] ? `plan-err-${f}` : undefined, class: auto[f] ? "filled" : undefined });
+
   return (
-    <form class="plan-form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-      <h2>Plannen</h2>
-      <label>Titel <input value={title} required maxLength={500} onInput={(e) => setTitle(val(e))} /></label>
-      <label>Soort <select value={type} onChange={(e) => pickType(val(e) as PlanType)}>{options.types.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</select></label>
-      <label>Datum <input type="date" value={date} required onInput={(e) => setDate(val(e))} /></label>
-      <label>Tot en met (optioneel) <input type="date" value={endDate} min={date} onInput={(e) => setEndDate(val(e))} /></label>
-      <label>Tijd (optioneel) <input type="time" value={time} onInput={(e) => setTime(val(e))} /></label>
-      <label>Voor wie <select value={who} onChange={(e) => setWho(val(e) as Who)}>{(Object.keys(WHO_LABELS) as Who[]).map((w) => <option key={w} value={w}>{WHO_LABELS[w]}</option>)}</select></label>
-      {who === "child" ? <label>Kind <select value={kidId} onChange={(e) => setKidId(val(e))}>{options.kids.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select></label> : null}
-      <label>Agenda <select value={level} onChange={(e) => setLevel(val(e) as Visibility)}>{(["cockpit", "family", "work"] as Visibility[]).map((l) => <option key={l} value={l}>{LAYER_LABELS[l]}</option>)}</select></label>
-      <label>Project (optioneel) <select value={projectId} onChange={(e) => setProjectId(val(e))}><option value="">Geen</option>{options.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+    <form class="plan-form" noValidate onSubmit={(e) => { e.preventDefault(); void save(); }}>
+      <div class="plan-head">
+        <h2>Plannen</h2>
+        <button type="button" class="icon-btn" aria-label="Sluiten" onClick={onClose}>×</button>
+      </div>
+      <input ref={smartRef} class="plan-smart" aria-label="Slim invullen" placeholder="Typ bijv. 'Zaterdag 14:00 naar oma' om automatisch in te vullen" onInput={(e) => smart(val(e))} />
+      <label>Titel <input value={title} maxLength={500} {...a11y("title")} onInput={(e) => edit("title", () => setTitle(val(e)))} />{hint("title")}</label>
+      <div class="plan-row grid">
+        <label>Datum <input type="date" value={date} {...a11y("date")} onInput={(e) => edit("date", () => setDate(val(e)))} />{hint("date")}</label>
+        <label hidden={!more}>Tijd <input type="time" value={time} {...a11y("time")} onInput={(e) => edit("time", () => setTime(val(e)))} />{hint("time")}</label>
+      </div>
+      <label hidden={!more}>Tot en met <input type="date" value={endDate} min={date} {...a11y("endDate")} onInput={(e) => edit("endDate", () => setEndDate(val(e)))} />{hint("endDate")}</label>
+      <div class="plan-row grid">
+        <label>Soort <select value={type} {...a11y("type")} onChange={(e) => edit("type", () => applyType(val(e) as PlanType))}>{options.types.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</select>{hint("type")}</label>
+        <label>Voor wie
+          <select value={who} {...a11y("who")} onChange={(e) => edit("who", () => setWho(val(e)))}>
+            <option value="">Kies...</option>
+            <option value="family">{WHO_LABELS.family}</option>
+            <option value="parent">{WHO_LABELS.parent}</option>
+            {options.kids.map((k) => <option key={k.id} value={`kid:${k.id}`}>{k.name}</option>)}
+          </select>{hint("who")}
+        </label>
+      </div>
+      <label hidden={!more}>Agenda <select value={level} {...a11y("level")} onChange={(e) => edit("level", () => setLevel(val(e) as Visibility))}>{(["cockpit", "family", "work"] as Visibility[]).map((l) => <option key={l} value={l}>{LAYER_LABELS[l]}</option>)}</select>{hint("level")}</label>
+      <label hidden={!more}>Project <select value={projectId} {...a11y("projectId")} onChange={(e) => edit("projectId", () => setProjectId(val(e)))}><option value="">Geen</option>{options.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>{hint("projectId")}</label>
+      <button type="button" class="btn slim plan-more" aria-expanded={more ? "true" : "false"} onClick={() => setMore(!more)}>Meer opties</button>
       {cards.length ? (
         <fieldset>
           <legend>Voorbereiding</legend>
@@ -91,31 +177,11 @@ export function PlanForm({ options, date: initial, onClose, saved }: { options: 
           ))}
         </fieldset>
       ) : null}
-      <ErrorNote message={error} />
-      <div class="toolbar">
-        <button type="button" class="btn" onClick={onClose}>Annuleren</button>
-        <button type="submit" class="btn" disabled={busy}>Opslaan</button>
+      <div class="toolbar plan-actions">
+        <ErrorNote message={formError} />
+        <button type="button" class="btn secondary" onClick={onClose}>Annuleren</button>
+        <button type="submit" class="btn primary" disabled={busy}>Opslaan</button>
       </div>
-    </form>
-  );
-}
-
-export function ConceptForm({ onClose, saved }: { onClose: () => void; saved?: () => void }) {
-  const [text, setText] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const send = async () => {
-    try {
-      await api("/plan/drafts", { method: "POST", body: { text } });
-      saved?.();
-      onClose();
-    } catch { setError("Bewaren is niet gelukt."); }
-  };
-  return (
-    <form class="plan-form" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-      <label>Of schrijf het kort op <input value={text} maxLength={1000} placeholder="Bijv. iets met oma en een cadeau" onInput={(e) => setText(val(e))} /></label>
-      <p class="muted">Het volgende Claude-ronde zoekt de datum erbij; jij controleert het onder Meer.</p>
-      <ErrorNote message={error} />
-      <button type="submit" class="btn" disabled={!text.trim()}>Bewaar als concept</button>
     </form>
   );
 }
@@ -126,7 +192,6 @@ export function Plan({ onClose, date }: { onClose: () => void; date?: string }) 
     <div>
       <ErrorNote message={error} />
       {data ? <PlanForm options={data} date={date} onClose={onClose} /> : <p class="muted">Laden...</p>}
-      <ConceptForm onClose={onClose} />
     </div>
   );
 }

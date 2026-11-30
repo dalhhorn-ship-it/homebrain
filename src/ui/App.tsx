@@ -43,8 +43,12 @@ export function PlanSheet({ registry, onClose, date }: { registry: UiRegistry; o
   return (
     <div class="sheet-back" onClick={onClose}>
       <div class="sheet" role="dialog" aria-modal="true" aria-label="Plan" onClick={(e) => e.stopPropagation()}>
-        {Custom ? <Custom date={date} onClose={onClose} /> : <Empty>Plannen komt eraan: hier kun je straks iets inplannen of laten voorbereiden.</Empty>}
-        <button type="button" class="btn" style={{ marginTop: "var(--space-3)" }} onClick={onClose}>Sluiten</button>
+        {Custom ? <Custom date={date} onClose={onClose} /> : (
+          <div>
+            <Empty>Plannen komt eraan: hier kun je straks iets inplannen of laten voorbereiden.</Empty>
+            <button type="button" class="btn" style={{ marginTop: "var(--space-3)" }} onClick={onClose}>Sluiten</button>
+          </div>
+        )}
       </div>
     </div>
   );

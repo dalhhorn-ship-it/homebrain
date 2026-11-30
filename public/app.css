@@ -202,3 +202,21 @@ ul { list-style: none; margin: 0; padding: 0; }
 .cal .ev.hol-name { font-weight: 600; color: var(--ink); }
 [data-layout="phone"] .cal .ev.hol-name { display: block; }
 .wk-ic { font-size: 1.1em; }
+
+/* Quick plan modal (HC-29) */
+[hidden] { display: none !important; }
+.plan-form { display: flex; flex-direction: column; gap: var(--space-3); }
+.plan-form label { display: flex; flex-direction: column; gap: var(--space-1); font-size: 14px; }
+.plan-form input, .plan-form select { min-height: var(--control-touch); }
+.plan-head { display: flex; align-items: center; justify-content: space-between; }
+.plan-head h2 { margin: 0; }
+.plan-row.grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+@media (max-width: 480px) { .plan-row.grid { grid-template-columns: 1fr; } }
+.plan-form [aria-invalid="true"] { border: 1px solid var(--warning); }
+.plan-form .field-error { color: var(--warning); }
+.plan-form .filled { background: var(--beacon-soft); }
+.plan-more { align-self: flex-start; }
+.plan-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); flex-wrap: wrap; }
+.plan-actions .error { margin: 0 auto 0 0; padding: var(--space-2) var(--space-3); }
+.btn.primary { background: var(--beacon); border-color: var(--beacon); color: #fff; }
+.btn.secondary { background: transparent; }
