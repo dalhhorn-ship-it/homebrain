@@ -1,6 +1,6 @@
 # PRD: Wallboard "Mijn week" with tickable week tasks
 
-> Status: draft · Owner: product-manager · Backlog: not yet added (to be proposed after approval)
+> Status: approved · 2026-11-30 · by user in chat ("Akkoord go"; open questions settled per the recommended answers) · Owner: product-manager · Backlog: M6 / HC-37
 
 ## Problem
 Dan's ask: "Verander de wallboard naar dit, ze moeten ook taken kunnen aftikken." The kids (Loui, Edial) should see their own week on the wall tablet and tick off their tasks themselves. Today the wall (HC-15, docs/specs/hc-phase1b-loui.md) is a list of the next 3-5 key dates; "Alleen Loui" adds his tests and this week's practise moments. It cannot show the day-by-day week (school, BSO, sport) and kids cannot do anything on it.

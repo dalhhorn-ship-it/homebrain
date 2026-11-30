@@ -1,6 +1,6 @@
 # PRD: Elke toets standaard 3x oefenen
 
-> Status: draft · Owner: product-manager · Backlog: not yet scheduled (BACKLOG untouched on request)
+> Status: approved · 2026-11-30 · by user in chat ("Akkoord go"; open questions settled per the recommended answers) · Owner: product-manager · Backlog: M6 / HC-36
 
 ## Problem
 Dan: "Voor elke toets standaard 3x oefenen in de 2 weken ervoor". Today a test gets one practice card from mail triage (2 days before, clamped to today; PRACTISE_DAYS_BEFORE = 2, triage.ts:273-276) and two from the Plan sheet template "toets" (Oefenen 3 days before, Herhalen 1 day before, plan.ts:45-47). Two entry points, two different results, neither is 3.
