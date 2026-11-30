@@ -85,3 +85,6 @@ Slice 1 M, slice 2 S, slice 3 M (plus the notes field, small). Value lane. Order
 
 ## Open questions
 1. Allow a small optional "Notities" field on the Plan sheet (and in the calendar event description) to hold the link? Recommendation: yes; without it the link cannot travel with the event.
+
+## Revision 1 (2026-11-30, approved by Dan in chat: "2 ja")
+- (rev 1) Schema week: on a confirmed study day (for that kid or without a kid) the School entry of that day is not shown in the Schema week; other entries stay. Acceptance 20: given a confirmed study day on Wednesday 2026-12-02, then the Schema week of the kids it applies to shows no School that day; an unconfirmed study day changes nothing.

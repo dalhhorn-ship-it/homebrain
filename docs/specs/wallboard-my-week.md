@@ -100,3 +100,8 @@ M-L. Slice 1: ADR plus architect check (S, blocks all). Slice 2: week read model
 1. Kid choice: one link with a kid switch (recommended) or one link per kid? (Also settles that the old family "next dates" list goes away; recommended yes, dated items show in the week.)
 2. Should a kid be able to tick the other kid's tasks (recommended yes, undo plus log, simpler)?
 3. Saturday mail time: answered 2026-11-30 by Dan ("ok"): 07:00 Amsterdam time, no jitter, so it is queued before the 07:15 delivery run.
+
+## Revision 2 (2026-11-30, approved by Dan in chat: "1 toon alle toetsen, 2 ja")
+- (rev 2) Tests: a kid's wall, print and Saturday mail show ALL confirmed tests of that kid, and confirmed tests without a kid, whatever their layer (family or cockpit). Before: only family-visible dated items, so a test made with + Plan (layer cockpit) never showed. Other cockpit or work items stay hidden. The other kid's tests never show.
+- (rev 2) Study day: on a confirmed study day (for that kid or without a kid) the School blocks of that day are not shown; the "Studiedag" day note stays. Other blocks (BSO, sport) stay.
+- Acceptance (rev 2): 25. Given a confirmed test of kind test for Loui with layer cockpit in the shown week, then Loui's wall week, print and Saturday mail show it as a block tagged as a test; Edial's do not. 26. Given a confirmed study day on a weekday, then that day shows the Studiedag note and no School block for the kid(s) it applies to; an unconfirmed study day changes nothing.
