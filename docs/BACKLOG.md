@@ -73,7 +73,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [x] HC-39 Four small UI fixes Dan asked for 2026-11-30 ("oppakken"): Overzicht agenda overlap at 744/768 px, Schema entry with end date lacks "Beëindig", tiny phone search icon, month view starts five weeks before today (S, bugfix, PRD-exempt). Outcome: agenda overlap and search icon fixed (public/app.css); "Beëindig" hidden once valid_until is set is deliberate (Wijzig edits the end date) and the month grid is the calendar month (mobile-ux-act-paths criterion 57), so both unchanged
 - [~] HC-40 check.sh reuses the template self-test result when inputs are unchanged (S) (docs/specs/fast-check-and-debt-decisions.md)
 - [~] HC-41 Split the generated docs index under the doc budget, TD-039 (S) (docs/specs/fast-check-and-debt-decisions.md)
-- [~] HC-42 Untick returns a card to its previous column; wall tag colours; a11y of not-applicable cell, TD-049/TD-050 (S) (docs/specs/fast-check-and-debt-decisions.md)
+- [x] HC-42 Untick returns a card to its previous column; wall tag colours; a11y of not-applicable cell, TD-049/TD-050 (S) (docs/specs/fast-check-and-debt-decisions.md)
 
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.

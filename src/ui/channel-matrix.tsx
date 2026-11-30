@@ -86,7 +86,7 @@ export function ChannelMatrix({ onUnauthorized, onNotice }: { onUnauthorized?: (
                   <span class="matrix-chan">{c.label}</span>
                   {cell.applicable
                     ? <Switch checked={cell.value} label={name} onToggle={() => void toggle(r.id, c.id, !cell.value)} />
-                    : <button type="button" class="switch na" disabled aria-disabled="true" aria-label={`${name}: niet van toepassing`}>{"–"}</button>}
+                    : <button type="button" class="switch na" role="switch" aria-checked="false" disabled aria-disabled="true" aria-label="niet van toepassing">{"–"}</button>}
                 </div>
               );
             })}

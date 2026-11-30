@@ -20,10 +20,10 @@
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded instructions.… |
 | docs/BACKLOG.md | 82 | Milestones and work items;… — sections: Milestone: M0…:7, Milestone: M1…:12, Milestone: M2…:39, Milestone: M4…:44, Milestone: M5…:51, Milestone: M6…:64, Milestone: M3…:78 |
-| docs/DEPLOY-CHECKLIST.md | 104 | For Dan, every deploy. Names… — sections: 1. One-time…:5, 2. Config…:18, 3. Database:44, 4. Go / no-go…:51, 5. Smoke test…:60, 6. Kill…:71, 7. Rollback plan:85, One-off:…:101 |
+| docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every deploy. Names… — sections: 1. One-time…:5, 2. Config…:18, 3. Database:44, 4. Go / no-go…:52, 5. Smoke test…:61, 6. Kill…:72, 7. Rollback plan:86, One-off:…:102 |
 | docs/GOAL.md | 63 | Parent OS (`parent-os`,… — sections: Outcome:5, Users:16, Artifact type:22, Constraints:25, Risk profile:32, Acceptance…:39, Non-goals:48, First milestone:55, Open questions:58 |
 | docs/OPERATING-MODEL.md | 71 | How this project is built:… — sections: Path and rigor:5, Agents and…:11, Practices and…:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations…:68 |
-| docs/TECH-DEBT.md | 61 | Known shortcuts and their… — sections: Open:7, Resolved:34 |
+| docs/TECH-DEBT.md | 61 | Known shortcuts and their… — sections: Open:7, Resolved:32 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting… — sections: Start a new…:5, Adopt an…:18, The flow:38, What's inside:69, Guard rails,…:84, Autonomy pack:91, Commands:111, Maintaining…:128, License:132 |
 | docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets involved… — sections: Principles:5, By moment:12, Verification…:45, Tie-breakers…:56, Path rosters…:69, Parallel build:85, Changelog:93 |
 | docs/operating-model/DECISION-TREE.md | 78 | Picks the operating model… |
