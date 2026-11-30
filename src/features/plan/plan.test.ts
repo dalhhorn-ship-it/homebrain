@@ -144,6 +144,50 @@ describe("undo of a + Plan save (HC-32)", () => {
     expect((await post("/undo", { dateId: r.dateId })).status).toBe(200);
     expect(await s.getCard(r.cardIds[0]!)).toBeNull();
   });
+  it("refuses the whole undo (409, nothing deleted) when a prep card was ticked, reassigned or edited since the save", async () => {
+    const { post, s } = await setup();
+    for (const change of [
+      (id: string) => s.updateCard(id, { column: "done" }),
+      (id: string) => s.updateCard(id, { owner: "Dan" }),
+      (id: string) => s.updateCard(id, { title: "Ander cadeau" }),
+      (id: string) => s.updateCard(id, { notes: "bel oma" }),
+    ]) {
+      const r = (await (await post("", { ...body, title: `Verjaardag ${Math.random()}` })).json()) as { dateId: string; cardIds: string[] };
+      await change(r.cardIds[0]!);
+      const u = await post("/undo", { dateId: r.dateId });
+      expect(u.status).toBe(409);
+      expect(await s.getDate(r.dateId)).not.toBeNull();
+      for (const id of r.cardIds) expect(await s.getCard(id)).not.toBeNull();
+    }
+  });
+  it("refuses undo once a calendar event exists for the Date, and cleans review items of what it deletes", async () => {
+    const { post, s, t } = await setup();
+    const r = (await (await post("", body)).json()) as { dateId: string; cardIds: string[] };
+    await s.createReviewItem({ targetType: "card", targetId: r.cardIds[0]!, reason: "unknown_group" });
+    await t.db.prepare("INSERT INTO calendar_events (target, item_key, date_id, state, budget_key, updated_at) VALUES ('t', ?, ?, 'sent', 'b', 'x')").bind(r.dateId, r.dateId).run();
+    expect((await post("/undo", { dateId: r.dateId })).status).toBe(409);
+    expect(await s.getDate(r.dateId)).not.toBeNull();
+    await t.db.prepare("DELETE FROM calendar_events").run();
+    expect((await post("/undo", { dateId: r.dateId })).status).toBe(200);
+    expect(await s.listReviewItems()).toEqual([]);
+  });
+  it("leaves nothing half deleted when a statement of the undo fails (one batch)", async () => {
+    const { post, s, t } = await setup();
+    const r = (await (await post("", body)).json()) as { dateId: string; cardIds: string[] };
+    await t.db.prepare("CREATE TRIGGER boom BEFORE DELETE ON dates BEGIN SELECT RAISE(ABORT, 'boom'); END").run();
+    await expect(post("/undo", { dateId: r.dateId })).resolves.toBeDefined();
+    expect(await s.getDate(r.dateId)).not.toBeNull();
+    for (const id of r.cardIds) expect(await s.getCard(id)).not.toBeNull();
+    expect((await s.sourceLinks("date", r.dateId)).length).toBe(1);
+  });
+  it("does not claim a Date that already existed: a duplicate plan save adds no plan link, so undo cannot delete it", async () => {
+    const { post, s } = await setup();
+    const mail = await s.createDate({ title: "Verjaardag oma Riet", start: "2026-12-12", end: null, allDay: true, kind: "birthday", kidId: null, visibility: "family", status: "confirmed", source: { kind: "mail", ref: "m1" } });
+    expect((await post("", body)).status).toBe(409);
+    expect((await s.sourceLinks("date", mail.date.id)).map((l) => l.kind)).toEqual(["mail"]);
+    expect((await post("/undo", { dateId: mail.date.id })).status).toBe(404);
+    expect(await s.getDate(mail.date.id)).not.toBeNull();
+  });
   it("refuses a Date that did not come from + Plan, a draft proposal, an unknown id, bad input and a save that is too old", async () => {
     const { post, s, t, c } = await setup();
     const manual = await s.createDate({ title: "Studiedag", start: "2026-12-14", end: null, allDay: true, kind: "study_day", kidId: null, visibility: "family", status: "confirmed", source: { kind: "mail", ref: "m1" } });

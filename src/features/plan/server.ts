@@ -50,7 +50,8 @@ app.post("/plan/undo", async (c) => {
   const p = undoBody.safeParse(await readJson(c));
   if (!p.success) return bad(c);
   const r = await svc(c).undo(p.data.dateId);
-  return r ? c.json({ ok: true, cards: r.cards }) : c.json({ error: "not_found" }, 404);
+  if (r.kind === "changed") return c.json({ error: "changed" }, 409);
+  return r.kind === "ok" ? c.json({ ok: true, cards: r.cards }) : c.json({ error: "not_found" }, 404);
 });
 
 app.get("/plan/drafts", async (c) => c.json({ drafts: await svc(c).openDrafts() }));

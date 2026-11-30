@@ -56,7 +56,7 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
     createReviewItem,
     getRunReport,
     sourceLinks: (itemType: ItemType, itemId: string) =>
-      many<SourceLink>("SELECT kind, ref FROM source_links WHERE item_type = ? AND item_id = ? ORDER BY id", itemType, itemId),
+      many<SourceLink>("SELECT kind, ref FROM source_links WHERE item_type = ? AND item_id = ? AND ref NOT LIKE 'sig:%' ORDER BY id", itemType, itemId),
 
     // Kids and groups
     kids: () => many<Kid>("SELECT id, name FROM kids ORDER BY name"),
@@ -82,7 +82,8 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).bind(newId(), v.title, v.start, v.end, v.allDay, v.kind, v.kidId, v.visibility, key, v.confidence, v.status, v.attend, nowIso()).run();
       const row = (await one<Raw>("SELECT * FROM dates WHERE dedup_key = ?", key))!;
-      if (v.source) await addSourceLink("date", String(row.id), v.source);
+      // A plan save must not claim a Date that already existed (e.g. from mail): undo could then delete it.
+      if (v.source && (r.meta.changes === 1 || v.source.kind !== "plan")) await addSourceLink("date", String(row.id), v.source);
       return { date: toDate(row), created: r.meta.changes === 1 };
     },
     /** Patches a Date: validates the merged result, recomputes the de-dup key, refuses a clash with another row. */

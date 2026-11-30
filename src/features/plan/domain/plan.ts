@@ -53,6 +53,14 @@ export const TEMPLATES: Record<PlanType, TemplateCard[]> = {
 export const DRAFT_REASON = "Concept uit Plan: controleer en vul aan";
 export const fillTitle = (t: string, title: string): string => t.replace("{titel}", title).slice(0, 500);
 
+/** Fingerprint of what a + Plan save wrote on a card; undo compares it to see whether anyone touched the card since. */
+export function cardSig(c: { title: string; owner: string; due: string | null; kidId: string | null }): string {
+  const str = JSON.stringify([c.title, c.owner, c.due, c.kidId]);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return `sig:${h.toString(16)}`;
+}
+
 const civil = z.string().refine(isRealCivil, "not a real date");
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "HH:MM");
 const cardIn = z.object({
@@ -157,6 +165,7 @@ export function createPlanService(store: Store, db: Db, now: () => string, newId
             testDateId: b.type === "toets" ? date.id : null, source: { kind: "plan", ref },
           });
           cardIds.push(card.id);
+          await store.addSourceLink("card", card.id, { kind: "plan", ref: cardSig({ title: card.title, owner: card.owner, due: card.due, kidId: card.kid_id }) });
         }
         if (b.projectId) await attach(b.projectId, cardIds);
         return { kind: "ok", dateId: date.id, cardIds };
@@ -167,24 +176,39 @@ export function createPlanService(store: Store, db: Db, now: () => string, newId
     },
 
     /** Removes what one + Plan save created (HC-32 undo): the Date and its prep cards, found through the shared plan source ref.
-     *  Only a Date saved from + Plan (not a draft proposal) and only within UNDO_WINDOW_MS; anything else is `null`. */
-    async undo(dateId: string): Promise<{ cards: number } | null> {
+     *  Only a Date created by a + Plan save (not a draft proposal, not a mail Date) and only within UNDO_WINDOW_MS; anything else is `not_found`.
+     *  Refuses with `changed` (deleting nothing) when a card was touched since the save or a calendar delivery exists for the Date. */
+    async undo(dateId: string): Promise<{ kind: "ok"; cards: number } | { kind: "not_found" } | { kind: "changed" }> {
       const d = await db.prepare(
         "SELECT d.created_at AS createdAt, s.ref AS ref FROM dates d JOIN source_links s ON s.item_type = 'date' AND s.item_id = d.id AND s.kind = 'plan' WHERE d.id = ?",
       ).bind(dateId).first<{ createdAt: string; ref: string }>();
-      if (!d || d.ref.startsWith("draft:") || Date.parse(now()) - Date.parse(d.createdAt) > UNDO_WINDOW_MS) return null;
+      if (!d || d.ref.startsWith("draft:") || Date.parse(now()) - Date.parse(d.createdAt) > UNDO_WINDOW_MS) return { kind: "not_found" };
+      if (await db.prepare("SELECT 1 AS x FROM source_links WHERE item_type = 'date' AND item_id = ? AND kind != 'plan'").bind(dateId).first()) return { kind: "not_found" };
       const cards = await db.prepare(
-        "SELECT c.id AS id FROM cards c JOIN source_links s ON s.item_type = 'card' AND s.item_id = c.id AND s.kind = 'plan' WHERE s.ref = ?",
-      ).bind(d.ref).all<{ id: string }>();
-      for (const { id } of cards.results) {
-        await db.prepare("DELETE FROM project_cards WHERE card_id = ?").bind(id).run();
-        await db.prepare("DELETE FROM source_links WHERE item_type = 'card' AND item_id = ?").bind(id).run();
-        await db.prepare("DELETE FROM cards WHERE id = ?").bind(id).run();
+        `SELECT c.id AS id, c.title AS title, c.owner AS owner, c.due AS due, c.kid_id AS kidId, c.notes AS notes, c.status AS status, c."column" AS col,
+                (SELECT x.ref FROM source_links x WHERE x.item_type = 'card' AND x.item_id = c.id AND x.ref LIKE 'sig:%') AS sig
+         FROM cards c JOIN source_links s ON s.item_type = 'card' AND s.item_id = c.id AND s.kind = 'plan' WHERE s.ref = ?`,
+      ).bind(d.ref).all<{ id: string; title: string; owner: string; due: string | null; kidId: string | null; notes: string; status: string; col: string; sig: string | null }>();
+      for (const c of cards.results) {
+        if (c.col !== "todo" || c.status !== "open" || c.notes !== "") return { kind: "changed" };
+        if (c.sig && c.sig !== cardSig(c)) return { kind: "changed" };
       }
-      await db.prepare("UPDATE cards SET test_date_id = NULL WHERE test_date_id = ?").bind(dateId).run();
-      await db.prepare("DELETE FROM source_links WHERE item_type = 'date' AND item_id = ?").bind(dateId).run();
-      await db.prepare("DELETE FROM dates WHERE id = ?").bind(dateId).run();
-      return { cards: cards.results.length };
+      if (await db.prepare("SELECT 1 AS x FROM calendar_events WHERE date_id = ? OR item_key = ?").bind(dateId, dateId).first()) return { kind: "changed" };
+      if (await db.prepare("SELECT 1 AS x FROM deliveries WHERE item_key = ?").bind(dateId).first()) return { kind: "changed" };
+      const del = (sql: string, ...v: unknown[]) => db.prepare(sql).bind(...v);
+      const stmts = [];
+      for (const { id } of cards.results) {
+        stmts.push(del("DELETE FROM project_cards WHERE card_id = ?", id));
+        stmts.push(del("DELETE FROM review_items WHERE target_type = 'card' AND target_id = ?", id));
+        stmts.push(del("DELETE FROM source_links WHERE item_type = 'card' AND item_id = ?", id));
+        stmts.push(del("DELETE FROM cards WHERE id = ?", id));
+      }
+      stmts.push(del("UPDATE cards SET test_date_id = NULL WHERE test_date_id = ?", dateId));
+      stmts.push(del("DELETE FROM review_items WHERE target_type = 'date' AND target_id = ?", dateId));
+      stmts.push(del("DELETE FROM source_links WHERE item_type = 'date' AND item_id = ?", dateId));
+      stmts.push(del("DELETE FROM dates WHERE id = ?", dateId));
+      await db.batch(stmts); // one atomic batch: a failure leaves everything in place, so a retry is safe
+      return { kind: "ok", cards: cards.results.length };
     },
 
     async addDraft(text: string): Promise<{ id: string } | null> {

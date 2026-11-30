@@ -82,7 +82,11 @@ export function InlineCreate({ label, onSave, onCancel }: { label: string; onSav
         if (e.key === "Enter") finish((e.currentTarget as HTMLInputElement).value, true);
         else if (e.key === "Escape") finish("", false);
       }}
-      onBlur={(e) => finish((e.currentTarget as HTMLInputElement).value, true)}
+      onBlur={(e) => {
+        // The window or tab lost focus (not the field): keep the half-typed text, it is saved or cancelled when the field itself loses focus.
+        if (typeof document !== "undefined" && typeof document.hasFocus === "function" && !document.hasFocus()) return;
+        finish((e.currentTarget as HTMLInputElement).value, true);
+      }}
     />
   );
 }

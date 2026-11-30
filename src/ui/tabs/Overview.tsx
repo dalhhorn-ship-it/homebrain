@@ -108,20 +108,30 @@ export function OverviewTab(p: OverviewTabProps) {
   const { data, error, reload } = usePoll<OverviewData>("/views/overview", p.onUnauthorized);
   const cal = usePoll<{ dates: DateView[] }>(p.shifted ? "/views/calendar" : null, p.onUnauthorized);
   const [list, setList] = useState<TaskList>("mine");
-  const act = async (fn: () => Promise<unknown>) => { await fn().catch(() => undefined); await reload(); };
+  /** Runs the request, reloads, and reports whether it worked (callers confirm only after success). */
+  const act = async (fn: () => Promise<unknown>): Promise<boolean> => {
+    let ok = true;
+    await fn().catch(() => { ok = false; });
+    await reload();
+    return ok;
+  };
   const find = (id: string) => data ? [...data.myCards, ...data.unassigned].find((c) => c.id === id) : undefined;
   const patch = (id: string, body: CardPatch) => act(() => api(`/views/cards/${id}`, { method: "PATCH", body }));
   const actions: OverviewActions = {
     tick: (id, done) => {
       const prev = find(id);
-      void act(() => api(`/views/cards/${id}/tick`, { method: "POST", body: { done } }));
-      if (prev) p.onNotice?.(done ? "Klaar" : "Weer open", () => void patch(id, { column: prev.column }));
+      void act(() => api(`/views/cards/${id}/tick`, { method: "POST", body: { done } })).then((ok) => {
+        if (!ok) p.onNotice?.("Dat lukte niet");
+        else if (prev) p.onNotice?.(done ? "Klaar" : "Weer open", () => void patch(id, { column: prev.column }));
+      });
     },
     assign: (id, owner) => {
       const prev = find(id);
-      void patch(id, { owner });
       const n = prev && data ? noticeFor(prev, { owner }, data.me) : null;
-      if (n) p.onNotice?.(n.text, () => void patch(id, n.restore));
+      void patch(id, { owner }).then((ok) => {
+        if (!ok) p.onNotice?.("Dat lukte niet");
+        else if (n) p.onNotice?.(n.text, () => void patch(id, n.restore));
+      });
     },
   };
   const dates = p.shifted ? (cal.data ? cal.data.dates.filter((d) => (d.endDay ?? d.day) >= p.range.from && d.day <= p.range.to) : []) : undefined;

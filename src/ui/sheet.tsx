@@ -16,7 +16,13 @@ export function Sheet({ label, onClose, opener, children }: { label: string; onC
   const box = useRef<HTMLDivElement>(null);
   const from = useRef<HTMLElement | null | undefined>(undefined);
   if (from.current === undefined) from.current = opener ?? openerOf();
-  const close = () => { onClose(); from.current?.focus?.(); };
+  const close = () => {
+    onClose();
+    const o = from.current;
+    if (o && o.isConnected !== false) { o.focus?.(); return; }
+    // The opener is gone (e.g. its row was removed by the save): focus the first control of the current tab instead.
+    if (typeof document !== "undefined" && typeof document.querySelector === "function") document.querySelector<HTMLElement>(`.tab ${FOCUSABLE.split(",").join(", .tab ")}, main button`)?.focus?.();
+  };
   useEffect(() => { box.current?.focus?.(); }, []);
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }

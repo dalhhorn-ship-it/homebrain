@@ -12,7 +12,7 @@ import { applyFilters, applyPatch, DEADLINE_LABELS, inScope, noticeFor, NO_FILTE
 import { CardMenu, InlineCreate, Inspector, KanbanCard, type CardHandlers, type MenuState } from "./TaskBoard";
 
 export interface TasksData { me: Me; kids: Kid[]; cards: CardView[] }
-export interface TaskActions { patch(id: string, patch: CardPatch): void; create(title: string, column: Column, owner: Owner): void }
+export interface TaskActions { patch(id: string, patch: CardPatch): void | Promise<boolean>; create(title: string, column: Column, owner: Owner): void }
 export type TasksViewMode = "bord" | "lijst";
 
 const SCOPES: { id: Scope; label: string }[] = [{ id: "mine", label: "Mijn taken" }, { id: "unassigned", label: "Niet toegewezen" }, { id: "all", label: "Alles" }];
@@ -65,6 +65,14 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
   const { me, kids } = data;
 
   useEffect(() => {
+    if (!pill) return undefined;
+    const close = () => setPill(null); // the menu is placed with fixed coordinates: it must not float away from its chip
+    window.addEventListener("resize", close);
+    document.addEventListener("scroll", close, true); // capture: the sub-bar scrolls, scroll does not bubble
+    return () => { window.removeEventListener("resize", close); document.removeEventListener("scroll", close, true); };
+  }, [pill]);
+
+  useEffect(() => {
     if (!open && !menu && !pill) return undefined;
     const key = (e: KeyboardEvent) => { if (e.key !== "Escape") return; if (menu) setMenu(null); else if (pill) setPill(null); else setOpen(null); };
     const down = (e: Event) => {
@@ -87,8 +95,10 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
   const act = (id: string, p: CardPatch) => {
     const prev = data.cards.find((c) => c.id === id);
     const n = prev && onNotice ? noticeFor(prev, p, me) : null;
-    actions.patch(id, p);
-    if (n) onNotice?.(n.text, () => actions.patch(id, n.restore));
+    const r = actions.patch(id, p);
+    // Confirm only after the save worked; a failed save was already reverted, so say so instead.
+    const done = (ok: boolean) => { if (!ok) onNotice?.("Dat lukte niet"); else if (n) onNotice?.(n.text, () => void actions.patch(id, n.restore)); };
+    if (r instanceof Promise) void r.then(done); else done(true);
   };
   const setFilter = (f: Partial<Filters>) => { setFilters({ ...filters, ...f }); setPill(null); };
   const togglePill = (id: string, e: Event) => { setPillPos(placeMenu(e)); setPill(pill === id ? null : id); };
@@ -230,16 +240,18 @@ export function TasksTab(p: SectionProps & { openCardId?: string | null; view?: 
   const patch = async (id: string, body: CardPatch) => {
     const opId = ++seq.current;
     setOps((o) => [...o, { opId, id, patch: body }]);
+    let ok = true;
     try { await api(`/views/cards/${id}`, { method: "PATCH", body }); setFail(null); }
-    catch { setFail("Opslaan mislukt. Probeer het opnieuw."); setOps((o) => o.filter((x) => x.opId !== opId)); }
+    catch { ok = false; setFail("Opslaan mislukt. Probeer het opnieuw."); setOps((o) => o.filter((x) => x.opId !== opId)); }
     await reload();
     setOps((o) => o.filter((x) => x.opId !== opId));
+    return ok;
   };
   const create = async (title: string, column: Column, owner: Owner) => {
     try { await api("/views/cards", { method: "POST", body: { title, column, owner } }); setFail(null); } catch { setFail("Opslaan mislukt. Probeer het opnieuw."); }
     await reload();
   };
-  const actions: TaskActions = { patch: (id, b) => void patch(id, b), create: (t, c, o) => void create(t, c, o) };
+  const actions: TaskActions = { patch: (id, b) => patch(id, b), create: (t, c, o) => void create(t, c, o) };
   const shown = data ? { ...data, cards: ops.reduce((cards, o) => applyPatch(cards, o.id, o.patch), data.cards) } : null;
   return (
     <div class="tab">

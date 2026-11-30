@@ -67,7 +67,8 @@ export function PlanForm({ options, date: initial, onClose, saved, onNotice }: {
       saved?.();
       const undo = async () => {
         try { await api("/plan/undo", { method: "POST", body: { dateId: r.dateId } }); onNotice?.("Ongedaan gemaakt"); }
-        catch { onNotice?.("Ongedaan maken is niet gelukt"); }
+        catch (e) { onNotice?.(String((e as Error)?.message).endsWith("409") ? "Ongedaan maken kan niet meer: er is al iets aan gewijzigd" : "Ongedaan maken is niet gelukt"); }
+        saved?.(); // the lists show the removal (or the state as it is after a refusal)
       };
       onNotice?.(plannedMessage(title, made.length), r?.dateId ? () => void undo() : undefined);
       onClose();
