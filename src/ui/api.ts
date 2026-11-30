@@ -52,7 +52,7 @@ export const forgetSession = (): void => memory.clear();
 /** Numbers answers in the order their requests were made; an answer older than one already applied is stale and must be ignored. */
 export function sequencer() {
   let issued = 0; let applied = 0;
-  return { issue: (): number => ++issued, accept: (n: number): boolean => { if (n < applied) return false; applied = n; return true; } };
+  return { issue: (): number => ++issued, accept: (n: number): boolean => { if (n < applied) return false; applied = n; return true; }, stale: (n: number): boolean => n < applied };
 }
 
 /** Per key (a card): which call is the newest, so only that call may settle its optimistic state. */
@@ -87,6 +87,7 @@ export function usePoll<T>(path: string | null, onUnauthorized?: () => void, ms 
       setError(null);
     } catch (e) {
       if (e instanceof Unauthorized) unauth.current?.();
+      else if (sq.stale(mine)) return; // a newer answer is already shown: this older failure must not put an error note over it
       else if (live.current === path) setError(e instanceof Offline ? OFFLINE_NOTE : "De server antwoordt niet goed. Ik probeer het opnieuw.");
     }
   }, [path]);

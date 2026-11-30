@@ -304,8 +304,11 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 @media (min-width: 744px) { .subbar .filters.end { order: 2; } }
 [data-layout="phone"] .subbar .filters.scroll { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; margin: 0; -webkit-overflow-scrolling: touch; }
 [data-layout="phone"] .subbar .filters.scroll .chip { flex: none; }
-[data-layout="phone"] .cal .day { height: 52px; min-height: 52px; }
-[data-layout="phone"] .cal .dow { line-height: 16px; }
+/* Phone: a tight month grid so the selected day's heading and first item show in the first 360x640 screen (HC-33 c56). */
+[data-layout="phone"] .cal .day { height: 36px; min-height: 36px; padding: 2px var(--space-1); }
+[data-layout="phone"] .cal .dow { line-height: 16px; padding-block: 0; }
+[data-layout="phone"] .cal .ev.hol-name { display: none; } /* the tint and the Legenda say it; the day's list names it */
+[data-layout="phone"] .cal + .section { margin-top: var(--space-2); }
 [data-layout="phone"] .subbar .filters.end { flex-wrap: nowrap; flex: none; margin: 0; }
 @media (max-width: 800px) { .nav button { padding: 0 var(--space-2); } }
 /* every control has a 44px tap area on a phone */

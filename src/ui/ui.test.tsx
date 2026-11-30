@@ -241,6 +241,14 @@ describe("iPad shell (HC-24)", () => {
     expect(squash(text(<DateItem date={d} kids={kids} today="2026-11-01" />))).not.toMatch(/Vandaag|Morgen/);
   });
 
+  it("a Voorstel chip is a button only when its date has an open review item (HC-33 c30)", () => {
+    const rows = [dateRow({ id: "a", title: "Met item", start: "2026-09-22", status: "proposed" }), dateRow({ id: "b", title: "Zonder item", start: "2026-09-23", status: "proposed" })];
+    const o = buildOverview({ me: "Dan", today: "2026-09-21", dates: rows, cards: [], summaries: [], reviewOpen: 1, reviewDates: ["a"] });
+    const chips = findAll(<OverviewView data={{ ...o, kids }} onOpenReview={() => undefined} />, (p) => String(p["aria-label"] ?? "").startsWith("Voorstel controleren"));
+    expect(chips.map((c) => c["aria-label"])).toEqual(["Voorstel controleren: Met item"]);
+    expect(squash(text(<OverviewView data={{ ...o, kids }} onOpenReview={() => undefined} />)).match(/Voorstel/g)!.length).toBeGreaterThanOrEqual(2);
+  });
+
   it("task rows have a tick and a named reassign button that act", () => {
     const onTick = vi.fn(); const onAssign = vi.fn();
     const tree = <TaskRow card={toCardView(cardRow({ owner: "Unassigned" }))} kids={kids} me="Dan" onTick={onTick} onAssign={onAssign} />;

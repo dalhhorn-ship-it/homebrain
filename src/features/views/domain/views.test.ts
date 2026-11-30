@@ -56,6 +56,11 @@ describe("date views", () => {
 });
 
 describe("overview", () => {
+  it("lists the dates that have an open review item (reviewDates), so only those Voorstel chips can be tapped", () => {
+    const rows = [date({ id: "a", status: "proposed" }), date({ id: "b", status: "proposed" })];
+    const o = buildOverview({ me: "Dan", today: "2026-09-21", dates: rows, cards: [], summaries: [], reviewOpen: 1, reviewDates: ["a"] });
+    expect(o.reviewDateIds).toEqual(["a"]);
+  });
   const dates = [
     date({ id: "in", start: "2026-10-02" }), date({ id: "out", start: "2026-10-05" }), date({ id: "past", start: "2026-09-20" }),
     date({ id: "span", start: "2026-09-18", end: "2026-09-22" }),
