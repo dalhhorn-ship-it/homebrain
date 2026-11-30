@@ -137,6 +137,20 @@ export const Tick = (p: { done: boolean; label: string; onToggle: () => void }) 
 
 export const ErrorNote = (p: { message: string | null }) => (p.message ? <p class="error" role="alert">{p.message}</p> : null);
 
+/** No answer from the server (HC-33 criteria 47, 48): says so and offers a retry; never the login screen. */
+export const NoConnection = (p: { onRetry: () => void }) => (
+  <div class="empty no-connection" role="alert">
+    <span class="ico" aria-hidden="true">⚠</span>
+    <p><strong>Geen verbinding</strong></p>
+    <p>Controleer je internet. Ik probeer het steeds opnieuw.</p>
+    <button type="button" class="btn primary" onClick={p.onRetry}>Opnieuw proberen</button>
+  </div>
+);
+
+/** Where a view waits for its first data: "Laden..." until a load fails, then the no-connection state (no endless spinner). */
+export const Loading = (p: { error: string | null; onRetry: () => void | Promise<void> }) =>
+  p.error ? <NoConnection onRetry={() => void p.onRetry()} /> : <p class="muted pad">Laden...</p>;
+
 /**
  * One Schoolnieuws summary (HC-32 criteria 42-45): heading = mail subject, else sender, with the date; the bullets as a list; the
  * "Wat we ermee deden" line on its own below. The text comes from a mail, so it is only ever rendered as text.

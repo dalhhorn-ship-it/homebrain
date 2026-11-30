@@ -1,6 +1,6 @@
 // UI contribution of the views feature: the Schoolnieuws archive in the "Meer" tab.
 import type { Kid } from "../../../core/model";
-import { Empty, ErrorNote, SummaryCard } from "../../../ui/components";
+import { Empty, ErrorNote, Loading, SummaryCard } from "../../../ui/components";
 import { usePoll } from "../../../ui/api";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
 import type { SummaryView } from "../domain/views";
@@ -13,8 +13,8 @@ export function NewsArchiveView({ data }: { data: NewsData }) {
 }
 
 function NewsArchive(p: SectionProps) {
-  const { data, error } = usePoll<NewsData>("/views/news", p.onUnauthorized);
-  return <div><ErrorNote message={error} />{data ? <NewsArchiveView data={data} /> : <p class="muted">Laden...</p>}</div>;
+  const { data, error, reload } = usePoll<NewsData>("/views/news", p.onUnauthorized);
+  return <div><ErrorNote message={data ? error : null} />{data ? <NewsArchiveView data={data} /> : <Loading error={error} onRetry={reload} />}</div>;
 }
 
 export const ui: UiContribution = {

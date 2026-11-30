@@ -1,0 +1,77 @@
+// Browser Back closes what is open before the app is left (HC-33 criterion 51).
+// Every open sheet, drawer, search dialog or Meer section is a "layer": opening it pushes one history entry (same URL, so deep links
+// such as /#meer and the Forward button keep working); Back (popstate to a lower depth) closes the layers above that depth; closing
+// by the UI steps the entry back again. A layer that is closed out of order leaves its entry "dead" until the layers above it are gone.
+import { useEffect, useRef } from "preact/hooks";
+
+interface Stack { entries: number; dead: Set<number>; owner: unknown }
+const stack: Stack = { entries: 0, dead: new Set(), owner: null };
+
+/** The depth stored in a history entry's state (0 = an entry that is not ours). */
+export const depthOf = (state: unknown): number => {
+  const d = (state as { hbLayer?: unknown } | null)?.hbLayer;
+  return typeof d === "number" ? d : 0;
+};
+
+const hist = (): History | null => (typeof history === "undefined" ? null : history);
+
+/** Pops dead entries that have become the top; returns how many steps back that takes. */
+export function collapseDead(s: Stack = stack): number {
+  let back = 0;
+  while (s.entries > 0 && s.dead.has(s.entries)) { s.dead.delete(s.entries); s.entries--; back++; }
+  return back;
+}
+
+const stepBack = (h: History, n: number): void => { try { h.go(-n); } catch { /* no history to step in */ } };
+
+/** Push the entry for a new layer; returns its depth, or 0 when there is no history to use. */
+export function pushLayer(): number {
+  const h = hist(); if (!h) return 0;
+  if (stack.owner !== h) { stack.owner = h; stack.entries = 0; stack.dead.clear(); } // a replaced history object (tests): start clean
+  // The entry we are on may belong to a layer that is gone (Forward onto it, or a reload): treat it as a dead entry below the new layer.
+  const here = depthOf(h.state);
+  for (let d = stack.entries + 1; d <= here; d++) stack.dead.add(d);
+  stack.entries = Math.max(stack.entries, here);
+  const depth = ++stack.entries;
+  try { h.pushState({ hbLayer: depth }, ""); } catch { stack.entries--; return 0; }
+  return depth;
+}
+
+/** The UI closed layer `depth` itself: step its entry back (now or once the layers above it are gone). */
+export function releaseLayer(depth: number): void {
+  const h = hist(); if (!h || !depth || stack.owner !== h) return;
+  stack.dead.add(depth);
+  const back = collapseDead();
+  if (back) stepBack(h, back);
+}
+
+/** Back went to an entry of depth `target`: forget the layers above it; returns how many extra steps back are due for dead entries. */
+export function popTo(target: number): number {
+  if (stack.entries > target) stack.entries = target;
+  for (const d of [...stack.dead]) if (d > stack.entries) stack.dead.delete(d);
+  return collapseDead();
+}
+
+/** While `active`, Back calls `onBack` (which must close the layer) instead of leaving the app. */
+export function useBackLayer(active: boolean, onBack: () => void): void {
+  const cb = useRef(onBack);
+  cb.current = onBack;
+  useEffect(() => {
+    if (!active) return undefined;
+    const depth = pushLayer();
+    if (!depth) return undefined;
+    let popped = false;
+    const onPop = (e: { state?: unknown }) => {
+      if (popped || depth <= depthOf(e.state)) return;
+      popped = true;
+      const extra = popTo(depthOf(e.state));
+      cb.current();
+      if (extra) { const h = hist(); if (h) stepBack(h, extra); }
+    };
+    window.addEventListener("popstate", onPop as EventListener);
+    return () => {
+      window.removeEventListener("popstate", onPop as EventListener);
+      if (!popped) releaseLayer(depth);
+    };
+  }, [active]);
+}

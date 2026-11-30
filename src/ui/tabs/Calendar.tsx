@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Kid, Visibility } from "../../core/model";
 import { datesOnDay, filterDates, LAYERS, monthGrid, weekDays, type DateView } from "../../features/views/domain/views";
-import { DateItem, Empty, ErrorNote, Section, TabFrame } from "../components";
+import { DateItem, Empty, ErrorNote, Loading, Section, TabFrame } from "../components";
 import { dayNumber, formatDay, formatLongDay, formatMonth, LAYER_LABELS, WEEKDAY_HEADS } from "../format";
 import { usePoll } from "../api";
 import type { CalMode } from "../range";
@@ -96,6 +96,6 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
 }
 
 export function CalendarTab(p: SectionProps & Omit<CalendarProps, "data">) {
-  const { data, error } = usePoll<CalendarData>("/views/calendar", p.onUnauthorized);
-  return <div class="tab"><ErrorNote message={error} />{data ? <CalendarView data={data} onPlanDay={p.onPlanDay} anchor={p.anchor} mode={p.mode} onMode={p.onMode} focusDay={p.focusDay} /> : <p class="muted pad">Laden...</p>}</div>;
+  const { data, error, reload } = usePoll<CalendarData>("/views/calendar", p.onUnauthorized);
+  return <div class="tab"><ErrorNote message={data ? error : null} />{data ? <CalendarView data={data} onPlanDay={p.onPlanDay} anchor={p.anchor} mode={p.mode} onMode={p.onMode} focusDay={p.focusDay} /> : <Loading error={error} onRetry={reload} />}</div>;
 }

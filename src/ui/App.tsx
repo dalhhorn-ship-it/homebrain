@@ -1,10 +1,10 @@
 // App shell (HC-24): session gate, one top bar (tabs, range switcher, search, "+ Plan"), locked panes; bottom tab bar on phone.
 import { useEffect, useState } from "preact/hooks";
 import { layoutFor, type Layout } from "../features/views/domain/views";
-import { api } from "./api";
+import { api, forgetSession, Unauthorized } from "./api";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor, type CalMode } from "./range";
 import { RangeSwitcher, SearchDialog, TabNav } from "./chrome";
-import { Empty } from "./components";
+import { Empty, NoConnection } from "./components";
 import { readPref, TASKS_VIEW_KEY, writePref } from "./prefs";
 import { openerOf, Sheet } from "./sheet";
 import { ToastHost, useToast, type Notify } from "./toast";
@@ -63,6 +63,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
   const [planOpener, setPlanOpener] = useState<HTMLElement | null>(null);
   const [meerStart, setMeerStart] = useState<string | null>(null);
   const [meerFocus, setMeerFocus] = useState<string | null>(null);
+  const [meerTaps, setMeerTaps] = useState(0); // tapping the active Meer tab again goes back to the Meer menu
   const [searchOpen, setSearchOpen] = useState(false);
   const [today] = useState(() => todayLocal(systemClock));
   const [ovOffset, setOvOffset] = useState(0);
@@ -85,7 +86,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
     return () => window.removeEventListener("keydown", on);
   }, []);
 
-  const goTab = (t: TabId) => { setMeerStart(null); setMeerFocus(null); setTab(t); };
+  const goTab = (t: TabId) => { if (t === tab && t === "meer") setMeerTaps(meerTaps + 1); setMeerStart(null); setMeerFocus(null); setTab(t); };
   const openPlan = (d?: string, e?: Event) => { setPlanDate(d); setPlanOpener(openerOf(e)); setPlanOpen(true); };
   const pick = (h: SearchHit) => {
     setSearchOpen(false);
@@ -112,9 +113,9 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
       <main class="main">
         {tab === "overzicht" ? <OverviewTab onUnauthorized={onUnauthorized} range={ovRange} shifted={ovOffset !== 0} newsOpen={newsOpen} onNewsToggle={setNewsOpen} onNotice={notify} onPlan={() => openPlan()} onOpenReview={(id) => { setMeerStart("controleren"); setMeerFocus(id ?? null); setTab("meer"); }} /> : null}
         {tab === "kalender" ? <CalendarTab onUnauthorized={onUnauthorized} anchor={calAnchor} mode={calMode} onMode={setCalMode} focusDay={focusDay} onPlanDay={(d) => openPlan(d)} /> : null}
-        {tab === "toetsen" ? <TestsTab onUnauthorized={onUnauthorized} /> : null}
+        {tab === "toetsen" ? <TestsTab onUnauthorized={onUnauthorized} onNotice={notify} /> : null}
         {tab === "taken" ? <TasksTab onUnauthorized={onUnauthorized} openCardId={openCard} view={tasksView} onView={chooseTasksView} onNotice={notify} /> : null}
-        {tab === "meer" ? <MoreView key={`${meerStart ?? "root"}:${meerFocus ?? ""}`} sections={registry.meerSections} me={me} onLogout={onLogout} onUnauthorized={onUnauthorized} initial={meerStart} focusId={meerFocus} onNotice={notify} /> : null}
+        {tab === "meer" ? <MoreView key={`${meerStart ?? "root"}:${meerFocus ?? ""}:${meerTaps}`} sections={registry.meerSections} me={me} onLogout={onLogout} onUnauthorized={onUnauthorized} initial={meerStart} focusId={meerFocus} onNotice={notify} /> : null}
         {extra.length ? <div class="extras">{extra.map((s) => { const C = s.component; return <C key={s.id} onUnauthorized={onUnauthorized} />; })}</div> : null}
       </main>
       {phone ? <TabNav tab={tab} bottom={true} onTab={goTab} /> : null}
@@ -128,17 +129,23 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
 export function App({ registry }: { registry: UiRegistry }) {
   const layout = useLayout();
   const [me, setMe] = useState<string | null | undefined>(undefined); // undefined: checking, null: signed out
-  useEffect(() => {
-    api<{ owner: string }>("/me").then((r) => setMe(r.owner)).catch(() => setMe(null));
-  }, []);
-  const logout = async () => {
-    if (!isLocal()) { location.href = "/cdn-cgi/access/logout"; return; } // Cloudflare Access sign-out
-    await fetch("/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
-    setMe(null);
+  const [down, setDown] = useState(false); // the check got no usable answer (offline, server trouble): not the same as signed out
+  const check = () => {
+    forgetSession(); // a new session (or a retry before one exists) starts with nothing remembered
+    setDown(false); setMe(undefined);
+    api<{ owner: string }>("/me").then((r) => setMe(r.owner)).catch((e) => { if (e instanceof Unauthorized) setMe(null); else setDown(true); });
   };
+  useEffect(check, []);
+  const signedOut = () => { forgetSession(); setMe(null); };
+  const logout = async () => {
+    if (!isLocal()) { forgetSession(); location.href = "/cdn-cgi/access/logout"; return; } // Cloudflare Access sign-out
+    await fetch("/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
+    signedOut();
+  };
+  if (down) return <div data-layout={layout}><main class="main login"><h1 class="title">Parent OS</h1><NoConnection onRetry={check} /></main></div>;
   if (me === undefined) return <p class="boot">Laden...</p>;
   if (me === null) return <div data-layout={layout}><LoginScreen /></div>;
-  return <Shell me={me} registry={registry} layout={layout} onUnauthorized={() => setMe(null)} onLogout={logout} />;
+  return <Shell me={me} registry={registry} layout={layout} onUnauthorized={signedOut} onLogout={logout} />;
 }
 
 export { buildRegistry };

@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { usePoll } from "../api";
+import { useBackLayer } from "../history";
 import { Empty, TabFrame } from "../components";
 import type { MeerSection, SectionProps } from "../registry";
 
@@ -17,6 +18,7 @@ export function SettingsSection({ me, onLogout }: { me: string; onLogout: () => 
 /** The "Meer" tab: a list of sections contributed by features, plus the built-in settings. */
 export function MoreView({ sections, me, onLogout, onUnauthorized, initial, focusId, onNotice }: { sections: MeerSection[]; me: string; onLogout: () => void; onUnauthorized?: () => void; initial?: string | null; focusId?: string | null; onNotice?: SectionProps["onNotice"] }) {
   const [open, setOpen] = useState<string | null>(initial ?? null);
+  useBackLayer(open !== null, () => setOpen(null)); // browser Back leaves the section for the menu before the app is left
   const overview = usePoll<{ reviewCount: number }>(open ? null : "/views/overview", onUnauthorized, 30000);
   const reviewCount = overview.data?.reviewCount ?? 0;
   const all: MeerSection[] = [...sections, { id: "instellingen", title: "Instellingen", order: 1000, component: () => <SettingsSection me={me} onLogout={onLogout} /> }];

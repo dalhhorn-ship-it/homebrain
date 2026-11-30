@@ -1,7 +1,7 @@
 // UI contribution of uitjes: Meer, Uitjes. Renders the stored brief from the safe Markdown subset as elements (never as HTML).
 import type { ComponentChildren } from "preact";
 import { usePoll } from "../../../ui/api";
-import { Empty, ErrorNote } from "../../../ui/components";
+import { Empty, Loading } from "../../../ui/components";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
 import { parseMarkdown, updatedLabel, type Block, type Inline } from "../domain/markdown";
 
@@ -18,8 +18,8 @@ const block = (b: Block): ComponentChildren =>
   : <ol>{b.items.map((i) => <li>{inline(i)}</li>)}</ol>;
 
 function Uitjes(p: SectionProps) {
-  const { data, error } = usePoll<{ brief: { text: string; updated_at: string } | null }>("/uitjes", p.onUnauthorized, 5 * 60_000);
-  if (!data) return <div><ErrorNote message={error} /><p class="muted">Laden...</p></div>;
+  const { data, error, reload } = usePoll<{ brief: { text: string; updated_at: string } | null }>("/uitjes", p.onUnauthorized, 5 * 60_000);
+  if (!data) return <div><Loading error={error} onRetry={reload} /></div>;
   if (!data.brief) return <Empty>Er is nog geen uitjesoverzicht. Zodra het dagelijkse overzicht binnen is, staat het hier.</Empty>;
   return (
     <div class="stack uitjes">

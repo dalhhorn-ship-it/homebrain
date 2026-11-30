@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
 import type { Kid } from "../../core/model";
-import type { DateView, Me, Overview } from "../../features/views/domain/views";
-import { DateItem, Empty, ErrorNote, Pill, SummaryCard, TabFrame, TaskRow } from "../components";
+import type { CardView, DateView, Me, Overview } from "../../features/views/domain/views";
+import { DateItem, Empty, ErrorNote, Loading, Pill, SummaryCard, TabFrame, TaskRow } from "../components";
 import { api, usePoll } from "../api";
 import type { SectionProps } from "../registry";
 import { noticeFor, type CardPatch } from "./board";
@@ -110,10 +110,15 @@ export interface OverviewTabProps extends SectionProps {
   onNewsToggle: (open: boolean) => void;
 }
 
+const withTick = (c: CardView, ticks: Record<string, boolean>): CardView => (c.id in ticks ? { ...c, done: ticks[c.id]!, column: ticks[c.id] ? "done" : c.column === "done" ? "todo" : c.column } : c);
+
 export function OverviewTab(p: OverviewTabProps) {
   const { data, error, reload } = usePoll<OverviewData>("/views/overview", p.onUnauthorized);
   const cal = usePoll<{ dates: DateView[] }>(p.shifted ? "/views/calendar" : null, p.onUnauthorized);
   const [list, setList] = useState<TaskList>("mine");
+  /** Ticks shown before the server has answered (id -> done); dropped when the answer is in, so a failed save reverts. */
+  const [ticks, setTicks] = useState<Record<string, boolean>>({});
+  const settle = (id: string) => setTicks((t) => { const { [id]: _gone, ...rest } = t; return rest; });
   /** Runs the request, reloads, and reports whether it worked (callers confirm only after success). */
   const act = async (fn: () => Promise<unknown>): Promise<boolean> => {
     let ok = true;
@@ -126,9 +131,12 @@ export function OverviewTab(p: OverviewTabProps) {
   const actions: OverviewActions = {
     tick: (id, done) => {
       const prev = find(id);
-      void act(() => api(`/views/cards/${id}/tick`, { method: "POST", body: { done } })).then((ok) => {
-        if (!ok) p.onNotice?.("Dat lukte niet");
-        else if (prev) p.onNotice?.(done ? "Klaar" : "Weer open", () => void patch(id, { column: prev.column }));
+      setTicks((t) => ({ ...t, [id]: done })); // the new state shows on the moment
+      void api(`/views/cards/${id}/tick`, { method: "POST", body: { done } }).then(() => true, () => false).then(async (ok) => {
+        if (!ok) { settle(id); p.onNotice?.("Dat lukte niet. Het vinkje is teruggezet."); }
+        await reload();
+        settle(id);
+        if (ok && prev) p.onNotice?.(done ? "Klaar" : "Weer open", () => void patch(id, { column: prev.column }));
       });
     },
     assign: (id, owner) => {
@@ -140,13 +148,14 @@ export function OverviewTab(p: OverviewTabProps) {
       });
     },
   };
+  const shown = data && Object.keys(ticks).length ? { ...data, myCards: data.myCards.map((c) => withTick(c, ticks)), unassigned: data.unassigned.map((c) => withTick(c, ticks)) } : data;
   const dates = p.shifted ? (cal.data ? cal.data.dates.filter((d) => (d.endDay ?? d.day) >= p.range.from && d.day <= p.range.to) : []) : undefined;
   return (
     <div class="tab">
-      <ErrorNote message={error} />
-      {data
-        ? <OverviewView data={data} dates={dates} actions={actions} list={list} onList={setList} newsOpen={p.newsOpen} onNewsToggle={p.onNewsToggle} onOpenReview={p.onOpenReview} onPlan={p.onPlan} />
-        : <p class="muted pad">Laden...</p>}
+      <ErrorNote message={data ? error : null} />
+      {shown
+        ? <OverviewView data={shown} dates={dates} actions={actions} list={list} onList={setList} newsOpen={p.newsOpen} onNewsToggle={p.onNewsToggle} onOpenReview={p.onOpenReview} onPlan={p.onPlan} />
+        : <Loading error={error} onRetry={reload} />}
     </div>
   );
 }

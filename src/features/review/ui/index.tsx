@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Kid } from "../../../core/model";
 import { api, usePoll } from "../../../ui/api";
-import { Empty, ErrorNote } from "../../../ui/components";
+import { Empty, ErrorNote, Loading } from "../../../ui/components";
 import { formatDay, KIND_LABELS } from "../../../ui/format";
 import { kidName } from "../../views/domain/views";
 import { openerOf, Sheet } from "../../../ui/sheet";
@@ -155,7 +155,7 @@ function ReviewQueue(p: SectionProps) {
     discard,
   };
   const shown = data ? { items: data.items.filter((i) => !hidden.includes(i.id)) } : null;
-  return <div><ErrorNote message={error ?? fail} />{shown ? <ReviewQueueView data={shown} kids={kids} act={act} focusId={p.focusId} /> : <p class="muted">Laden...</p>}</div>;
+  return <div><ErrorNote message={error ?? fail} />{shown ? <ReviewQueueView data={shown} kids={kids} act={act} focusId={p.focusId} /> : <Loading error={error} onRetry={reload} />}</div>;
 }
 
 export const ui: UiContribution = {

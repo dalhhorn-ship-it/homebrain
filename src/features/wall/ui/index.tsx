@@ -3,7 +3,7 @@
 // the scope of the link, not the link itself (create a new one when it is lost).
 import { useState } from "preact/hooks";
 import { api, usePoll } from "../../../ui/api";
-import { ErrorNote } from "../../../ui/components";
+import { ErrorNote, Loading } from "../../../ui/components";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
 
 type Mode = "family" | "loui";
@@ -53,7 +53,7 @@ export function WallSection(p: SectionProps) {
     catch { p.onNotice?.("Kopiëren lukte niet: selecteer de link en kopieer hem zelf"); }
   };
 
-  if (!link) return <div><ErrorNote message={error} /><p class="muted">Laden...</p></div>;
+  if (!link) return <div><Loading error={error} onRetry={reload} /></div>;
   const about = MODES.find((m) => m.id === choice)!.about;
   return (
     <div class="form">

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Kid, Owner, Visibility } from "../../../core/model";
 import { api, usePoll } from "../../../ui/api";
-import { Empty, ErrorNote } from "../../../ui/components";
+import { Empty, ErrorNote, Loading } from "../../../ui/components";
 import { LAYER_LABELS, OWNER_LABELS } from "../../../ui/format";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
 import type { Notify } from "../../../ui/toast";
@@ -133,11 +133,11 @@ export function ConceptForm({ onClose, saved }: { onClose: () => void; saved?: (
 }
 
 export function Plan({ onClose, date, onNotice }: { onClose: () => void; date?: string; onNotice?: Notify }) {
-  const { data, error } = usePoll<PlanOptions>("/plan/options", undefined, 60000);
+  const { data, error, reload } = usePoll<PlanOptions>("/plan/options", undefined, 60000);
   return (
     <div>
       <ErrorNote message={error} />
-      {data ? <PlanForm options={data} date={date} onClose={onClose} onNotice={onNotice} /> : <p class="muted">Laden...</p>}
+      {data ? <PlanForm options={data} date={date} onClose={onClose} onNotice={onNotice} /> : <Loading error={error} onRetry={reload} />}
       <ConceptForm onClose={onClose} />
     </div>
   );

@@ -1,7 +1,7 @@
 // UI contribution of schedule: Meer, Schema (per-kid list; add, edit, end an entry; edit exception periods).
 import { useState } from "preact/hooks";
 import { api, usePoll } from "../../../ui/api";
-import { Empty, ErrorNote } from "../../../ui/components";
+import { Empty, ErrorNote, Loading } from "../../../ui/components";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
 import { DAY_PARTS, validityLabel, whenLabel, type ExceptionPeriod, type ScheduleEntry } from "../domain/schedule";
 
@@ -99,10 +99,10 @@ export function SchemaList({ entries, kids, onEdit, onEnd }: { entries: Schedule
 
 function Schema(p: SectionProps) {
   const { data, error, reload } = usePoll<{ entries: ScheduleEntry[] }>("/schedule", p.onUnauthorized, 60_000);
-  const { data: cal } = usePoll<{ kids: Kid[]; today: string }>("/views/calendar", p.onUnauthorized, 60_000);
+  const { data: cal, error: calError, reload: reloadCal } = usePoll<{ kids: Kid[]; today: string }>("/views/calendar", p.onUnauthorized, 60_000);
   const [editing, setEditing] = useState<ScheduleEntry | "new" | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  if (!data || !cal) return <div><ErrorNote message={error} /><p class="muted">Laden...</p></div>;
+  if (!data || !cal) return <div><ErrorNote message={data ? error : null} /><Loading error={error ?? calError} onRetry={() => { void reload(); void reloadCal(); }} /></div>;
   async function end(e: ScheduleEntry) {
     const until = cal!.today > e.valid_from ? cal!.today : e.valid_from;
     try {

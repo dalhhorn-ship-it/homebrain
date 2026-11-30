@@ -2,6 +2,7 @@
 // goes back to the control that opened it. Used by "+ Plan" and the Controleren edit form.
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef } from "preact/hooks";
+import { useBackLayer } from "./history";
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 const canFocus = (x: unknown): x is HTMLElement => typeof (x as { focus?: unknown } | null)?.focus === "function";
@@ -24,6 +25,7 @@ export function Sheet({ label, onClose, opener, children }: { label: string; onC
     if (typeof document !== "undefined" && typeof document.querySelector === "function") document.querySelector<HTMLElement>(`.tab ${FOCUSABLE.split(",").join(", .tab ")}, main button`)?.focus?.();
   };
   useEffect(() => { box.current?.focus?.(); }, []);
+  useBackLayer(true, close); // browser Back closes the sheet before the app is left
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }
     if (e.key !== "Tab") return;

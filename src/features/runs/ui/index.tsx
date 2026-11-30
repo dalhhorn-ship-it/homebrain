@@ -1,6 +1,6 @@
 // UI contribution of runs: Meer, Automatisering (list of runs) and the Overzicht warning.
 import { useState } from "preact/hooks";
-import { Empty, ErrorNote, Pill } from "../../../ui/components";
+import { Empty, ErrorNote, Loading, Pill } from "../../../ui/components";
 import { usePoll } from "../../../ui/api";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
 import type { RunView, Watch } from "../domain/runs";
@@ -50,8 +50,8 @@ export function RunsView({ runs }: { runs: RunView[] }) {
 }
 
 function Automatisering(p: SectionProps) {
-  const { data, error } = usePoll<{ runs: RunView[] }>("/runs", p.onUnauthorized);
-  return <div><ErrorNote message={error} />{data ? <RunsView runs={data.runs} /> : <p class="muted">Laden...</p>}</div>;
+  const { data, error, reload } = usePoll<{ runs: RunView[] }>("/runs", p.onUnauthorized);
+  return <div><ErrorNote message={data ? error : null} />{data ? <RunsView runs={data.runs} /> : <Loading error={error} onRetry={reload} />}</div>;
 }
 
 function MissedRunWarning(p: SectionProps) {
