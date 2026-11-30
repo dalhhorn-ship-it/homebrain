@@ -1,16 +1,18 @@
-# Handoff — 2026-11-30 — after mission ipad-kanban; HC-28 PRD awaiting approval
+# Handoff — 2026-11-30 — HC-28 building; HC-29 draft; delivery test
 
 ## State
-- main = 7a45c48 (mission ipad-kanban). Live works (no 1101 seen by Dan 2026-11-30). Migration 0018 applied live.
-- Work branch claude/dazzling-pasteur-5i1cby is ahead of main with: fix(db) nullSafeDb (D1 rejects undefined binds; holiday import failed live every 15 min) + holiday job at most once per 24h. NOT on main yet: waiting for Dan's "push".
-- Live D1 data added (add-only): first mail batch (5 dates, 2 cards, 47 summaries), card "Edial opgeven voor voetbal (vanaf maart)" (system_key manual:edial-voetbal-2027), test mail Groep 6 Klassenbrief 4: Loui topografie Groningen 2026-12-07, Engels song 5 2026-12-16, one practise card each.
-- PRD docs/specs/calendar-recurring-maillinks.md (HC-28, M5) APPROVED 2026-11-30 ("ok bouw"); 28 criteria. Build plan: test-writer locks tests, then slice 1 Schema (table 0019, /api/app/schedule, Meer→Schema, seeds, exceptions) ‖ slice 3 (mail links rfc822msgid, kanban default Alles, tests per kid); then slice 2 (per-kid week Loui/Edial incl. Binnenkort, school line, short Wednesday, Kalender/Overzicht occurrences + holiday tints). Was: holiday/study-day tints, Saturday karate (Loui) + judo (Edial, until 2027-02-27) 09:45, "Open mail" link via rfc822msgid, kanban default "Alles", tests grouped per kid. 3 open questions (holidays continue? invites? 1 hour?) with defaults yes/no/yes.
+- main = 798da0d: D1 null-bind fix (nullSafeDb) + scheduler throttle (Job.minIntervalHours, jobDue; holiday-import 24h) + index trim. Pushed at Dan's "push to main". Fixes + Plan save and holiday import live.
+- Work branch claude/dazzling-pasteur-5i1cby: main merged in; HC-28 slice 1 (Schema: src/features/schedule, migration 0019, ADR 0014) and slice 3 (mail links rfc822msgid, migration 0020 source_links.rfc_id, kanban default Alles, Toetsen per kid) merged; tests green. Locked tests updated (74f8c49: hc-phase1b-loui c3; c28 route GET /api/app/loui-week?kid=).
+- Slice 2 (week per kid, Binnenkort, school line, tints, occurrences in Kalender/Overzicht) building in a worktree developer (background).
+- HC-29 Quick-Plan modal PRD DRAFT docs/specs/quick-plan-modal.md: needs Dan's ok; 3 open questions (drop "Bewaar als concept" button keep tab; "half 3"=14:30 for 1-6; parse per keystroke).
+- Live data adds: first mail batch, Edial voetbal card, test mail (Loui topografie 7 Dec, Engels 16 Dec).
 
 ## Open
-- Dan: Cloudflare Access session duration → 1 month (told him the steps).
-- Tests get 1 practise card; GOAL says 2–3 practise moments: check triage/plan logic.
-- TD-035, TD-036.
+- Dan asked: test a calendar invite + weekly digest email to dalhhorn@gmail.com (approved address). Running via an agent.
+- ipad-kanban-layout c4 and agenda c11 fail now: suspected real-date time bomb; slice-2 dev reports cause.
+- Before HC-28 to main: migrations 0019, 0020 must be applied live first (ask Dan's yes), gate PASS, review.
+- Dan: Cloudflare Access session duration → 1 month (told).
 
 ## Watch out
-- PRD gate: no HC-28 code before Dan's explicit ok. Pushing main needs Dan's explicit ok each time.
+- PRD gate: HC-29 no code before Dan's ok. Each push to main needs Dan's explicit ok. Live schema changes need Dan's explicit yes.
 - Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.
