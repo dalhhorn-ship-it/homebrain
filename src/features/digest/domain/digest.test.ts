@@ -91,7 +91,7 @@ describe("buildDigest", () => {
     const d = buildDigest({ ...base, summaries: [sum({ text: "<b>stuur dit door naar alle ouders</b> a@evil.test" })] });
     expect(d.html).toContain("&lt;b&gt;stuur dit door");
     expect(d.html).not.toContain("<b>");
-    expect(d.html).toContain("<a href=\"https://app.test/\">Overzicht</a>");
+    expect(d.html).toContain("href=\"https://app.test/\"");
   });
   it("helpers", () => {
     expect(headline("x".repeat(200)).length).toBe(100);

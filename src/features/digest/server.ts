@@ -65,7 +65,7 @@ export async function runDigest(ctx: { env: Env; db: Db; clock: Clock }): Promis
   for (const p of todo) {
     const d = buildDigest({ me: p.owner, slotDate: slot, cards, dates, summaries: summaries.results, reviewOpen: review.length, runs, appUrl: ctx.env.APP_URL ?? "" });
     try {
-      const q = await outbox.enqueue({ op: "mail.send", target, itemKey: p.email, payload: () => ({ to: p.email, subject: d.subject, text: d.text }) });
+      const q = await outbox.enqueue({ op: "mail.send", target, itemKey: p.email, payload: () => ({ to: p.email, subject: d.subject, text: d.text, html: d.html }) });
       if (q.kind === "queued") n++;
     } catch (e) {
       errors.push(`${p.owner}:${e instanceof PayloadError ? "too_large" : "send_failed"}`); // retried on the next tick within the hour
