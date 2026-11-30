@@ -42,3 +42,4 @@ src/generated/
 public/build/
 dist/
 *.tsbuildinfo
+.factory/cache/
