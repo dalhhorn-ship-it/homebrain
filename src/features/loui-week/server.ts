@@ -1,31 +1,35 @@
-// Loui's week (HC-14), app zone: GET /api/app/loui-week (JSON with ?format=json or Accept: application/json, else the A4 page)
+// A kid's week (HC-14, HC-28), app zone: GET /api/app/loui-week (JSON with ?format=json or Accept: application/json, else the A4 page)
 // and GET /api/app/loui-week/print (always the A4 page). ?week=YYYY-MM-DD picks any day in the wanted week (Monday start).
+// ?kid=<name or id> picks the kid; no kid = Loui (old links keep working); an unknown kid is 404.
 import { Hono, type Context } from "hono";
 import { createStore } from "../../core/store";
 import { todayLocal } from "../../platform/clock";
 import type { AppEnv, Feature } from "../../platform/feature";
-import { buildLouiWeek, isCivil, louiKid, mondayOf, renderPrint } from "./domain/week";
+import { listEntries } from "../schedule/server";
+import { buildLouiWeek, isCivil, mondayOf, pickKid, renderPrint } from "./domain/week";
 
 const app = new Hono<AppEnv>();
 
 async function load(c: Context<AppEnv>) {
   const q = c.req.query("week");
-  if (q !== undefined && !isCivil(q)) return null;
+  if (q !== undefined && !isCivil(q)) return { error: c.json({ error: "invalid_week" }, 400) };
   const s = createStore(c.get("db"), c.get("clock"));
-  const [dates, cards, kids] = await Promise.all([s.listDates(), s.listCards(), s.kids()]);
-  return buildLouiWeek({ monday: mondayOf(q ?? todayLocal(c.get("clock"))), dates, cards, loui: louiKid(kids)?.id });
+  const [dates, cards, kids, entries] = await Promise.all([s.listDates(), s.listCards(), s.kids(), listEntries(c.get("db"))]);
+  const kid = pickKid(kids, c.req.query("kid"));
+  if (kid === null) return { error: c.json({ error: "unknown_kid" }, 404) };
+  return { week: buildLouiWeek({ monday: mondayOf(q ?? todayLocal(c.get("clock"))), dates, cards, kid: kid?.id, name: kid?.name, kids, entries }) };
 }
 
 app.get("/loui-week", async (c) => {
-  const w = await load(c);
-  if (!w) return c.json({ error: "invalid_week" }, 400);
-  if (c.req.query("format") === "json" || (c.req.header("accept") ?? "").includes("application/json")) return c.json(w);
-  return c.html(renderPrint(w));
+  const r = await load(c);
+  if (r.error) return r.error;
+  if (c.req.query("format") === "json" || (c.req.header("accept") ?? "").includes("application/json")) return c.json(r.week);
+  return c.html(renderPrint(r.week));
 });
 
 app.get("/loui-week/print", async (c) => {
-  const w = await load(c);
-  return w ? c.html(renderPrint(w)) : c.json({ error: "invalid_week" }, 400);
+  const r = await load(c);
+  return r.error ?? c.html(renderPrint(r.week));
 });
 
 export const feature: Feature = { routes: { app } };

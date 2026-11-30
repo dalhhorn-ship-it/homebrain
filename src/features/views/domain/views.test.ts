@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CardRow, DateRow, SummaryRow } from "../../../core/model";
 import {
   buildCalendar, buildOverview, buildTests, columnOf, datesOnDay, filterCards, filterDates, groupByColumn, kidName,
-  layoutFor, monthGrid, statusFor, toCardView, toDateView, twoWeekRange, weekDays,
+  layoutFor, monthGrid, scheduleViews, statusFor, toCardView, toDateView, twoWeekRange, weekDays,
 } from "./views";
 
 const date = (o: Partial<DateRow>): DateRow => ({
@@ -136,5 +136,23 @@ describe("tasks", () => {
     expect(kidName([{ id: "loui", name: "Loui" }], "loui")).toBe("Loui");
     expect(kidName([], null)).toBeNull();
     expect(kidName([], "zzz")).toBeNull();
+  });
+});
+
+describe("scheduleViews (HC-28)", () => {
+  const entry = (o: object) => ({ id: "e1", kid_id: "L", title: "Karate", place: null, weekday: 6, start_time: "09:45", end_time: "10:45", day_part: null, valid_from: "2026-11-30", valid_until: null, skip_school_holidays: false, exceptions: [], ...o }) as never;
+  it("turns occurrences into confirmed family agenda rows, day-part entries without a time", () => {
+    const v = scheduleViews([entry({}), entry({ id: "e2", title: "BSO", weekday: 1, start_time: null, end_time: null, day_part: "middag" })], "2026-12-05", "2026-12-07", []);
+    expect(v.map((x) => [x.day, x.title, x.time, x.kidId])).toEqual([["2026-12-05", "Karate", "09:45", "L"], ["2026-12-07", "BSO - middag (na school)", null, "L"]]);
+    expect(v[0]).toMatchObject({ layer: "family", status: "confirmed", id: "schedule:e1:2026-12-05" });
+  });
+  it("skip_school_holidays hides the occurrence inside a holiday Date", () => {
+    const hol = date({ kind: "holiday", start: "2026-12-05", end: "2026-12-06" });
+    expect(scheduleViews([entry({ skip_school_holidays: true })], "2026-12-05", "2026-12-12", [hol]).map((x) => x.day)).toEqual(["2026-12-12"]);
+  });
+  it("buildCalendar and buildOverview merge them in", () => {
+    expect(buildCalendar([], undefined, [entry({})], "2026-12-02").some((x) => x.day === "2026-12-05")).toBe(true);
+    const o = buildOverview({ me: "Dan", today: "2026-12-02", dates: [], cards: [], summaries: [], reviewOpen: 0, entries: [entry({})] });
+    expect(o.dates.map((x) => x.day)).toEqual(["2026-12-05", "2026-12-12"]);
   });
 });

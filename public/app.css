@@ -192,3 +192,13 @@ ul { list-style: none; margin: 0; padding: 0; }
 [data-layout="phone"] .rows > li.agenda-card { max-height: none; flex-wrap: wrap; }
 [data-layout="phone"] .agenda-chips { max-width: none; flex-basis: 100%; justify-content: flex-start; }
 /* ---- end agenda cards ---- */
+
+/* HC-28 holiday / study-day tint: background only; the name label always accompanies it. Both themes keep text contrast >= 4.5:1
+   (checked by src/ui/tint.test.ts against --ink and --ink-muted). */
+:root, [data-theme="night"] { --holiday-bg: #14301f; --study-bg: #26234a; }
+[data-theme="day"] { --holiday-bg: #dcf2e4; --study-bg: #e5e3fb; }
+.cal .day.holiday, .section.holiday, .rows > li.agenda-card.holiday, .rows > li.holiday { background: var(--holiday-bg); }
+.cal .day.study, .section.study, .rows > li.agenda-card.study { background: var(--study-bg); }
+.cal .ev.hol-name { font-weight: 600; color: var(--ink); }
+[data-layout="phone"] .cal .ev.hol-name { display: block; }
+.wk-ic { font-size: 1.1em; }

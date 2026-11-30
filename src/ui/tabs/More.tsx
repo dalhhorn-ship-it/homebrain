@@ -23,7 +23,7 @@ export function MoreView({ sections, me, onLogout, onUnauthorized, initial }: { 
     return (
       <TabFrame sub={<button type="button" class="btn slim" onClick={() => setOpen(null)}>{"‹"} Meer</button>}>
         <h2 class="headline" style={{ marginBottom: "var(--space-3)" }}>{current.title}</h2>
-        <C onUnauthorized={onUnauthorized} />
+        <C onUnauthorized={onUnauthorized} onOpenSection={setOpen} />
       </TabFrame>
     );
   }
