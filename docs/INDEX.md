@@ -20,13 +20,13 @@
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded… |
 | docs/BACKLOG.md | 79 | Milestones and… — sections: Milesto…:7, Milesto…:12, Milesto…:39, Milesto…:44, Milesto…:51, Milesto…:64, Milesto…:75 |
-| docs/DEPLOY-CHECKLIST.md | 106 | For Dan, every… — sections: 1.…:5, 2.…:18, 3.…:45, 4. Go…:52, 5.…:61, 6.…:72, 7.…:86, One-off…:103 |
+| docs/DEPLOY-CHECKLIST.md | 104 | For Dan, every… — sections: 1.…:5, 2.…:18, 3.…:44, 4. Go…:51, 5.…:60, 6.…:71, 7.…:85, One-off…:101 |
 | docs/GOAL.md | 63 | Parent OS… — sections: Outcome:5, Users:16, Artifac…:22, Constra…:25, Risk…:32, Accepta…:39, Non-goa…:48, First…:55, Open…:58 |
 | docs/OPERATING-MODEL.md | 71 | How this project… — sections: Path…:5, Agents…:11, Practic…:28, Policies:37, Commands:43, Quality…:51, Deploy:60, Budgets:63, Deviati…:68 |
-| docs/TECH-DEBT.md | 60 | Known shortcuts… — sections: Open:7, Resolved:55 |
+| docs/TECH-DEBT.md | 61 | Known shortcuts… — sections: Open:7, Resolved:45 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for… — sections: Start…:5, Adopt…:18, The flow:38, What's…:69, Guard…:84, Autonom…:91, Commands:111, Maintai…:128, License:132 |
 | docs/decisions/0003-threat-model.md | 83 | 0003 — Threat… — sections: Context:5, Assets:8, Trust…:18, Threats…:36, Options…:64, Decision:69, Assumpt…:72, Residua…:78, Consequ…:82 |
-| docs/decisions/0004-architecture.md | 114 | 0004 —… — sections: Context:5, Options:8, Decision:14, Compone…:17, Data…:36, Triage…:39, Test…:60, Command…:66, Folder…:79, Secrets…:82, Risks…:85, Assumpt…:89, Build…:92, Consequ…:113 |
+| docs/decisions/0004-architecture.md | 117 | 0004 —… — sections: Context:5, Options:8, Decision:14, Compone…:17, Data…:36, Triage…:39, Test…:60, Command…:66, Folder…:79, Secrets…:82, Risks…:85, Assumpt…:89, Build…:92, Consequ…:116 |
 | docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound… — sections: Context:5, Options:8, Decision:17, Threat-…:60, Spikes…:72, Test…:81, Build…:89, Consequ…:99 |
 | docs/decisions/0015-top-tabs-and-event-notes.md | 30 | 0015 — Top tabs… — sections: Context:5, Options:8, Decision:14, Consequ…:24 |
 | docs/decisions/0016-wall-my-week-write-and-weekmail.md | 41 | 0016 — Wall "Mijn… — sections: Context:5, Options:8, Decision:15, Consequ…:38 |

@@ -28,7 +28,6 @@ export function createTestApp(opts: TestAppOptions = {}) {
   const env: Env = {
     DB: db,
     ENVIRONMENT: "test",
-    ADAPTERS: "standin",
     AUTH_PROVIDER: "standin",
     PARENTS: JSON.stringify([{ email: "parent-a@example.test", owner: "Dan" }, { email: "parent-b@example.test", owner: "Partner" }]),
     SENDER_ALLOWLIST: "school@example.test",

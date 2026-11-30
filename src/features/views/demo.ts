@@ -8,6 +8,12 @@ import { finishRun, startRun, submitMail } from "../triage/domain/triage";
 import fixtureMails from "../triage/fixtures/mail-import.fixture.json";
 import { createProcessedStore } from "../triage/store";
 
+/** Dutch name of a school holiday starting on this date (the demo holiday sits at today + 21 days, so any month is possible). */
+export function holidayName(start: string): string {
+  const names: Record<string, string> = { "02": "Voorjaarsvakantie", "04": "Meivakantie", "05": "Meivakantie", "07": "Zomervakantie", "08": "Zomervakantie", "10": "Herfstvakantie", "12": "Kerstvakantie", "01": "Kerstvakantie" };
+  return names[start.slice(5, 7)] ?? "Vakantie";
+}
+
 /** Seeds once when the database has no Dates yet. */
 export async function seedDemo(db: Db, clock: Clock): Promise<boolean> {
   const s = createStore(db, clock);
@@ -21,7 +27,7 @@ export async function seedDemo(db: Db, clock: Clock): Promise<boolean> {
   await s.createDate({ title: "Ouderavond groep 6B", start: at(6, "18:30"), kind: "event", kidId: "loui", visibility: "work", status: "confirmed", attend: true });
   await s.createDate({ title: "Verjaardag opa Piet", start: day(9), kind: "birthday", allDay: true, visibility: "family", status: "confirmed" });
   await s.createDate({ title: "Inleveren excursiebrief", start: day(3), kind: "deadline", allDay: true, kidId: "edial", status: "proposed", confidence: 0.6 });
-  await s.createDate({ title: "Herfstvakantie", start: day(21), end: day(29), kind: "holiday", allDay: true, visibility: "family", status: "confirmed" });
+  await s.createDate({ title: holidayName(day(21)), start: day(21), end: day(29), kind: "holiday", allDay: true, visibility: "family", status: "confirmed" });
   const toets = (await s.createDate({ title: "Toets rekenen: breuken", start: day(8), kind: "test", allDay: true, kidId: "loui", status: "confirmed" })).date;
   const toets2 = (await s.createDate({ title: "Toets topografie", start: day(15), kind: "test", allDay: true, kidId: "loui", status: "confirmed" })).date;
 

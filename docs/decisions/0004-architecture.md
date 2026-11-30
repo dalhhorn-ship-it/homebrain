@@ -29,7 +29,7 @@ Phase 1 needs a few things: a Dutch PWA for two parents, a JSON API, and a narro
   - calendar publisher (HC-11)
   - mail sender (HC-13)
 
-  `ADAPTERS=standin|google` picks the implementation. Stand-in plus `ENVIRONMENT=production` refuses to run (ADR 0003 T15). Real Google adapters are written against the same interface, but are **parked** until credentials exist.
+  Stand-in sign-in plus `ENVIRONMENT=production` refuses to run (ADR 0003 T15). The parked Google calendar and mail adapters and the `ADAPTERS` switch were removed after HC-20b (TD-023); delivery goes through the outbox (ADR 0007).
 - **Worker entry** (`src/worker.ts`): `fetch` handles the Hono app plus the assets binding for the PWA. `scheduled` runs every 15 min (`*/15 * * * *`) and calls each registered job with the clock. Jobs decide on local Amsterdam time and are idempotent: digest Sun 07:00 (DST-safe), publisher with retry, the 36 h watch, and the 1 Aug rollover.
 - **UI**: Preact SPA, Dutch, bundled by esbuild into `public/build/` (gitignored). Tokens are copied from the reference `tokens.css`. Layout is by width (phone < 744, tablet 744–1179, laptop ≥ 1180). Tabs are Overzicht · Kalender · Schema · Toetsen · Taken · Schoolnieuws · Things to do · Meer (features add top tabs, ADR 0015), plus "+ Plan"; on a phone one "Menu" button replaces the tab bar. Polling runs every ≤ 5 s while visible. The wall page is a separate small entry (`src/features/wall/ui/page.tsx`) that carries no app code. `tools/build.mjs` bundles `src/ui/main.tsx` plus every `src/features/*/ui/page.tsx`.
 
@@ -108,7 +108,10 @@ Hono is acceptable as the router. One Worker serves the app, the API and the ass
 | HC-14 Loui's printable week | `src/features/loui-week/`, `migrations/0014_*.sql` | 6 | HC-9 |
 | HC-15 Wall mode + link tokens | `src/features/wall/`, `migrations/0015_*.sql` | 6 | HC-9 |
 
-HC-16 (audit and deploy checklist) follows wave 6 as main-agent and security work, not a slice.
+| Cross-cutting: release, audit, deploy checklist (HC-16, HC-20b) | `docs/DEPLOY-CHECKLIST.md`, `docs/decisions/`, `docs/BACKLOG.md`, `docs/TECH-DEBT.md`, `docs/CHANGELOG.md`, `docs/INDEX.md`, `docs/missions/` | after the last wave | all |
+| Cross-cutting: acceptance admission (`acceptance.py admit`) | `tests/acceptance/manifest.json`, `metrics/acceptance-baseline.json` (written by tooling, never by a slice) | after the owning slice | the slice under test |
+
+The two cross-cutting rows have no slice: `slices.py land` refuses them on ownership, so the main agent lands them by hand after `gate.py` passes (HC-16 audit and deploy checklist are main-agent and security work).
 
 ## Consequences
 Easier: slices are self-contained folders, the whole suite runs offline in seconds, and there is one deploy. Harder: the registry generator is a small piece of build magic (documented in `tools/`), and fidelity with real D1 and Google needs a check on the first real deploy (HC-16 checklist). Measure: suite time against budget, domain coverage ≥ 80 %, and zero ownership violations from `scripts/slices.py check`.
