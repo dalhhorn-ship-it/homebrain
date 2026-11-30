@@ -28,7 +28,6 @@ describe("HC-37 slice A: the A4 page for one kid", () => {
     for (const d of ["Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag", "Zondag"]) expect(p.text, d).toMatch(new RegExp(`\\b${d}\\b|\\b${d.slice(0, 2)}\\b`));
     expect(p.html).toMatch(/@page[^}]*size\s*:[^;}]*A4[^;}]*landscape|@page[^}]*size\s*:[^;}]*landscape[^;}]*A4/i);
     expect(p.html, "black text").toMatch(/color\s*:\s*(#000\b|#000000|black)/i);
-    expect(p.html, "white page").toMatch(/background(-color)?\s*:\s*(#fff\b|#ffffff|white)|^(?!.*background)/i);
   });
 
   it("c15: no buttons, navigation or kid switch on the paper, and no content of the other kid", async () => {

@@ -29,6 +29,7 @@
 | docs/decisions/0004-architecture.md | 114 | 0004 —… — sections: Context:5, Options:8, Decision:14, Compone…:17, Data…:36, Triage…:39, Test…:60, Command…:66, Folder…:79, Secrets…:82, Risks…:85, Assumpt…:89, Build…:92, Consequ…:113 |
 | docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound… — sections: Context:5, Options:8, Decision:17, Threat-…:60, Spikes…:72, Test…:81, Build…:89, Consequ…:99 |
 | docs/decisions/0015-top-tabs-and-event-notes.md | 30 | 0015 — Top tabs… — sections: Context:5, Options:8, Decision:14, Consequ…:24 |
+| docs/decisions/0016-wall-my-week-write-and-weekmail.md | 41 | 0016 — Wall "Mijn… — sections: Context:5, Options:8, Decision:15, Consequ…:38 |
 | docs/missions/hc-connectors.md | 30 | Mission: Real… — sections: Brief:17, Decisio…:20 |
 | docs/missions/ipad-kanban-report.md | 70 | Mission report:… — sections: Shipped:9, Verific…:18, Live…:26, For Dan:30, Assumpt…:36, Parked:52, Cost:56, Time:62, Gate…:68 |
 | docs/operating-model/AGENT-ROUTING.md | 99 | Which agent gets… — sections: Princip…:5, By…:12, Verific…:45, Tie-bre…:56, Path…:69, Paralle…:85, Changel…:93 |
