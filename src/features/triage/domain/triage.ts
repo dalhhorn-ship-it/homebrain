@@ -69,7 +69,17 @@ export type MailInput = z.input<typeof mailSchema>;
 /** Allowlist entries are full addresses or "@domain". Fails closed when unset or empty. */
 export function parseSender(from: string): string | null {
   const found = [...new Set((from.match(/[^\s<>"',;()]+@[^\s<>"',;()]+/g) ?? []).map((a) => a.toLowerCase()))];
-  return found.length === 1 ? found[0]! : null;
+  if (found.length !== 1) return null;
+  const addr = found[0]!;
+  if (addr.split("@").length !== 2) return null; // multi-@ (quoted local part etc.)
+  if (from.toLowerCase().split(addr).join("").includes("@")) return null; // stray @ elsewhere, e.g. a quoted local part
+  return addr;
+}
+
+/** Exact, case-insensitive domain of a parsed sender (lastIndexOf "@"), never a suffix match. */
+export function senderDomain(from: string): string | null {
+  const a = parseSender(from);
+  return a ? a.slice(a.lastIndexOf("@") + 1) : null;
 }
 
 export function isAllowedSender(raw: string | undefined, from: string): boolean {
@@ -78,8 +88,9 @@ export function isAllowedSender(raw: string | undefined, from: string): boolean 
   // Strict: exactly one distinct address anywhere in the (model-supplied) header, else reject as ambiguous.
   const addr = parseSender(from);
   if (!addr) return false;
-  // "@domain" or a bare "domain" (no @) matches the whole domain; anything with an @ in the middle is a full address.
-  return list.some((e) => (e.startsWith("@") ? addr.endsWith(e) && addr.length > e.length : e.includes("@") ? addr === e : addr.endsWith(`@${e}`)));
+  const dom = addr.slice(addr.lastIndexOf("@"));
+  // "@domain" matches that exact domain; a full address matches exactly; an entry without "@" matches nothing.
+  return list.some((e) => (e.startsWith("@") ? dom === e : e.includes("@") ? addr === e : false));
 }
 
 export interface MailResult {
@@ -194,7 +205,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
   const today = todayLocal(clock);
   const res = zero("processed");
   const sender = parseSender(mail.from);
-  const driveDropOk = !drive && !!sender && sender.endsWith(`@${DRIVE_DROP_DOMAIN}`);
+  const driveDropOk = !drive && sender !== null && senderDomain(mail.from) === DRIVE_DROP_DOMAIN;
   const driveOwner = deps.driveOwner === "Partner" ? "Partner" : "Dan"; // server config only, never the payload
   const links: { type: "date" | "card"; id: string }[] = [];
   const pendingReview: { reason: string; confidence: number | null }[] = []; // attached to the summary once it exists
