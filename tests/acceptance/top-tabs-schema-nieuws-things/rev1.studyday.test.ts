@@ -18,7 +18,7 @@ vi.mock("../../../src/ui/api", async (orig) => ({ ...(await orig<any>()), usePol
 const NOW = "2026-12-02T10:00:00+01:00"; // Wednesday
 type Study = { for?: "loui" | "edial" | null; status?: "confirmed" | "proposed" } | null;
 
-/** The real GET /api/app/schedule answer for School Mon-Fri for both kids, a Wednesday sport entry for Loui and the given study day on Wed 2 Dec. */
+/** The real GET /api/app/schedule answer for School Mon-Fri for both kids, a Wednesday sport entry (title without a weekday name: the day tokenizer looks for weekday names) for Loui and the given study day on Wed 2 Dec. */
 async function realSchedule(study: Study) {
   const s = await setup(NOW);
   for (const kid of ["loui", "edial"] as const) {
@@ -27,7 +27,7 @@ async function realSchedule(study: Study) {
       expect(r.status, `School ${kid} ${weekday}`).toBeLessThan(300);
     }
   }
-  expect((await createEntry(s, { kid: s.k.loui, title: "Voetbal Woensdag", weekday: 3, start: "16:00", end: "17:00", from: "2026-11-01", skip: false })).status).toBeLessThan(300);
+  expect((await createEntry(s, { kid: s.k.loui, title: "Voetbal training", weekday: 3, start: "16:00", end: "17:00", from: "2026-11-01", skip: false })).status).toBeLessThan(300);
   if (study) {
     await s.store.createDate({
       title: "Studiedag team", start: "2026-12-02", allDay: true, kind: "study_day", visibility: "family", status: study.status ?? "confirmed",
@@ -68,7 +68,7 @@ async function controls() {
     expect(hasSchool(normal[kid]!.wed), `control ${kid}: School on a normal Wednesday`).toBe(true);
     expect(normal[kid]!.wed, `control ${kid}`).toMatch(/08:30\s*[-–—]\s*12:00/);
   }
-  expect(normal.Loui!.wed, "control: sport entry shows").toContain("Voetbal Woensdag");
+  expect(normal.Loui!.wed, "control: sport entry shows").toContain("Voetbal training");
   const unconfirmed = await weeks({ for: null, status: "proposed" });
   for (const kid of ["Loui", "Edial"]) {
     expect(hasSchool(unconfirmed[kid]!.wed), `control ${kid}: unconfirmed study day changes nothing`).toBe(true);
@@ -84,14 +84,14 @@ describe("HC-35 rev 1: a confirmed study day hides School in the Schema week (c2
       expect(hasSchool(w[kid]!.wed), `${kid} Wednesday`).toBe(false);
       expect(hasSchool(w[kid]!.tue), `${kid} Tuesday keeps School`).toBe(true);
     }
-    expect(w.Loui!.wed, "other entries stay").toContain("Voetbal Woensdag");
+    expect(w.Loui!.wed, "other entries stay").toContain("Voetbal training");
   });
 
   it("c20: a confirmed study day for Loui hides Loui's School only; Edial keeps his", async () => {
     await controls();
     const w = await weeks({ for: "loui" });
     expect(hasSchool(w.Loui!.wed)).toBe(false);
-    expect(w.Loui!.wed).toContain("Voetbal Woensdag");
+    expect(w.Loui!.wed).toContain("Voetbal training");
     expect(hasSchool(w.Edial!.wed), "Edial keeps School").toBe(true);
   });
 

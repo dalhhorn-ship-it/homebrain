@@ -222,18 +222,27 @@ describe("HC-37 rev 2: study day hides School in the Saturday week mail (c26)", 
     if (study) await s.store.createDate({ title: "Studiedag team", start: MAIL_WED, allDay: true, kind: "study_day", visibility: "family", status: study.status ?? "confirmed", ...(study.for ? { kidId: s.k[study.for.toLowerCase() as "loui" | "edial"] } : {}) } as any);
     const mails = await weekmail(s);
     expect(mails).toHaveLength(1);
-    return flat(`${mails[0]!.text} ${strip(mails[0]!.html)}`);
+    const html = flat(strip(mails[0]!.html));
+    // one section per kid, each opening with its "Mijn week - <kid>" heading; School counts are taken per section (both kids have seeded School entries)
+    const heads = [...html.matchAll(/Mijn week\s*(?:&ndash;|[–-])\s*(Loui|Edial)/g)];
+    const section = (kid: string) => heads.map((h, i) => ({ k: h[1], t: html.slice(h.index!, heads[i + 1]?.index ?? html.length) })).filter((x) => x.k === kid).map((x) => x.t).join(" ");
+    expect(heads.map((h) => h[1]).sort(), "one section per kid").toEqual(["Edial", "Loui"]);
+    return { all: flat(`${mails[0]!.text} ${strip(mails[0]!.html)}`), loui: count(section("Loui")), edial: count(section("Edial")) };
   }
   it("c26: a confirmed study day without a kid or for Loui removes the School block, keeps the sport block and the Studiedag text; controls hold", async () => {
-    const control = count(await mailed(null));
-    expect(control, "control: School shows on a normal Wednesday").toBeGreaterThan(0);
-    expect(count(await mailed({ for: null, status: "proposed" })), "unconfirmed changes nothing").toBe(control);
-    expect(count(await mailed({ for: "Edial" })), "a study day of Edial does not touch Loui").toBe(control);
+    const control = await mailed(null);
+    expect(control.loui, "control: School shows on a normal Wednesday (Loui)").toBeGreaterThan(0);
+    expect(control.edial, "control: School shows on a normal Wednesday (Edial)").toBeGreaterThan(0);
+    const unconfirmed = await mailed({ for: null, status: "proposed" });
+    expect([unconfirmed.loui, unconfirmed.edial], "unconfirmed changes nothing").toEqual([control.loui, control.edial]);
+    const forEdial = await mailed({ for: "Edial" });
+    expect(forEdial.loui, "a study day of Edial does not touch Loui").toBe(control.loui);
+    expect(forEdial.edial, "a study day of Edial removes Edial's School of that day").toBeLessThan(control.edial);
     for (const study of [{ for: null }, { for: "Loui" }] as const) {
       const t = await mailed(study);
-      expect(count(t), JSON.stringify(study)).toBeLessThan(control);
-      expect(t).toContain("Voetbal training");
-      expect(t, "Studiedag stays").toMatch(/Studiedag/i);
+      expect(t.loui, JSON.stringify(study)).toBeLessThan(control.loui);
+      expect(t.all).toContain("Voetbal training");
+      expect(t.all, "Studiedag stays").toMatch(/Studiedag/i);
     }
   });
 });

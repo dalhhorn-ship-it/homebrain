@@ -60,12 +60,12 @@ describe("blocks", () => {
     ]);
     expect(w.days.flatMap((d) => d.blocks).length).toBe(2);
   });
-  it("hides skip_school_holidays entries in a holiday and notes the day", () => {
+  it("hides skip_school_holidays entries in a holiday and notes the day; a study day hides School too (rev 2)", () => {
     const hol = date({ id: "h", kind: "holiday", title: "Kerstvakantie", start: "2026-12-09", end: "2026-12-10" });
     const study = date({ id: "s", kind: "study_day", title: "Studiedag", start: "2026-12-11" });
     const w = build({ dates: [hol, study], entries: [entry({ weekday: 3 }), entry({ id: "f", weekday: 5 })] });
     expect(w.days[2]!.blocks).toEqual([]); expect(w.days[2]!.note).toBe("Kerstvakantie"); expect(w.days[3]!.note).toBe("Kerstvakantie");
-    expect(w.days[4]!.note).toBe("Studiedag"); expect(w.days[4]!.blocks).toHaveLength(1);
+    expect(w.days[4]!.note).toBe("Studiedag"); expect(w.days[4]!.blocks).toHaveLength(0);
     expect(w.days[0]!.note).toBeNull();
   });
   it("another kid's Schema never shows", () => {
@@ -119,5 +119,30 @@ describe("tasks", () => {
     expect(w.tasks.map((t) => t.done)).toEqual([false, false, false, true]);
     expect(w.progress).toEqual({ done: 1, total: 4 });
     expect(w.more).toBe(0);
+  });
+});
+
+describe("revision 2: tests of every layer, study days (HC-37 c25, c26)", () => {
+  it("shows confirmed tests of the kid and kid-less ones whatever the layer; hides other cockpit items, unconfirmed and the other kid's", () => {
+    const w = build({ dates: [
+      date({ id: "1", title: "Toets cockpit", kind: "test", visibility: "cockpit" }),
+      date({ id: "2", title: "Toets zonder kind", kind: "test", visibility: "cockpit", kid_id: null }),
+      date({ id: "3", title: "Toets Edial", kind: "test", visibility: "cockpit", kid_id: "E" }),
+      date({ id: "4", title: "Toets open", kind: "test", visibility: "cockpit", status: "proposed" }),
+      date({ id: "5", title: "Afspraak cockpit", kind: "event", visibility: "cockpit" }),
+      date({ id: "6", title: "Deadline", kind: "deadline", visibility: "cockpit" }),
+    ] });
+    expect(w.days[2]!.blocks.map((b) => b.title).sort()).toEqual(["Toets cockpit", "Toets zonder kind"]);
+    expect(w.days[2]!.blocks.every((b) => b.tag === "Toets")).toBe(true);
+  });
+  it("a confirmed study day hides School that day, keeps the note and other blocks; unconfirmed or another kid's changes nothing", () => {
+    const entries = [entry({ weekday: 3 }), entry({ id: "v", title: "Voetbal", weekday: 3, start_time: "16:00", end_time: "17:00" })];
+    const titles = (dates: DateRow[]) => build({ entries, dates }).days[2]!.blocks.map((b) => b.title);
+    const sd = (o: Partial<DateRow>) => date({ kind: "study_day", title: "Studiedag", ...o });
+    expect(titles([sd({ kid_id: null })])).toEqual(["Voetbal"]);
+    expect(titles([sd({})])).toEqual(["Voetbal"]);
+    expect(build({ entries, dates: [sd({})] }).days[2]!.note).toBe("Studiedag");
+    expect(titles([sd({ status: "proposed" })])).toEqual(["School", "Voetbal"]);
+    expect(titles([sd({ kid_id: "E" })])).toEqual(["School", "Voetbal"]);
   });
 });

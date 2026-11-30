@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { applyMigrations } from "../../../platform/migrate";
 import { NodeSqliteDb } from "../../../platform/node-sqlite";
 import type { ScheduleEntry } from "./schedule";
-import { holidaySpans, mondayOfWeek, weekGrid } from "./week";
+import { holidaySpans, mondayOfWeek, studyDays, weekGrid } from "./week";
 
 const e = (o: Partial<ScheduleEntry>): ScheduleEntry => ({
   id: "x", kid_id: "loui", title: "School", place: null, weekday: 1, start_time: "08:30", end_time: "14:30", day_part: null,
@@ -64,5 +64,23 @@ describe("migration 0023_school_seed", () => {
     db.exec(sql);
     expect(school(db).filter((r) => r.kid_id === "loui" && r.weekday === 1)).toHaveLength(1);
     expect(school(db).filter((r) => r.kid_id === "loui")).toHaveLength(5);
+  });
+});
+
+describe("study days (HC-35 rev 1)", () => {
+  const school = e({ weekday: 3 }), sport = e({ id: "v", title: "Voetbal", weekday: 3, start_time: "16:00", end_time: "17:00" });
+  const wed = (g: ReturnType<typeof weekGrid>, i: number) => g[i]!.days[2]!.items.map((o) => o.title);
+  it("a confirmed study day hides School for its kid (null = all), keeps other entries; unconfirmed changes nothing", () => {
+    const entries = [school, sport, e({ id: "e2", kid_id: "edial", weekday: 3 })];
+    expect(wed(weekGrid(entries, [], "2026-11-30", kids, [{ day: "2026-12-02", kidId: null }]), 0)).toEqual(["Voetbal"]);
+    const one = weekGrid(entries, [], "2026-11-30", kids, [{ day: "2026-12-02", kidId: "loui" }]);
+    expect(wed(one, 0)).toEqual(["Voetbal"]); expect(wed(one, 1)).toEqual(["School"]);
+    expect(wed(weekGrid(entries, [], "2026-11-30", kids), 0)).toEqual(["School", "Voetbal"]);
+    expect(weekGrid(entries, [], "2026-11-30", kids, [{ day: "2026-12-03", kidId: null }])[0]!.days[2]!.items).toHaveLength(2);
+  });
+  it("studyDays() takes confirmed, non-work study days only and expands a range", () => {
+    const d = (o: object) => ({ kind: "study_day", status: "confirmed", start: "2026-12-02", end: null, all_day: true, kid_id: null, ...o });
+    expect(studyDays([d({}), d({ status: "proposed" }), d({ kind: "holiday" }), d({ visibility: "work" }), d({ start: "2026-12-04", end: "2026-12-05", kid_id: "loui" })]))
+      .toEqual([{ day: "2026-12-02", kidId: null }, { day: "2026-12-04", kidId: "loui" }, { day: "2026-12-05", kidId: "loui" }]);
   });
 });
