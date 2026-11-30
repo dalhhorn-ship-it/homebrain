@@ -1760,6 +1760,158 @@
       "reference": null,
       "sha": "9b3e95f"
     },
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c1: /views/tests moments carry testDay": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c1: the single-card PATCH response carries testDay": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c2: /views/overview cards carry testDay too": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c3: a done card still carries testDay in /views/tasks": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c5: a rejected test date gives testDay null": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c6: a test day in the past is still returned": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c8: /views/tasks carries testDay as YYYY-MM-DD for a linked card and null for an unlinked one": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c8: a timed test uses its Amsterdam civil day (23:30Z in December is already the next day)": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c8: no migration is needed: the card still carries testDateId and the view adds testDay beside it": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c1: Bord shows 'Toets: di 8 dec' under the title of a linked card": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c1: the subtitle sits in its own element, not glued to the title element": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c2: Lijst shows the same subtitle under the title": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c2: the Overzicht task list shows the same subtitle under the title": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c3: a done card still shows the subtitle (Lijst)": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c4: a card without a linked test shows no subtitle": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c5: a card whose test date is unresolved (testDay null) shows no subtitle": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c6: a test day in the past still shows its subtitle, in the same format and with no past marker": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c7: with a subtitle the card's other content (due date, kid chip, controls) is exactly what it was without": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
+    "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c9: the subtitle is real text 'Toets: ...', not hidden from assistive tech": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-30",
+      "prd": "kanban-toets-subtitle",
+      "reference": null,
+      "sha": "3fc2849"
+    },
     "mobile-ux-act-paths/connection.ui.test::HC-32 slice 7: Back closes what is open, nothing is stored > c51: browser Back closes an opened Meer section and shows the Meer menu": {
       "before": "fail",
       "criterion": "51",
@@ -3917,6 +4069,48 @@
         ]
       },
       "prd": "docs/specs/ipad-kanban-mail-data.md"
+    },
+    "kanban-toets-subtitle": {
+      "criteria": {
+        "1": [
+          "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c1: /views/tests moments carry testDay",
+          "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c1: the single-card PATCH response carries testDay",
+          "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c1: Bord shows 'Toets: di 8 dec' under the title of a linked card",
+          "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c1: the subtitle sits in its own element, not glued to the title element"
+        ],
+        "2": [
+          "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c2: /views/overview cards carry testDay too",
+          "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c2: Lijst shows the same subtitle under the title",
+          "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c2: the Overzicht task list shows the same subtitle under the title"
+        ],
+        "3": [
+          "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c3: a done card still carries testDay in /views/tasks",
+          "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c3: a done card still shows the subtitle (Lijst)"
+        ],
+        "4": [
+          "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c4: a card without a linked test shows no subtitle"
+        ],
+        "5": [
+          "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c5: a rejected test date gives testDay null",
+          "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c5: a card whose test date is unresolved (testDay null) shows no subtitle"
+        ],
+        "6": [
+          "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c6: a test day in the past is still returned",
+          "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c6: a test day in the past still shows its subtitle, in the same format and with no past marker"
+        ],
+        "7": [
+          "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c7: with a subtitle the card's other content (due date, kid chip, controls) is exactly what it was without"
+        ],
+        "8": [
+          "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c8: /views/tasks carries testDay as YYYY-MM-DD for a linked card and null for an unlinked one",
+          "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c8: a timed test uses its Amsterdam civil day (23:30Z in December is already the next day)",
+          "kanban-toets-subtitle/toets.api.test::HC-34 testDay on card views > c8: no migration is needed: the card still carries testDateId and the view adds testDay beside it"
+        ],
+        "9": [
+          "kanban-toets-subtitle/toets.ui.test::HC-34 toets subtitle > c9: the subtitle is real text 'Toets: ...', not hidden from assistive tech"
+        ]
+      },
+      "prd": "docs/specs/kanban-toets-subtitle.md"
     },
     "mobile-ux-act-paths": {
       "criteria": {
