@@ -68,7 +68,7 @@ export function PlanForm({ options, date: initial, onClose, saved }: { options: 
   };
 
   return (
-    <form class="plan-form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+    <form class="plan-form form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
       <h2>Plannen</h2>
       <label>Titel <input value={title} required maxLength={500} onInput={(e) => setTitle(val(e))} /></label>
       <label>Soort <select value={type} onChange={(e) => pickType(val(e) as PlanType)}>{options.types.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</select></label>
@@ -83,18 +83,18 @@ export function PlanForm({ options, date: initial, onClose, saved }: { options: 
         <fieldset>
           <legend>Voorbereiding</legend>
           {cards.map((c, i) => (
-            <div key={i} class="plan-card">
-              <input type="checkbox" checked={c.on} aria-label="Meenemen in plan" onChange={() => patchCard(i, { on: !c.on })} />
-              <input value={c.title} aria-label="Taak" onInput={(e) => patchCard(i, { title: val(e) })} />
+            <div key={i} class="form-card">
+              <label class="check-row"><input type="checkbox" checked={c.on} aria-label="Meenemen in plan" onChange={() => patchCard(i, { on: !c.on })} /> Meenemen</label>
+              <textarea rows={2} value={c.title} aria-label="Taak" onInput={(e) => patchCard(i, { title: val(e) })} />
               <select value={c.owner} aria-label="Eigenaar" onChange={(e) => patchCard(i, { owner: val(e) as Owner })}>{(Object.keys(OWNER_LABELS) as Owner[]).map((o) => <option key={o} value={o}>{OWNER_LABELS[o]}</option>)}</select>
             </div>
           ))}
         </fieldset>
       ) : null}
       <ErrorNote message={error} />
-      <div class="toolbar">
+      <div class="form-actions">
         <button type="button" class="btn" onClick={onClose}>Annuleren</button>
-        <button type="submit" class="btn" disabled={busy}>Opslaan</button>
+        <button type="submit" class="btn primary" disabled={busy}>Opslaan</button>
       </div>
     </form>
   );
@@ -111,11 +111,11 @@ export function ConceptForm({ onClose, saved }: { onClose: () => void; saved?: (
     } catch { setError("Bewaren is niet gelukt."); }
   };
   return (
-    <form class="plan-form" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+    <form class="plan-form form plan-concept" onSubmit={(e) => { e.preventDefault(); void send(); }}>
       <label>Of schrijf het kort op <input value={text} maxLength={1000} placeholder="Bijv. iets met oma en een cadeau" onInput={(e) => setText(val(e))} /></label>
       <p class="muted">Het volgende Claude-ronde zoekt de datum erbij; jij controleert het onder Meer.</p>
       <ErrorNote message={error} />
-      <button type="submit" class="btn" disabled={!text.trim()}>Bewaar als concept</button>
+      <div class="form-actions"><button type="submit" class="btn" disabled={!text.trim()}>Bewaar als concept</button></div>
     </form>
   );
 }

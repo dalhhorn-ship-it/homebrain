@@ -5,6 +5,7 @@ import { api } from "./api";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor, type CalMode } from "./range";
 import { RangeSwitcher, SearchDialog, TabNav } from "./chrome";
 import { Empty } from "./components";
+import { openerOf, Sheet } from "./sheet";
 import type { SearchHit } from "./search";
 import { systemClock, todayLocal } from "../platform/clock";
 import { buildRegistry, type TabId, type UiRegistry } from "./registry";
@@ -38,15 +39,17 @@ export function LoginScreen() {
   );
 }
 
-export function PlanSheet({ registry, onClose, date }: { registry: UiRegistry; onClose: () => void; date?: string }) {
+export function PlanSheet({ registry, onClose, date, opener }: { registry: UiRegistry; onClose: () => void; date?: string; opener?: HTMLElement | null }) {
   const Custom = registry.plan;
   return (
-    <div class="sheet-back" onClick={onClose}>
-      <div class="sheet" role="dialog" aria-modal="true" aria-label="Plan" onClick={(e) => e.stopPropagation()}>
-        {Custom ? <Custom date={date} onClose={onClose} /> : <Empty>Plannen komt eraan: hier kun je straks iets inplannen of laten voorbereiden.</Empty>}
-        <button type="button" class="btn" style={{ marginTop: "var(--space-3)" }} onClick={onClose}>Sluiten</button>
-      </div>
-    </div>
+    <Sheet label="Plan" onClose={onClose} opener={opener}>
+      {(close) => Custom ? <Custom date={date} onClose={close} /> : (
+        <>
+          <Empty>Plannen komt eraan: hier kun je straks iets inplannen of laten voorbereiden.</Empty>
+          <button type="button" class="btn" style={{ marginTop: "var(--space-3)" }} onClick={close}>Sluiten</button>
+        </>
+      )}
+    </Sheet>
   );
 }
 
@@ -54,6 +57,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
   const [tab, setTab] = useState<TabId>("overzicht");
   const [planOpen, setPlanOpen] = useState(false);
   const [planDate, setPlanDate] = useState<string | undefined>(undefined);
+  const [planOpener, setPlanOpener] = useState<HTMLElement | null>(null);
   const [meerStart, setMeerStart] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [today] = useState(() => todayLocal(systemClock));
@@ -74,7 +78,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
   }, []);
 
   const goTab = (t: TabId) => { setMeerStart(null); setTab(t); };
-  const openPlan = (d?: string) => { setPlanDate(d); setPlanOpen(true); };
+  const openPlan = (d?: string, e?: Event) => { setPlanDate(d); setPlanOpener(openerOf(e)); setPlanOpen(true); };
   const pick = (h: SearchHit) => {
     setSearchOpen(false);
     if (h.kind === "taak") { setOpenCard(h.id); goTab("taken"); }
@@ -94,7 +98,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
         <span class="spacer" />
         {phone ? null : switcher}
         <button type="button" class="icon-btn search-btn" data-action="search" title="⌘K" onClick={() => setSearchOpen(true)}><span class="sr">Zoeken</span></button>
-        <button type="button" class="plan" data-action="plan" onClick={() => openPlan()}>+ Plan</button>
+        <button type="button" class="plan" data-action="plan" onClick={(e) => openPlan(undefined, e)}>+ Plan</button>
       </header>
       {phone && switcher ? <div class="rangebar">{switcher}</div> : null}
       <main class="main">
@@ -106,7 +110,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
         {extra.length ? <div class="extras">{extra.map((s) => { const C = s.component; return <C key={s.id} onUnauthorized={onUnauthorized} />; })}</div> : null}
       </main>
       {phone ? <TabNav tab={tab} bottom={true} onTab={goTab} /> : null}
-      {planOpen ? <PlanSheet registry={registry} date={planDate} onClose={() => setPlanOpen(false)} /> : null}
+      {planOpen ? <PlanSheet registry={registry} date={planDate} opener={planOpener} onClose={() => setPlanOpen(false)} /> : null}
       {searchOpen ? <SearchDialog onClose={() => setSearchOpen(false)} onPick={pick} onUnauthorized={onUnauthorized} /> : null}
     </div>
   );

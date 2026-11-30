@@ -10,23 +10,22 @@ const tone = (s: string) => (s === "ok" ? "clear" : s === "error" ? "caution" : 
 
 export function RunRow({ run }: { run: RunView }) {
   const [open, setOpen] = useState(run.expandedByDefault);
+  const panel = `run-${run.id}`;
   return (
-    <li>
-      <button type="button" class="grow" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <li class="run-row">
+      <button type="button" class="run-btn grow" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>
         <span class="mono muted">{when(run.startedAt)}</span> {run.label} <Pill tone={tone(run.status)}>{run.statusLabel}</Pill>
       </button>
-      {open ? (
-        <dl class="muted">
-          <dt>Gelezen</dt><dd>{run.read} mails, {run.skipped} overgeslagen{run.senders.length ? ` (${run.senders.map((x) => `${x.sender}: ${x.count}`).join(", ")})` : ""}</dd>
-          <dt>Gemaakt</dt>
-          <dd>{run.made.dates} data, {run.made.cards} taken, {run.made.review} te controleren{run.made.created ? `, ${run.made.created} nieuw` : ""}
-            <ul>{run.items.map((i, k) => <li key={k}>{i.title}{i.source ? <span class="mono muted"> mail {i.source}</span> : null}</li>)}</ul></dd>
-          <dt>Weggelaten</dt><dd>{run.dropSplit.past} verleden, {run.dropSplit.boilerplate} standaardtekst</dd>
-          <dt>Doorgestuurd</dt><dd>{run.sentOn} uitnodigingen; tegengehouden door budget: {run.heldBackActive ? run.heldBack : "nog niet actief"}</dd>
-          <dt>Kosten</dt><dd>{run.tokensIn} in, {run.tokensOut} uit (tokens){run.durationSeconds !== null ? `, ${run.durationSeconds} s` : ""}</dd>
-          <dt>Fouten</dt><dd>{run.errorReasons.length ? run.errorReasons.join(" ") : "geen"}</dd>
-        </dl>
-      ) : null}
+      <dl id={panel} class="muted run-report" hidden={!open}>
+        <dt>Gelezen</dt><dd>{run.read} mails, {run.skipped} overgeslagen{run.senders.length ? ` (${run.senders.map((x) => `${x.sender}: ${x.count}`).join(", ")})` : ""}</dd>
+        <dt>Gemaakt</dt>
+        <dd>{run.made.dates} data, {run.made.cards} taken, {run.made.review} te controleren{run.made.created ? `, ${run.made.created} nieuw` : ""}
+          <ul>{run.items.map((i, k) => <li key={k}>{i.title}{i.source ? <span class="mono muted"> mail {i.source}</span> : null}</li>)}</ul></dd>
+        <dt>Weggelaten</dt><dd>{run.dropSplit.past} verleden, {run.dropSplit.boilerplate} standaardtekst</dd>
+        <dt>Doorgestuurd</dt><dd>{run.sentOn} uitnodigingen; tegengehouden door budget: {run.heldBackActive ? run.heldBack : "nog niet actief"}</dd>
+        <dt>Kosten</dt><dd>{run.tokensIn} in, {run.tokensOut} uit (tokens){run.durationSeconds !== null ? `, ${run.durationSeconds} s` : ""}</dd>
+        <dt>Fouten</dt><dd>{run.errorReasons.length ? run.errorReasons.join(" ") : "geen"}</dd>
+      </dl>
     </li>
   );
 }
