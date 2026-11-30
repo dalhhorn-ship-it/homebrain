@@ -1,3 +1,6 @@
+import { mkdtempSync, copyFileSync, readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { fixedClock } from "../platform/clock";
 import { applyMigrations } from "../platform/migrate";
@@ -185,4 +188,20 @@ describe("updateCard", () => {
     expect((await store.getCard(card.id))!.title).toBe("Nieuw");
   });
 });
+});
+
+describe("dates before migration 0024 (notes column)", () => {
+  it("creates, reads and updates a date without notes when the column does not exist; notes need the migration", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "mig-"));
+    for (const f of readdirSync("migrations").filter((x) => x.endsWith(".sql") && !x.startsWith("0024"))) copyFileSync(join("migrations", f), join(dir, f));
+    const old = new NodeSqliteDb();
+    applyMigrations(old, dir);
+    const s = createStore(old, fixedClock("2026-11-29T10:00:00Z"));
+    const { date, created } = await s.createDate({ title: "Schoolfeest", start: "2026-12-08", allDay: true, kind: "event" });
+    expect(created).toBe(true);
+    expect((await s.getDate(date.id))!.title).toBe("Schoolfeest");
+    expect((await s.updateDate(date.id, { title: "Schoolfeest groep 5" })).title).toBe("Schoolfeest groep 5");
+    expect(await s.listDates()).toHaveLength(1);
+    await expect(s.createDate({ title: "Met notitie", start: "2026-12-09", allDay: true, kind: "event", notes: "x" })).rejects.toThrow();
+  });
 });

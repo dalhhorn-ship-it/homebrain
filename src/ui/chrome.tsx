@@ -8,10 +8,31 @@ import { formatDay } from "./format";
 import type { TabId, TopTab } from "./registry";
 import { MIN_QUERY, searchItems, type SearchHit } from "./search";
 
-/** Tablet and laptop: every top tab in the top bar (the bar may scroll within itself when they do not fit; the page never does). */
+/** Tablet and laptop: every top tab. Below 1024 px the nav is its own full-width row under the top bar (CSS); it may still scroll
+ *  within itself (edge fade shows which side has more), but the page never does. The current tab is scrolled into view. */
 export function TabNav({ tabs, tab, onTab }: { tabs: TopTab[]; tab: TabId; onTab: (t: TabId) => void }) {
+  const nav = useRef<HTMLElement>(null);
+  const fade = () => {
+    const el = nav.current;
+    if (!el) return;
+    el.setAttribute("data-fade-start", String(el.scrollLeft > 1));
+    el.setAttribute("data-fade-end", String(el.scrollLeft + el.clientWidth < el.scrollWidth - 1));
+  };
+  useEffect(() => { // own scroll only (scrollIntoView could move the locked page): bring the current tab fully into the nav
+    const el = nav.current;
+    const cur = el?.querySelector<HTMLElement>('button[aria-current="page"]');
+    if (el && cur) {
+      if (cur.offsetLeft < el.scrollLeft) el.scrollLeft = cur.offsetLeft;
+      else if (cur.offsetLeft + cur.offsetWidth > el.scrollLeft + el.clientWidth) el.scrollLeft = cur.offsetLeft + cur.offsetWidth - el.clientWidth;
+    }
+    fade();
+  }, [tab]);
+  useEffect(() => {
+    window.addEventListener("resize", fade);
+    return () => window.removeEventListener("resize", fade);
+  }, []);
   return (
-    <nav class="nav" aria-label="Hoofdmenu" data-tabbar="top">
+    <nav class="nav" aria-label="Hoofdmenu" data-tabbar="top" ref={nav} onScroll={fade}>
       {tabs.map((t) => (
         <button type="button" key={t.id} aria-current={t.id === tab ? "page" : undefined} onClick={() => onTab(t.id)}>{t.label}</button>
       ))}
@@ -57,6 +78,12 @@ export function PhoneMenu({ tabs, tab, onTab }: { tabs: TopTab[]; tab: TabId; on
     const rows = Array.from(panel.current?.querySelectorAll?.<HTMLElement>(ROWS) ?? []);
     (rows.find((r) => r.getAttribute("aria-current") === "page") ?? rows[0])?.focus?.();
   }, [open]);
+  useEffect(() => { // Escape closes from anywhere while open (focus may have left the panel)
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); close(); } };
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [open]);
   useEffect(() => { // a tap anywhere outside the panel and the Menu button (the page itself too) closes the menu
     if (!open) return;
     const away = (e: Event) => {
@@ -70,7 +97,7 @@ export function PhoneMenu({ tabs, tab, onTab }: { tabs: TopTab[]; tab: TabId; on
   const label =tabs.find((t) => t.id === tab)?.label ?? "";
   return (
     <>
-      <button type="button" ref={button} class="phone-menu-btn" data-menu="button" aria-label="Menu" aria-expanded={open} aria-controls="phone-menu-panel" aria-haspopup="true" onClick={() => (open ? close() : setOpen(true))}>
+      <button type="button" ref={button} class="phone-menu-btn" data-menu="button" aria-label="Menu" aria-expanded={open} aria-controls="phone-menu-panel" onClick={() => (open ? close() : setOpen(true))}>
         <span class="burger" aria-hidden="true">{"☰"}</span><span>Menu</span><span class="muted" data-menu="current">{label}</span>
       </button>
       {open ? <PhoneMenuPanel tabs={tabs} tab={tab} panelRef={panel} onClose={close} onPick={(t) => { close(); onTab(t); }} /> : null}

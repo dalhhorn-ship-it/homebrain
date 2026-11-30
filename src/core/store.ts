@@ -77,10 +77,13 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       const v = parse(dateInput, input);
       await assertKid(v.kidId);
       const key = dedupKey({ kind: v.kind, title: v.title, start: v.start, kidId: v.kidId });
+      // `notes` is named only when there is text, so a database without migration 0024 still accepts every other date.
+      const cols = ["id", "title", "start", '"end"', "all_day", "kind", "kid_id", "visibility", "dedup_key", "confidence", "status", "attend", "created_at"];
+      const vals: unknown[] = [newId(), v.title, v.start, v.end, v.allDay, v.kind, v.kidId, v.visibility, key, v.confidence, v.status, v.attend, nowIso()];
+      if (v.notes) { cols.push("notes"); vals.push(v.notes); }
       const r = await db.prepare(
-        `INSERT OR IGNORE INTO dates (id, title, start, "end", all_day, kind, kid_id, visibility, dedup_key, confidence, status, attend, created_at, notes)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).bind(newId(), v.title, v.start, v.end, v.allDay, v.kind, v.kidId, v.visibility, key, v.confidence, v.status, v.attend, nowIso(), v.notes).run();
+        `INSERT OR IGNORE INTO dates (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`,
+      ).bind(...vals).run();
       const row = (await one<Raw>("SELECT * FROM dates WHERE dedup_key = ?", key))!;
       // A plan save must not claim a Date that already existed (e.g. from mail): undo could then delete it.
       if (v.source && (r.meta.changes === 1 || v.source.kind !== "plan")) await addSourceLink("date", String(row.id), v.source);

@@ -135,7 +135,10 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
       if (it.reason === "unknown_group" && !(kidId ?? t.date.kid_id)) throw new ValidationError("kid required");
       const end = e.end !== undefined || !e.start ? e.end : shiftEnd(t.date, e.start);
       await store.updateDate(t.date.id, clean({ title: e.title, start: e.start, end, kidId, visibility: e.visibility, status: "confirmed" }));
-      if (it.reason.startsWith(MOVED) && t.date.kind === "test" && e.start) await movePracticeCards(store, db, t.date.id, t.date.start, e.start, now());
+      if (it.reason.startsWith(MOVED) && t.date.kind === "test" && e.start) {
+        // The accept already succeeded: a failure moving practice cards must not reopen the item or lose it.
+        try { await movePracticeCards(store, db, t.date.id, t.date.start, e.start, now()); } catch { console.error("practice cards not moved after accepted test move"); }
+      }
       return;
     }
     if (t.card) {

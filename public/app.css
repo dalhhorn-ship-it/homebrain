@@ -283,7 +283,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .task-row .due { white-space: nowrap; }
 .drafts-head { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--control-touch); padding: 0; background: none; border: 0; color: var(--ink); font-size: 13px; text-align: left; cursor: pointer; }
 .drafts > .rows { margin-bottom: var(--space-2); }
-[data-layout="phone"] .toast-host { bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + var(--space-2)); }
+[data-layout="phone"] .toast-host { bottom: calc(var(--space-3) + var(--control-touch) + var(--space-2) + env(safe-area-inset-bottom)); } /* clear of the fixed Menu button */
 [data-layout="phone"] .extras { padding-block: 0; }
 /* Taken sub-bar wraps (switch and filters stay in view); chips and switch get a thumb-sized tap area */
 [data-layout="phone"] .subbar { flex-wrap: wrap; justify-content: flex-start; overflow-x: visible; padding-block: var(--space-1); }
@@ -333,6 +333,17 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 [data-layout="phone"] .cal .day { height: 52px; min-height: 52px; }
 [data-layout="phone"] .cal .dow { line-height: 16px; }
 [data-layout="phone"] .subbar .filters.end { flex-wrap: nowrap; flex: none; margin: 0; }
+/* Tablet (744-1023): the tab nav gets its own full-width row under the top bar; date control, search and + Plan stay on the first row. */
+.nav { --fade: 24px; }
+.nav[data-fade-end="true"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent); }
+.nav[data-fade-start="true"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade)); mask-image: linear-gradient(to right, transparent, #000 var(--fade)); }
+.nav[data-fade-start="true"][data-fade-end="true"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+@media (min-width: 744px) and (max-width: 1023px) {
+  .topbar { flex-wrap: wrap; height: auto; min-height: var(--bar-h); row-gap: 0; padding-top: var(--space-1); }
+  .topbar > :not(.nav) { min-height: 32px; }
+  .topbar .nav { order: 10; flex: 1 0 100%; height: var(--control-touch); margin-top: var(--space-1); }
+  .nav button { min-height: var(--control-touch); padding: 0 var(--space-2); font-size: 14px; }
+}
 @media (max-width: 800px) { .nav button { padding: 0 var(--space-2); } }
 /* every control has a 44px tap area on a phone */
 [data-layout="phone"] .icon-btn, [data-layout="phone"] .search-btn { min-width: var(--control-touch); min-height: var(--control-touch); }

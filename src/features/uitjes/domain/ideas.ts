@@ -65,7 +65,8 @@ const ISO = /(?<!\d)(\d{4}-\d{2}-\d{2})(?!\d)/;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** ISO `YYYY-MM-DD`, or Dutch "[za] 12 dec[ 2026]". Without a year: this year, or next year when that date is over 31 days past `today`. */
-export function readDate(text: string, today: string): string | null {
+export function readDate(raw: string, today: string): string | null {
+  const text = raw.replace(/https?:\/\/\S+/gi, " "); // a link such as .../2026-12-12/ is not a stated date
   const iso = ISO.exec(text);
   if (iso && isRealCivil(iso[1]!)) return iso[1]!;
   const m = DUTCH.exec(text);

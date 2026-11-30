@@ -96,4 +96,12 @@ describe("practice top-up (HC-36)", () => {
     expect(await store.listCards()).toHaveLength(3);
     expect((await post("/practice-topup", { apply: "yes" })).status).toBe(400);
   });
+  it("reads a timed test on its Amsterdam day (00:30 local is still the previous UTC day) and counts only what was created", async () => {
+    const t = setup();
+    await t.store.createDate({ title: "Rekenen", start: "2026-12-19T23:30:00Z", allDay: false, kind: "test", kidId: "loui", status: "confirmed" });
+    expect(await (await t.post("/practice-topup", { apply: true })).json()).toMatchObject({ tests: 1, toppedUp: 1, cardsCreated: 3 });
+    const dues = (await t.store.listCards()).map((c) => c.due).sort();
+    expect(dues).toEqual(["2026-12-10", "2026-12-15", "2026-12-19"]); // a UTC-day read would take 2026-12-19 as the test day and end on 12-18
+    expect(await (await t.post("/practice-topup", {})).json()).toMatchObject({ toppedUp: 0, cardsCreated: 0 });
+  });
 });

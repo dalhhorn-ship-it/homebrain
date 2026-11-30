@@ -9,6 +9,8 @@ describe("readDate", () => {
   it("reads ISO dates, only real ones", () => {
     expect(readDate("Open op 2026-12-12 tot 17:00", TODAY)).toBe("2026-12-12");
     expect(readDate("2026-02-30", TODAY)).toBeNull();
+    expect(readDate("Tuinen https://example.com/agenda/2026-12-12/ openen", TODAY)).toBeNull();
+    expect(readDate("https://example.com/2026-12-12/ open op 2026-12-14", TODAY)).toBe("2026-12-14");
   });
   it("reads Dutch dates with or without weekday, month abbreviation, full name or year", () => {
     expect(readDate("za 12 dec", TODAY)).toBe("2026-12-12");
