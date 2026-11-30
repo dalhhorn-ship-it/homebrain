@@ -1,6 +1,6 @@
 # PRD: Instellingen — what goes where (switches per kind and channel)
 
-> Status: draft · Owner: product-manager · Backlog: not yet scheduled (proposed M2, follows HC-23 and HC-37)
+> Status: approved · 2026-11-30 · by user in chat ("akkoord"; open questions settled per the recommended answers) · Owner: product-manager · Backlog: M6 / HC-38
 
 ## Problem
 Dan (2026-11-30): "schrijf een prd voor het instellingen menu, ik wil daar met sliders kunnen instellen welke zaken in de agenda gaan en doorgestuurd worden als calender invite, welke in het wallboard, welke in de weekly update". Today three places decide this in code or in three separate ways, and only one of them is configurable.

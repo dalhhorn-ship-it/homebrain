@@ -6,10 +6,10 @@
 - HC-35 top tabs / Schema week / Things to do / phone Menu (PRD top-tabs-schema-nieuws-things, ADR 0015): built, 47/47 own tests, older locked tests revised, review + browser findings fixed (tab row under the top bar 744-1179 px, createDate works without 0024 unless notes are set). Left: tick after final gate.
 - HC-36 three practice cards (PRD toets-three-practice): built, 15/15, review fixes in. Top-up of existing tests = POST /api/automation/v1/practice-topup ({} dry run, {"apply":true}); only at Dan's yes.
 - HC-37 wall "Mijn week" + A4 print + Saturday mail (PRD wallboard-my-week, ADR 0016): 75 tests admitted (failing until built); developer builds all slices in an isolated worktree (background). On return: merge its branch, run `npx vitest run --config vitest.acceptance.config.ts tests/acceptance/wallboard-my-week`, fix, have test-writer revise superseded locked tests (hc-phase1b-loui c5/c8/c9, kidweek c35-c38), reviewer, browser test, baseline.
-- Draft PRD waiting for Dan: docs/specs/settings-channel-toggles.md (3 questions). Build only after HC-37.
+- HC-38 settings matrix (PRD settings-channel-toggles) APPROVED "akkoord" 2026-11-30 with recommended answers; test-writer first, build after HC-37 review. HC-39 = four small UI fixes Dan said "oppakken" (bugfix, commit trailer `PRD-Exempt: bugfix, user asked in chat`).
 
 ## Open with Dan
-- Weekmail queue time 07:00 instead of 08:00 (delivery run claims mail daily 07:15, else it arrives Sunday).
+- Weekmail: Dan said ok to 07:00 (PRD updated). TODO: WEEKMAIL_HOUR=7 with jitter ending before 07:15, test-writer updates weekmail tests (08:00 -> 07:00).
 - Live changes needing his yes at ship: migrations 0023 (School seed), 0024 (date notes), 0025 (wall ticks, before HC-37 S2 code), the practice top-up.
 - Offered: minor older UI issues (Overzicht agenda overlap at 744/768, Judo entry lacks Beëindig, tiny phone search icon, month view starts 5 weeks early).
 - Earlier open items (HC-33 slices 4-8 on branch ccr-f66ed294-lykon3 not on main; delivery config REPLACE_WITH_ ids; 'Uitnodigingen FOUT' in run reports) are untouched.

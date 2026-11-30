@@ -69,6 +69,8 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [~] HC-35 Top tabs Schema (full Mon-Sun week, School seeded), Schoolnieuws and Things to do (source link, "+ Agenda" via Plan sheet); phone hamburger menu; 3 slices, order 2, 1, 3 (M+S+M) (docs/specs/top-tabs-schema-nieuws-things.md)
 - [~] HC-36 Three practice cards per test by default (10, 5, 1 days before; squeezed when the test is near), from triage and the Plan sheet; open system cards move with a confirmed moved test; one-off top-up of existing future tests only at Dan's yes (M) (docs/specs/toets-three-practice.md)
 - [~] HC-37 Wallboard "Mijn week": week columns + max 7 week tasks with tick-off on the wall (kid switch, ADR first), A4 print for parents, Saturday mail to Dan (L) (docs/specs/wallboard-my-week.md)
+- [~] HC-38 Instellingen: one matrix of switches per kind of item x channel (Agenda + uitnodiging, Wandscherm, Weekmail), defaults equal to today, replaces the HC-23 screen; after HC-37 (M) (docs/specs/settings-channel-toggles.md)
+- [~] HC-39 Four small UI fixes Dan asked for 2026-11-30 ("oppakken"): Overzicht agenda overlap at 744/768 px, Schema entry with end date lacks "Beëindig", tiny phone search icon, month view starts five weeks before today (S, bugfix, PRD-exempt)
 
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.

@@ -57,7 +57,7 @@ Adding or editing tasks or Schema from the wall; parents' cards or parent view; 
 - **Which week:** the week after that Saturday (Monday to Sunday). On Saturday the current week is nearly over; the mail is for planning and printing the week ahead. The subject says it, e.g. "Week 50: 7 t/m 13 december".
 - **Content per kid:** first name, day-by-day blocks (school times, BSO, sport, tests, events), Weektaken by the wall rule (max 7 due that week plus open overdue ones, "+N meer"). No notes, owners, mail text or other families' data.
 - **Recipient:** Dan only, the one `PARENTS` entry that is Dan (as asked; the partner stays out). No new address config. A recipient outside `PARENTS` is rejected as in the digest.
-- **Time:** Saturday 08:00 Amsterdam time plus a jittered minute (per-recipient, deterministic), correct across DST.
+- **Time:** Saturday 07:00 Amsterdam time, at the first job tick of that hour, no jitter (revised 2026-11-30, Dan: "ok": the delivery run claims mail daily at 07:15, so the mail must be queued before then to arrive on Saturday; with one recipient a jitter adds nothing), correct across DST.
 - **Kill switch:** new value `weekmail` in `PAUSED` (amends ADR 0005, small), so Dan can stop it without touching the digest.
 
 ## Acceptance criteria
@@ -79,7 +79,7 @@ Adding or editing tasks or Schema from the wall; parents' cards or parent view; 
 15. (A) Given a signed-in parent on the week view, when "Print" is used, then the print preview shows one landscape A4 page for the chosen kid with kid name, week number and range in the header, seven columns, black on white, and no buttons, navigation or kid switch.
 16. (A) Given 3 open and 1 done task, when printed, then 4 empty or ticked checkboxes show with titles; with 9 tasks, 7 show and "+2 meer"; the print uses the same read model as the wall (same output for the same week).
 17. (A) Given "Print beide", then two pages print, one per kid, with a page break between and no content of one kid on the other's page; the wall token cannot reach the print route (401/403).
-18. (B) Given the clock at Saturday 2026-12-05 08:00 Amsterdam time (plus jitter), when the job runs, then exactly one mail is queued, to Dan only; on other days, or before the slot, nothing; across both DST changes it still fires once at local time.
+18. (B) Given the clock at Saturday 2026-12-05 07:00 Amsterdam time, when the job runs, then exactly one mail is queued, to Dan only; on other days, or before the slot, nothing; across both DST changes it still fires once at local time.
 19. (B) Given that Saturday, then the mail covers Monday 7 to Sunday 13 December (not the week of the Saturday), the subject names the week number and range, and each kid has a section with first name, blocks and at most 7 tasks (+N meer).
 20. (B) Given the job runs twice, or a delivery retry, then Dan gets at most one mail per week; a failed item may be re-queued, an uncertain one never.
 21. (B) Given `PARENTS` lacks Dan, or a recipient outside config, then the job refuses with a clear error and sends nothing; the partner never receives it; the Sunday digest output is byte-identical to before.
@@ -99,4 +99,4 @@ M-L. Slice 1: ADR plus architect check (S, blocks all). Slice 2: week read model
 ## Open questions (Dan)
 1. Kid choice: one link with a kid switch (recommended) or one link per kid? (Also settles that the old family "next dates" list goes away; recommended yes, dated items show in the week.)
 2. Should a kid be able to tick the other kid's tasks (recommended yes, undo plus log, simpler)?
-3. Saturday mail time: 08:00 Amsterdam time (recommended), or another hour?
+3. Saturday mail time: answered 2026-11-30 by Dan ("ok"): 07:00 Amsterdam time, no jitter, so it is queued before the 07:15 delivery run.
