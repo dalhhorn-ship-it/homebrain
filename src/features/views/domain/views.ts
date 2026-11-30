@@ -1,6 +1,7 @@
 // View models for the app shell (pure, no I/O). The server builds these from store rows; the UI filters them.
 import { addDays, localParts } from "../../../platform/clock";
 import { mailLinkOf, type MailLink, type MailSources } from "../../../core/mail-link";
+import { occurrences, whenLabel, type ScheduleEntry } from "../../schedule/domain/schedule";
 import type { CardRow, DateKind, DateRow, Kid, Owner, SummaryRow, Visibility } from "../../../core/model";
 
 export type Me = "Dan" | "Partner";
@@ -64,6 +65,16 @@ export function twoWeekRange(day: string): { from: string; to: string } {
 const byWhen = (a: DateView, b: DateView) => a.day.localeCompare(b.day) || (a.time ?? "").localeCompare(b.time ?? "") || a.title.localeCompare(b.title);
 const visible = (d: DateView) => d.status !== "rejected";
 
+/** Schema occurrences in [from, to] as agenda rows (id "schedule:<entry>:<day>", family layer, confirmed); day-part entries carry no time. */
+export function scheduleViews(entries: ScheduleEntry[], from: string, to: string, dates: DateRow[]): DateView[] {
+  const spans = dates.filter((r) => r.kind === "holiday" && r.status !== "rejected").map((r) => ({ from: dayOf(r.start, r.all_day), until: r.end ? dayOf(r.end, r.all_day) : dayOf(r.start, r.all_day) }));
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  return occurrences(entries, from, to, spans).map((o) => ({
+    id: `schedule:${o.entryId}:${o.date}`, title: o.dayPart ? `${o.title} - ${whenLabel(byId.get(o.entryId)!)}` : o.title, day: o.date, endDay: null,
+    time: o.start, allDay: o.start === null, kind: "event" as const, kidId: o.kidId, layer: "family" as const, status: "confirmed" as const, attend: false, mail: null,
+  }));
+}
+
 export interface Overview {
   me: Me; today: string; range: { from: string; to: string };
   dates: DateView[]; myCards: CardView[]; unassigned: CardView[]; news: SummaryView[]; reviewCount: number;
@@ -71,13 +82,14 @@ export interface Overview {
 
 export const NEWS_DAYS = 14;
 
-export function buildOverview(a: { me: Me; today: string; dates: DateRow[]; cards: CardRow[]; summaries: SummaryRow[]; reviewOpen: number; mail?: MailSources }): Overview {
+export function buildOverview(a: { me: Me; today: string; dates: DateRow[]; cards: CardRow[]; summaries: SummaryRow[]; reviewOpen: number; mail?: MailSources; entries?: ScheduleEntry[] }): Overview {
   const range = twoWeekRange(a.today);
   const open = a.cards.map((r) => toCardView(r, null, a.mail)).filter((c) => !c.done);
   const since = addDays(a.today, -NEWS_DAYS);
   return {
     me: a.me, today: a.today, range,
-    dates: a.dates.map((r) => toDateView(r, a.mail)).filter(visible).filter((d) => (d.endDay ?? d.day) >= range.from && d.day <= range.to).sort(byWhen),
+    dates: [...a.dates.map((r) => toDateView(r, a.mail)).filter(visible), ...scheduleViews(a.entries ?? [], range.from, range.to, a.dates)]
+      .filter((d) => (d.endDay ?? d.day) >= range.from && d.day <= range.to).sort(byWhen),
     myCards: open.filter((c) => c.owner === a.me),
     unassigned: open.filter((c) => c.owner === "Unassigned"),
     news: a.summaries.filter((s) => dayOf(s.created_at, false) >= since).sort((x, y) => y.created_at.localeCompare(x.created_at)).map(toSummaryView),
@@ -85,7 +97,9 @@ export function buildOverview(a: { me: Me; today: string; dates: DateRow[]; card
   };
 }
 
-export const buildCalendar = (dates: DateRow[], mail?: MailSources): DateView[] => dates.map((r) => toDateView(r, mail)).filter(visible).sort(byWhen);
+/** Calendar rows; Schema occurrences cover [today - 62 days, today + 400 days]. */
+export const buildCalendar = (dates: DateRow[], mail?: MailSources, entries: ScheduleEntry[] = [], today?: string): DateView[] =>
+  [...dates.map((r) => toDateView(r, mail)).filter(visible), ...(today ? scheduleViews(entries, addDays(today, -62), addDays(today, 400), dates) : [])].sort(byWhen);
 
 export interface TestView { test: DateView; moments: CardView[]; doneCount: number }
 

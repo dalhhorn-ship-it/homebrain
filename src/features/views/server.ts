@@ -7,6 +7,7 @@ import { createStore } from "../../core/store";
 import { todayLocal } from "../../platform/clock";
 import type { AppEnv, Feature } from "../../platform/feature";
 import { currentParent } from "../auth/server";
+import { listEntries } from "../schedule/server";
 import { devLogin } from "./demo";
 import { buildCalendar, buildOverview, buildTasks, buildTests, columnOf, COLUMNS, statusFor, toCardView, toSummaryView, type Me } from "./domain/views";
 
@@ -16,14 +17,15 @@ const me = (c: Context<AppEnv>): Me => currentParent(c)!.owner;
 
 app.get("/views/overview", async (c) => {
   const s = store(c);
-  const [dates, cards, summaries, review, mail] = await Promise.all([s.listDates(), s.listCards(), listSummaries(c), s.listReviewItems("open"), s.mailSources()]);
-  return c.json({ ...buildOverview({ me: me(c), today: todayLocal(c.get("clock")), dates, cards, summaries, reviewOpen: review.length, mail }), kids: await s.kids() });
+  const [dates, cards, summaries, review, mail, entries] = await Promise.all([s.listDates(), s.listCards(), listSummaries(c), s.listReviewItems("open"), s.mailSources(), listEntries(c.get("db"))]);
+  return c.json({ ...buildOverview({ me: me(c), today: todayLocal(c.get("clock")), dates, cards, summaries, reviewOpen: review.length, mail, entries }), kids: await s.kids() });
 });
 
 app.get("/views/calendar", async (c) => {
   const s = store(c);
-  const [dates, kids, mail] = await Promise.all([s.listDates(), s.kids(), s.mailSources()]);
-  return c.json({ me: me(c), today: todayLocal(c.get("clock")), kids, dates: buildCalendar(dates, mail) });
+  const [dates, kids, mail, entries] = await Promise.all([s.listDates(), s.kids(), s.mailSources(), listEntries(c.get("db"))]);
+  const today = todayLocal(c.get("clock"));
+  return c.json({ me: me(c), today, kids, dates: buildCalendar(dates, mail, entries, today) });
 });
 
 app.get("/views/tests", async (c) => {

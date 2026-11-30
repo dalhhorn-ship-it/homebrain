@@ -4,8 +4,8 @@ import type { Kid } from "../core/model";
 import { kidName, type CardView, type DateView, type Me } from "../features/views/domain/views";
 import { formatDay, KIND_LABELS, OWNER_LABELS } from "./format";
 
-export const Section = (p: { title: string; children: ComponentChildren }) => (
-  <section class="section"><h2>{p.title}</h2>{p.children}</section>
+export const Section = (p: { title: string; children: ComponentChildren; tint?: "holiday" | "study" }) => (
+  <section class={p.tint ? `section ${p.tint}` : "section"}><h2>{p.title}</h2>{p.children}</section>
 );
 
 /** Empty state: icon, one line, optional inline action. Hairline only (no dashed box). */
@@ -59,7 +59,7 @@ export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; to
   const kind = KIND_LABELS[d.kind] ?? d.kind;
   const multi = d.endDay && d.endDay > d.day ? formatDay(d.endDay).split(" ") : null;
   return (
-    <li class="agenda-card" data-kind={d.kind} data-today={isToday ? "true" : "false"} data-status={d.status}>
+    <li class={`agenda-card${d.kind === "holiday" ? " holiday" : d.kind === "study_day" ? " study" : ""}`} data-kind={d.kind} data-today={isToday ? "true" : "false"} data-status={d.status}>
       <div class="date-block" data-today={isToday ? "true" : "false"}>
         <span class="wd">{wd}</span><span class="dn">{dn}</span><span class="mo">{mo}</span>
       </div>
