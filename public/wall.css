@@ -49,3 +49,4 @@ ul { list-style: none; margin: 0; padding: 0; }
 .tile:disabled { cursor: progress; }
 .btn:active, .seg button:active { background: var(--surface-hover); }
 @media (max-width: 800px) { .days { grid-template-columns: repeat(7, minmax(130px, 1fr)); overflow-x: auto; } }
+[hidden] { display: none !important; }

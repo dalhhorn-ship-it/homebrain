@@ -137,6 +137,7 @@
     state.data = data;
     if (data.kid.id !== state.kid) { state.kid = data.kid.id; try { localStorage.setItem("wall.kid", state.kid); } catch (e) { /* ignore */ } }
     hint.hidden = true;
+    chrome(false);
     el("weeklabel").textContent = "Week " + data.week.isoWeek + " · " + data.week.label;
     el("prev").disabled = !data.prev;
     el("next").disabled = !data.next;
@@ -147,7 +148,14 @@
 
   function say(text) { hint.hidden = false; hint.textContent = text; }
 
+  /** Revoked or invalid link: no heading, kid switch or week controls, only the message. */
+  function chrome(off) {
+    ["kids", "tasks-h", "nav"].forEach(function (id) { el(id).hidden = off; });
+  }
+
   function dead() {
+    chrome(true);
+    el("weeklabel").textContent = "";
     el("days").textContent = "";
     el("tiles").textContent = "";
     el("kids").textContent = "";

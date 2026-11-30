@@ -4,7 +4,7 @@ import vm from "node:vm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const SRC = readFileSync("public/wall.js", "utf8");
-const IDS = ["hint", "kids", "prev", "today", "next", "weeklabel", "days", "tiles", "progress", "more", "empty"];
+const IDS = ["hint", "nav", "tasks-h", "kids", "prev", "today", "next", "weeklabel", "days", "tiles", "progress", "more", "empty"];
 
 class El {
   children: El[] = []; attrs: Record<string, string> = {}; listeners: Record<string, (() => void)[]> = {};

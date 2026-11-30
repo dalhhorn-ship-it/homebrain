@@ -113,6 +113,8 @@ const tickBody = z.object({ done: z.boolean() }).strict();
 /** Tick or untick: the only thing the wall may write. Eligibility is decided here from the database, nothing from the client. */
 wall.post("/cards/:id/done", async (c) => {
   if (!/^application\/json(\s*;.*)?$/i.test(c.req.header("Content-Type") ?? "")) return c.json({ error: "unsupported" }, 415);
+  const declared = Number(c.req.header("Content-Length"));
+  if (Number.isFinite(declared) && declared > MAX_BODY) return c.json({ error: "invalid" }, 413); // before reading the body
   const buf = await c.req.arrayBuffer();
   if (buf.byteLength > MAX_BODY) return c.json({ error: "invalid" }, 413);
   let raw: unknown;

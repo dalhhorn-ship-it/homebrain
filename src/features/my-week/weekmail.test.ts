@@ -3,15 +3,13 @@ import { describe, expect, it } from "vitest";
 import { createStore } from "../../core/store";
 import { createTestApp } from "../../platform/testing";
 import { runDigest } from "../digest/server";
-import { jitterMinute } from "./domain/weekmail";
 import { runWeekmail } from "./server";
 
 const TOKEN = "m".repeat(40);
 const DAN = "parent-a@example.test";
 const PARTNER = "parent-b@example.test";
-const j = jitterMinute(DAN);
-// Saturday 5 December 2026, CET (UTC+1): local 08:<jitter> is 07:<jitter> UTC.
-const SLOT = `2026-12-05T07:${String(j).padStart(2, "0")}:00Z`;
+// Saturday 5 December 2026, CET (UTC+1): local 07:00 is 06:00 UTC (first tick, no jitter).
+const SLOT = "2026-12-05T06:00:00Z";
 
 function setup(now = SLOT, env: Record<string, string> = {}) {
   const t = createTestApp({ now, env: { DELIVERY_TOKEN: TOKEN, ...env } as never });
@@ -53,21 +51,17 @@ describe("runWeekmail", () => {
   });
 
   it("does nothing before the slot, after it, or on other days", async () => {
-    for (const at of [`2026-12-05T06:59:00Z`, "2026-12-05T08:00:00Z", "2026-12-04T07:30:00Z", "2026-12-06T07:30:00Z", "2026-12-07T07:30:00Z"]) {
+    for (const at of ["2026-12-05T05:59:00Z", "2026-12-05T07:00:00Z", "2026-12-04T06:30:00Z", "2026-12-06T06:30:00Z", "2026-12-07T06:30:00Z"]) {
       const s = setup(at);
       expect(await runWeekmail(s.ctx()), at).toBe(0);
       expect(await s.rows()).toEqual([]);
-    }
-    if (j > 0) {
-      const early = setup(`2026-12-05T07:${String(j - 1).padStart(2, "0")}:00Z`);
-      expect(await runWeekmail(early.ctx())).toBe(0);
     }
   });
 
   it("at most one mail per week: a second run, a retry in the same hour and a delivered mail all queue nothing", async () => {
     const s = setup();
     expect(await runWeekmail(s.ctx())).toBe(1);
-    s.t.clock.set(`2026-12-05T07:59:00Z`);
+    s.t.clock.set(`2026-12-05T06:59:00Z`);
     expect(await runWeekmail(s.ctx())).toBe(0); // still waiting in the outbox
     expect(await s.deliver()).toHaveLength(1);
     expect(await runWeekmail(s.ctx())).toBe(0);
@@ -79,8 +73,8 @@ describe("runWeekmail", () => {
     const s = setup();
     await runWeekmail(s.ctx());
     await s.deliver({ ack: false }); // claimed, no ack
-    s.t.clock.set("2026-12-05T07:59:00Z");
-    await s.t.db.prepare("UPDATE deliveries SET lease_until = '2026-12-05T07:00:00.000Z'").run(); // the 15 minute lease ran out
+    s.t.clock.set("2026-12-05T06:59:00Z");
+    await s.t.db.prepare("UPDATE deliveries SET lease_until = '2026-12-05T06:00:00.000Z'").run(); // the 15 minute lease ran out
     expect(await runWeekmail(s.ctx())).toBe(0);
     expect((await s.rows())[0]!.state).toBe("uncertain");
     // failed (the run refused before sending) may be queued again

@@ -2,8 +2,9 @@
 // jobs (invites, digest, weekmail) with the stand-in calendar and the HTTP outbox claim, the wall week JSON and the print page (ADR 0016),
 // the HC-23 settings route for seeding old data.
 //
-// The PRD names NO route, JSON shape, channel id, audit location or UI data path for the new settings. Everything that depends on them lives
-// ONLY in the ADAPTERS at the bottom, which throw NOT_NAMED until ADR 0017 (or the PRD) names them. The tests speak a logical vocabulary:
+// The PRD names no route, JSON shape, channel id or UI data path; ADR 0017 (accepted 2026-11-30) does: GET/PUT /api/app/settings/channels,
+// POST .../restore, ids agenda|wandscherm|weekmail, row ids = DATE_KINDS + schedule + taak|oefenen|meenemen. Everything that depends on the ADR
+// lives ONLY in the ADAPTERS at the bottom (one place to edit if the ADR changes). The tests speak a logical vocabulary:
 //   kind    : study_day | holiday | birthday | event | test | deadline | other | schedule | taak | oefenen | meenemen   (date kinds = DATE_KINDS)
 //   channel : agenda | wall | weekmail
 import { createTestApp } from "../../../src/platform/testing";
@@ -28,14 +29,13 @@ export const NOT_APPLICABLE: readonly [Kind, Channel][] = [["schedule", "agenda"
 export const isApplicable = (k: Kind, c: Channel) => !NOT_APPLICABLE.some(([a, b]) => a === k && b === c);
 export const APPLICABLE: readonly [Kind, Channel][] = ALL_KINDS.flatMap((k) => CHANNELS.filter((c) => isApplicable(k, c)).map((c) => [k, c] as [Kind, Channel]));
 
-/** Cells whose default the PRD table states outright (the "as shipped" / "as digest today" cells are NOT here). */
-export const KNOWN_DEFAULTS: readonly [Kind, Channel, boolean][] = [
-  ...(["study_day", "holiday", "birthday", "event"] as Kind[]).flatMap((k) => CHANNELS.map((c) => [k, c, true] as [Kind, Channel, boolean])),
-  ["test", "agenda", false], ["test", "wall", true], ["test", "weekmail", true],
-  ["deadline", "agenda", false], ["other", "agenda", false],
-  ["schedule", "wall", true], ["schedule", "weekmail", true],
-  ["taak", "wall", true], ["oefenen", "wall", true], ["meenemen", "wall", true],
-];
+/** PRD rev 1 default table: every applicable cell. Wandscherm off for Verjaardagen, Deadlines, Overig; Weekmail all on; Agenda = HC-23 seed. */
+export const DEFAULTS: readonly [Kind, Channel, boolean][] = APPLICABLE.map(([k, c]) => {
+  const agenda = ["study_day", "holiday", "birthday", "event"].includes(k);
+  const wallOff = ["birthday", "deadline", "other"].includes(k);
+  return [k, c, c === "agenda" ? agenda : c === "wall" ? !wallOff : true] as [Kind, Channel, boolean];
+});
+export const KNOWN_DEFAULTS = DEFAULTS;
 
 export const NOW = "2026-11-29T10:00:00+01:00";
 export const WALL_NOW = "2026-12-02T10:00:00+01:00"; // Wednesday; wall week Mon 30 Nov - Sun 6 Dec
@@ -100,7 +100,7 @@ export async function setup(now = NOW, env: Record<string, string> = {}) {
   const self: any = { t, store, k, cookieA, cookieB, hdr, at, send, get, publish, events, workEvents, saturday, sunday, mails, errors };
   /** The wall week of one kid as text (all fields flattened), clock fixed to WALL_NOW. */
   const wallText = async (kid: "Loui" | "Edial", week?: string) => { at(WALL_NOW); const w = await wallWeek(self, await wallToken(), { kid, week }); if (w.status !== 200) throw new Error(`wall week answered ${w.status}`); return flat(w.all); };
-  const wallJson = async (kid: "Loui" | "Edial") => { at(WALL_NOW); return (await wallWeek(self, await wallToken(), { kid })).json; };
+  const wallJson = async (kid: "Loui" | "Edial", week?: string) => { at(WALL_NOW); return (await wallWeek(self, await wallToken(), { kid, week })).json; };
   /** One kid's A4 print page as text. */
   const printText = async (kid: "Loui" | "Edial") => { at(WALL_NOW); const r = await printKidRequest(self, kid, { cookie: cookieA }); if (r.status !== 200) throw new Error(`print answered ${r.status}`); return flat(strip(await r.text())); };
   Object.assign(self, { wallText, wallJson, printText });
@@ -113,13 +113,13 @@ export async function setup(now = NOW, env: Record<string, string> = {}) {
 export type S = Awaited<ReturnType<typeof setup>>;
 
 // ------------------------------------------------------------------------------------------------ seeding
-/** One confirmed, family-visible, dated item per date kind for one kid, titled `${prefix}:${kind}:L` (Loui) or `:E` (Edial). Events attend=true (wall rule). */
-export async function seedKinds(s: S, prefix: string, day: string, who: ("L" | "E")[] = ["L"], kinds: readonly Kind[] = DATE_KINDS) {
+/** One confirmed, family-visible, dated item per date kind and per owner (L Loui, E Edial, N no kid), titled `${prefix}:${kind}:${who}`. Events attend=true (wall rule). */
+export async function seedKinds(s: S, prefix: string, day: string, who: ("L" | "E" | "N")[] = ["L"], kinds: readonly Kind[] = DATE_KINDS, extra: Record<string, unknown> = {}) {
   for (const w of who) for (const kind of kinds) {
-    await s.store.createDate({ title: `${prefix}:${kind}:${w}`, start: day, allDay: true, kind, visibility: "family", status: "confirmed", kidId: w === "L" ? s.k.loui : s.k.edial, ...(kind === "event" ? { attend: true } : {}) } as any);
+    await s.store.createDate({ title: `${prefix}:${kind}:${w}`, start: day, allDay: true, kind, visibility: "family", status: "confirmed", ...(w === "N" ? {} : { kidId: w === "L" ? s.k.loui : s.k.edial }), ...(kind === "event" ? { attend: true } : {}), ...extra } as any);
   }
 }
-export const titleOf = (prefix: string, kind: Kind, who: "L" | "E" = "L") => `${prefix}:${kind}:${who}`;
+export const titleOf = (prefix: string, kind: Kind, who: "L" | "E" | "N" = "L") => `${prefix}:${kind}:${who}`;
 /** One open card per card kind for Loui, titled `${prefix}:${type}:L`. */
 export async function seedCards(s: S, prefix: string, due: string) {
   for (const type of CARD_KINDS) await s.store.createCard({ title: `${prefix}:${type}:L`, type, kidId: s.k.loui, due } as any);
@@ -134,22 +134,51 @@ export async function seedSchedule(s: S, title = "Voetbal training W") {
 // ------------------------------------------------------------------------------------------------ mail text
 export const mailText = (m: { text: string; html: string }) => flat(`${m.text} ${strip(m.html)}`);
 
-// ------------------------------------------------------------------------------------------------ ADAPTERS (NOT NAMED by the PRD; to be filled from ADR 0017)
-const NOT_NAMED = (what: string): never => { throw new Error(`NOT_NAMED: ${what} (the PRD and, until ADR 0017 lands, the docs do not name it)`); };
+// ------------------------------------------------------------------------------------------------ ADAPTERS (ADR 0017)
+const CH_ID: Record<Channel, string> = { agenda: "agenda", wall: "wandscherm", weekmail: "weekmail" };
+const CH_BACK = (id: unknown): Channel | "" => (id === "wandscherm" || id === "wall" ? "wall" : id === "agenda" ? "agenda" : id === "weekmail" ? "weekmail" : "");
+export const LABELS: Record<Kind, string> = { study_day: "Studiedagen", holiday: "Vakanties", birthday: "Verjaardagen", event: "Afspraken", test: "Toetsen", deadline: "Deadlines", other: "Overig", schedule: "Schema", taak: "Taken", oefenen: "Oefenen", meenemen: "Meenemen" };
+export const CHANNEL_LABELS: Record<Channel, string> = { agenda: "Agenda + uitnodiging", wall: "Wandscherm", weekmail: "Weekmail" };
 
-/** GET of the whole matrix as a parent (cookie undefined = not signed in). */
-export async function matrixResponse(_s: S, _cookie: string | undefined): Promise<Response> { return NOT_NAMED("the settings read route"); }
-/** Normalises the read response into "kind|channel" -> on. Cells not applicable may be absent. */
-export function parseMatrix(_json: unknown): Map<string, boolean> { return NOT_NAMED("the settings response shape"); }
-/** PUT one switch with raw ids; `kind` and `channel` are logical names (or any junk string for the 400 tests). Cookie undefined = not signed in. */
-export async function putSwitch(_s: S, _cookie: string | undefined, _kind: string, _channel: string, _on: boolean): Promise<Response> { return NOT_NAMED("the settings write route, body and channel ids"); }
-/** "Standaard herstellen" as an API call. */
-export async function restoreDefaults(_s: S, _cookie: string | undefined): Promise<Response> { return NOT_NAMED("the restore-defaults route"); }
-export interface Audit { who: string; at: string; kind: string; channel: string; old: boolean | null; new: boolean | null; raw: unknown }
-/** The audit entries of settings changes, oldest first, normalised (field names unnamed). `restore` entries may leave kind/channel empty. */
-export async function auditEntries(_s: S): Promise<Audit[]> { return NOT_NAMED("where the settings audit log is read (the existing run/audit log)"); }
-/** For the DOM tests: the usePoll path and payload through which the screen gets its matrix (logical map in, API-shaped fixture out). */
-export function matrixFixture(_m: Map<string, boolean>): { path: string; body: unknown } { return NOT_NAMED("the settings read path as the UI polls it"); }
+/** GET /api/app/settings/channels (ADR 0017); cookie undefined = not signed in. */
+export async function matrixResponse(s: S, cookie: string | undefined): Promise<Response> { return s.t.request("/api/app/settings/channels", { headers: s.hdr(cookie) }); }
+/** ADR 0017 shape { channels:[{id,label}], rows:[{id,label,group,cells:{[channel]:{applicable,value,default}}}], audit:[...] } -> "kind|channel" -> value (applicable cells only). */
+export function parseMatrix(json: any): Map<string, boolean> {
+  const out = new Map<string, boolean>();
+  for (const r of json?.rows ?? []) for (const [ch, c] of Object.entries<any>(r.cells ?? {})) { const l = CH_BACK(ch); if (l && c?.applicable !== false && typeof c?.value === "boolean") out.set(`${r.id}|${l}`, c.value); }
+  return out;
+}
+/** PUT /api/app/settings/channels {row, channel, enabled}; `kind`/`channel` are logical names, or junk for the 400 tests. */
+export async function putSwitch(s: S, cookie: string | undefined, kind: string, channel: string, on: boolean): Promise<Response> {
+  return s.t.request("/api/app/settings/channels", { method: "PUT", headers: s.hdr(cookie), body: JSON.stringify({ row: kind, channel: CH_ID[channel as Channel] ?? channel, enabled: on }) });
+}
+/** POST /api/app/settings/channels/restore (ADR 0017). */
+export async function restoreDefaults(s: S, cookie: string | undefined): Promise<Response> {
+  return s.t.request("/api/app/settings/channels/restore", { method: "POST", headers: s.hdr(cookie), body: JSON.stringify({}) });
+}
+export interface Audit { who: string; at: string; action: string; kind: string; channel: string; old: boolean | null; new: boolean | null; raw: unknown }
+/** The change log under the matrix: `audit` of the GET response (last 20: {at,by,action,row,channel,old,new}); order is not locked, tests look entries up by content. */
+export async function auditEntries(s: S): Promise<Audit[]> {
+  const r = await matrixResponse(s, s.cookieA);
+  if (r.status !== 200) throw new Error(`settings read answered ${r.status}`);
+  const b = (v: unknown) => (v === null || v === undefined ? null : v === true || v === 1 || v === "1");
+  return (((await r.json()) as any).audit ?? []).map((e: any) => ({ who: String(e.by ?? ""), at: String(e.at ?? ""), action: String(e.action ?? ""), kind: String(e.row ?? ""), channel: CH_BACK(e.channel) || String(e.channel ?? ""), old: b(e.old), new: b(e.new), raw: e }));
+}
+/** For the DOM tests: the usePoll path (relative to /api/app) and an ADR 0017 payload for a logical matrix. */
+export function matrixFixture(m: Map<string, boolean>, audit: unknown[] = []): { path: string; body: unknown } {
+  const def = new Map(DEFAULTS.map(([k, c, on]) => [`${k}|${c}`, on]));
+  return {
+    path: "/settings/channels",
+    body: {
+      channels: CHANNELS.map((c) => ({ id: CH_ID[c], label: CHANNEL_LABELS[c] })),
+      rows: ALL_KINDS.map((k) => ({
+        id: k, label: LABELS[k], group: (DATE_KINDS as readonly string[]).includes(k) ? "date" : k === "schedule" ? "schedule" : "card",
+        cells: Object.fromEntries(CHANNELS.map((c) => [CH_ID[c], isApplicable(k, c) ? { applicable: true, value: m.get(`${k}|${c}`) ?? def.get(`${k}|${c}`), default: def.get(`${k}|${c}`) } : { applicable: false, value: false, default: false }])),
+      })),
+      audit,
+    },
+  };
+}
 
 export const matrixOf = async (s: S, cookie: string | undefined = s.cookieA) => { const r = await matrixResponse(s, cookie); if (r.status !== 200) throw new Error(`settings read answered ${r.status}`); return parseMatrix(await r.json()); };
 export const cell = (m: Map<string, boolean>, kind: Kind, channel: Channel) => m.get(`${kind}|${channel}`);

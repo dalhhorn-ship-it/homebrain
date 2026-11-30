@@ -2,40 +2,30 @@ import { describe, expect, it } from "vitest";
 import type { CardRow, DateRow } from "../../../core/model";
 import type { ScheduleEntry } from "../../schedule/domain/schedule";
 import { buildMyWeek, type MyWeek } from "./my-week";
-import { buildWeekmail, fnv1a, jitterMinute, sanitiseWeek, weekmailSlot, WEEKMAIL_HOUR } from "./weekmail";
+import { buildWeekmail, sanitiseWeek, weekmailSlot, WEEKMAIL_HOUR } from "./weekmail";
 
 const DAN = "dan@example.test";
 
 describe("weekmailSlot", () => {
-  it("is one constant hour", () => expect(WEEKMAIL_HOUR).toBe(8));
-  it("jitter is deterministic, below 45, case-insensitive, and differs per address", () => {
-    expect(jitterMinute(DAN)).toBe(jitterMinute("Dan@Example.test "));
-    expect(fnv1a("a")).toBe(0xe40c292c); // FNV-1a test vector
-    for (const e of ["a@x.nl", "b@x.nl", "dan@example.test", "parent-a@example.test"]) expect(jitterMinute(e)).toBeLessThan(45);
-    expect(new Set(["a@x.nl", "b@x.nl", "c@x.nl", "d@x.nl", "e@x.nl", "f@x.nl"].map(jitterMinute)).size).toBeGreaterThan(1);
-  });
-  it("opens on Saturday 08:00 plus jitter, until 09:00, and never on other days", () => {
-    const j = jitterMinute(DAN);
+  it("is one constant hour: 7", () => expect(WEEKMAIL_HOUR).toBe(7));
+  it("opens on Saturday at 07:00 sharp (no jitter), until 08:00, and never on other days", () => {
     const at = (h: number, m: number) => new Date(`2026-12-05T${String(h - 1).padStart(2, "0")}:${String(m).padStart(2, "0")}:00Z`); // CET = UTC+1
-    expect(weekmailSlot(at(8, j), DAN)).toBe("2026-12-05");
-    expect(weekmailSlot(at(8, 59), DAN)).toBe("2026-12-05");
-    if (j > 0) expect(weekmailSlot(at(8, j - 1), DAN)).toBeNull();
-    expect(weekmailSlot(at(7, 59), DAN)).toBeNull();
-    expect(weekmailSlot(at(9, 0), DAN)).toBeNull();
-    expect(weekmailSlot(new Date("2026-12-04T07:30:00Z"), DAN)).toBeNull(); // Friday
-    expect(weekmailSlot(new Date("2026-12-06T07:30:00Z"), DAN)).toBeNull(); // Sunday
+    expect(weekmailSlot(at(7, 0))).toBe("2026-12-05");
+    expect(weekmailSlot(at(7, 59))).toBe("2026-12-05");
+    expect(weekmailSlot(at(6, 59))).toBeNull();
+    expect(weekmailSlot(at(8, 0))).toBeNull();
+    expect(weekmailSlot(new Date("2026-12-04T06:30:00Z"))).toBeNull(); // Friday
+    expect(weekmailSlot(new Date("2026-12-06T06:30:00Z"))).toBeNull(); // Sunday
   });
   it("is the local hour across both DST changes", () => {
-    const j = jitterMinute(DAN);
-    const mm = String(Math.max(j, 0)).padStart(2, "0");
     // autumn: Sat 24 Oct 2026 is still CEST (UTC+2), Sat 31 Oct is CET (UTC+1); spring: Sat 27 Mar 2027 CET, Sat 3 Apr 2027 CEST.
-    expect(weekmailSlot(new Date(`2026-10-24T06:${mm}:00Z`), DAN)).toBe("2026-10-24");
-    expect(weekmailSlot(new Date(`2026-10-24T07:${mm}:00Z`), DAN)).toBeNull();
-    expect(weekmailSlot(new Date(`2026-10-31T07:${mm}:00Z`), DAN)).toBe("2026-10-31");
-    expect(weekmailSlot(new Date(`2026-10-31T06:${mm}:00Z`), DAN)).toBeNull();
-    expect(weekmailSlot(new Date(`2027-03-27T07:${mm}:00Z`), DAN)).toBe("2027-03-27");
-    expect(weekmailSlot(new Date(`2027-04-03T06:${mm}:00Z`), DAN)).toBe("2027-04-03");
-    expect(weekmailSlot(new Date(`2027-04-03T07:${mm}:00Z`), DAN)).toBeNull();
+    expect(weekmailSlot(new Date("2026-10-24T05:00:00Z"))).toBe("2026-10-24");
+    expect(weekmailSlot(new Date("2026-10-24T06:00:00Z"))).toBeNull();
+    expect(weekmailSlot(new Date("2026-10-31T06:00:00Z"))).toBe("2026-10-31");
+    expect(weekmailSlot(new Date("2026-10-31T05:00:00Z"))).toBeNull();
+    expect(weekmailSlot(new Date("2027-03-27T06:00:00Z"))).toBe("2027-03-27");
+    expect(weekmailSlot(new Date("2027-04-03T05:00:00Z"))).toBe("2027-04-03");
+    expect(weekmailSlot(new Date("2027-04-03T06:00:00Z"))).toBeNull();
   });
 });
 

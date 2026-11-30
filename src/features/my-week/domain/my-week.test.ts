@@ -91,13 +91,28 @@ describe("tasks", () => {
     const w = build({ monday: "2026-12-14", today: "2026-12-09", cards: [card({ id: "a", due: "2026-12-10" }), card({ id: "b", due: "2026-12-15" })] });
     expect(w.tasks.map((t) => t.id)).toEqual(["b"]);
   });
-  it("orders open first, then due, then title, and limits to 7 with a +N note", () => {
+  it("orders by due date then title (not by done), limits to 7 with a +N note", () => {
     const cards = Array.from({ length: 9 }, (_, i) => card({ id: `c${i}`, title: `T${i}`, due: i < 4 ? "2026-12-10" : "2026-12-08", status: i === 8 ? "done" : "open" }));
     const w = build({ cards });
     expect(w.tasks).toHaveLength(7);
     expect(w.more).toBe(2);
-    expect(w.tasks.map((t) => t.id)).toEqual(["c4", "c5", "c6", "c7", "c0", "c1", "c2"]);
-    expect(w.progress).toEqual({ done: 0, total: 7 });
+    expect(w.tasks.map((t) => t.id)).toEqual(["c4", "c5", "c6", "c7", "c8", "c0", "c1"]);
+    expect(w.progress).toEqual({ done: 1, total: 7 });
+  });
+  it("9 tasks: ticking the first keeps the same 7 tiles in the same order; progress 1 / 7 (shown tasks only, PRD)", () => {
+    const mk = (done: string[]) => Array.from({ length: 9 }, (_, i) => card({ id: `c${i}`, title: `T${i}`, due: "2026-12-10", status: done.includes(`c${i}`) ? "done" : "open" }));
+    const before = build({ cards: mk([]) });
+    const after = build({ cards: mk(["c0"]) });
+    const ids = (w: ReturnType<typeof build>) => w.tasks.map((t) => t.id);
+    expect(ids(after)).toEqual(ids(before));
+    expect(after.tasks[0]!.done).toBe(true);
+    expect(after.more).toBe(2);
+    expect(after.progress).toEqual({ done: 1, total: 7 });
+    expect(ids(build({ cards: mk(["c6", "c0"]) }))).toEqual(ids(before)); // unticking later restores the same order too
+  });
+  it("an unconfirmed holiday or study day never becomes a day note", () => {
+    const w = build({ dates: [date({ id: "p", kind: "study_day", title: "Studiedag?", start: "2026-12-11", status: "proposed" }), date({ id: "r", kind: "holiday", title: "Afgewezen", start: "2026-12-10", status: "rejected" })] });
+    expect(w.days.every((d) => d.note === null)).toBe(true);
   });
   it("counts progress over the shown tasks", () => {
     const w = build({ cards: [card({ id: "1" }), card({ id: "2" }), card({ id: "3" }), card({ id: "4", status: "done" })] });
