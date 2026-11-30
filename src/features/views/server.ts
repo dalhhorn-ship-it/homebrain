@@ -109,8 +109,7 @@ app.post("/views/cards/:id/tick", async (c) => {
   const id = c.req.param("id");
   const cur = await store(c).getCard(id);
   if (!cur) return c.json({ error: "not_found" }, 404);
-  const column = v.data.done ? "done" : "todo";
-  await c.get("db").prepare('UPDATE cards SET "column" = ?, status = ? WHERE id = ?').bind(column, statusFor(column), id).run();
+  await store(c).setCardDone(id, v.data.done);
   return c.json({ card: await cardView(store(c), (await store(c).getCard(id))!) });
 });
 

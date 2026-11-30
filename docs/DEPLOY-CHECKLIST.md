@@ -53,6 +53,7 @@ No session secret: ids are random 256-bit values; only their SHA-256 is in D1. T
 ## 3. Database
 - [ ] Apply migrations **before** the code needing them: `npx wrangler d1 migrations apply homebrain --remote` (the Git build does not). Forward-only and additive, so the previous code still runs.
 - [ ] Check: `npx wrangler d1 migrations list homebrain --remote` shows nothing pending.
+- [ ] **0025_wall_ticks.sql (HC-37, additive: audit table for wall ticks):** apply to the live database only with Dan's explicit yes, and before the code that ticks is deployed (the tick route writes `wall_ticks`). Until applied, a wall tick fails (the tablet shows "Opslaan lukte niet" and rolls back) and Meer > Wandscherm cannot list ticks. Check after: `npx wrangler d1 execute homebrain --remote --command "SELECT count(*) FROM wall_ticks"`.
 
 ## 4. Go / no-go (all must be yes)
 - [ ] **Google sign-in implemented:** `googleProvider.complete` (src/features/auth/provider.ts) does token exchange and ID-token checks (signature, `aud`, `iss`, `exp`, `email_verified`), with tests. **Today a parked stub: NO-GO.**
@@ -69,7 +70,8 @@ No session secret: ids are random 256-bit values; only their SHA-256 is in D1. T
 3. **Sign-in:** `/auth/login` goes to accounts.google.com. A PARENTS address lands on the app; any other Google account gets "Geen toegang". `/api/app/me` without a cookie gives 401.
 4. **Automation:** `POST /api/automation/v1/runs` and `POST /api/delivery/v1/outbox/claim` without a token both give 401. First triage run: Meer -> Automatisering.
 5. **Digest:** Sunday 07:00 Amsterdam time the digest job queues one mail per parent; after delivery (07:15) each parent has one, and runs "digest" and "delivery" report ok. An item stuck "uncertain" was probably sent but not acknowledged: check the inbox first. It is never resent automatically.
-6. **Wall link:** Meer -> create link, open on the tablet, dates appear. Revoke: the tablet shows "Link is niet meer geldig" within the refresh interval.
+5b. **Weekmail (HC-37):** Saturday 08:xx Amsterdam time (`WEEKMAIL_HOUR` in src/features/my-week/domain/weekmail.ts, plus a per-address minute 0-44) the `weekmail` job queues one mail to Dan (the `PARENTS` entry with owner Dan) for the coming Monday to Sunday: subject "Week N: d t/m d maand", one section per kid, a "Print in de app" link only when `APP_URL` is https. At-most-once per week through the outbox row `weekmail:<monday>`. **The delivery run claims once a day at 07:15, so the mail leaves Sunday 07:15 (about 23 h after queueing, inside the 24 h mail expiry)** unless a Saturday delivery run (about 08:30) is added in the scheduled task, or `WEEKMAIL_HOUR` is moved to 7: Dan decides (ADR 0016, open point). An item stuck "uncertain" is never resent: check the inbox first. Manual check (AC 24): open the mail in Gmail and use print preview: one A4 landscape page per kid, no cut-off columns. Stop it with `PAUSED=weekmail`.
+6. **Wall link (HC-37):** Meer -> Wandscherm -> create link, open on the tablet: "Mijn week" with the kid switch Loui / Edial appears (the tablet needs one reload after this deploy; `/api/wall/dates` is gone). Revoke: the tablet shows "Deze link werkt niet meer" within the refresh interval.
 7. **Invites off/on:** `npx wrangler secret put PAUSED` with `invites`: no new "invites" run report after the next 15-minute tick. Then `npx wrangler secret delete PAUSED`; the next tick publishes again.
 8. **Stand-in guard:** covered by src/worker.test.ts; don't flip production vars to test it.
 
@@ -79,7 +81,8 @@ No session secret: ids are random 256-bit values; only their SHA-256 is in D1. T
 | Value | Stops |
 |---|---|
 | `invites` | Calendar publisher job and outbox event items |
-| `digest` | Sunday digest job and outbox mail items |
+| `digest` | Sunday digest job and outbox digest mail (`digest:` targets only) |
+| `weekmail` | Saturday week mail job and outbox weekmail items (`weekmail:` targets only); the digest and `PAUSED=digest` do not touch it (ADR 0016) |
 | `delivery` | Outbox serves nothing (`claim` empty); acks still accepted so in-flight items settle (ADR 0007) |
 | `ingest` | Whole automation API (triage, backfill, plan drafts) answers 503 |
 | `wall` | Wall API answers 503 |
@@ -95,7 +98,7 @@ Unknown values (e.g. `invite`) are silently ignored: verify each paused area sto
 | Bad migration or data damage | No down scripts. `npx wrangler d1 time-travel info homebrain`, then `... time-travel restore homebrain --timestamp=<before the deploy>`. Roll code back too if it needs the newer schema | Dan |
 | Delivery misbehaves or outbox shows a halt review item | `PAUSED=delivery` stops all outbound. A refused echo halts the outbox itself; clear the review item after checking `automation/delivery/config.json` | Dan |
 | Delivery token leaked | `wrangler secret put DELIVERY_TOKEN` with a new value; update the scheduled task; `PAUSED=delivery` meanwhile. It can claim app-rendered items but cannot change Dates | Dan |
-| Invites or digest misbehave | `PAUSED=invites` or `PAUSED=digest` (section 6). Wrong events already sent: delete by hand in Google Calendar; the app marks them hidden and never recreates them | Dan |
+| Invites, digest or weekmail misbehave | `PAUSED=invites`, `PAUSED=digest` or `PAUSED=weekmail` (section 6). Wrong events already sent: delete by hand in Google Calendar; the app marks them hidden and never recreates them | Dan |
 | Ingest misbehaves (bad items, prompt injection) | `PAUSED=ingest` or pause the triage run; clean up in the review queue | Dan |
 | Wall link leaked | Meer -> Wandscherm -> Link intrekken (`DELETE /api/app/wall/link`); create a new one for the tablet. `PAUSED=wall` stops the wall | Dan or partner |
 | Automation token leaked | `wrangler secret put AUTOMATION_TOKEN` with a new value; update the scheduled run's secret. Old token stops immediately | Dan |

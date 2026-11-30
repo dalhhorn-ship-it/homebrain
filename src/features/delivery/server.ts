@@ -44,9 +44,10 @@ delivery.post("/outbox/claim", async (c) => {
   const ops: Op[] = [];
   if (!paused(ctx.env, "delivery") && !(await isHalted(ctx.db))) {
     if (!paused(ctx.env, "invites")) ops.push("event.create", "event.update", "event.cancel");
-    if (!paused(ctx.env, "digest")) ops.push("mail.send");
+    ops.push("mail.send"); // each mail kind has its own switch, applied as a target filter (ADR 0016)
   }
-  const rows = await createOutbox(ctx.db, ctx.clock).claim(p.data.limit, ops);
+  const hideMail = [...(paused(ctx.env, "digest") ? ["digest:"] : []), ...(paused(ctx.env, "weekmail") ? ["weekmail:"] : [])];
+  const rows = await createOutbox(ctx.db, ctx.clock).claim(p.data.limit, ops, hideMail);
   return c.json({ leaseSeconds: 900, items: rows.map((r) => ({ id: r.id, op: r.op, idemKey: r.idem_key, payload: JSON.parse(r.payload) })) });
 });
 

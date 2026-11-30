@@ -1,5 +1,5 @@
 // Meer sections "Week van Loui" / "Week van Edial": one screen with a kid switcher (the URL carries ?kid=), week picker, the 7 days,
-// a Binnenkort block, a link to Schema and a button that opens the A4 print page.
+// a Binnenkort block, a link to Schema and buttons that open the A4 print page of "Mijn week" (HC-37: one kid, or both kids on two pages).
 import { useState } from "preact/hooks";
 import { ErrorNote, Loading } from "../../../ui/components";
 import { usePoll } from "../../../ui/api";
@@ -28,7 +28,8 @@ function KidWeekSection({ start, ...p }: SectionProps & { start: string }) {
       <div class="form">
         <label>Week van <input type="date" value={week || data?.weekStart || ""} onInput={(e) => setWeek((e.target as HTMLInputElement).value)} /></label>
         <div class="form-actions">
-          <a class="btn" href={`/api/app/loui-week/print${q}`} target="_blank" rel="noopener">Week afdrukken</a>
+          <a class="btn" href={`/api/app/my-week/print${q}`} target="_blank" rel="noopener">Week afdrukken</a>
+          <a class="btn" href={`/api/app/my-week/print?kid=both${week ? `&week=${week}` : ""}`} target="_blank" rel="noopener">Print beide</a>
           <button type="button" class="btn" onClick={() => p.onOpenSection?.("schema")}>Schema</button>
         </div>
       </div>

@@ -22,6 +22,9 @@ describe("PAUSED parsing", () => {
     expect(jobPaused(env, "invites")).toBe(true);
     expect(jobPaused(env, "sunday-digest")).toBe(true);
     expect(jobPaused(env, "rollover")).toBe(false);
+    expect(jobPaused(env, "weekmail")).toBe(false); // its own switch (ADR 0016): digest does not stop it
+    expect(jobPaused({ ...base, PAUSED: "weekmail" }, "weekmail")).toBe(true);
+    expect(jobPaused({ ...base, PAUSED: "weekmail" }, "sunday-digest")).toBe(false);
   });
 });
 
@@ -37,8 +40,8 @@ describe("zone switches", () => {
   });
   it("wall: wall API answers 503 when paused", async () => {
     const h = { headers: { Authorization: "Bearer " + "a".repeat(32) } };
-    expect((await createTestApp({ env: { PAUSED: "wall" } }).request("/api/wall/dates", h)).status).toBe(503);
-    expect((await createTestApp().request("/api/wall/dates", h)).status).toBe(401);
+    expect((await createTestApp({ env: { PAUSED: "wall" } }).request("/api/wall/week", h)).status).toBe(503);
+    expect((await createTestApp().request("/api/wall/week", h)).status).toBe(401);
   });
 });
 
@@ -48,10 +51,10 @@ describe("cron loop honours job switches", () => {
     vi.spyOn(console, "log").mockImplementation((l: string) => { lines.push(l); });
     const db = new NodeSqliteDb();
     applyMigrations(db);
-    const env = { DB: db, ENVIRONMENT: "test", ADAPTERS: "standin", AUTH_PROVIDER: "standin", PAUSED: "invites,digest" } as Env;
+    const env = { DB: db, ENVIRONMENT: "test", ADAPTERS: "standin", AUTH_PROVIDER: "standin", PAUSED: "invites,digest,weekmail" } as Env;
     await worker.scheduled({}, env);
     const skipped = lines.filter((l) => l.includes("job_paused")).map((l) => JSON.parse(l).id).sort();
-    expect(skipped).toEqual(["invites", "sunday-digest"]);
+    expect(skipped).toEqual(["invites", "sunday-digest", "weekmail"]);
     const ran = (await db.prepare("SELECT automation FROM run_reports").all<{ automation: string }>()).results.map((r) => r.automation);
     expect(ran).not.toContain("invites");
     expect(ran).toContain("holiday-import");
