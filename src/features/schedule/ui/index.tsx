@@ -126,10 +126,14 @@ export function SchemaWeek({ grid, today, hasEntries }: { grid: KidWeek[]; today
 
 function Schema(p: SectionProps) {
   const { data, error, reload } = usePoll<{ entries: ScheduleEntry[]; holidays?: HolidaySpan[]; today?: string; kids?: Kid[] }>("/schedule", p.onUnauthorized, 60_000);
-  const cal = data?.today && data.kids ? { today: data.today, kids: data.kids } : null; // today and kids ship with /schedule (ADR 0015)
+  // Today and the kids come with /schedule; an older answer without them falls back to the calendar view
+  // (kept: locked acceptance fixtures answer /schedule without them and serve /views/calendar).
+  const complete = !!data?.today && !!data.kids;
+  const { data: calData, error: calError, reload: reloadCal } = usePoll<{ kids: Kid[]; today: string }>(data && !complete ? "/views/calendar" : null, p.onUnauthorized, 60_000);
+  const cal = data?.today && data.kids ? { today: data.today, kids: data.kids } : calData;
   const [editing, setEditing] = useState<ScheduleEntry | "new" | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  if (!data || !cal) return <div><ErrorNote message={data ? error : null} /><Loading error={error} onRetry={() => void reload()} /></div>;
+  if (!data || !cal) return <div><ErrorNote message={data ? error : null} /><Loading error={error ?? calError} onRetry={() => { void reload(); void reloadCal(); }} /></div>;
   async function end(e: ScheduleEntry) {
     const until = cal!.today > e.valid_from ? cal!.today : e.valid_from;
     try {

@@ -333,12 +333,12 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 [data-layout="phone"] .cal .day { height: 52px; min-height: 52px; }
 [data-layout="phone"] .cal .dow { line-height: 16px; }
 [data-layout="phone"] .subbar .filters.end { flex-wrap: nowrap; flex: none; margin: 0; }
-/* Tablet (744-1023): the tab nav gets its own full-width row under the top bar; date control, search and + Plan stay on the first row. */
+/* Tablet (744-1179: the tablet layout): the tab nav gets its own full-width row under the top bar; date control, search and + Plan stay on the first row. */
 .nav { --fade: 24px; }
 .nav[data-fade-end="true"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent); }
 .nav[data-fade-start="true"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade)); mask-image: linear-gradient(to right, transparent, #000 var(--fade)); }
 .nav[data-fade-start="true"][data-fade-end="true"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
-@media (min-width: 744px) and (max-width: 1023px) {
+@media (min-width: 744px) and (max-width: 1179px) {
   .topbar { flex-wrap: wrap; height: auto; min-height: var(--bar-h); row-gap: 0; padding-top: var(--space-1); }
   .topbar > :not(.nav) { min-height: 32px; }
   .topbar .nav { order: 10; flex: 1 0 100%; height: var(--control-touch); margin-top: var(--space-1); }
