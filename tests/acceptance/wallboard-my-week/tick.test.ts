@@ -162,8 +162,10 @@ describe("HC-37 slice 3: token errors and failure handling", () => {
     expect(await cardStatus(s, id)).toBe("open");
   });
 
-  it("c10: the page says 'Deze link werkt niet meer' for a link that no longer works", () => {
-    expect(flat(wallSource())).toContain("Deze link werkt niet meer");
+  it("c10: the 'Mijn week' page says 'Deze link werkt niet meer' for a link that no longer works", () => {
+    const src = flat(wallSource());
+    expect(src).toContain("Mijn week");
+    expect(src).toContain("Deze link werkt niet meer");
   });
 
   it("c8: the page shows 'Opslaan lukte niet, probeer opnieuw' when saving fails and keeps the offline hint", () => {

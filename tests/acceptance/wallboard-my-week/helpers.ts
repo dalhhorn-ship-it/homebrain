@@ -37,7 +37,7 @@ export const date = (s: S, title: string, start: string, kind: any, extra: any =
 export type TaskType = "taak" | "oefenen" | "meenemen";
 export async function task(s: S, title: string, kid: "loui" | "edial" | null, due: string, o: { type?: TaskType; done?: boolean; owner?: string } = {}) {
   const { card } = await s.store.createCard({ title, type: o.type ?? "taak", kidId: kid ? s.k[kid] : null, due, owner: o.owner } as any);
-  if (o.done) await s.store.updateCard(card.id, { status: "done" } as any);
+  if (o.done) await s.store.placeCard(card.id, "done", null);
   return card.id as string;
 }
 export const cardStatus = async (s: S, id: string) => ((await s.store.getCard(id)) as any)?.status as string;

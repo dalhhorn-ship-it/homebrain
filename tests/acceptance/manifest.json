@@ -4742,6 +4742,120 @@
         ]
       },
       "prd": "docs/specs/uitjes-ideas.md"
+    },
+    "wallboard-my-week": {
+      "criteria": {
+        "1": [
+          "wallboard-my-week/week-view.test::HC-37 slice 2: the page > c1: the shown week is week 49 with its range for a clock on Wednesday 2 December 2026",
+          "wallboard-my-week/week-view.test::HC-37 slice 2: the page > c1: the wall page is 'Mijn week' with 'Vandaag', 'Weektaken', the week number and seven weekday columns Ma-Zo"
+        ],
+        "10": [
+          "wallboard-my-week/tick.test::HC-37 slice 3: token errors and failure handling > c10: a revoked, missing or malformed token gets 401 on the tick endpoint and the card does not change",
+          "wallboard-my-week/tick.test::HC-37 slice 3: token errors and failure handling > c10: the 'Mijn week' page says 'Deze link werkt niet meer' for a link that no longer works"
+        ],
+        "11": [
+          "wallboard-my-week/nav-idle.test::HC-37 slice 4: idle return and refresh > c11: a tick is followed by a refresh: the next week read shows the new state, and the page refreshes after a tick (source)",
+          "wallboard-my-week/nav-idle.test::HC-37 slice 4: idle return and refresh > c11: the data refresh keeps the existing 'refresh' query override and a 5 minute default",
+          "wallboard-my-week/nav-idle.test::HC-37 slice 4: idle return and refresh > c11: the page returns to the current week and the saved kid after 5 minutes without touch"
+        ],
+        "12": [
+          "wallboard-my-week/nav-idle.test::HC-37 slice 4: navigation > c12: '<', ' Vandaag' and '>' move the shown week: another day gives another week number and other blocks",
+          "wallboard-my-week/nav-idle.test::HC-37 slice 4: navigation > c12: every control is at least 44px: the stylesheet sets min-height/min-width (or height/width) of 44px or more on buttons",
+          "wallboard-my-week/nav-idle.test::HC-37 slice 4: navigation > c12: the page does not scroll as a whole at 1024x768; columns scroll instead (stylesheet)",
+          "wallboard-my-week/nav-idle.test::HC-37 slice 4: navigation > c12: the page has the controls '<', 'Vandaag' and '>' as buttons"
+        ],
+        "13": [
+          "wallboard-my-week/week-view.test::HC-37 slice 2: safe rendering > c13: a title with markup comes back as data, not as a script, and the response carries no token",
+          "wallboard-my-week/week-view.test::HC-37 slice 2: safe rendering > c13: the page stays CSP-friendly: no inline script bodies, no inline event handlers, no eval",
+          "wallboard-my-week/week-view.test::HC-37 slice 2: safe rendering > c13: titles are set as text, the token is never in a path or query, the page sends it as a bearer header"
+        ],
+        "14": [
+          "wallboard-my-week/meer.ui.test::HC-37 c14: Meer > Wandscherm > c14: with an active link Meer offers to revoke it (DELETE /wall/link) and shows no family/Loui scope",
+          "wallboard-my-week/meer.ui.test::HC-37 c14: Meer > Wandscherm > c14: with no link there is no 'Hele gezin' / 'Alleen Loui' choice, and one control creates the link (POST /wall/link)"
+        ],
+        "15": [
+          "wallboard-my-week/print.test::HC-37 slice A: the A4 page for one kid > c15: blocks as on screen: time, title and the category tag in words",
+          "wallboard-my-week/print.test::HC-37 slice A: the A4 page for one kid > c15: header 'Mijn week', kid first name, week number; seven columns; A4 landscape; black on white",
+          "wallboard-my-week/print.test::HC-37 slice A: the A4 page for one kid > c15: no buttons, navigation or kid switch on the paper, and no content of the other kid",
+          "wallboard-my-week/print.test::HC-37 slice A: the A4 page for one kid > c15: the week and kid are chosen by the parent: another week number and range for another week",
+          "wallboard-my-week/print.test::HC-37 slice A: the A4 page for one kid > c15: without a session the print page is refused and leaks nothing"
+        ],
+        "16": [
+          "wallboard-my-week/print.test::HC-37 slice A: Weektaken on paper > c16: 3 open and 1 done task print as 4 checkboxes with titles, the done one ticked, the open ones empty",
+          "wallboard-my-week/print.test::HC-37 slice A: Weektaken on paper > c16: the print uses the wall read model: the same tasks and blocks as the wall for the same week and kid",
+          "wallboard-my-week/print.test::HC-37 slice A: Weektaken on paper > c16: with 9 tasks 7 print and '+2 meer'"
+        ],
+        "17": [
+          "wallboard-my-week/print.test::HC-37 slice A: Print beide > c17: 'Print beide' gives two pages, one per kid, with a page break between and nothing of one kid on the other's page",
+          "wallboard-my-week/print.test::HC-37 slice A: Print beide > c17: the wall token cannot reach the print routes (401/403) and gets no data"
+        ],
+        "18": [
+          "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued > c18: Saturday 2026-12-05 08:00 Amsterdam (plus jitter) queues exactly one mail, to Dan only; the 07:45 run and Friday/Sunday queue nothing",
+          "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued > c18: every other weekday at 08:00 queues nothing",
+          "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued > c18: it fires once at local 08:00 across both DST changes (Saturdays 2026-10-31 and 2027-04-03, and the Saturdays before the changes)",
+          "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued > c18: the jitter keeps the mail within the first hour after 08:00 (08:59 has sent it)"
+        ],
+        "19": [
+          "wallboard-my-week/weekmail.test::HC-37 slice B: what the mail says > c19: at most 7 tasks per kid, due next week, with '+N meer'; overdue open ones come along",
+          "wallboard-my-week/weekmail.test::HC-37 slice B: what the mail says > c19: each kid has a section with first name, and one kid's items are not in the other's section",
+          "wallboard-my-week/weekmail.test::HC-37 slice B: what the mail says > c19: no notes, no owners of cards, no token in the mail",
+          "wallboard-my-week/weekmail.test::HC-37 slice B: what the mail says > c19: on Saturday 5 December the mail covers Monday 7 to Sunday 13 December, with week number and range in the subject"
+        ],
+        "2": [
+          "wallboard-my-week/week-view.test::HC-37 slice 2: blocks per day > c2: Schema entries and a dated test show on the right day with time range, title and category tag",
+          "wallboard-my-week/week-view.test::HC-37 slice 2: blocks per day > c2: a Schema entry on a school holiday is absent, outside the holiday it shows",
+          "wallboard-my-week/week-view.test::HC-37 slice 2: blocks per day > c2: an event shows with the tag Event and family-wide events are included for the kid"
+        ],
+        "20": [
+          "wallboard-my-week/weekmail.test::HC-37 slice B: once per week, recipients, kill switch > c20: running the job many times on the Saturday, also after delivery, gives one mail per week; the next Saturday gets its own"
+        ],
+        "21": [
+          "wallboard-my-week/weekmail.test::HC-37 slice B: once per week, recipients, kill switch > c21: the partner never receives the weekmail, even when both parents are configured",
+          "wallboard-my-week/weekmail.test::HC-37 slice B: once per week, recipients, kill switch > c21: with PARENTS lacking Dan nothing is sent and the job reports an error"
+        ],
+        "22": [
+          "wallboard-my-week/weekmail.test::HC-37 slice B: once per week, recipients, kill switch > c22: PAUSED=digest does not stop the weekmail, and the digest is stopped",
+          "wallboard-my-week/weekmail.test::HC-37 slice B: once per week, recipients, kill switch > c22: PAUSED=weekmail queues no weekmail on Saturday and the digest on Sunday is still queued"
+        ],
+        "23": [
+          "wallboard-my-week/weekmail.test::HC-37 slice B: the mail markup > c23: email-safe tables with inline styles, a text part, no script or external resource; text from titles is escaped",
+          "wallboard-my-week/weekmail.test::HC-37 slice B: the mail markup > c23: with an https APP_URL the mail links 'Print in de app' to the app; with none or http there is no link at all"
+        ],
+        "3": [
+          "wallboard-my-week/week-view.test::HC-37 slice 2: the page > c3: the page has the empty-day text 'Vrije dag, geen vaste blokken' and a day with no blocks shows it"
+        ],
+        "4": [
+          "wallboard-my-week/week-view.test::HC-37 slice 2: kid switch > c4: Edial's week has no item of Loui, no kid-less card and no parent card; Loui's has none of Edial's",
+          "wallboard-my-week/week-view.test::HC-37 slice 2: kid switch > c4: the page has the kid switch 'Loui | Edial' and remembers the last choice on the device"
+        ],
+        "5": [
+          "wallboard-my-week/week-view.test::HC-37 slice 2: Weektaken > c5: 3 open and 1 done task of the kid in the week show as 4 tiles, the done one marked, progress '1 / 4 klaar'",
+          "wallboard-my-week/week-view.test::HC-37 slice 2: Weektaken > c5: open tasks overdue from an earlier week stay shown as 'te laat'; the page has the 'Geen taken deze week' text"
+        ],
+        "6": [
+          "wallboard-my-week/week-view.test::HC-37 slice 2: Weektaken > c6: exactly 9 qualifying tasks give '+2 meer'",
+          "wallboard-my-week/week-view.test::HC-37 slice 2: Weektaken > c6: with 9 qualifying tasks 7 show, open and most urgent first, with '+2 meer'"
+        ],
+        "7": [
+          "wallboard-my-week/tick.test::HC-37 slice 3: audit log > c7: every tick is logged with the card id and new state, without the token",
+          "wallboard-my-week/tick.test::HC-37 slice 3: tick and untick > c7: a done card stays visible that week, and the page ticks at once and has an undo (page source)",
+          "wallboard-my-week/tick.test::HC-37 slice 3: tick and untick > c7: a kid may tick the other kid's task from the same link (accepted risk, undo and log)",
+          "wallboard-my-week/tick.test::HC-37 slice 3: tick and untick > c7: every type taak, oefenen and meenemen can be ticked",
+          "wallboard-my-week/tick.test::HC-37 slice 3: tick and untick > c7: repeating the same request is idempotent",
+          "wallboard-my-week/tick.test::HC-37 slice 3: tick and untick > c7: ticking an open task makes the card done in the parent app, and ticking again reopens it"
+        ],
+        "8": [
+          "wallboard-my-week/tick.test::HC-37 slice 3: token errors and failure handling > c8: a failed tick (here: a rejected one) leaves the card unchanged so the page can restore the tile; nothing is half-saved",
+          "wallboard-my-week/tick.test::HC-37 slice 3: token errors and failure handling > c8: the page shows 'Opslaan lukte niet, probeer opnieuw' when saving fails and keeps the offline hint"
+        ],
+        "9": [
+          "wallboard-my-week/tick.test::HC-37 slice 3: what a wall token may NOT do > c9: other methods than the tick on the existing wall data route stay forbidden",
+          "wallboard-my-week/tick.test::HC-37 slice 3: what a wall token may NOT do > c9: the tick cannot carry other fields: title, due, kid, owner and notes stay as they were",
+          "wallboard-my-week/tick.test::HC-37 slice 3: what a wall token may NOT do > c9: ticks of ineligible cards are rejected with 4xx and change nothing: kid-less, parent card, unknown id",
+          "wallboard-my-week/tick.test::HC-37 slice 3: what a wall token may NOT do > c9: with the wall token no create, edit, move or delete works on cards, dates or the link; nothing changes"
+        ]
+      },
+      "prd": "docs/specs/wallboard-my-week.md"
     }
   },
   "questions": {

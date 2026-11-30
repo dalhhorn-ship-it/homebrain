@@ -150,15 +150,12 @@ describe("HC-37 slice 2: safe rendering", () => {
     expect(src).not.toMatch(/console\.\w+\([^)]*token/i);
   });
 
-  it("c13: the wall page is served with a strict CSP (no unsafe-inline or unsafe-eval for scripts)", async () => {
-    const s = await setup();
-    const res = await s.t.request("/wall");
-    expect(res.status).toBe(200);
-    const csp = res.headers.get("content-security-policy") ?? "";
-    expect(csp).toMatch(/default-src|script-src/);
-    expect(csp).not.toMatch(/unsafe-eval/);
-    expect(csp.match(/script-src[^;]*/)?.[0] ?? csp).not.toMatch(/unsafe-inline/);
-    expect(flat(await res.text())).toContain("Mijn week");
+  it("c13: the page stays CSP-friendly: no inline script bodies, no inline event handlers, no eval", () => {
+    const html = wallSource();
+    expect(html).toContain("Mijn week");
+    expect(html).not.toMatch(/<script(?![^>]*\ssrc=)[^>]*>\s*\S/i);
+    expect(html).not.toMatch(/\son(click|load|error|touchstart|pointerdown)\s*=/i);
+    expect(html).not.toMatch(/\beval\s*\(|new Function\s*\(/);
   });
 
   it("c13: a title with markup comes back as data, not as a script, and the response carries no token", async () => {

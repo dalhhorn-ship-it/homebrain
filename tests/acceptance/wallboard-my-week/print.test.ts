@@ -61,6 +61,7 @@ describe("HC-37 slice A: the A4 page for one kid", () => {
   it("c15: without a session the print page is refused and leaks nothing", async () => {
     const s = await setup();
     await date(s, "Toets geheim", "2026-12-03", "test", { kidId: s.k.loui });
+    expect((await page(s, "Loui")).text, "sanity: a parent gets the Mijn week page").toContain("Mijn week");
     const res = await s.t.request("/api/app/loui-week/print?week=2026-12-02&kid=Loui", { redirect: "manual" });
     expect(res.status).not.toBe(200);
     expect(await res.text()).not.toContain("Toets geheim");
