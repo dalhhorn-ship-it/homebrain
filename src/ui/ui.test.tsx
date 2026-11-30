@@ -55,7 +55,7 @@ const squash = (s: string) => s.replace(/\s+/g, " ").trim();
 
 const kids = [{ id: "loui", name: "Loui" }, { id: "edial", name: "Edial" }];
 const dateRow = (o: Partial<DateRow>): DateRow => ({
-  id: "d", title: "Studiedag", start: "2026-09-23", end: null, all_day: true, kind: "study_day", kid_id: null, visibility: "family",
+  notes: "", id: "d", title: "Studiedag", start: "2026-09-23", end: null, all_day: true, kind: "study_day", kid_id: null, visibility: "family",
   dedup_key: "k", confidence: null, status: "confirmed", attend: false, created_at: "2026-09-01T00:00:00Z", ...o,
 });
 const cardRow = (o: Partial<CardRow>): CardRow => ({ position: 0,

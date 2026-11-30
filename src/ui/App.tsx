@@ -12,7 +12,7 @@ import { openerOf, Sheet } from "./sheet";
 import { ToastHost, useToast, type Notify } from "./toast";
 import type { SearchHit } from "./search";
 import { systemClock, todayLocal } from "../platform/clock";
-import { buildRegistry, type TabId, type UiRegistry } from "./registry";
+import { buildRegistry, type PlanPrefill, type TabId, type UiRegistry } from "./registry";
 import { CalendarTab } from "./tabs/Calendar";
 import { MoreView } from "./tabs/More";
 import { OverviewTab } from "./tabs/Overview";
@@ -53,11 +53,11 @@ export function NoAccess({ onOtherAccount }: { onOtherAccount: () => void }) {
   );
 }
 
-export function PlanSheet({ registry, onClose, date, opener, onNotice }: { registry: UiRegistry; onClose: () => void; date?: string; opener?: HTMLElement | null; onNotice?: Notify }) {
+export function PlanSheet({ registry, onClose, date, opener, onNotice, prefill }: { registry: UiRegistry; onClose: () => void; date?: string; opener?: HTMLElement | null; onNotice?: Notify; prefill?: PlanPrefill }) {
   const Custom = registry.plan;
   return (
     <Sheet label="Plan" onClose={onClose} opener={opener}>
-      {(close) => Custom ? <Custom date={date} onClose={close} onNotice={onNotice} /> : (
+      {(close) => Custom ? <Custom date={date} prefill={prefill} onClose={close} onNotice={onNotice} /> : (
         <>
           <Empty>Plannen komt eraan: hier kun je straks iets inplannen of laten voorbereiden.</Empty>
           <button type="button" class="btn" style={{ marginTop: "var(--space-3)" }} onClick={close}>Sluiten</button>
@@ -74,6 +74,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
   const [planOpen, setPlanOpen] = useState(false);
   const [planDate, setPlanDate] = useState<string | undefined>(undefined);
   const [planOpener, setPlanOpener] = useState<HTMLElement | null>(null);
+  const [planPrefill, setPlanPrefill] = useState<PlanPrefill | undefined>(undefined);
   const [meerStart, setMeerStart] = useState<string | null>(null);
   const [meerFocus, setMeerFocus] = useState<string | null>(null);
   const [tabFocus, setTabFocus] = useState<string | null>(null); // item to highlight when a top tab is opened by a link
@@ -110,7 +111,8 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
     setMeerStart(id); setMeerFocus(focusId ?? null); setTabFocus(null); setTab("meer");
   };
   const featureTab = registry.topTabs.find((t) => t.id === tab && t.component);
-  const openPlan = (d?: string, e?: Event) => { setPlanDate(d); setPlanOpener(openerOf(e)); setPlanOpen(true); };
+  const openPlan = (d?: string, e?: Event) => { setPlanDate(d); setPlanPrefill(undefined); setPlanOpener(openerOf(e)); setPlanOpen(true); };
+  const planFrom = (prefill: PlanPrefill) => { setPlanDate(undefined); setPlanPrefill(prefill); setPlanOpener(openerOf()); setPlanOpen(true); };
   const pick = (h: SearchHit) => {
     setSearchOpen(false);
     if (h.kind === "taak") { setOpenCard(h.id); goTab("taken"); }
@@ -140,12 +142,12 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
         {tab === "toetsen" ? <TestsTab onUnauthorized={onUnauthorized} onNotice={notify} /> : null}
         {tab === "taken" ? <TasksTab onUnauthorized={onUnauthorized} openCardId={openCard} view={tasksView} onView={chooseTasksView} onNotice={notify} /> : null}
         {tab === "meer" ? <MoreView phone={phone} key={`${meerStart ?? "root"}:${meerFocus ?? ""}:${meerTaps}`} sections={registry.meerSections} me={me} onLogout={onLogout} onUnauthorized={onUnauthorized} initial={meerStart} focusId={meerFocus} onNotice={notify} onOpenSection={openSection} /> : null}
-        {featureTab ? <TabFrame>{(() => { const C = featureTab.component!; return <C key={featureTab.id} onUnauthorized={onUnauthorized} onNotice={notify} focusId={tabFocus} onOpenSection={openSection} />; })()}</TabFrame> : null}
+        {featureTab ? <TabFrame>{(() => { const C = featureTab.component!; return <C key={featureTab.id} onUnauthorized={onUnauthorized} onNotice={notify} focusId={tabFocus} onOpenSection={openSection} onPlan={planFrom} />; })()}</TabFrame> : null}
         {extra.length ? <div class="extras">{extra.map((s) => { const C = s.component; return <C key={s.id} onUnauthorized={onUnauthorized} />; })}</div> : null}
       </main>
       {phone ? <PhoneMenu tabs={registry.topTabs} tab={tab} onTab={goTab} /> : null}
       <ToastHost toast={toast} onDismiss={dismiss} />
-      {planOpen ? <PlanSheet registry={registry} date={planDate} opener={planOpener} onNotice={notify} onClose={() => setPlanOpen(false)} /> : null}
+      {planOpen ? <PlanSheet registry={registry} date={planDate} prefill={planPrefill} opener={planOpener} onNotice={notify} onClose={() => setPlanOpen(false)} /> : null}
       {searchOpen ? <SearchDialog onClose={() => setSearchOpen(false)} onPick={pick} onUnauthorized={onUnauthorized} /> : null}
     </div>
   );

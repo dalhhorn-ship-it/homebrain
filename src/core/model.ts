@@ -26,7 +26,7 @@ export interface Kid { id: string; name: string }
 export interface DateRow {
   id: string; title: string; start: string; end: string | null; all_day: boolean; kind: DateKind;
   kid_id: string | null; visibility: Visibility; dedup_key: string; confidence: number | null;
-  status: DateStatus; attend: boolean; created_at: string;
+  status: DateStatus; attend: boolean; created_at: string; /** Free plain-text notes (HC-35); "" when none. Optional in the type only so locked test fixtures that predate it still compile; the database always has it. */ notes?: string;
 }
 export interface CardRow {
   id: string; system_key: string | null; title: string; notes: string; due: string | null; owner: Owner;
@@ -73,6 +73,7 @@ export const dateInput = z.object({
   confidence: z.number().min(0).max(1).nullish(),
   status: z.enum(DATE_STATUSES).default("proposed"),
   attend: z.boolean().default(false),
+  notes: z.string().trim().max(1000).default(""),
   source: source.optional(),
 }).strict().superRefine((v, ctx) => {
   const ok = (s: string | null | undefined) => s == null || (v.allDay ? isRealCivil(s) : isRealUtc(s));

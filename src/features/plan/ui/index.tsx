@@ -5,7 +5,7 @@ import type { Kid, Owner, Visibility } from "../../../core/model";
 import { api, ApiError, usePoll } from "../../../ui/api";
 import { Empty, ErrorNote, Loading } from "../../../ui/components";
 import { LAYER_LABELS, OWNER_LABELS } from "../../../ui/format";
-import type { SectionProps, UiContribution } from "../../../ui/registry";
+import type { PlanPrefill, SectionProps, UiContribution } from "../../../ui/registry";
 import type { Notify } from "../../../ui/toast";
 import { layoutFor } from "../../views/domain/views";
 import type { PlanType, Who } from "../domain/plan";
@@ -21,12 +21,12 @@ export interface DraftCard { title: string; owner: Owner; type: string; due: str
 export const WHO_LABELS: Record<Who, string> = { family: "Gezin", child: "Kind", parent: "Ouder" };
 
 const val = (e: Event) => (e.target as HTMLInputElement).value;
-type Field = "title" | "date" | "endDate" | "time" | "who" | "type" | "level" | "projectId";
+type Field = "title" | "date" | "endDate" | "time" | "who" | "type" | "level" | "projectId" | "notes";
 type Errors = Partial<Record<Field, string>>;
-const FIELD_LABEL: Record<Field, string> = { title: "Titel", date: "Datum", endDate: "Tot en met", time: "Tijd", who: "Voor wie", type: "Soort", level: "Agenda", projectId: "Project" };
+const FIELD_LABEL: Record<Field, string> = { title: "Titel", date: "Datum", endDate: "Tot en met", time: "Tijd", who: "Voor wie", type: "Soort", level: "Agenda", projectId: "Project", notes: "Notities" };
 /** Server issue prefix ("date: ...") to the field that shows it. */
-const SERVER_FIELD: Record<string, Field> = { title: "title", date: "date", endDate: "endDate", time: "time", endTime: "time", who: "who", kidId: "who", type: "type", level: "level", projectId: "projectId" };
-const MORE_FIELDS: Field[] = ["endDate", "time", "level", "projectId"];
+const SERVER_FIELD: Record<string, Field> = { title: "title", date: "date", endDate: "endDate", time: "time", endTime: "time", who: "who", kidId: "who", type: "type", level: "level", projectId: "projectId", notes: "notes" };
+const MORE_FIELDS: Field[] = ["endDate", "time", "level", "projectId", "notes"];
 
 /** Civil day and clock time in Amsterdam, read at parse time ("vandaag"/"morgen" must not depend on a 60 s poll). */
 const amsterdamNow = (): { today: string; now: string } => {
@@ -37,24 +37,26 @@ const amsterdamNow = (): { today: string; now: string } => {
 /** "Verjaardag oma Riet gepland, 2 taken gemaakt" */
 export const plannedMessage = (title: string, cards: number): string => `${title.trim()} gepland${cards ? `, ${cards} ${cards === 1 ? "taak" : "taken"} gemaakt` : ""}`;
 
-export function PlanForm({ options, date: initial, onClose, saved, onNotice }: { options: PlanOptions; date?: string; onClose: () => void; saved?: () => void; onNotice?: Notify }) {
-  const [title, setTitle] = useState("");
-  const [date, setDate] = useState(initial ?? options.today);
+/** `prefill` (Things to do, "+ Agenda"): the sheet opens filled in, nothing is saved until the parent confirms; no date read means the date stays empty. */
+export function PlanForm({ options, date: initial, prefill, onClose, saved, onNotice }: { options: PlanOptions; date?: string; prefill?: PlanPrefill; onClose: () => void; saved?: () => void; onNotice?: Notify }) {
+  const [title, setTitle] = useState(prefill?.title ?? "");
+  const [date, setDate] = useState(prefill ? (prefill.date ?? "") : (initial ?? options.today));
+  const [notes, setNotes] = useState(prefill?.notes ?? "");
   const [endDate, setEndDate] = useState("");
   const [time, setTime] = useState("");
   const [who, setWho] = useState("family"); // "", "family", "parent" or "kid:<id>"
-  const [type, setType] = useState<PlanType>("anders");
-  const [level, setLevel] = useState<Visibility>("cockpit");
+  const [type, setType] = useState<PlanType>(prefill?.type ?? "anders");
+  const [level, setLevel] = useState<Visibility>(prefill ? (options.types.find((x) => x.id === prefill.type)?.level ?? "cockpit") : "cockpit");
   const [projectId, setProjectId] = useState("");
   const [cards, setCards] = useState<DraftCard[]>([]);
-  const [more, setMore] = useState(false);
+  const [more, setMore] = useState(!!prefill?.notes); // the notes sit under "Meer opties"; a prefilled link opens them
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [auto, setAuto] = useState<Partial<Record<Field, boolean>>>({});
   const [busy, setBusy] = useState(false);
   const smartRef = useRef<HTMLInputElement | null>(null);
-  useEffect(() => { if (initial) setDate(initial); }, [initial]);
+  useEffect(() => { if (initial && !prefill) setDate(initial); }, [initial]);
   useEffect(() => { smartRef.current?.focus(); }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -77,7 +79,7 @@ export function PlanForm({ options, date: initial, onClose, saved, onNotice }: {
   const cardsEdited = useRef(false);
   const typeChanged = useRef(false); // a new Soort loads its prep cards at once; typing in Titel/Datum is debounced
   useEffect(() => {
-    if (!mounted.current) { mounted.current = true; return; }
+    if (!mounted.current) { mounted.current = true; if (!prefill?.date) return; } // a prefilled idea loads its prep cards like any Uitje
     if (cardsEdited.current) return;
     if (typeChanged.current) { typeChanged.current = false; loader.current!.load({ t: type, d: date, ti: title, w: who }); return; }
     const h = setTimeout(() => loader.current!.load({ t: type, d: date, ti: title, w: who }), 300);
@@ -142,7 +144,7 @@ export function PlanForm({ options, date: initial, onClose, saved, onNotice }: {
         method: "POST",
         body: {
           title, date, endDate: endDate || null, time: time || null, who: child ? "child" : who, kidId: child ? who.slice(4) : null, type, level,
-          projectId: projectId || null,
+          projectId: projectId || null, ...(notes.trim() ? { notes: notes.trim() } : {}),
           cards: made.map((c) => ({ title: c.title, owner: c.owner, type: c.type, due: c.due || null })),
         },
       });
@@ -196,6 +198,7 @@ export function PlanForm({ options, date: initial, onClose, saved, onNotice }: {
         </label>
       </div>
       <label hidden={!more}>Agenda <select value={level} {...a11y("level")} onChange={(e) => edit("level", () => setLevel(val(e) as Visibility))}>{(["cockpit", "family", "work"] as Visibility[]).map((l) => <option key={l} value={l}>{LAYER_LABELS[l]}</option>)}</select>{hint("level")}</label>
+      <label hidden={!more}>Notities (optioneel) <textarea rows={3} maxLength={1000} value={notes} {...a11y("notes")} onInput={(e) => edit("notes", () => setNotes(val(e)))} />{hint("notes")}</label>
       <label hidden={!more}>Project <select value={projectId} {...a11y("projectId")} onChange={(e) => edit("projectId", () => setProjectId(val(e)))}><option value="">Geen</option>{options.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>{hint("projectId")}</label>
       <button type="button" class="btn slim plan-more" aria-expanded={more ? "true" : "false"} onClick={() => setMore(!more)}>Meer opties</button>
       {cards.length ? (
@@ -218,12 +221,12 @@ export function PlanForm({ options, date: initial, onClose, saved, onNotice }: {
   );
 }
 
-export function Plan({ onClose, date, onNotice }: { onClose: () => void; date?: string; onNotice?: Notify }) {
+export function Plan({ onClose, date, onNotice, prefill }: { onClose: () => void; date?: string; onNotice?: Notify; prefill?: PlanPrefill }) {
   const { data, error, reload } = usePoll<PlanOptions>("/plan/options", undefined, 60000);
   return (
     <div>
       <ErrorNote message={data ? error : null} />
-      {data ? <PlanForm options={data} date={date} onClose={onClose} onNotice={onNotice} /> : <Loading error={error} onRetry={reload} />}
+      {data ? <PlanForm options={data} date={date} prefill={prefill} onClose={onClose} onNotice={onNotice} /> : <Loading error={error} onRetry={reload} />}
     </div>
   );
 }

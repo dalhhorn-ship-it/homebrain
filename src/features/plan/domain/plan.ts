@@ -82,6 +82,8 @@ export const planBody = z.object({
   level: z.enum(VISIBILITIES).optional(),
   cards: z.array(cardIn).max(20).default([]),
   projectId: z.string().max(100).nullish(),
+  /** Optional plain-text notes (HC-35), e.g. the source link of a Things to do idea. */
+  notes: z.string().trim().max(1000).default(""),
 }).strict();
 export type PlanBody = z.infer<typeof planBody>;
 
@@ -154,7 +156,7 @@ export function createPlanService(store: Store, db: Db, now: () => string, newId
         const ref = newId();
         const { date, created } = await store.createDate({
           title: b.title, ...piece, kind: KIND_OF[b.type], kidId: b.kidId ?? null, visibility: b.level ?? DEFAULT_LEVEL[b.type],
-          status: "confirmed", source: { kind: "plan", ref },
+          status: "confirmed", notes: b.notes, source: { kind: "plan", ref },
         });
         if (!created) return { kind: "duplicate", dateId: date.id };
         const cardIds: string[] = [];

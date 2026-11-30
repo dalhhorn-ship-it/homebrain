@@ -6,7 +6,7 @@ import {
 } from "./views";
 
 const date = (o: Partial<DateRow>): DateRow => ({
-  id: "d", title: "Titel", start: "2026-09-21", end: null, all_day: true, kind: "event", kid_id: null, visibility: "cockpit",
+  notes: "", id: "d", title: "Titel", start: "2026-09-21", end: null, all_day: true, kind: "event", kid_id: null, visibility: "cockpit",
   dedup_key: "k", confidence: null, status: "confirmed", attend: false, created_at: "2026-09-01T00:00:00Z", ...o,
 });
 const card = (o: Partial<CardRow>): CardRow => ({ position: 0,
@@ -159,5 +159,13 @@ describe("scheduleViews (HC-28)", () => {
     expect(buildCalendar([], undefined, [entry({})], "2026-12-02").some((x) => x.day === "2026-12-05")).toBe(true);
     const o = buildOverview({ me: "Dan", today: "2026-12-02", dates: [], cards: [], summaries: [], reviewOpen: 0, entries: [entry({})] });
     expect(o.dates.map((x) => x.day)).toEqual(["2026-12-05", "2026-12-12"]);
+  });
+});
+
+describe("toDateView source link (HC-35)", () => {
+  it("shows the first safe http(s) link of the notes as source, nothing for other text", () => {
+    expect(toDateView(date({ notes: "Neem mee. Bron: https://www.artis.nl/nl, tot dan https://b.test" })).source).toBe("https://www.artis.nl/nl");
+    expect("source" in toDateView(date({ notes: "javascript:alert(1) of ftp://x.test" }))).toBe(false);
+    expect("source" in toDateView(date({}))).toBe(false);
   });
 });

@@ -1,4 +1,5 @@
 // View models for the app shell (pure, no I/O). The server builds these from store rows; the UI filters them.
+import { firstSafeUrl } from "../../../core/safe-url";
 import { addDays, localParts } from "../../../platform/clock";
 import { mailLinkOf, type MailLink, type MailSources } from "../../../core/mail-link";
 import { isSchoolTitle, occurrences, whenLabel, type ScheduleEntry } from "../../schedule/domain/schedule";
@@ -13,6 +14,8 @@ export interface DateView {
   id: string; title: string; day: string; endDay: string | null; time: string | null; allDay: boolean;
   kind: DateKind; kidId: string | null; layer: Visibility; status: DateRow["status"]; attend: boolean;
   mail: MailLink | null;
+  /** First safe http/https link in the Date's notes (HC-35), shown as "Bron"; absent when there is none. */
+  source?: string;
 }
 export interface CardView {
   id: string; title: string; notes: string; due: string | null; owner: Owner; column: Column; done: boolean;
@@ -32,7 +35,9 @@ export function dayOf(iso: string, allDay: boolean): string {
 
 export function toDateView(r: DateRow, mail?: MailSources): DateView {
   const p = r.all_day ? null : localParts(new Date(r.start));
+  const source = firstSafeUrl(r.notes ?? "");
   return {
+    ...(source ? { source } : {}),
     id: r.id, title: r.title, day: dayOf(r.start, r.all_day), endDay: r.end ? dayOf(r.end, r.all_day) : null,
     time: p ? p.time : null, allDay: r.all_day, kind: r.kind, kidId: r.kid_id, layer: r.visibility, status: r.status, attend: r.attend,
     mail: mailLinkOf(mail instanceof Map ? mail.get(`date:${r.id}`) : null) // instanceof: callers may pass toDateView straight to Array.map,

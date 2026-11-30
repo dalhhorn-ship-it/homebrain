@@ -350,3 +350,10 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .schema-week li[aria-current="date"] .day-name { color: var(--beacon); }
 .week-item { display: block; }
 .section-title { margin: var(--space-4) 0 var(--space-2); font-size: 17px; line-height: 24px; font-weight: 600; }
+.ideas { gap: var(--space-2); }
+.idea { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); }
+.idea-text { display: block; overflow-wrap: anywhere; }
+.idea-meta { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); font-size: 13px; }
+.idea .btn { flex: none; }
+[data-layout="phone"] .idea { flex-wrap: wrap; }
+.agenda-meta .source { color: var(--beacon); }

@@ -31,7 +31,7 @@ export interface UiContribution {
   tabsSections?: Partial<Record<CoreTabId, { id: string; component: ComponentType<SectionProps> }[]>>;
   topTabs?: FeatureTab[];
   meerSections?: MeerSection[];
-  plan?: ComponentType<{ onClose: () => void; date?: string; onNotice?: Notify }>;
+  plan?: ComponentType<{ onClose: () => void; date?: string; onNotice?: Notify; prefill?: PlanPrefill }>;
 }
 
 export interface UiRegistry {
@@ -39,7 +39,7 @@ export interface UiRegistry {
   /** Core and feature tabs, sorted by order. */
   topTabs: TopTab[];
   meerSections: MeerSection[];
-  plan: ComponentType<{ onClose: () => void; date?: string; onNotice?: Notify }> | null;
+  plan: ComponentType<{ onClose: () => void; date?: string; onNotice?: Notify; prefill?: PlanPrefill }> | null;
 }
 
 export function buildRegistry(uis: Record<string, FeatureUi>): UiRegistry {
