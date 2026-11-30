@@ -147,6 +147,15 @@ class TestFlags(TempRepo):
         self.assertEqual(got, {"always-loaded", "agents", "size-growth"})
 
 
+    def test_growth_flag_boundary_is_strictly_above_the_threshold(self):
+        d = {"growth": {"30": {"days": 30, "areas": {"code": {"pct": 25.0}}}}, "files": [], "docs": [],
+             "always_loaded": {"total": 0}, "counts": {"agents": 0}}
+        b = dict(size.DEFAULTS, code_growth_30d_pct_warn=25)
+        self.assertFalse([x for x in size.flags(d, b) if x["kind"] == "size-growth"])
+        d["growth"]["30"]["areas"]["code"]["pct"] = 25.1
+        self.assertTrue([x for x in size.flags(d, b) if x["kind"] == "size-growth"])
+
+
 class TestGate(TempRepo):
     def run_size(self, base):
         factory, gt = gate.config(self.root)
@@ -209,8 +218,10 @@ class TestOnThisRepo(unittest.TestCase):
         over = [f["subject"] for f in d["flags"] if f["kind"] == "file-over-size"]
         self.assertEqual(over, [])
         self.assertIn("Size", tab_hotspots.render_size(d))
-        if d["growth"]["30"]:
-            self.assertTrue(any(f["kind"] == "size-growth" for f in d["flags"]))
+        pct = ((d["growth"].get("30") or {}).get("areas", {}).get("code") or {}).get("pct")
+        warn = d["budgets"]["code_growth_30d_pct_warn"]  # growth at or under the threshold must not flag
+        flagged = any(f["kind"] == "size-growth" for f in d["flags"])
+        self.assertEqual(flagged, pct is not None and pct > warn)
 
     def test_criterion_5_print_has_a_size_row_and_alerts(self):
         d = dashboard.collect()
