@@ -39,7 +39,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 ## Milestone: M2 — After Phase 1
 - [ ] HC-17 Push notifications: owner only, due within 24h, quiet hours, iPhone home-screen onboarding (M)
 - [ ] HC-18 Partner's work calendar invites, if wanted (S)
-- [ ] HC-23 Per-parent calendar categories: each parent picks which event types land in their calendar (e.g. tests) — PRD: [docs/specs/calendar-kind-settings.md](specs/calendar-kind-settings.md) (M). Today: a fixed list `CALENDAR_KINDS = study_day, holiday, birthday, event` decides (src/features/invites/domain/targets.ts:28, used by isCalendarLevel at :29 and familyTarget at :47); test, deadline, other never reach the calendar; DATE_KINDS at src/core/model.ts:6.
+- [~] HC-23 Per-parent calendar categories: each parent picks which event types land in their calendar (e.g. tests) — PRD: [docs/specs/calendar-kind-settings.md](specs/calendar-kind-settings.md) (M). Today: a fixed list `CALENDAR_KINDS = study_day, holiday, birthday, event` decides (src/features/invites/domain/targets.ts:28, used by isCalendarLevel at :29 and familyTarget at :47); test, deadline, other never reach the calendar; DATE_KINDS at src/core/model.ts:6.
 
 ## Milestone: M4 — iPad layout and kanban (mission ipad-kanban)
 > Sequence: layout shell first (every tab sits in it), then the kanban (needs task column/order), agenda cards on the new Overview, mail data last so the screens show it.

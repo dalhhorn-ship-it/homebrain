@@ -1,6 +1,6 @@
 # PRD: Calendar settings per date kind
 
-> Status: draft · Owner: product-manager · Backlog: M2 / HC-23
+> Status: approved · 2026-11-30 · by user in chat ("ok check en bouw door", open questions on their recommended defaults) · Owner: product-manager · Backlog: M2 / HC-23
 
 ## Problem
 Dan (2026-11-30): "Can I as a setting choose whether to add toetsen to the family calendar? In the app." Today a fixed list decides which dates become calendar events: `CALENDAR_KINDS` = study_day, holiday, birthday, event (src/features/invites/domain/targets.ts:28; `isCalendarLevel` :29, `familyTarget` :47). test, deadline and other never reach a calendar, and the parents cannot change that.
