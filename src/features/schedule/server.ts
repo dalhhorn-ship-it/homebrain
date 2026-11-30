@@ -1,5 +1,6 @@
 // Schema (HC-28, ADR 0014), app zone: GET|POST /api/app/schedule, PUT|DELETE /api/app/schedule/:id.
 // DELETE ends nothing silently: it removes the entry. Ending (valid_until) is a PUT. Auth: the same parent session guard as every app route.
+import { readJsonCapped } from "../../platform/body";
 import { Hono, type Context } from "hono";
 import type { Db } from "../../platform/db";
 import type { AppEnv, Feature } from "../../platform/feature";
@@ -26,7 +27,7 @@ export async function listEntries(db: Db): Promise<ScheduleEntry[]> {
 }
 
 const app = new Hono<AppEnv>();
-const readJson = async (c: Context<AppEnv>): Promise<unknown> => { try { return await c.req.json(); } catch { return null; } };
+const readJson = (c: Context<AppEnv>): Promise<unknown> => readJsonCapped(c);
 
 async function parse(c: Context<AppEnv>) {
   const p = entryInput.safeParse(await readJson(c));

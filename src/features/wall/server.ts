@@ -2,6 +2,7 @@
 // Wall zone, bearer token only (hashed at rest, constant-time compare, rate limited): GET /api/wall/week and
 // POST /api/wall/cards/:id/done (tick or untick of a kid's task card, nothing else; audit-logged in wall_ticks).
 // The token travels in the page URL fragment and an Authorization header: never in a path, query or log line.
+import { readJsonCapped } from "../../platform/body";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import { createStore } from "../../core/store";
@@ -70,7 +71,7 @@ const body = z.object({ mode: z.enum(["family", "loui"]).optional() }).strict();
 /** Create a link (revokes any earlier one). The token is returned once and never stored. */
 app.post("/wall/link", async (c) => {
   let raw: unknown = {};
-  try { raw = await c.req.json(); } catch { /* empty body means defaults */ }
+  raw = await readJsonCapped(c); // empty body means defaults
   const parsed = body.safeParse(raw ?? {});
   if (!parsed.success) return c.json({ error: "invalid" }, 400);
   const db = c.get("db");

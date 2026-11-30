@@ -1,5 +1,6 @@
 // + Plan API. App zone (/api/app/plan/*): the app guard already enforces session, same-origin and JSON on writes.
 // Automation zone (/api/automation/v1/drafts*): the triage run reads open drafts and submits a parsed draft as a review item.
+import { readJsonCapped } from "../../platform/body";
 import { Hono, type Context } from "hono";
 import { createStore } from "../../core/store";
 import { todayLocal } from "../../platform/clock";
@@ -12,7 +13,7 @@ const svc = (c: Context<AppEnv>) => {
   return createPlanService(createStore(c.get("db"), clock), c.get("db"), () => clock.now().toISOString());
 };
 async function readJson(c: Context<AppEnv>): Promise<unknown> {
-  try { return await c.req.json(); } catch { return null; }
+  return readJsonCapped(c);
 }
 const bad = (c: Context<AppEnv>, message = "invalid") => c.json({ error: "invalid", message }, 400);
 

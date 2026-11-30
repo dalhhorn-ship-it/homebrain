@@ -117,9 +117,19 @@ describe("views API", () => {
     expect(r.status).toBe(302);
     expect(r.headers.get("location")).toBe("/auth/login");
     expect(standinAuth.signedInAs).toBe("parent-a@example.test");
+    expect((await createTestApp({ env: { ENVIRONMENT: "development", AUTH_PROVIDER: "access" } }).request("/auth/dev-login")).status).toBe(404);
+    expect((await dev.request("https://parentos.example.com/auth/dev-login")).status).toBe(404); // TD-015: localhost only
     const n = (await createStore(dev.db, dev.clock).listDates()).length;
     expect(await seedDemo(dev.db, dev.clock)).toBe(false);
     expect((await createStore(dev.db, dev.clock).listDates()).length).toBe(n);
+  });
+
+  it("caps app-zone JSON bodies at 64 KB with a 413 (TD-016)", async () => {
+    const t = createTestApp();
+    const c = await signIn(t, "parent-a@example.test");
+    const big = await send(t, c, "POST", "cards", { title: "x".repeat(70_000) });
+    expect(big.status).toBe(413);
+    expect((await send(t, c, "POST", "cards", { title: "ok" })).status).toBeLessThan(400);
   });
 
   it("carries testDay on list and single-card responses (HC-34)", async () => {

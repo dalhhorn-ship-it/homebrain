@@ -157,7 +157,9 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
         if (row.state === "hidden" || row.state === "held_back" || (row.state === "failed" && !row.external_id)) { await drop(t, key); continue; }
         if (row.state === "cancelled" || !row.external_id) continue;
         if (row.state === "queued" && row.hash === CANCEL_HASH && (await outbox.open(t.id, key))) continue; // cancel already waiting
-        const attendees: string[] = JSON.parse(row.attendees);
+        // Re-check the allowlist: stored attendees may include an address removed from PARENTS / WORK_EMAIL_DAN since (TD-027).
+        const allowed = new Set([...ctx.parents.map((p) => p.email), ...(ctx.env.WORK_EMAIL_DAN ? [ctx.env.WORK_EMAIL_DAN] : [])].map((a) => a.toLowerCase()));
+        const attendees = (JSON.parse(row.attendees) as string[]).filter((a) => allowed.has(String(a).toLowerCase()));
         // The cancel names the event it removes (title and time from the last item sent), so the run can check what it is deleting.
         const last = await outbox.latest(t.id, key);
         const was = last ? JSON.parse(last.payload) as Record<string, unknown> : {};
