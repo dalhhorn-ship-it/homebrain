@@ -1599,6 +1599,118 @@
       "prd": "morning-schedule",
       "reference": null,
       "sha": "d94e455"
+    },
+    "uitjes-ideas/api.test::HC-31 uitjes endpoint > c11: a stored brief creates nothing in dates or cards and appears in no view, week print, calendar stand-in or digest": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-30",
+      "prd": "uitjes-ideas",
+      "reference": null,
+      "sha": "8829acc"
+    },
+    "uitjes-ideas/api.test::HC-31 uitjes endpoint > c6: an authenticated POST stores the brief, GET returns it; a second POST replaces it, says replaced and keeps the previous": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-11-30",
+      "prd": "uitjes-ideas",
+      "reference": null,
+      "sha": "8829acc"
+    },
+    "uitjes-ideas/api.test::HC-31 uitjes endpoint > c7: a POST with the same content hash changes nothing and says unchanged": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-11-30",
+      "prd": "uitjes-ideas",
+      "reference": null,
+      "sha": "8829acc"
+    },
+    "uitjes-ideas/api.test::HC-31 uitjes endpoint > c8: a body over 64 KB is rejected (413, or 400) and nothing is stored": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "uitjes-ideas",
+      "reference": null,
+      "sha": "8829acc"
+    },
+    "uitjes-ideas/api.test::HC-31 uitjes endpoint > c8: no token or a wrong token gives 401 and nothing is stored": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-11-30",
+      "prd": "uitjes-ideas",
+      "reference": null,
+      "sha": "8829acc"
+    },
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c10: with no brief stored a friendly Dutch empty state shows, no Bijgewerkt and no broken values": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-30",
+      "prd": "uitjes-ideas",
+      "reference": null,
+      "sha": "8829acc"
+    },
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c1: ## Weather, a numbered list and a bullet list render as h2, ol/li and ul/li with the text in order": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-11-30",
+      "prd": "uitjes-ideas",
+      "reference": null,
+      "sha": "8829acc"
+    },
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c2: **bold** is a strong; every [label](https://..) is an anchor with that href, target _blank, rel noopener noreferrer": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-30",
+      "prd": "uitjes-ideas",
+      "reference": null,
+      "sha": "8829acc"
+    },
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c2: a link to a non-https http URL still becomes a safe anchor (http is allowed)": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-30",
+      "prd": "uitjes-ideas",
+      "reference": null,
+      "sha": "8829acc"
+    },
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c3: Drive-style escapes show as plain characters, no stray backslashes, no bold or italic": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-30",
+      "prd": "uitjes-ideas",
+      "reference": null,
+      "sha": "8829acc"
+    },
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c4: javascript:, data:, ftp: and scheme-less links create no anchor and the text is shown": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-11-30",
+      "prd": "uitjes-ideas",
+      "reference": null,
+      "sha": "8829acc"
+    },
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c5: raw HTML, img and image syntax are escaped text; no script or img elements": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-11-30",
+      "prd": "uitjes-ideas",
+      "reference": null,
+      "sha": "8829acc"
+    },
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: with an 'Updated 28 Nov 2026' line the header reads 'Bijgewerkt: Updated 28 Nov 2026'": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-30",
+      "prd": "uitjes-ideas",
+      "reference": null,
+      "sha": "8829acc"
+    },
+    "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: without an Updated line the header shows 'Bijgewerkt:' with the fetch time (a date or time, not an Updated line)": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-30",
+      "prd": "uitjes-ideas",
+      "reference": null,
+      "sha": "8829acc"
     }
   },
   "prds": {
@@ -2281,6 +2393,47 @@
         ]
       },
       "prd": "docs/specs/morning-schedule.md"
+    },
+    "uitjes-ideas": {
+      "criteria": {
+        "1": [
+          "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c1: ## Weather, a numbered list and a bullet list render as h2, ol/li and ul/li with the text in order"
+        ],
+        "10": [
+          "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c10: with no brief stored a friendly Dutch empty state shows, no Bijgewerkt and no broken values"
+        ],
+        "11": [
+          "uitjes-ideas/api.test::HC-31 uitjes endpoint > c11: a stored brief creates nothing in dates or cards and appears in no view, week print, calendar stand-in or digest"
+        ],
+        "2": [
+          "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c2: **bold** is a strong; every [label](https://..) is an anchor with that href, target _blank, rel noopener noreferrer",
+          "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c2: a link to a non-https http URL still becomes a safe anchor (http is allowed)"
+        ],
+        "3": [
+          "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c3: Drive-style escapes show as plain characters, no stray backslashes, no bold or italic"
+        ],
+        "4": [
+          "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c4: javascript:, data:, ftp: and scheme-less links create no anchor and the text is shown"
+        ],
+        "5": [
+          "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c5: raw HTML, img and image syntax are escaped text; no script or img elements"
+        ],
+        "6": [
+          "uitjes-ideas/api.test::HC-31 uitjes endpoint > c6: an authenticated POST stores the brief, GET returns it; a second POST replaces it, says replaced and keeps the previous"
+        ],
+        "7": [
+          "uitjes-ideas/api.test::HC-31 uitjes endpoint > c7: a POST with the same content hash changes nothing and says unchanged"
+        ],
+        "8": [
+          "uitjes-ideas/api.test::HC-31 uitjes endpoint > c8: a body over 64 KB is rejected (413, or 400) and nothing is stored",
+          "uitjes-ideas/api.test::HC-31 uitjes endpoint > c8: no token or a wrong token gives 401 and nothing is stored"
+        ],
+        "9": [
+          "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: with an 'Updated 28 Nov 2026' line the header reads 'Bijgewerkt: Updated 28 Nov 2026'",
+          "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: without an Updated line the header shows 'Bijgewerkt:' with the fetch time (a date or time, not an Updated line)"
+        ]
+      },
+      "prd": "docs/specs/uitjes-ideas.md"
     }
   },
   "questions": {
@@ -2438,6 +2591,16 @@
       "c5 and the digest c3-c11 setups: the locked tests ran at Sunday 19:00; they now run at 07:00 (clock constant and c3 re-run times only). Recommend this reading of 'unchanged'.",
       "c4: hc-connectors-delivery lines 50 and 55 (outside Scope 3) also say 19:00; only Scope 3 is tested. Recommend updating them too.",
       "Open question (week ahead from Sunday morning) is not tested; recommend yes, Mon-Sun of the coming week."
+    ],
+    "uitjes-ideas": [
+      "POST /api/automation/v1/uitjes: the request body shape is not named (raw text/markdown or JSON {text}). Tests send raw text/markdown first and retry with JSON {text} on 400/415/422. Recommend the PRD names it. The response words 'replaced' and 'unchanged' are matched case-insensitively anywhere in the body.",
+      "c6/c9/c10: the app read route is not named. Tests use GET /api/app/uitjes (cookie) and feed its JSON to the Meer -> Uitjes screen as the poll/fetch fixture for path /uitjes. The empty-state response (200 with null/empty, or 404) is not named; the screen must cope with whatever the route returns. Meer entry label 'Uitjes' (a button in Meer) is assumed.",
+      "c6: how the previous brief is retained is not observable through a public interface; the test only requires the old text to still be present in some database table after a replace. Rollback itself is not tested.",
+      "c1/c3 vs the real Drive file: Drive returns structural markup escaped (`\\#\\# Top 3 picks`, `\\*\\*bold\\*\\*`, `\\[label\\](https://...)`). c3 says `\\#` and `\\*` are literal text with no bold/italic, which would turn the real brief into plain text. Not tested: whether escaped heading/bold/link markers render structurally. Please state whether the app should unescape before parsing (then c3 contradicts) or only inside text. Fixture uses unescaped structure and escapes only in the c3 test.",
+      "c8: the PRD says 413; the tests accept 400 or 413 for a body over 64 KB (65536 bytes). Exact boundary (64000 vs 65536) is not tested.",
+      "c9: the format of the fetch time (no Updated line) is not named; the test only requires a date or time near 'Bijgewerkt:'. c10: the Dutch empty-state wording is not named; the test requires 'nog' or 'geen' and no null/undefined text.",
+      "c11: 'digest' is checked by running registered jobs whose name contains 'digest' (as the HC-13 tests do), plus the views, Loui's week, calendar stand-in and dates/cards counts.",
+      "The Meer screen test relies on src/generated/features.ui.ts (gitignored, built by tools/gen-features.mjs) including the Uitjes feature UI; the generator must be run after the feature is added."
     ]
   }
 }
