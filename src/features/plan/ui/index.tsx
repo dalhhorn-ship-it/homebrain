@@ -90,7 +90,7 @@ export function PlanForm({ options, date: initial, onClose, saved, onNotice }: {
       <label>Voor wie <select value={who} onChange={(e) => setWho(val(e) as Who)}>{(Object.keys(WHO_LABELS) as Who[]).map((w) => <option key={w} value={w}>{WHO_LABELS[w]}</option>)}</select></label>
       {who === "child" ? <label>Kind <select value={kidId} onChange={(e) => setKidId(val(e))}>{options.kids.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select></label> : null}
       <label>Agenda <select value={level} onChange={(e) => setLevel(val(e) as Visibility)}>{(["cockpit", "family", "work"] as Visibility[]).map((l) => <option key={l} value={l}>{LAYER_LABELS[l]}</option>)}</select></label>
-      <label>Project (optioneel) <select value={projectId} onChange={(e) => setProjectId(val(e))}><option value="">Geen</option>{options.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+      <label>Project (optioneel) <span class="hint">Een project bundelt taken die bij elkaar horen, zoals een verhuizing. Je mag het leeg laten.</span><select value={projectId} onChange={(e) => setProjectId(val(e))}><option value="">Geen</option>{options.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
       {cards.length ? (
         <fieldset>
           <legend>Voorbereiding</legend>
@@ -125,7 +125,7 @@ export function ConceptForm({ onClose, saved }: { onClose: () => void; saved?: (
   return (
     <form class="plan-form form plan-concept" onSubmit={(e) => { e.preventDefault(); void send(); }}>
       <label>Of schrijf het kort op <input value={text} maxLength={1000} placeholder="Bijv. iets met oma en een cadeau" onInput={(e) => setText(val(e))} /></label>
-      <p class="muted">Het volgende Claude-ronde zoekt de datum erbij; jij controleert het onder Meer.</p>
+      <p class="muted">De volgende ronde zoekt de datum erbij; jij controleert het onder Meer.</p>
       <ErrorNote message={error} />
       <div class="form-actions"><button type="submit" class="btn" disabled={!text.trim()}>Bewaar als concept</button></div>
     </form>
@@ -136,7 +136,7 @@ export function Plan({ onClose, date, onNotice }: { onClose: () => void; date?: 
   const { data, error, reload } = usePoll<PlanOptions>("/plan/options", undefined, 60000);
   return (
     <div>
-      <ErrorNote message={error} />
+      <ErrorNote message={data ? error : null} />
       {data ? <PlanForm options={data} date={date} onClose={onClose} onNotice={onNotice} /> : <Loading error={error} onRetry={reload} />}
       <ConceptForm onClose={onClose} />
     </div>
@@ -151,7 +151,7 @@ export function DraftsView({ data, discard }: { data: Drafts; discard: (id: stri
       {data.drafts.map((d) => (
         <li key={d.id}>
           <span class="grow">{d.text} <span class="pill">concept</span></span>
-          <button type="button" class="btn" onClick={() => discard(d.id)}>Weg</button>
+          <button type="button" class="btn" onClick={() => discard(d.id)}>Weggooien</button>
         </li>
       ))}
     </ul>

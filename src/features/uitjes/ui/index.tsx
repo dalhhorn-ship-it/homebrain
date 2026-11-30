@@ -12,7 +12,7 @@ const inline = (xs: Inline[]): ComponentChildren =>
     : <a href={x.href} target="_blank" rel="noopener noreferrer">{inline(x.c)}</a>);
 
 const block = (b: Block): ComponentChildren =>
-  b.t === "h" ? (b.level === 1 ? <h1>{inline(b.c)}</h1> : b.level === 2 ? <h2>{inline(b.c)}</h2> : <h3>{inline(b.c)}</h3>)
+  b.t === "h" ? (b.level <= 2 ? <h2>{inline(b.c)}</h2> : <h3>{inline(b.c)}</h3>)
   : b.t === "p" ? <p>{inline(b.c)}</p>
   : b.t === "ul" ? <ul>{b.items.map((i) => <li>{inline(i)}</li>)}</ul>
   : <ol>{b.items.map((i) => <li>{inline(i)}</li>)}</ol>;

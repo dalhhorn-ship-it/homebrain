@@ -10,7 +10,7 @@ export const STATUS_LABELS: Record<string, string> = { ok: "gelukt", partial: "g
 export const labelOf = (automation: string): string => AUTOMATION_LABELS[automation] ?? automation;
 
 export const ERROR_REASONS: Record<string, string> = {
-  bad_json: "Het antwoord van Claude was geen geldige JSON.",
+  bad_json: "Het antwoord van de assistent was geen geldige JSON.",
   parse_failed: "De mail kon niet worden gelezen.",
   fetch_failed: "De mail kon niet worden opgehaald.",
   timeout: "De verwerking duurde te lang.",

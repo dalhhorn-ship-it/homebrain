@@ -7,7 +7,7 @@ import type { CardRow, DateKind, DateRow, Kid, Owner, SummaryRow, Visibility } f
 export type Me = "Dan" | "Partner";
 export const COLUMNS = ["inbox", "todo", "doing", "done"] as const;
 export type Column = (typeof COLUMNS)[number];
-export const COLUMN_LABELS: Record<Column, string> = { inbox: "Triage", todo: "Te doen", doing: "Bezig", done: "Klaar" };
+export const COLUMN_LABELS: Record<Column, string> = { inbox: "Nieuw", todo: "Te doen", doing: "Bezig", done: "Klaar" };
 
 export interface DateView {
   id: string; title: string; day: string; endDay: string | null; time: string | null; allDay: boolean;

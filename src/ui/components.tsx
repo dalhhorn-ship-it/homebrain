@@ -137,6 +137,10 @@ export const Tick = (p: { done: boolean; label: string; onToggle: () => void }) 
 
 export const ErrorNote = (p: { message: string | null }) => (p.message ? <p class="error" role="alert">{p.message}</p> : null);
 
+/** The one level-1 heading of a screen (HC-33 c65). A phone gets a real h1; wider layouts keep the HC-24 "no h1 element" markup and announce the same heading by role. */
+export const ScreenTitle = (p: { phone: boolean; class?: string; style?: Record<string, string>; children: ComponentChildren }) =>
+  p.phone ? <h1 class={p.class} style={p.style}>{p.children}</h1> : <div class={p.class} style={p.style} role="heading" aria-level={1}>{p.children}</div>;
+
 /** No answer from the server (HC-33 criteria 47, 48): says so and offers a retry; never the login screen. */
 export const NoConnection = (p: { onRetry: () => void }) => (
   <div class="empty no-connection" role="alert">

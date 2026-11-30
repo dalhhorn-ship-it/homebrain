@@ -14,7 +14,7 @@ export const WEEKDAY_HEADS = ["ma", "di", "wo", "do", "vr", "za", "zo"] as const
 export const KIND_LABELS: Record<string, string> = {
   study_day: "Studiedag", holiday: "Vakantie", birthday: "Verjaardag", event: "Activiteit", deadline: "Deadline", test: "Toets", other: "Overig",
 };
-export const LAYER_LABELS: Record<string, string> = { cockpit: "Alleen app", family: "Gezinskalender", work: "Werkkalender" };
+export const LAYER_LABELS: Record<string, string> = { cockpit: "Alleen in de app", family: "Gezinskalender", work: "Werkkalender" };
 export const OWNER_LABELS: Record<string, string> = { Dan: "Dan", Partner: "Partner", Unassigned: "Niemand" };
 
 /** Time range label: "18:30" or "hele dag". */

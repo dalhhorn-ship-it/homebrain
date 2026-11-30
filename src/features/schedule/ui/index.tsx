@@ -62,7 +62,7 @@ function Form({ entry, kids, today, onDone }: { entry: ScheduleEntry | null; kid
           <div key={i} class="form-card">
             <label>Uitzondering van <input value={x.from} placeholder="12-24" onInput={(e) => setEx(i, "from", val(e))} /></label>
             <label>Uitzondering tot en met <input value={x.until} placeholder="01-01" onInput={(e) => setEx(i, "until", val(e))} /></label>
-            <button type="button" class="btn slim" onClick={() => setExceptions(exceptions.filter((_, j) => j !== i))}>Weg</button>
+            <button type="button" class="btn slim" onClick={() => setExceptions(exceptions.filter((_, j) => j !== i))}>Weggooien</button>
           </div>
         ))}
         <button type="button" class="btn slim" onClick={() => setExceptions([...exceptions, { from: "", until: "" }])}>+ Periode</button>

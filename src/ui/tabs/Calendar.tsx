@@ -1,19 +1,42 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Kid, Visibility } from "../../core/model";
 import { datesOnDay, filterDates, LAYERS, monthGrid, weekDays, type DateView } from "../../features/views/domain/views";
-import { DateItem, Empty, ErrorNote, Loading, Section, TabFrame } from "../components";
-import { dayNumber, formatDay, formatLongDay, formatMonth, LAYER_LABELS, WEEKDAY_HEADS } from "../format";
+import { DateItem, Empty, ErrorNote, KIND_ICONS, Loading, Section, TabFrame } from "../components";
+import { dayNumber, formatDay, formatLongDay, formatMonth, KIND_LABELS, LAYER_LABELS, WEEKDAY_HEADS } from "../format";
 import { usePoll } from "../api";
 import type { CalMode } from "../range";
 import type { SectionProps } from "../registry";
 
 const isBreak = (d: DateView) => d.kind === "holiday" || d.kind === "study_day";
 
+/** Day markers (HC-33 criteria 53, 54): one glyph per kind on the day, never a number; a shape each, so colour is not the only signal. */
+export const MARKER_KINDS = ["test", "deadline", "event", "birthday", "other"] as const;
+export type MarkerKind = (typeof MARKER_KINDS)[number];
+export function markerKinds(dates: DateView[]): MarkerKind[] {
+  const kinds = new Set(dates.filter((d) => !isBreak(d)).map((d): MarkerKind => ((MARKER_KINDS as readonly string[]).includes(d.kind) ? (d.kind as MarkerKind) : "other")));
+  return MARKER_KINDS.filter((k) => kinds.has(k));
+}
+/** A day outside the shown month that has not passed yet stays at normal strength (the end of a month shows the next days). */
+export const isUpcomingOut = (day: string, month: number, today: string): boolean => Number(day.slice(5, 7)) !== month && day >= today;
+
+export function Legend() {
+  return (
+    <div class="legend" role="group" aria-label="Legenda">
+      <strong class="legend-title">Legenda</strong>
+      <ul class="legend-list">
+        {MARKER_KINDS.map((k) => <li key={k}><span class="mk" data-kind={k} aria-hidden="true">{KIND_ICONS[k]}</span> {KIND_LABELS[k]}</li>)}
+        <li><span class="swatch holiday" aria-hidden="true" /> Vakantie (groen vlak)</li>
+        <li><span class="swatch study" aria-hidden="true" /> Studiedag (paars vlak)</li>
+      </ul>
+    </div>
+  );
+}
+
 export interface CalendarData { today: string; kids: Kid[]; dates: DateView[] }
 
 export interface CalendarProps {
   data: CalendarData;
-  onPlanDay?: (day: string) => void;
+  onPlanDay?: (day: string, e?: Event) => void;
   /** Controlled by the top-bar switcher; falls back to local state (tests, standalone use). */
   anchor?: string;
   mode?: CalMode;
@@ -27,6 +50,7 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
   const [selected, setSelected] = useState<string>(data.today);
   const [kidId, setKidId] = useState<string | null>(null);
   const [layers, setLayers] = useState<Visibility[]>([...LAYERS]);
+  const [legend, setLegend] = useState(false);
   useEffect(() => { if (focusDay) setSelected(focusDay); }, [focusDay]);
   const mode = modeProp ?? localMode;
   const setMode = onMode ?? setLocalMode;
@@ -40,20 +64,22 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
 
   const sub = (
     <>
-      <div class="filters" role="group" aria-label="Filters">
-        <button type="button" class="chip" aria-pressed={kidId === null} onClick={() => setKidId(null)}>Alle kinderen</button>
-        {data.kids.map((k) => <button type="button" key={k.id} class="chip" aria-pressed={kidId === k.id} onClick={() => setKidId(k.id)}>{k.name}</button>)}
-        {LAYERS.map((l) => <button type="button" key={l} class="chip" aria-pressed={layers.includes(l)} onClick={() => toggleLayer(l)}>{LAYER_LABELS[l]}</button>)}
-      </div>
       <div class="filters end" role="group" aria-label="Weergave">
         <button type="button" class="chip" aria-pressed={mode === "maand"} onClick={() => setMode("maand")}>Maand</button>
         <button type="button" class="chip" aria-pressed={mode === "week"} onClick={() => setMode("week")}>Week</button>
+        <button type="button" class="chip" aria-expanded={legend} onClick={() => setLegend(!legend)}>Legenda</button>
+      </div>
+      <div class="filters scroll" role="group" aria-label="Filters">
+        <button type="button" class="chip" aria-pressed={kidId === null} onClick={() => setKidId(null)}>Alle kinderen</button>
+        {data.kids.map((k) => <button type="button" key={k.id} class="chip" aria-pressed={kidId === k.id} onClick={() => setKidId(k.id)}>{k.name}</button>)}
+        {LAYERS.map((l) => <button type="button" key={l} class="chip" aria-pressed={layers.includes(l)} onClick={() => toggleLayer(l)}>{LAYER_LABELS[l]}</button>)}
       </div>
     </>
   );
 
   return (
     <TabFrame sub={sub}>
+      {legend ? <Legend /> : null}
       {mode === "maand" ? (
         <div class="cal" role="grid" aria-label={formatMonth(year, month)}>
           {WEEKDAY_HEADS.map((w) => <div key={w} class="dow">{w}</div>)}
@@ -63,9 +89,9 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
             const name = brk && !named.has(brk.id) ? (named.add(brk.id), brk.title) : null;
             const on = all.filter((d) => !isBreak(d));
             return (
-              <button type="button" key={day} class={`day${Number(day.slice(5, 7)) !== month ? " out" : ""}${day === data.today ? " today" : ""}${brk ? (brk.kind === "holiday" ? " holiday" : " study") : ""}`} aria-pressed={day === selected} aria-label={`${formatLongDay(day)}, ${all.length} afspraken`} onClick={() => { setSelected(day); if (!all.length) onPlanDay?.(day); }}>
+              <button type="button" key={day} class={`day${Number(day.slice(5, 7)) !== month ? (isUpcomingOut(day, month, data.today) ? " out soon" : " out") : ""}${day === data.today ? " today" : ""}${brk ? (brk.kind === "holiday" ? " holiday" : " study") : ""}`} aria-pressed={day === selected} aria-label={`${formatLongDay(day)}, ${all.length} afspraken`} onClick={() => setSelected(day)}>
                 <span class="num mono">{dayNumber(day)}</span>
-                {all.length ? <span class="pill beacon n">{all.length}</span> : null}
+                {on.length ? <span class="marks">{markerKinds(on).map((k) => <span key={k} class="mk" data-kind={k} aria-hidden="true">{KIND_ICONS[k]}</span>)}</span> : null}
                 {name ? <span class="ev hol-name">{name}</span> : null}
                 {on.slice(0, 3).map((d) => <span key={d.id} class="ev">{d.title}</span>)}
                 {on.length > 3 ? <span class="ev muted">+{on.length - 3}</span> : null}
@@ -89,6 +115,7 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
       {mode === "maand" ? (
         <Section title={formatLongDay(selected)}>
           {shown.length ? <ul class="rows card">{shown.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} today={data.today} />)}</ul> : <Empty>Geen afspraken op deze dag.</Empty>}
+          <button type="button" class="btn plan-day" onClick={(e) => onPlanDay?.(selected, e)}>+ Plan op deze dag</button>
         </Section>
       ) : null}
     </TabFrame>

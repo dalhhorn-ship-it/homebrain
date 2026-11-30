@@ -39,7 +39,7 @@ describe("runs API", () => {
     const res = await t.request("/api/app/runs", { headers: { Cookie: c } });
     const { runs } = await res.json() as { runs: ReturnType<typeof buildRunList> };
     expect(runs.map((r) => r.automation)).toEqual(["holiday-import", "triage"]);
-    expect(runs[1]).toMatchObject({ read: 4, skipped: 1, made: { dates: 2, cards: 1, review: 1 }, dropped: 3, durationSeconds: 90, statusLabel: "gedeeltelijk mislukt", tokensIn: 100, errors: ["bad_json"], errorReasons: ["Het antwoord van Claude was geen geldige JSON."], expandedByDefault: true, heldBackActive: false, dropSplit: { past: 3, boilerplate: 0 } });
+    expect(runs[1]).toMatchObject({ read: 4, skipped: 1, made: { dates: 2, cards: 1, review: 1 }, dropped: 3, durationSeconds: 90, statusLabel: "gedeeltelijk mislukt", tokensIn: 100, errors: ["bad_json"], errorReasons: ["Het antwoord van de assistent was geen geldige JSON."], expandedByDefault: true, heldBackActive: false, dropSplit: { past: 3, boilerplate: 0 } });
     expect(runs[0]).toMatchObject({ read: 12, made: { created: 3 }, label: "Feestdagen" });
   });
 

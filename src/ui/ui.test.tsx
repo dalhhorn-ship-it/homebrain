@@ -115,7 +115,7 @@ describe("components", () => {
   it("renders the kanban with sub-bar, four columns and add buttons", () => {
     const cards = [cardRow({ id: "1", column: "inbox" }), cardRow({ id: "2", title: "Klus", column: "doing", owner: "Dan" })].map((r) => toCardView(r));
     const s = squash(text(<TasksView data={{ me: "Dan", kids, cards }} actions={{ patch() {}, create() {} }} />));
-    for (const c of ["Triage", "Te doen", "Bezig", "Klaar", "Mijn taken 1", "Bord", "Lijst", "Klaar tonen", "Klus"]) expect(s).toContain(c);
+    for (const c of ["Nieuw", "Te doen", "Bezig", "Klaar", "Mijn taken 1", "Bord", "Lijst", "Klaar tonen", "Klus"]) expect(s).toContain(c);
   });
 
   it("renders tests with tickable practise moments", () => {
@@ -127,18 +127,18 @@ describe("components", () => {
     expect(s).toContain("✓");
   });
 
-  it("tapping an empty calendar day asks to plan on that date, a busy day does not", () => {
+  it("tapping a day only selects it; the '+ Plan op deze dag' button asks to plan on the selected date", () => {
     const onPlanDay = vi.fn();
     const busy = toDateView(dateRow({ start: "2026-09-23" }));
     const tree = <CalendarView data={{ today: "2026-09-21", kids, dates: [busy] }} onPlanDay={onPlanDay} />;
     const days = findAll(tree, (p) => typeof p["aria-label"] === "string" && /afspraken$/.test(p["aria-label"] as string));
-    const empty = days.find((p) => (p["aria-label"] as string).endsWith(", 0 afspraken"))!;
-    (empty.onClick as () => void)();
-    expect(onPlanDay).toHaveBeenCalledTimes(1);
-    expect(onPlanDay.mock.calls[0]![0]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    const full = days.find((p) => (p["aria-label"] as string).endsWith(", 1 afspraken"))!;
-    (full.onClick as () => void)();
-    expect(onPlanDay).toHaveBeenCalledTimes(1);
+    (days.find((p) => (p["aria-label"] as string).endsWith(", 0 afspraken"))!.onClick as () => void)();
+    (days.find((p) => (p["aria-label"] as string).endsWith(", 1 afspraken"))!.onClick as () => void)();
+    expect(onPlanDay, "the sheet does not open by itself").not.toHaveBeenCalled();
+    const plan = findAll(tree, (p) => typeof p.class === "string" && p.class.includes("plan-day"))[0]!;
+    const ev = {} as Event;
+    (plan.onClick as (e: Event) => void)(ev);
+    expect(onPlanDay).toHaveBeenCalledWith("2026-09-21", ev); // the selected day (today until another is picked)
   });
 
   it("passes the prefilled date to the plan component", () => {

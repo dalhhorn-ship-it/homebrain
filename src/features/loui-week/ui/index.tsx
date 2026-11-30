@@ -28,7 +28,7 @@ function KidWeekSection({ start, ...p }: SectionProps & { start: string }) {
       <div class="form">
         <label>Week van <input type="date" value={week || data?.weekStart || ""} onInput={(e) => setWeek((e.target as HTMLInputElement).value)} /></label>
         <div class="form-actions">
-          <a class="btn" href={`/api/app/loui-week/print${q}`} target="_blank" rel="noopener">Print week</a>
+          <a class="btn" href={`/api/app/loui-week/print${q}`} target="_blank" rel="noopener">Week afdrukken</a>
           <button type="button" class="btn" onClick={() => p.onOpenSection?.("schema")}>Schema</button>
         </div>
       </div>

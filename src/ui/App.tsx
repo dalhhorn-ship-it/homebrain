@@ -4,13 +4,13 @@ import { layoutFor, type Layout } from "../features/views/domain/views";
 import { api, forgetSession, Unauthorized } from "./api";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor, type CalMode } from "./range";
 import { RangeSwitcher, SearchDialog, TabNav } from "./chrome";
-import { Empty, NoConnection } from "./components";
-import { readPref, TASKS_VIEW_KEY, writePref } from "./prefs";
+import { Empty, NoConnection, ScreenTitle } from "./components";
+import { CAL_MODE_KEY, readPref, TASKS_VIEW_KEY, writePref } from "./prefs";
 import { openerOf, Sheet } from "./sheet";
 import { ToastHost, useToast, type Notify } from "./toast";
 import type { SearchHit } from "./search";
 import { systemClock, todayLocal } from "../platform/clock";
-import { buildRegistry, type TabId, type UiRegistry } from "./registry";
+import { buildRegistry, TABS, type TabId, type UiRegistry } from "./registry";
 import { CalendarTab } from "./tabs/Calendar";
 import { MoreView } from "./tabs/More";
 import { OverviewTab } from "./tabs/Overview";
@@ -32,7 +32,7 @@ const isLocal = () => typeof location !== "undefined" && (location.hostname === 
 export function LoginScreen() {
   const local = isLocal();
   return (
-    <main class="main" style={{ maxWidth: "420px", margin: "0 auto", paddingTop: "20vh" }}>
+    <main class="main login">
       <h1 class="title">Parent OS</h1>
       <p class="muted" style={{ margin: "var(--space-3) 0 var(--space-5)" }}>Log in om het weekoverzicht van het gezin te zien.</p>
       <a class="plan" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={local ? "/auth/login" : "/"}>Inloggen</a>
@@ -68,7 +68,8 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
   const [today] = useState(() => todayLocal(systemClock));
   const [ovOffset, setOvOffset] = useState(0);
   const [calAnchor, setCalAnchor] = useState(today);
-  const [calMode, setCalMode] = useState<CalMode>("maand");
+  // Maand|Week: the parent's choice (a UI preference kept in the browser) wins; else the week on a phone, the month elsewhere (Q8).
+  const [calChoice, setCalChoice] = useState<CalMode | null>(() => { const v = readPref(CAL_MODE_KEY); return v === "maand" || v === "week" ? v : null; });
   const [focusDay, setFocusDay] = useState<string | null>(null);
   const [openCard, setOpenCard] = useState<string | null>(null);
   // Bord|Lijst: the parent's choice (a UI preference kept in the browser) wins; else the list on a phone, the board elsewhere.
@@ -78,6 +79,8 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
   const extra = registry.tabSections(tab);
   const phone = layout === "phone";
   const tasksView: TasksViewMode = tasksChoice ?? (phone ? "lijst" : "bord");
+  const calMode: CalMode = calChoice ?? (phone ? "week" : "maand");
+  const chooseCalMode = (v: CalMode) => { setCalChoice(v); writePref(CAL_MODE_KEY, v); };
   const chooseTasksView = (v: TasksViewMode) => { setTasksChoice(v); writePref(TASKS_VIEW_KEY, v); };
 
   useEffect(() => {
@@ -106,16 +109,17 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
         {phone ? null : <TabNav tab={tab} bottom={false} onTab={goTab} />}
         <span class="spacer" />
         {phone ? null : switcher}
-        <button type="button" class="icon-btn search-btn" data-action="search" title="⌘K" onClick={() => setSearchOpen(true)}><span class="sr">Zoeken</span></button>
+        <button type="button" class="icon-btn search-btn" data-action="search" title={layout === "phone" ? undefined : "⌘K"} onClick={() => setSearchOpen(true)}><span class="sr">Zoeken</span></button>
         <button type="button" class="plan" data-action="plan" onClick={(e) => openPlan(undefined, e)}>+ Plan</button>
       </header>
       {phone && switcher ? <div class="rangebar">{switcher}</div> : null}
       <main class="main">
+        {tab === "meer" ? null : <ScreenTitle phone={phone} class="sr">{TABS.find((t) => t.id === tab)?.label}</ScreenTitle>}
         {tab === "overzicht" ? <OverviewTab onUnauthorized={onUnauthorized} range={ovRange} shifted={ovOffset !== 0} newsOpen={newsOpen} onNewsToggle={setNewsOpen} onNotice={notify} onPlan={() => openPlan()} onOpenReview={(id) => { setMeerStart("controleren"); setMeerFocus(id ?? null); setTab("meer"); }} /> : null}
-        {tab === "kalender" ? <CalendarTab onUnauthorized={onUnauthorized} anchor={calAnchor} mode={calMode} onMode={setCalMode} focusDay={focusDay} onPlanDay={(d) => openPlan(d)} /> : null}
+        {tab === "kalender" ? <CalendarTab onUnauthorized={onUnauthorized} anchor={calAnchor} mode={calMode} onMode={chooseCalMode} focusDay={focusDay} onPlanDay={(d, e) => openPlan(d, e)} /> : null}
         {tab === "toetsen" ? <TestsTab onUnauthorized={onUnauthorized} onNotice={notify} /> : null}
         {tab === "taken" ? <TasksTab onUnauthorized={onUnauthorized} openCardId={openCard} view={tasksView} onView={chooseTasksView} onNotice={notify} /> : null}
-        {tab === "meer" ? <MoreView key={`${meerStart ?? "root"}:${meerFocus ?? ""}:${meerTaps}`} sections={registry.meerSections} me={me} onLogout={onLogout} onUnauthorized={onUnauthorized} initial={meerStart} focusId={meerFocus} onNotice={notify} /> : null}
+        {tab === "meer" ? <MoreView phone={phone} key={`${meerStart ?? "root"}:${meerFocus ?? ""}:${meerTaps}`} sections={registry.meerSections} me={me} onLogout={onLogout} onUnauthorized={onUnauthorized} initial={meerStart} focusId={meerFocus} onNotice={notify} /> : null}
         {extra.length ? <div class="extras">{extra.map((s) => { const C = s.component; return <C key={s.id} onUnauthorized={onUnauthorized} />; })}</div> : null}
       </main>
       {phone ? <TabNav tab={tab} bottom={true} onTab={goTab} /> : null}
