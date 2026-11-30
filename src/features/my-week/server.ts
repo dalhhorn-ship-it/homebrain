@@ -60,7 +60,7 @@ export async function runWeekmail(ctx: { env: Env; db: Db; clock: Clock }): Prom
   let failure: string | null = null;
   try {
     const data = await loadMyWeekData(ctx.db, ctx.clock);
-    const weeks = data.kids.map((k) => weekFor(data, k.id, monday, false)).filter((w): w is MyWeek => !!w);
+    const weeks = data.kids.map((k) => weekFor(data, k.id, monday, false, true)).filter((w): w is MyWeek => !!w);
     if (!weeks.length) return 0;
     const mail = buildWeekmail({ weeks, appUrl: safeAppUrl(ctx.env.APP_URL) });
     const q = await outbox.enqueue({ op: "mail.send", target, itemKey: dan.email, payload: () => ({ to: dan.email, subject: mail.subject, text: mail.text, html: mail.html }) });

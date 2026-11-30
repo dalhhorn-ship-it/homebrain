@@ -129,3 +129,47 @@ describe("runWeekmail", () => {
     expect(await both("digest,weekmail")).toEqual([]);
   });
 });
+
+describe("HC-38 settings in the mails", () => {
+  const flip = (s: ReturnType<typeof setup>, cal: string, kind: string, en: number) =>
+    s.t.db.prepare("INSERT INTO calendar_settings (calendar, kind, enabled, updated_at) VALUES (?, ?, ?, 'x') ON CONFLICT (calendar, kind) DO UPDATE SET enabled = excluded.enabled").bind(cal, kind, en).run();
+  const seed = async (s: ReturnType<typeof setup>) => {
+    const loui = (await s.store.kids()).find((k) => k.name === "Loui")!;
+    await s.store.createDate({ title: "Toets breuken", start: "2026-12-09", allDay: true, kind: "test", visibility: "family", status: "confirmed", kidId: loui.id } as never);
+    await s.store.createCard({ title: "Oefen tafels", type: "oefenen", kidId: loui.id, due: "2026-12-09" });
+  };
+  it("defaults: the Saturday mail shows the test and the practice card", async () => {
+    const s = setup(); await seed(s);
+    await runWeekmail(s.ctx());
+    const [m] = await s.deliver();
+    expect(m!.text).toContain("Toets breuken"); expect(m!.text).toContain("Oefen tafels");
+  });
+  it("Weekmail off for Toetsen and Oefenen hides them from the Saturday mail", async () => {
+    const s = setup(); await seed(s); await flip(s, "weekmail", "test", 0); await flip(s, "weekmail", "oefenen", 0);
+    await runWeekmail(s.ctx());
+    const [m] = await s.deliver();
+    expect(m!.text).not.toContain("Toets breuken"); expect(m!.text).not.toContain("Oefen tafels");
+  });
+  it("Wandscherm off hides it from the Saturday mail even with Weekmail on", async () => {
+    const s = setup(); await seed(s); await flip(s, "wall", "test", 0);
+    await runWeekmail(s.ctx());
+    const [m] = await s.deliver();
+    expect(m!.text).not.toContain("Toets breuken"); expect(m!.text).toContain("Oefen tafels");
+  });
+  it("the Sunday digest follows Weekmail alone: Wandscherm off keeps it, Weekmail off drops it", async () => {
+    const run = async (cal: string) => {
+      const s = setup("2026-12-06T06:00:00Z"); await seed(s); await flip(s, cal, "test", 0); await flip(s, cal, "oefenen", 0);
+      await runDigest(s.ctx());
+      const [m] = await s.deliver();
+      return m!.text;
+    };
+    const wall = await run("wall");
+    expect(wall).toContain("Toets breuken"); expect(wall).toContain("Oefen tafels");
+    const mail = await run("weekmail");
+    expect(mail).not.toContain("Toets breuken"); expect(mail).not.toContain("Oefen tafels");
+  });
+  it("PAUSED still wins over any switch", async () => {
+    const s = setup(SLOT, { PAUSED: "weekmail" }); await seed(s);
+    expect(await runWeekmail(s.ctx())).toBe(0);
+  });
+});
