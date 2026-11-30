@@ -43,6 +43,20 @@ describe("views API", () => {
     expect(a.dates.length).toBeGreaterThan(0);
   });
 
+  it("overview carries reviewDateIds: the date of an open review item, not of a resolved one (HC-33 c30)", async () => {
+    const t = createTestApp();
+    const store = createStore(t.db, t.clock);
+    const open = await store.createReviewItem({ targetType: "date", targetId: "date-open", reason: "low_confidence" });
+    const done = await store.createReviewItem({ targetType: "date", targetId: "date-done", reason: "low_confidence" });
+    await store.setReviewState(done.id, "approved");
+    const dan = await signIn(t, "parent-a@example.test");
+    const o = await (await get(t, dan, "overview")).json() as { reviewDateIds: string[] };
+    expect(Array.isArray(o.reviewDateIds)).toBe(true);
+    expect(o.reviewDateIds).toContain("date-open");
+    expect(o.reviewDateIds).not.toContain("date-done");
+    expect(open.id).not.toBe(done.id);
+  });
+
   it("serves calendar, tests, tasks and news", async () => {
     const t = createTestApp();
     await seedDemo(t.db, t.clock);

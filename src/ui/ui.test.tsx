@@ -19,8 +19,8 @@ import { LoginScreen, PlanSheet, Shell } from "./App";
 import { SearchResults } from "./chrome";
 import { searchItems } from "./search";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor } from "./range";
-import { CardItem, DateItem, Empty, isLate, KidTag, reassignOf, SummaryCard, TaskRow } from "./components";
-import { CalendarView } from "./tabs/Calendar";
+import { CardItem, DateItem, Empty, KIND_ICONS, isLate, KidTag, reassignOf, SummaryCard, TaskRow } from "./components";
+import { BREAK_GLYPH, CalendarView, Legend } from "./tabs/Calendar";
 import { MoreView } from "./tabs/More";
 import { OverviewView } from "./tabs/Overview";
 import { TasksView } from "./tabs/Tasks";
@@ -239,6 +239,21 @@ describe("iPad shell (HC-24)", () => {
     expect(t).toContain("Voorstel"); expect(t).toContain("Ga ik"); expect(t).toContain("Morgen");
     expect(squash(text(<DateItem date={d} kids={kids} today="2026-12-03" />))).toContain("Vandaag");
     expect(squash(text(<DateItem date={d} kids={kids} today="2026-11-01" />))).not.toMatch(/Vandaag|Morgen/);
+  });
+
+  it("a break day is not colour only: aria-label names the break, a glyph marks it, the Legenda names the glyph (HC-33 c54)", () => {
+    const hol = toDateView(dateRow({ id: "h", title: "Kerstvakantie", kind: "holiday", start: "2026-12-23", end: "2026-12-24" }));
+    const tree = <CalendarView data={{ today: "2026-12-21", kids, dates: [hol] }} />;
+    const labels = findAll(tree, (p) => typeof p["aria-label"] === "string" && /afspraken$/.test(p["aria-label"] as string)).map((p) => p["aria-label"] as string);
+    expect(labels.filter((l) => l.includes("Kerstvakantie"))).toHaveLength(2);
+    expect(labels.find((l) => l.includes("Kerstvakantie"))).toMatch(/, Kerstvakantie, 1 afspraken$/);
+    expect(labels.filter((l) => !l.includes("Kerstvakantie")).every((l) => !l.includes("vakantie"))).toBe(true);
+    const glyphs = findAll(tree, (p) => typeof p.class === "string" && p.class.includes("brk"));
+    expect(glyphs).toHaveLength(2);
+    expect(glyphs.every((g) => g["aria-hidden"] === "true" && g.children === BREAK_GLYPH)).toBe(true);
+    expect(Object.values(KIND_ICONS)).not.toContain(BREAK_GLYPH);
+    const legend = squash(text(<Legend />));
+    expect(legend).toContain(`${BREAK_GLYPH} en de naam`);
   });
 
   it("a Voorstel chip is a button only when its date has an open review item (HC-33 c30)", () => {

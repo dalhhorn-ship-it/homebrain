@@ -16,6 +16,10 @@ export function markerKinds(dates: DateView[]): MarkerKind[] {
   const kinds = new Set(dates.filter((d) => !isBreak(d)).map((d): MarkerKind => ((MARKER_KINDS as readonly string[]).includes(d.kind) ? (d.kind as MarkerKind) : "other")));
   return MARKER_KINDS.filter((k) => kinds.has(k));
 }
+/** Break days (holiday, study day) carry this glyph next to the tint; distinct from the per-kind glyphs. aria-hidden: the day's aria-label names the break. */
+export const BREAK_GLYPH = "☰";
+/** The day button's accessible name: date, the break name when the day is in a holiday / study day, and the count. */
+export const dayLabel = (day: string, count: number, breakName?: string | null): string => `${formatLongDay(day)}${breakName ? `, ${breakName}` : ""}, ${count} afspraken`;
 /** A day outside the shown month that has not passed yet stays at normal strength (the end of a month shows the next days). */
 export const isUpcomingOut = (day: string, month: number, today: string): boolean => Number(day.slice(5, 7)) !== month && day >= today;
 
@@ -25,8 +29,8 @@ export function Legend() {
       <strong class="legend-title">Legenda</strong>
       <ul class="legend-list">
         {MARKER_KINDS.map((k) => <li key={k}><span class="mk" data-kind={k} aria-hidden="true">{KIND_ICONS[k]}</span> {KIND_LABELS[k]}</li>)}
-        <li><span class="swatch holiday" aria-hidden="true" /> Vakantie (groen vlak)</li>
-        <li><span class="swatch study" aria-hidden="true" /> Studiedag (paars vlak)</li>
+        <li><span class="swatch holiday" aria-hidden="true" /> <span class="mk brk" aria-hidden="true">{BREAK_GLYPH}</span> Vakantie (groen vlak, met ☰ en de naam)</li>
+        <li><span class="swatch study" aria-hidden="true" /> <span class="mk brk" aria-hidden="true">{BREAK_GLYPH}</span> Studiedag (paars vlak, met ☰ en de naam)</li>
       </ul>
     </div>
   );
@@ -89,9 +93,9 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
             const name = brk && !named.has(brk.id) ? (named.add(brk.id), brk.title) : null;
             const on = all.filter((d) => !isBreak(d));
             return (
-              <button type="button" key={day} class={`day${Number(day.slice(5, 7)) !== month ? (isUpcomingOut(day, month, data.today) ? " out soon" : " out") : ""}${day === data.today ? " today" : ""}${brk ? (brk.kind === "holiday" ? " holiday" : " study") : ""}`} aria-pressed={day === selected} aria-label={`${formatLongDay(day)}, ${all.length} afspraken`} onClick={() => setSelected(day)}>
+              <button type="button" key={day} class={`day${Number(day.slice(5, 7)) !== month ? (isUpcomingOut(day, month, data.today) ? " out soon" : " out") : ""}${day === data.today ? " today" : ""}${brk ? (brk.kind === "holiday" ? " holiday" : " study") : ""}`} aria-pressed={day === selected} aria-label={dayLabel(day, all.length, brk?.title)} onClick={() => setSelected(day)}>
                 <span class="num mono">{dayNumber(day)}</span>
-                {on.length ? <span class="marks">{markerKinds(on).map((k) => <span key={k} class="mk" data-kind={k} aria-hidden="true">{KIND_ICONS[k]}</span>)}</span> : null}
+                {on.length || brk ? <span class="marks">{brk ? <span class="mk brk" aria-hidden="true">{BREAK_GLYPH}</span> : null}{markerKinds(on).map((k) => <span key={k} class="mk" data-kind={k} aria-hidden="true">{KIND_ICONS[k]}</span>)}</span> : null}
                 {name ? <span class="ev hol-name">{name}</span> : null}
                 {on.slice(0, 3).map((d) => <span key={d.id} class="ev">{d.title}</span>)}
                 {on.length > 3 ? <span class="ev muted">+{on.length - 3}</span> : null}
