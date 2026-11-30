@@ -21,7 +21,6 @@ Plain vars in wrangler.jsonc (check, don't change):
 | Var | Production value | Why |
 |---|---|---|
 | `ENVIRONMENT` | `production` | Anything but `development`/`test` is production (fail closed, TD-003) |
-| `ADAPTERS` | `google` | `standin` makes every request 503 (T15) |
 | `AUTH_PROVIDER` | `access` | Cloudflare Access sign-in. `standin` only in development/test |
 | `OFFICE_HOURS` | `08:30-17:30` | Work-calendar busy check |
 | `DRIVE_DROP_OWNER` | optional, default `Dan` | Owner of the Social Schools klassenbrief card (HC-32) |
@@ -38,7 +37,7 @@ Secrets: `npx wrangler secret put <NAME>` (or dashboard). Never in wrangler.json
 | `WORK_EMAIL_DAN` | work invites | Dan's work address, the only extra invite recipient (T9, T10) |
 | `APP_URL` | yes | `https://<host>`, no trailing slash. Used for OAuth, Origin check, digest and invite links |
 | `PAUSED` | no (unset) | Kill switch, section 6. Keep unset normally |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_ASSISTANT_REFRESH_TOKEN` | no | Retired (HC-20b, ADR 0007). Do not set |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_ASSISTANT_REFRESH_TOKEN` | no | Retired (HC-20b, ADR 0007). Do not set. If still present on the Worker they are unused and can be deleted later (`wrangler secret delete <NAME>`); `ADAPTERS` is likewise no longer read |
 
 No session secret: ids are random 256-bit values, only their SHA-256 is stored (section 7 ends sessions).
 
@@ -94,8 +93,7 @@ Example: `wrangler secret put PAUSED` with `invites,ingest`. Resume: `wrangler s
 | Ingest misbehaves (bad items, prompt injection) | `PAUSED=ingest` or pause the triage run; clean up in the review queue | Dan |
 | Wall link leaked | Meer -> Wandscherm -> Link intrekken (`DELETE /api/app/wall/link`); create a new one for the tablet. `PAUSED=wall` stops the wall | Dan or partner |
 | Automation token leaked | `wrangler secret put AUTOMATION_TOKEN` with a new value; update the scheduled run's secret. Old token stops immediately | Dan |
-| OAuth client secret leaked | Reset in Google Cloud Console, then `wrangler secret put GOOGLE_CLIENT_SECRET` | Dan |
-| Assistant refresh token leaked | Revoke the app in the assistant account (Security -> third-party access), consent again, `wrangler secret put GOOGLE_ASSISTANT_REFRESH_TOKEN` | Dan |
+| Old Google OAuth secret or assistant refresh token still on the Worker | Revoke in Google (Cloud Console / account Security -> third-party access), then `wrangler secret delete` it; nothing reads them | Dan |
 | Session stolen / end all | `DELETE FROM sessions` on the remote D1 (`npx wrangler d1 execute homebrain --remote --command ...`). Lock out one person: remove them from `PARENTS` | Dan |
 
 Claude prepares commands and PRs for these; it never deploys, pushes to `main` or sets secrets.

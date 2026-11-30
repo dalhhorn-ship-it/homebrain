@@ -51,7 +51,7 @@ describe("cron loop honours job switches", () => {
     vi.spyOn(console, "log").mockImplementation((l: string) => { lines.push(l); });
     const db = new NodeSqliteDb();
     applyMigrations(db);
-    const env = { DB: db, ENVIRONMENT: "test", ADAPTERS: "standin", AUTH_PROVIDER: "standin", PAUSED: "invites,digest,weekmail" } as Env;
+    const env = { DB: db, ENVIRONMENT: "test", AUTH_PROVIDER: "standin", PAUSED: "invites,digest,weekmail" } as Env;
     await worker.scheduled({}, env);
     const skipped = lines.filter((l) => l.includes("job_paused")).map((l) => JSON.parse(l).id).sort();
     expect(skipped).toEqual(["invites", "sunday-digest", "weekmail"]);

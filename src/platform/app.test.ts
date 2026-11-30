@@ -58,7 +58,7 @@ describe("production safety (ADR 0003 T15)", () => {
     expect((await t.request("/health")).status).toBe(503);
   });
   it("serves in production with real adapters", async () => {
-    const t = createTestApp({ env: { ENVIRONMENT: "production", ADAPTERS: "google", AUTH_PROVIDER: "google" } });
+    const t = createTestApp({ env: { ENVIRONMENT: "production", AUTH_PROVIDER: "google" } });
     expect((await t.request("/health")).status).toBe(200);
   });
 });
