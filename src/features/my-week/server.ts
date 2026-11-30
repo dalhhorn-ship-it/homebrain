@@ -1,11 +1,21 @@
 // "Mijn week" (HC-37, ADR 0016). App zone: GET /api/app/my-week/print?kid=<id>|both&week=YYYY-MM-DD (A4 landscape, one page per kid).
-// The wall token never reaches this route (app zone, parent session). Job: see weekmail below.
+// The wall token never reaches this route (app zone, parent session).
+// Job `weekmail`: Saturday WEEKMAIL_HOUR (Amsterdam) plus a per-recipient jitter minute, one mail to Dan with the coming Monday-Sunday
+// per kid, through the outbox (ADR 0007): at most once per week via the outbox row `weekmail:<monday>` (no ledger table).
 import { Hono } from "hono";
+import { paused, type Env } from "../../env";
+import { addDays, localParts, type Clock } from "../../platform/clock";
+import type { Db } from "../../platform/db";
 import { PRINT_PAGE_HEADER } from "../../platform/app";
-import type { AppEnv, Feature } from "../../platform/feature";
+import type { AppEnv, Feature, Job } from "../../platform/feature";
+import { parseParents } from "../auth/allowlist";
+import { safeAppUrl } from "../digest/server";
+import { createOutbox, PayloadError } from "../delivery/domain/outbox";
+import { sweepAndNotify } from "../delivery/hooks";
 import { mondayOfWeek } from "../schedule/domain/week";
 import type { MyWeek } from "./domain/my-week";
 import { PRINT_CSP, renderPrint } from "./domain/print";
+import { buildWeekmail, weekmailSlot, WEEKMAIL_HOUR } from "./domain/weekmail";
 import { isCivilDay, loadMyWeekData, weekFor } from "./load";
 
 const app = new Hono<AppEnv>();
@@ -25,4 +35,38 @@ app.get("/my-week/print", async (c) => {
   return c.html(renderPrint(weeks, `Mijn week ${weeks.map((w) => w.kid.name).join(" en ")}`));
 });
 
-export const feature: Feature = { routes: { app } };
+/** Returns the number of mails queued (0 or 1). Throws a clear error when the recipient config is unusable inside the Saturday slot. */
+export async function runWeekmail(ctx: { env: Env; db: Db; clock: Clock }): Promise<number> {
+  if (paused(ctx.env, "weekmail")) return 0; // kill switch (PAUSED=weekmail); PAUSED=digest does not touch this job
+  const now = ctx.clock.now();
+  const dan = parseParents(ctx.env.PARENTS).find((p) => p.owner === "Dan");
+  if (!dan) {
+    const p = localParts(now);
+    if (p.weekday === 6 && p.hour === WEEKMAIL_HOUR) throw new Error("weekmail: no parent with owner Dan in PARENTS, refusing to send");
+    return 0;
+  }
+  const saturday = weekmailSlot(now, dan.email);
+  if (!saturday) return 0;
+  const monday = addDays(saturday, 2);
+  const target = `weekmail:${monday}`;
+  await sweepAndNotify({ ...ctx, log: { info() {}, error() {} } });
+  const outbox = createOutbox(ctx.db, ctx.clock);
+  // At-most-once: anything but a failed item (pending, claimed, done, uncertain, expired) blocks another one for this week.
+  const last = await outbox.latest(target, dan.email);
+  if (last && last.state !== "failed") return 0;
+  const data = await loadMyWeekData(ctx.db, ctx.clock);
+  const weeks = data.kids.map((k) => weekFor(data, k.id, monday, false)).filter((w): w is MyWeek => !!w);
+  if (!weeks.length) return 0;
+  const mail = buildWeekmail({ weeks, appUrl: safeAppUrl(ctx.env.APP_URL) });
+  try {
+    const q = await outbox.enqueue({ op: "mail.send", target, itemKey: dan.email, payload: () => ({ to: dan.email, subject: mail.subject, text: mail.text, html: mail.html }) });
+    return q.kind === "queued" ? 1 : 0;
+  } catch (e) {
+    if (e instanceof PayloadError) throw new Error("weekmail: mail too large");
+    throw e;
+  }
+}
+
+const job: Job = { name: "weekmail", run: async ({ env, db, clock }) => { await runWeekmail({ env, db, clock }); } };
+
+export const feature: Feature = { routes: { app }, jobs: [job] };

@@ -91,11 +91,16 @@ export function createOutbox(db: Db, clock: Clock) {
       return out;
     },
 
-    /** Pending items, oldest first, leased for LEASE_SECONDS. `ops` limits what may be served (kill switches). */
-    async claim(limit: number, ops: Op[]): Promise<Row[]> {
+    /**
+     * Pending items, oldest first, leased for LEASE_SECONDS. `ops` limits what may be served (kill switches). `hideMail` lists target
+     * prefixes (e.g. "digest:") whose mail stays hidden: PAUSED=digest hides digest mail only, PAUSED=weekmail weekmail mail only.
+     */
+    async claim(limit: number, ops: Op[], hideMail: string[] = []): Promise<Row[]> {
       if (!ops.length) return [];
       const marks = ops.map(() => "?").join(",");
-      const rows = (await db.prepare(`SELECT * FROM deliveries WHERE state = 'pending' AND op IN (${marks}) ORDER BY created_at, rowid LIMIT ?`).bind(...ops, Math.min(Math.max(limit, 1), MAX_CLAIM)).all<Row>()).results;
+      const hide = hideMail.map(() => " AND NOT (op = 'mail.send' AND substr(target, 1, ?) = ?)").join("");
+      const rows = (await db.prepare(`SELECT * FROM deliveries WHERE state = 'pending' AND op IN (${marks})${hide} ORDER BY created_at, rowid LIMIT ?`)
+        .bind(...ops, ...hideMail.flatMap((p) => [p.length, p]), Math.min(Math.max(limit, 1), MAX_CLAIM)).all<Row>()).results;
       const lease = new Date(clock.now().getTime() + LEASE_SECONDS * 1000).toISOString();
       for (const r of rows) await set(r.id, { state: "claimed", leaseUntil: lease, attempts: r.attempts + 1 });
       return rows.map((r) => ({ ...r, state: "claimed" as const, attempts: r.attempts + 1, lease_until: lease }));
