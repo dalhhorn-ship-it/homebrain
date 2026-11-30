@@ -19,7 +19,7 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded instructions.… |
-| docs/BACKLOG.md | 55 | Milestones and work items;… — sections: Milestone: M0…:7, Milestone: M1…:12, Milestone: M2…:39, Milestone: M4…:44, Milestone: M3…:51 |
+| docs/BACKLOG.md | 60 | Milestones and work items;… — sections: Milestone: M0…:7, Milestone: M1…:12, Milestone: M2…:39, Milestone: M4…:44, Milestone: M5…:51, Milestone: M3…:56 |
 | docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every deploy. Names… — sections: 1. One-time…:5, 2. Config…:24, 3. Database:52, 4. Go / no-go…:56, 5. Smoke test…:65, 6. Kill…:75, 7. Rollback plan:90 |
 | docs/GOAL.md | 63 | Parent OS (`parent-os`,… |
 | docs/OPERATING-MODEL.md | 71 | How this project is built:… — sections: Path and rigor:5, Agents and…:11, Practices and…:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations…:68 |
@@ -94,6 +94,7 @@
 | docs/reference/ipad/tasks-kanban-layout.md | 43 | Layout Spec: Tasks Kanban… |
 | docs/security/audit-2026-11-29.md | 60 | Skill: `security-audit-run`… — sections: Summary for Dan:5, Method and…:11, Coverage:14, Findings:32, Accepted by…:57 |
 | docs/specs/_TEMPLATE.md | 33 | PRD: <feature name> |
+| docs/specs/calendar-recurring-maillinks.md | 64 | PRD: Calendar holidays,… — sections: Problem:5, Goal and…:8, Users and user…:11, Scope:16, Non-goals:23, Acceptance…:30, UX / behaviour…:46, Risks and…:52, Effort and…:58, Open questions:61 |
 | docs/specs/gate-trailer-parsing.md | 45 | PRD: Merge gate reads… |
 | docs/specs/hc-connectors-access.md | 47 | PRD: Parent sign-in via… |
 | docs/specs/hc-connectors-delivery.md | 61 | PRD: Real delivery via… |

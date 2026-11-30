@@ -48,6 +48,11 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [x] HC-26 Better agenda cards (S) (after: HC-24) (docs/specs/ipad-kanban-agenda-cards.md)
 - [x] HC-27 First data from the school mail into the live database, add-only (M; applied to live D1 2026-11-29) (docs/specs/ipad-kanban-mail-data.md)
 
+## Milestone: M5 — Calendar and sources (target: 2026-12-18)
+> Sequence: mail-link spike first (riskiest: can triage get the RFC Message-ID), then holiday tint (cheap, visible), then recurring activities, then link UI everywhere.
+
+- [ ] HC-28 Calendar: holiday tint, recurring Saturday activities, "Open mail" links (M) (docs/specs/calendar-recurring-maillinks.md)
+
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.
 
