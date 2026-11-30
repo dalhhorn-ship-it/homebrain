@@ -23,7 +23,7 @@
 | docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every… — sections: 1.…:5, 2.…:24, 3.…:52, 4. Go…:56, 5.…:65, 6.…:75, 7.…:90 |
 | docs/GOAL.md | 63 | Parent OS… |
 | docs/OPERATING-MODEL.md | 71 | How this project… — sections: Path…:5, Agents…:11, Practic…:28, Policies:37, Commands:43, Quality…:51, Deploy:60, Budgets:63, Deviati…:68 |
-| docs/TECH-DEBT.md | 49 | Known shortcuts… — sections: Open:7, Resolved:44 |
+| docs/TECH-DEBT.md | 52 | Known shortcuts… — sections: Open:7, Resolved:47 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for… — sections: Start…:5, Adopt…:18, The flow:38, What's…:69, Guard…:84, Autonom…:91, Commands:111, Maintai…:128, License:132 |
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from… |

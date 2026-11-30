@@ -253,7 +253,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 [data-layout="phone"] .subbar .chip, [data-layout="phone"] .seg button { min-height: var(--control-touch); }
 /* task rows: title line, then tick and the named reassign button; 44px tap areas */
 [data-layout="phone"] .task-row { flex-wrap: wrap; row-gap: 0; }
-[data-layout="phone"] .task-row .grow { flex: 1 1 140px; }
+[data-layout="phone"] .task-row .grow { flex: 1 1 100%; padding-top: var(--space-1); }
 [data-layout="phone"] .task-row .check { width: var(--control-touch); height: var(--control-touch); margin-left: auto; }
 [data-layout="phone"] .owner-btn { min-height: var(--control-touch); }
 /* board on a phone: an empty column is a narrow stub, buttons are 44px */
