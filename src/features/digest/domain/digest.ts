@@ -77,7 +77,7 @@ export function buildDigest(i: DigestInput): Digest {
 
   if (unassigned.length) sections.push({ title: "Nog open (nog niemand)", lines: unassigned.map(cardLine) });
 
-  const sortedNews = [...i.summaries].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const sortedNews = [...i.summaries].sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id)); // newest first (Dan, 2026-11-30)
   const news = sortedNews.slice(0, NEWS_CAP);
   const newsMore = sortedNews.length - news.length;
   const newsHref = (id: string) => (base ? `${base}/#/nieuws?id=${encodeURIComponent(id)}` : null);
