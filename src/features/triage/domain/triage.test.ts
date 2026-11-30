@@ -6,7 +6,7 @@ import { fixedClock } from "../../../platform/clock";
 import { applyMigrations } from "../../../platform/migrate";
 import { NodeSqliteDb } from "../../../platform/node-sqlite";
 import { createProcessedStore } from "../store";
-import { finishRun, isAllowedSender, recordError, startRun, submitMail, whatWeDid } from "./triage";
+import { DRIVE_DROP_DOMAIN, finishRun, isAllowedSender, recordError, senderDomain, startRun, submitMail, whatWeDid } from "./triage";
 import { amsterdamToUtc, resolveWhen } from "./when";
 
 const fx = (n: string) => JSON.parse(readFileSync(join(__dirname, "../fixtures", n), "utf8"));
@@ -358,5 +358,26 @@ describe("Drive files (HC-20c)", () => {
     // a mail from a non-allowlisted sender is still skipped
     const m = await submitMail(deps, runId, mail("gm1", { from: "x@evil.test" }, [testItem("T", 10, 12)]));
     expect(m).toMatchObject({ body: { outcome: "skipped" } });
+  });
+});
+
+describe("HC-32 sender hardening", () => {
+  it("bare entry matches nothing; @domain is exact", () => {
+    expect(isAllowedSender("socialschools.eu", "a@socialschools.eu")).toBe(false);
+    expect(isAllowedSender("@socialschools.eu", "A@SocialSchools.eu")).toBe(true);
+    expect(isAllowedSender("a@x.eu", "A <a@x.eu>")).toBe(true);
+  });
+  it("suffix tricks fail", () => {
+    for (const f of ["a@evilsocialschools.eu", "a@socialschools.eu.evil.com", "a@sub.socialschools.eu"]) {
+      expect(isAllowedSender("@socialschools.eu", f)).toBe(false);
+      expect(senderDomain(f) === DRIVE_DROP_DOMAIN).toBe(false);
+    }
+    expect(senderDomain("Juf <a@SocialSchools.eu>")).toBe(DRIVE_DROP_DOMAIN);
+  });
+  it("multi-@ and quoted local parts are rejected", () => {
+    for (const f of ['"a@socialschools.eu"@evil.com', 'a@socialschools.eu@evil.com', '"x@y"@socialschools.eu']) {
+      expect(isAllowedSender("@socialschools.eu,@evil.com", f)).toBe(false);
+      expect(senderDomain(f)).toBeNull();
+    }
   });
 });
