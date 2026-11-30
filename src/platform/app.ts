@@ -3,6 +3,7 @@
 import { Hono } from "hono";
 import pkg from "../../package.json";
 import { paused, standinInProduction, type Env } from "../env";
+import { BodyTooLarge } from "./body";
 import type { Clock } from "./clock";
 import type { Db } from "./db";
 import type { AppEnv, Feature } from "./feature";
@@ -25,6 +26,7 @@ export function applySecurityHeaders(h: Headers, allowPrintPolicy = false): void
   h.set("X-Content-Type-Options", "nosniff");
   h.set("Referrer-Policy", "no-referrer");
   h.set("X-Frame-Options", "DENY");
+  h.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   h.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
 }
 
@@ -72,10 +74,12 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
     const g = guard("wall");
     return g ? g(c, next) : c.json({ error: "unauthorized" }, 401);
   });
+  let warnedWeak = false;
   app.use("/api/automation/v1/*", async (c, next) => {
     const token = env.AUTOMATION_TOKEN;
     const m = /^Bearer (.+)$/.exec(c.req.header("Authorization") ?? "");
     if (!token || !m || !(await safeEqual(m[1]!, token))) return c.json({ error: "unauthorized" }, 401);
+    if (token.length < 32 && !warnedWeak) { warnedWeak = true; log.info("automation_token_weak", { code: "T4" }); } // TD-013: visible, never refused
     if (paused(env, "ingest")) return c.json({ error: "paused" }, 503); // kill switch (PAUSED), after auth
     await next();
   });
@@ -98,6 +102,7 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));
   app.onError((err, c) => {
+    if (err instanceof BodyTooLarge) return c.json({ error: "payload_too_large" }, 413);
     log.error("unhandled", { code: err instanceof Error ? err.name : "error" });
     return c.json({ error: "internal" }, 500);
   });

@@ -1,4 +1,5 @@
 // Review queue API (app zone, /api/app/review/*). The app guard already enforces session, same-origin and JSON on writes.
+import { readJsonCapped } from "../../platform/body";
 import { Hono, type Context } from "hono";
 import { createStore } from "../../core/store";
 import type { AppEnv, Feature } from "../../platform/feature";
@@ -10,7 +11,7 @@ const svc = (c: Context<AppEnv>) => {
   return createReviewService(createStore(c.get("db"), clock), c.get("db"), () => clock.now().toISOString());
 };
 async function readJson(c: Context<AppEnv>): Promise<unknown> {
-  try { return await c.req.json(); } catch { return null; }
+  return readJsonCapped(c);
 }
 
 app.get("/review", async (c) => c.json({ items: await svc(c).list() }));

@@ -2,6 +2,7 @@
 //   GET /settings/channels, PUT /settings/channels {row,channel,enabled}, POST /settings/channels/restore.
 // Switches live in calendar_settings; each change plus its settings_audit entry is written in one batch. Without migration 0026
 // only writing a change fails (503); reading works (the change log is then empty).
+import { readJsonCapped } from "../../platform/body";
 import { Hono } from "hono";
 import { applicable, CHANNEL_CALENDAR, CHANNEL_LABELS, CHANNELS, DEFAULTS, isChannel, isRow, loadChannelSettings, ROW_LABELS, ROWS, rowGroup } from "../../core/channels";
 import type { Db } from "../../platform/db";
@@ -35,7 +36,7 @@ const app = new Hono<AppEnv>();
 app.get("/settings/channels", async (c) => c.json(await matrix(c.get("db"))));
 
 app.put("/settings/channels", async (c) => {
-  const b = (await c.req.json().catch(() => null)) as { row?: unknown; channel?: unknown; enabled?: unknown } | null;
+  const b = (await readJsonCapped(c)) as { row?: unknown; channel?: unknown; enabled?: unknown } | null;
   if (!isRow(b?.row) || !isChannel(b?.channel) || typeof b?.enabled !== "boolean" || !applicable(b.channel, b.row)) return c.json({ message: "Ongeldige instelling" }, 400);
   const { row, channel, enabled } = b as { row: typeof ROWS[number]; channel: typeof CHANNELS[number]; enabled: boolean };
   const db = c.get("db");

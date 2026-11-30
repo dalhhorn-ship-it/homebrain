@@ -1,5 +1,6 @@
 // Views API (app zone, /api/app/views/*): read models per tab for the signed-in parent, plus card moves and ticks.
 // Every route sits behind the parent session guard; `me` always comes from the session, never from the request.
+import { readJsonCapped } from "../../platform/body";
 import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { cardInput, OWNERS, ValidationError, type CardRow, type SummaryRow } from "../../core/model";
@@ -66,7 +67,7 @@ const create = z.object({ title: cardInput.shape.title, column: z.enum(COLUMNS).
 const tick = z.object({ done: z.boolean() }).strict();
 
 async function readJson(c: Context<AppEnv>): Promise<unknown> {
-  try { return await c.req.json(); } catch { return null; }
+  return readJsonCapped(c);
 }
 
 /** Edit, move and/or reassign a card. Moving to Klaar marks it done; moving elsewhere reopens it. `placeAfter` (card id in the target column, null = top) sets the order; the server computes the position. */
@@ -116,7 +117,8 @@ app.post("/views/cards/:id/tick", async (c) => {
 // Local demo only: seeds invented data and arms the stand-in sign-in. Answers 404 anywhere else.
 const pub = new Hono<AppEnv>();
 pub.get("/dev-login", async (c) => {
-  if (c.get("env").ENVIRONMENT !== "development") return c.json({ error: "not_found" }, 404);
+  const e = c.get("env"), host = new URL(c.req.url).hostname;
+  if (e.ENVIRONMENT !== "development" || e.AUTH_PROVIDER !== "standin" || (host !== "localhost" && host !== "127.0.0.1")) return c.json({ error: "not_found" }, 404);
   await devLogin(c.get("db"), c.get("clock"));
   return c.redirect("/auth/login", 302);
 });
