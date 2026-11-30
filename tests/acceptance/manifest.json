@@ -1624,6 +1624,12 @@
         "27": [
           "calendar-recurring-maillinks/week.test::HC-28 Loui's week > c27: the seeded BSO entries do not occur between 24 Dec and 1 Jan, but do the days around it"
         ],
+        "28": [
+          "calendar-recurring-maillinks/week.test::HC-28 per-kid week (c28) > c28: ?kid=Edial shows Edial's week (his Judo, 7 days, School line), not Loui's Karate",
+          "calendar-recurring-maillinks/week.test::HC-28 per-kid week (c28) > c28: Loui's old route (no kid parameter) still shows Loui's week, with Karate and not Edial's Judo",
+          "calendar-recurring-maillinks/week.test::HC-28 per-kid week (c28) > c28: an unknown kid is refused, not answered with another kid's week",
+          "calendar-recurring-maillinks/week.test::HC-28 per-kid week (c28) > c28: the kid can be given by id, and the week page carries the kid in its URLs/switcher"
+        ],
         "5": [
           "calendar-recurring-maillinks/schedule.api.test::HC-28 Schema API > c5: the migration seeds BSO Hoenstraat, BSO CompaNanny, Karate (Loui) and Judo (Edial) with the PRD values"
         ],
@@ -2244,7 +2250,7 @@
       "c1/c2/c4: no markup hook is named for the holiday tint. c1/c2 check it differentially (class/style/data-* of the Kalender day buttons differ from a normal day, name once in the grid). c4 (Overzicht row tint and name once) is not tested: the row markup is not named. Recommend a data-tint attribute (e.g. data-tint=holiday|study_day) on day cells and agenda rows.",
       "c3: contrast of tint tokens in both themes: the palette module/token names are not named; not tested.",
       "c8/c9/c11/c26: Kalender and Overzicht occurrences (Schema entries, 'School (korte dag)') have no named feed: /api/app/views/calendar and /overview gain no stated fields or range parameter. Tested only through Loui's week; Edial's Judo on 2027-01-09 and the time ordering of c11 are not tested. Recommend naming the view fields (e.g. occurrences[] with date, kidId, title, time/dayPart) and a from/to range.",
-      "c12: the locked hc-phase1b-loui c3 expects 'Geen toetsen of afspraken deze week' on an empty week and an A4 page; c12 says no bare 'Geen ...' empty state replaces the week. Not tested here; the old test may need updating if the sentence goes away.",
+      "c12: the locked hc-phase1b-loui c3 expects 'Geen toetsen of afspraken deze week' on an empty week and an A4 page; c12 says no bare 'Geen ...' empty state replaces the week. Not tested here; the old test may need updating if the sentence goes away. UPDATE: hc-phase1b-loui c3 was updated (Dan approved HC-28 supersedes): an empty week now shows 7 day rows, no 'Geen toetsen...' text.",
       "c13: national holidays (civil holidays on a weekday, e.g. 25 Dec) are named but their source (computed or a Date) is not; only holiday and study_day Dates are tested.",
       "c16: font >= 12pt body and 'no clipped content' on one A4 page: only @page A4 and all seven days plus Binnenkort are tested; the rest is manual (print preview).",
       "c17-c19: 'important' is not defined anywhere in the model (no field, kind or flag). Tests use Dates of kind test as the important item; kanban card, inspector and review item placements are not tested (only the Overzicht agenda card). Recommend defining it (kinds test/deadline, or a flag).",
@@ -2253,7 +2259,8 @@
       "c24: 'prompt to pick one' wording and kid colour are not named; tests check a heading containing 'Onbekend kind' and a section text matching /kies|kind/i.",
       "c25: the 'Binnenkort' item row format (weekday + date) is only checked loosely (a Dutch weekday name appears); 'marked deadline' on a card has no field (cards linked to a test are used).",
       "c28: week per kid under Meer ('Week van Loui' / 'Week van Edial', URL with the kid, icons for Edial) has no named route, kid parameter or component; not tested. Recommend /api/app/week?kid=<id> (and keep /api/app/loui-week as alias) and a route name for the URL.",
-      "c23: layout c7 (Overzicht task pane defaults to Mijn taken) is unchanged because c23 names only the Taken tab; board.ui c1/c2 (ipad-kanban-board) were updated to the new default."
+      "c23: layout c7 (Overzicht task pane defaults to Mijn taken) is unchanged because c23 names only the Taken tab; board.ui c1/c2 (ipad-kanban-board) were updated to the new default.",
+      "c28: route not named in the PRD. Coordinator-chosen public contract (tests added): GET /api/app/loui-week[/print]?kid=<kid name or id>&week=; no kid = Loui, so Loui's old links keep working; unknown kid = 4xx; page links carry kid=. Kid switcher UI, icons for Edial (c28) and the Meer screen 'Week van <kid>' are not tested. Please confirm or amend in the PRD."
     ],
     "hc-connectors-access": [
       "How the JWKS fetch is stubbed is not specified: tests replace global fetch for https://$ACCESS_TEAM_DOMAIN/cdn-cgi/access/certs. Recommend the verifier uses global fetch with exactly that URL (as in ADR 0007).",

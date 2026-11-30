@@ -150,3 +150,45 @@ describe("HC-28 Binnenkort block (Loui's week)", () => {
     expect(block).toMatch(/\+\s?2 meer/);
   });
 });
+
+// c28 route (coordinator choice, see manifest questions): the week routes take ?kid=<name or id>; no kid = Loui (old links keep working).
+describe("HC-28 per-kid week (c28)", () => {
+  const kidWeek = async (s: S, kid: string, day: string) => {
+    const r = await s.t.request(`/api/app/loui-week/print?kid=${encodeURIComponent(kid)}&week=${day}`, { headers: { cookie: s.cookie } });
+    return { status: r.status, text: strip(await r.text()) };
+  };
+  it("c28: ?kid=Edial shows Edial's week (his Judo, 7 days, School line), not Loui's Karate", async () => {
+    const s = await setup();
+    const w = await kidWeek(s, "Edial", "2027-01-04");
+    expect(w.status).toBe(200);
+    expect(w.text).toContain("Edial");
+    expect(w.text).toContain("Judo");
+    expect(w.text).not.toContain("Karate");
+    const days = daySlices(w.text);
+    expect(days.every((d) => d !== "")).toBe(true);
+    expect(days[2]).toContain("School (korte dag)");
+  });
+  it("c28: the kid can be given by id, and the week page carries the kid in its URLs/switcher", async () => {
+    const s = await setup();
+    const byId = await s.t.request(`/api/app/loui-week/print?kid=${s.k.edial}&week=2027-01-04`, { headers: { cookie: s.cookie } });
+    expect(byId.status).toBe(200);
+    expect(strip(await byId.text())).toContain("Judo");
+    const html = await (await s.t.request(`/api/app/loui-week/print?kid=Edial&week=2027-01-04`, { headers: { cookie: s.cookie } })).text();
+    expect(html).toMatch(/kid=/);
+  });
+  it("c28: Loui's old route (no kid parameter) still shows Loui's week, with Karate and not Edial's Judo", async () => {
+    const s = await setup();
+    const w = await s.printWeek("2027-01-04");
+    expect(w.status).toBe(200);
+    expect(w.text).toContain("Karate");
+    expect(w.text).not.toContain("Judo");
+    const j = await s.t.request("/api/app/loui-week?format=json&week=2027-01-04", { headers: { cookie: s.cookie, accept: "application/json" } });
+    expect(j.status).toBe(200);
+  });
+  it("c28: an unknown kid is refused, not answered with another kid's week", async () => {
+    const s = await setup();
+    const w = await kidWeek(s, "Nobody", "2027-01-04");
+    expect(w.status).toBeGreaterThanOrEqual(400);
+    expect(w.status).toBeLessThan(500);
+  });
+});
