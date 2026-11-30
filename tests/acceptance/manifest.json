@@ -328,6 +328,86 @@
       "reference": null,
       "sha": "fbd1d6f"
     },
+    "fast-check-and-debt-decisions/matrix-na.ui.test::HC-42 matrix not-applicable cells (1280px) > c12: every not-applicable cell is role=switch, aria-checked=false, aria-disabled=true and named 'niet van toepassing'": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-30",
+      "prd": "fast-check-and-debt-decisions",
+      "reference": null,
+      "sha": "b315c04"
+    },
+    "fast-check-and-debt-decisions/matrix-na.ui.test::HC-42 matrix not-applicable cells (390px) > c12: every not-applicable cell is role=switch, aria-checked=false, aria-disabled=true and named 'niet van toepassing'": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-11-30",
+      "prd": "fast-check-and-debt-decisions",
+      "reference": null,
+      "sha": "b315c04"
+    },
+    "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c10: a card ticked before the change (done, no remembered column) goes to 'todo' when unticked (store), while a 'doing' card returns to 'doing'": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-30",
+      "prd": "fast-check-and-debt-decisions",
+      "reference": null,
+      "sha": "f2df1c3"
+    },
+    "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c10: a card ticked before the change (done, no remembered column) goes to 'todo' when unticked (wall), while a 'doing' card returns to 'doing'": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-11-30",
+      "prd": "fast-check-and-debt-decisions",
+      "reference": null,
+      "sha": "f2df1c3"
+    },
+    "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c9: a card in 'doing' that is ticked and unticked on the wall is back in 'doing', on top": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-30",
+      "prd": "fast-check-and-debt-decisions",
+      "reference": null,
+      "sha": "b315c04"
+    },
+    "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c9: a card in 'inbox' that is ticked and unticked on the wall is back in 'inbox', on top": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-30",
+      "prd": "fast-check-and-debt-decisions",
+      "reference": null,
+      "sha": "b315c04"
+    },
+    "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c9: the same holds through store.setCardDone (the parent tick)": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-30",
+      "prd": "fast-check-and-debt-decisions",
+      "reference": null,
+      "sha": "b315c04"
+    },
+    "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c9: ticking twice in a row does not lose the remembered column": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-11-30",
+      "prd": "fast-check-and-debt-decisions",
+      "reference": null,
+      "sha": "b315c04"
+    },
+    "fast-check-and-debt-decisions/wall-tag-colours.test::HC-42 wall tag colours > c11: each of Verjaardag, Deadline and Overig has its own rule in wall.css with a border colour distinct from the default and from each other": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-30",
+      "prd": "fast-check-and-debt-decisions",
+      "reference": null,
+      "sha": "b315c04"
+    },
+    "fast-check-and-debt-decisions/wall-tag-colours.test::HC-42 wall tag colours > c11: the text of each tag has contrast >= 4.5:1 against its background": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-11-30",
+      "prd": "fast-check-and-debt-decisions",
+      "reference": null,
+      "sha": "b315c04"
+    },
     "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c1: a valid Access token for each allowlisted parent signs that parent in": {
       "before": "fail",
       "criterion": "1",
@@ -5086,6 +5166,29 @@
         ]
       },
       "prd": "docs/specs/digest-email-design.md"
+    },
+    "fast-check-and-debt-decisions": {
+      "criteria": {
+        "10": [
+          "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c10: a card ticked before the change (done, no remembered column) goes to 'todo' when unticked (store), while a 'doing' card returns to 'doing'",
+          "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c10: a card ticked before the change (done, no remembered column) goes to 'todo' when unticked (wall), while a 'doing' card returns to 'doing'"
+        ],
+        "11": [
+          "fast-check-and-debt-decisions/wall-tag-colours.test::HC-42 wall tag colours > c11: each of Verjaardag, Deadline and Overig has its own rule in wall.css with a border colour distinct from the default and from each other",
+          "fast-check-and-debt-decisions/wall-tag-colours.test::HC-42 wall tag colours > c11: the text of each tag has contrast >= 4.5:1 against its background"
+        ],
+        "12": [
+          "fast-check-and-debt-decisions/matrix-na.ui.test::HC-42 matrix not-applicable cells (1280px) > c12: every not-applicable cell is role=switch, aria-checked=false, aria-disabled=true and named 'niet van toepassing'",
+          "fast-check-and-debt-decisions/matrix-na.ui.test::HC-42 matrix not-applicable cells (390px) > c12: every not-applicable cell is role=switch, aria-checked=false, aria-disabled=true and named 'niet van toepassing'"
+        ],
+        "9": [
+          "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c9: a card in 'doing' that is ticked and unticked on the wall is back in 'doing', on top",
+          "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c9: a card in 'inbox' that is ticked and unticked on the wall is back in 'inbox', on top",
+          "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c9: the same holds through store.setCardDone (the parent tick)",
+          "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c9: ticking twice in a row does not lose the remembered column"
+        ]
+      },
+      "prd": "docs/specs/fast-check-and-debt-decisions.md"
     },
     "hc-connectors-access": {
       "criteria": {
