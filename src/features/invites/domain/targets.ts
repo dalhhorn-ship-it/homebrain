@@ -1,18 +1,22 @@
 // Calendar target contract (ADR 0004). The registry collects `calendarTargets` from every feature: HC-11 supplies
 // the Family master, HC-12 adds work targets by exporting more CalendarTarget objects. Targets only describe
 // the wanted events; the publisher owns ids, idempotency, budgets and recipient guarding.
-import type { DateRow } from "../../../core/model";
+import { channelAllows, loadChannelSettings } from "../../../core/channels";
+import { DATE_KINDS, type DateRow } from "../../../core/model";
 import { startDateOf } from "../../../core/dedup";
 import { addDays, localParts } from "../../../platform/clock";
 import type { Db } from "../../../platform/db";
 import { DEFAULT_OFFICE_HOURS, type Env } from "../../../env";
 import { canReachWorkCalendar } from "../../../core/model";
-import { DEFAULT_ENABLED, loadSettings } from "./settings";
+import { firstSafeUrl } from "../../../core/safe-url";
+import { DEFAULT_ENABLED } from "./settings";
 
 export interface Parent { email: string; owner: "Dan" | "Partner" }
 export interface DesiredEvent {
   calendar: string; title: string; description?: string; start: string; end: string; allDay: boolean;
   attendees: string[]; busy: boolean;
+  /** Family target only (ADR 0015): the first safe http/https link of the Date's notes; set only when there is one, so other events hash as before. */
+  source?: string;
 }
 /** `key` is stable per published item (a Date id, or e.g. a holiday period id); `dateId` links back for display. */
 export interface DesiredItem { key: string; dateId?: string; event: DesiredEvent }
@@ -44,19 +48,20 @@ export const familyTarget: CalendarTarget = {
   id: FAMILY_CALENDAR,
   budgetKey: "family",
   async desired(dates, ctx) {
-    const family = await loadSettings(ctx.db).then((s) => s.family);
-    const enabled = Object.keys(family).filter((k) => family[k as keyof typeof family]);
+    const settings = await loadChannelSettings(ctx.db); // HC-38: the Agenda column, through the shared predicate
+    const enabled = DATE_KINDS.filter((k) => channelAllows(settings, "agenda", k));
     // Unticking a kind leaves invites already sent as they are (HC-23): they stay desired, so nothing is cancelled.
     const sent = new Set((await ctx.db.prepare("SELECT item_key FROM calendar_events WHERE target = ? AND state = 'sent'").bind(FAMILY_CALENDAR).all<{ item_key: string }>()).results.map((r) => r.item_key));
     return dates
       .filter((d) => (isCalendarLevel(d, enabled) || (d.status === "confirmed" && sent.has(d.id))) && (d.visibility === "family" || d.visibility === "work"))
       .map((d) => {
         const prefix = ctx.kidName(d.kid_id) ?? "Gezin"; // first names only (ADR 0003)
+        const source = firstSafeUrl(d.notes ?? ""); // only a checked link; the notes text itself never goes out
         return {
           key: d.id, dateId: d.id,
           event: {
             calendar: FAMILY_CALENDAR, title: `${prefix}: ${d.title}`, description: `Bekijk in Parent OS: ${ctx.appUrl}`,
-            ...eventTimes(d), attendees: ctx.parents.map((p) => p.email), busy: false,
+            ...eventTimes(d), attendees: ctx.parents.map((p) => p.email), busy: false, ...(source ? { source } : {}),
           },
         };
       });

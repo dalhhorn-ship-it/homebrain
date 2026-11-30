@@ -166,5 +166,6 @@ describe("automation labels", () => {
   it("labels invites and digest in Dutch", () => {
     expect(labelOfAutomation("invites")).toBe("Uitnodigingen");
     expect(labelOfAutomation("digest")).toBe("Weekoverzicht");
+    expect(labelOfAutomation("weekmail")).toBe("Weekmail");
   });
 });

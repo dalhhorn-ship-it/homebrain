@@ -1,7 +1,8 @@
 // HC-33 review points 1-2: an undo that is offered always works, and no discard waits without a visible undo.
 // Runs through the Shell with the acceptance fixtures (helpers only; nothing in tests/acceptance is changed).
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { P1, fixtures, gotoMeer, gotoTab, installEnv, loadAll, mountApp, textOf, visibleName, wait, writes, type Mount, type N } from "../../../../tests/acceptance/mobile-ux-act-paths/helpers";
+import { goMeer as gotoMeer, goTab as gotoTab } from "../../../ui/phone-nav.testkit";
+import { P1, fixtures, installEnv, loadAll, mountApp, textOf, visibleName, wait, writes, type Mount, type N } from "../../../../tests/acceptance/mobile-ux-act-paths/helpers";
 
 // The harness never unmounts, so effect cleanups are recorded and run by hand to simulate leaving the screen.
 const cleanups = vi.hoisted(() => [] as (() => void)[]);

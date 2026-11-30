@@ -2,6 +2,7 @@
 import type { ComponentChildren } from "preact";
 import type { Kid, Owner } from "../core/model";
 import { kidName, type CardView, type DateView, type Me, type SummaryView } from "../features/views/domain/views";
+import { safeHref } from "../core/safe-url";
 import { parseSummary } from "../core/summary-text";
 import { formatDay, KIND_LABELS, OWNER_LABELS } from "./format";
 
@@ -72,6 +73,7 @@ export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; to
           {multi ? <span class="muted">t/m {multi.slice(1).join(" ")}</span> : null}
           <span class="muted">{kind}</span>
           <KidTag kids={p.kids} id={d.kidId} />
+          {d.source && safeHref(d.source) ? <a class="source" href={d.source} target="_blank" rel="noopener noreferrer">Bron</a> : null}
         </span>
       </div>
       <span class="agenda-chips">
@@ -111,6 +113,9 @@ export function reassignOf(owner: Owner | "Unassigned", me: Me): { action: strin
   return owner === me ? { action: `Geef aan ${OWNER_LABELS[partner]}`, next: partner } : { action: "Neem over", next: me };
 }
 
+/** Subtitle under a card title: the linked test's day (HC-34). Real text, muted; nothing rendered without a test. */
+export const TestSub = ({ day }: { day: string | null }) => (day ? <span class="muted test-sub">{`Toets: ${formatDay(day)}`}</span> : null);
+
 /** Task row: title, due, late marker, kid; tick and the named reassign button (both >= 44px on phones, see app.css). */
 export const TaskRow = (p: { card: CardView; kids: Kid[]; me: Me; today?: string; onTick?: (id: string, done: boolean) => void; onAssign?: (id: string, owner: Me | "Unassigned") => void }) => {
   const { card, me } = p;
@@ -119,6 +124,7 @@ export const TaskRow = (p: { card: CardView; kids: Kid[]; me: Me; today?: string
     <li class="task-row">
       <span class="grow task-main">
         <span>{card.title}</span>
+        <TestSub day={card.testDay} />
         {card.due ? <span class="mono muted due"> {formatDay(card.due)}</span> : null}
         {isLate(card, p.today) ? <> <LateMark /></> : null}
       </span>
@@ -132,6 +138,13 @@ export const TaskRow = (p: { card: CardView; kids: Kid[]; me: Me; today?: string
 export const Tick = (p: { done: boolean; label: string; onToggle: () => void }) => (
   <button type="button" class="check" role="checkbox" aria-checked={p.done} aria-label={p.label} onClick={p.onToggle}>
     <span>{p.done ? "✓" : ""}</span>
+  </button>
+);
+
+/** On/off switch (HC-38): a native button, so Space and Enter toggle it; the target is at least 44 px (see .switch in app.css). */
+export const Switch = (p: { checked: boolean; label: string; onToggle: () => void }) => (
+  <button type="button" class="switch" role="switch" aria-checked={p.checked} aria-label={p.label} onClick={p.onToggle}>
+    <span class="switch-track" aria-hidden="true"><span class="switch-knob" /></span>
   </button>
 );
 

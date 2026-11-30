@@ -1,0 +1,22 @@
+{
+ "questions": {
+  "top-tabs-schema-nieuws-things": [
+   "c3/c4: How is a 'school holiday day' (School absent) and the BSO gap 24 Dec to 1 Jan stored, and where does the Schema week get its holiday knowledge (entry exceptions, holidays table, skip_school_holidays flag, new endpoint)? Only skip_school_holidays=true on seeded School entries is locked; the BSO gap already holds in Loui's week page today (HC-28), so no test of its own.",
+   "c3: Are School entries seeded one per kid and weekday (10 entries titled exactly 'School')? Test assumes the existing single-weekday entry shape.",
+   "c1/c2: Is the week derived client-side from GET /api/app/schedule or served by a new endpoint (name, shape)? UI tests feed /schedule (existing shape plus kid_name) and assume per-kid blocks above the entry list.",
+   "c2: The 'hint to add School' of the empty Schema has no wording; not tested.",
+   "c5: Labels/fields of the add and change forms are not named; only ending an entry (Beeindig) is tested. Is there a confirm step after Beeindig?",
+   "c6: Besides the top tab and onOpenSection('schema') no mechanism for 'agenda links' is named; tested via onOpenSection and the Schema button in Week van Loui.",
+   "c8: 'including a focused item': onOpenSection takes only an id; no focus channel for Schoolnieuws is named; focused-item part not tested.",
+   "c7: 'exactly as in Meer today' is tested as 'the archive news text shows'; no byte-for-byte comparison.",
+   "c9/c10: Card title (item text minus link/date?) and card markup are not named; cards are found as smallest li/article holding the item text, Bron as an anchor whose text is exactly 'Bron'. Item with a javascript: link followed by a later https link: Bron or 'geen link'? Not tested.",
+   "c11: JSON field name for the notes in the plan request/event is not named (tests search the whole body for the link); sheet label assumed 'Notities'; the field may sit behind 'Meer opties' (found by label either way).",
+   "c11: Year handling of 'za 12 dec' (no year) unspecified; only the frozen clock 2026-11-25 is used (-> 2026-12-12). A past date is not tested.",
+   "c11/c12: 'Voor wie' for an Uitje from + Agenda is unspecified; tests confirm without touching it.",
+   "c12: Stored level and calendar-sync description of the Uitje are not observable via a named read API; the test replays the sheet's request body against POST /api/app/plan and looks for title and link in stored rows.",
+   "c15-c19: hamburger found as a button named /Menu/, rows as buttons named exactly like the eight destinations; panel role/label unnamed. Focus into panel / kept inside / returned to hamburger is not observable with the vnode renderer: manual.",
+   "c15: 'no horizontal scroll' and '44 px' approximated from shipped CSS; real-viewport check manual.",
+   "c18: tab bar on tablet/laptop assumed to stay nav[aria-label=Hoofdmenu] with the eight buttons in order."
+  ]
+ }
+}

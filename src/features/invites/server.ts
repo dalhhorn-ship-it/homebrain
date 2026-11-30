@@ -9,8 +9,6 @@ import { createOutbox } from "../delivery/domain/outbox";
 import { sweepAndNotify } from "../delivery/hooks";
 import { ConfigError, standinCalendar } from "./domain/adapter";
 import { BUDGETS, applyDelivery, inviteStates, monthToDate, publish } from "./domain/publisher";
-import { currentParent } from "../auth/server";
-import { loadSettings, mayEdit, parseCalendar, parseKind, saveSetting } from "./domain/settings";
 import { familyTarget, workTargets, type CalendarTarget } from "./domain/targets";
 
 /** Targets from every feature that exports `calendarTargets` (HC-12 adds the work targets this way). */
@@ -58,18 +56,6 @@ app.get("/invites", async (c) => {
   const db = c.get("db");
   const dates = await createStore(db, c.get("clock")).listDates();
   return c.json({ budget: await monthToDate(db, c.get("clock")), states: await inviteStates(db, dates.map((d) => d.id)) });
-});
-
-/** HC-23: which date kinds become invites, per calendar. Either parent edits Gezin; a parent edits only their own personal row. */
-app.get("/settings/calendars", async (c) => c.json({ calendars: await loadSettings(c.get("db")) }));
-app.put("/settings/calendars", async (c) => {
-  const b = (await c.req.json().catch(() => null)) as { calendar?: unknown; kind?: unknown; enabled?: unknown } | null;
-  const cal = parseCalendar(b?.calendar); const kind = parseKind(b?.kind);
-  if (!cal || !kind || typeof b?.enabled !== "boolean") return c.json({ message: "Ongeldige instelling" }, 400);
-  const owner = currentParent(c)!.owner;
-  if (!mayEdit(owner, cal)) return c.json({ message: "Dit is de agenda van de ander" }, 403);
-  await saveSetting(c.get("db"), c.get("clock").now(), cal, kind, b.enabled, owner);
-  return c.json({ calendars: await loadSettings(c.get("db")) });
 });
 
 export const feature: Feature = {

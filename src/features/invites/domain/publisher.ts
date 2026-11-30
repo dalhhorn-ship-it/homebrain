@@ -58,7 +58,7 @@ const CALENDAR_KEYS = new Set(["family", "work"]);
 /** The outbox payload for an event (ADR 0007): only fields the app rendered; the description ends with the idempotency marker. */
 export function eventPayload(ev: DesiredEvent, appUrl: string, idemKey: string, externalId?: string) {
   return {
-    calendarKey: ev.calendar, marker: markerOf(idemKey), title: sanitiseTitle(ev.title), description: describeEvent(appUrl, idemKey),
+    calendarKey: ev.calendar, marker: markerOf(idemKey), title: sanitiseTitle(ev.title), description: describeEvent(appUrl, idemKey, ev.source),
     start: ev.start, end: ev.end, allDay: ev.allDay, attendees: ev.attendees, busy: ev.busy, ...(externalId ? { externalId } : {}),
   };
 }

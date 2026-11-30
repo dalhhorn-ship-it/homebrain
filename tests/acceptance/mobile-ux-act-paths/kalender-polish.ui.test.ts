@@ -116,8 +116,8 @@ describe("HC-32 slice 8: the month grid on a phone", () => {
     const top = (layoutTree(m, header, P1.w, P1.w).get(header)?.h ?? 48) + (range ? layoutTree(m, range, P1.w, P1.w).get(range)?.h ?? 0 : 0);
     const main = m.all((n) => n.tag === "main")[0]!;
     const rec = layoutTree(m, main, P1.w, P1.w, top);
-    const nav = m.all((n) => n.tag === "nav" && n.props["aria-label"] === "Hoofdmenu").pop()!;
-    const bottom = P1.h - (px(styleOf(m, nav, P1.w)["--tabbar-height"], { w: P1.w, fs: 16 }) ?? 56);
+    // HC-35 c15: no bottom tab bar on phone any more; the bottom edge is cut by the 44 px "Menu" button instead
+    const bottom = P1.h - 44;
     const heading = m.all((n) => n.tag === "h2" && /^(zondag|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag) \d+ [a-z]+$/.test(visibleName(n)))[0];
     expect(heading, "the selected day's heading").toBeTruthy();
     expect(rec.get(heading!)!.top, `the selected day's list starts at ${Math.round(rec.get(heading!)!.top)} px, the first viewport ends at ${bottom} px`).toBeLessThan(bottom - 20);
@@ -227,7 +227,15 @@ describe("HC-32 slice 8: touch targets, login, shortcuts, top bar", () => {
         const m = await mountApp(vp);
         if (tab !== "Overzicht") await gotoTab(m, tab);
         const header = m.all((n) => n.tag === "header")[0]!;
-        const items = header.kids.filter((k): k is N => typeof k !== "string" && !cls(k).includes("spacer"));
+        // HC-35 (Scope + risks, top bar): with eight tabs the tab nav may scroll within itself, never the page. So the tab nav is
+        // not counted into the width the rest of the bar must fit in, but it must be its own horizontal scroller (shrinkable).
+        const tabNav = header.kids.find((k): k is N => typeof k !== "string" && k.tag === "nav" && k.props["aria-label"] === "Hoofdmenu");
+        if (tabNav) {
+          const ts = styleOf(m, tabNav, w);
+          expect(["auto", "scroll"], `${tab}: the tab nav scrolls within itself`).toContain(ts["overflow-x"]);
+          expect(ts["min-width"], `${tab}: the tab nav can shrink`).toBe("0");
+        }
+        const items = header.kids.filter((k): k is N => typeof k !== "string" && !cls(k).includes("spacer") && k !== tabNav);
         const natural = items.reduce((a, n) => a + maxContent(m, n, w), 0);
         const hs = computed(pathTo(m, header), w);
         const gap = px(hs.gap, { w, fs: 16 }) ?? 8; const pad = (px(hs["padding-left"], { w, fs: 16 }) ?? 0) + (px(hs["padding-right"], { w, fs: 16 }) ?? 0);
@@ -338,7 +346,7 @@ const SCREENS: { name: string; go: (m: Mount) => Promise<void>; h1: RegExp }[] =
   { name: "Taken", go: (m) => gotoTab(m, "Taken"), h1: /Taken/i },
   { name: "Meer", go: (m) => gotoTab(m, "Meer"), h1: /Meer/i },
   { name: "Meer > Controleren", go: (m) => gotoMeer(m, /^Controleren/), h1: /Controleren/i },
-  { name: "Meer > Schoolnieuws", go: (m) => gotoMeer(m, "Schoolnieuws"), h1: /Schoolnieuws/i },
+  { name: "Schoolnieuws (HC-35 c7: top tab, no longer in Meer)", go: (m) => gotoTab(m, "Schoolnieuws"), h1: /Schoolnieuws/i },
   { name: "Meer > Automatisering", go: (m) => gotoMeer(m, "Automatisering"), h1: /Automatisering/i },
   { name: "Meer > Week van Loui", go: (m) => gotoMeer(m, /^Week van Loui/), h1: /Week van Loui|Loui/i },
 ];
@@ -347,9 +355,10 @@ describe("HC-32 slice 8: navigation and structure", () => {
     installEnv(P1); loadCal();
     const m = await mountApp(P1);
     await gotoMeer(m, "Automatisering");
-    expect(m.button("Schoolnieuws"), "inside a section: no menu").toBeUndefined();
+    // HC-35 c6/c7/c14: Schoolnieuws is a top tab now; the Meer menu is recognised by "Week van Loui" instead
+    expect(m.button(/^Week van Loui/), "inside a section: no menu").toBeUndefined();
     await gotoTab(m, "Meer");
-    expect(m.button("Schoolnieuws"), "the Meer menu").toBeTruthy();
+    expect(m.button(/^Week van Loui/), "the Meer menu").toBeTruthy();
     expect(m.button("Automatisering"), "the Meer menu").toBeTruthy();
   });
 

@@ -40,12 +40,13 @@ export function standinAdaptersInProduction(env: Env): boolean {
   return env.ADAPTERS !== "google";
 }
 
-/** Kill switches (HC-16 rollback plan). PAUSED="invites,digest,ingest,wall" stops those parts without deleting secrets:
- * invites = calendar publisher job, digest = Sunday digest job, ingest = the whole automation API (503), wall = wall API (503),
+/** Kill switches (HC-16 rollback plan). PAUSED="invites,digest,weekmail,ingest,wall" stops those parts without deleting secrets:
+ * invites = calendar publisher job, digest = Sunday digest job, weekmail = Saturday week mail job (ADR 0016; digest and weekmail
+ * stop only their own mail, also in the outbox claim), ingest = the whole automation API (503), wall = wall API (503),
  * delivery = the outbox serves nothing (claim returns an empty list; acks are still accepted so in-flight items settle). */
-export const SWITCHES = ["invites", "digest", "ingest", "wall", "delivery"] as const;
+export const SWITCHES = ["invites", "digest", "weekmail", "ingest", "wall", "delivery"] as const;
 export type Switch = (typeof SWITCHES)[number];
-const JOB_SWITCH: Record<string, Switch> = { invites: "invites", "sunday-digest": "digest" };
+const JOB_SWITCH: Record<string, Switch> = { invites: "invites", "sunday-digest": "digest", weekmail: "weekmail" };
 
 export function paused(env: Env, what: Switch): boolean {
   return (env.PAUSED ?? "").split(",").map((s) => s.trim().toLowerCase()).includes(what);

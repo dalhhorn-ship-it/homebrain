@@ -22,7 +22,7 @@ flowchart LR
   Gmail -- read-only tools --> Run[Scheduled Claude run<br/>treats mail as data]
   Run -- bearer automation token<br/>/api/automation/v1 only --> W[Worker: API + domain core]
   Parents[Parent browsers] -- Google sign-in + session cookie<br/>/api/app --> W
-  Wall[Wall tablet] -- read-only link token<br/>/api/wall --> W
+  Wall[Wall tablet] -- link token: read + tick<br/>/api/wall --> W
   W --> D1[(D1)]
   W -- calendar.events --> GCal[Google Calendar]
   W -- gmail.send, fixed recipients --> Out[Parents' inboxes]
@@ -30,7 +30,7 @@ flowchart LR
 - B1 Email to Claude run: everything inside a mail is untrusted data, including links, attachments and "instructions".
 - B2 Claude run to app: the run is semi-trusted. It may be fooled, so the app validates everything it sends.
 - B3 Browser to app: only allowlisted parents with a valid session.
-- B4 Wall device to app: holds a revocable, read-only, narrow token.
+- B4 Wall device to app: holds a revocable, narrow token: read the selected kid's week, plus set done true/false on kids' dated task cards (taak, oefenen, meenemen) via one route; nothing else (amended by ADR 0016).
 - B5 App to Google: the app alone writes calendars and sends mail. The recipients come from config, never from data.
 
 ## Threats and mitigations
@@ -43,7 +43,7 @@ flowchart LR
 | T5 | A stranger signs in | Google OIDC (state + PKCE, verified ID token, `email_verified`). The address is compared case-insensitively with the `PARENTS` secret, and an empty or missing allowlist denies everyone (fail closed). The denied page is generic. Foundation AC 10–12, 14. |
 | T6 | Session theft or CSRF | A random 256-bit session id; only its SHA-256 is stored in D1. Cookie `__Host-hc_session`: HttpOnly, Secure, SameSite=Lax. 30-day expiry, deleted on sign-out. Writes require JSON plus a same-origin `Origin` header. |
 | T7 | XSS through mail-derived text (titles, summaries) | The UI renders text only (Preact escapes it, no `dangerouslySetInnerHTML`). Strict CSP: `script-src 'self'`, no inline script, `frame-ancestors 'none'`. App AC 14. |
-| T8 | Wall link leaks child data | The token sits in the URL fragment (`/wall#t=…`), so it never reaches server logs or Referer headers. Only its hash is stored. It is revocable, shown once and read-only (GET only). The response carries only title, day, kind and first name: no cards, owners, summaries or addresses. `Referrer-Policy: no-referrer`, `noindex`, `Cache-Control: no-store`. Loui AC 7, 11–13. |
+| T8 | Wall link leaks child data, or (ADR 0016) a leaked link ticks tasks | The token sits in the URL fragment (`/wall#t=…`), so it never reaches server logs or Referer headers. Only its hash is stored. It is revocable and shown once. GET of the week plus one write, `POST /api/wall/cards/:id/done {done}`; every other method or path is 403. The server derives eligibility (kid card, type taak/oefenen/meenemen, dated within the wall's range); other cards answer 404 and count as failures for the rate limit; successful writes are capped too. Each change is logged in `wall_ticks` (link id, card id, state, time; no token) and shown to parents. The response carries only titles, times, tags, first names and task card ids: no notes, owners, summaries, mail or addresses. `Referrer-Policy: no-referrer`, `noindex`, `Cache-Control: no-store`. Residual: a leaked link can tick or untick kids' tasks; low impact, reversible, logged; revoke or `PAUSED=wall`. HC-37 AC 9–10, 13. |
 | T9 | Child details reach the employer through work invites | Work events use a fixed set of neutral titles ("Vrij: studiedag", "Afspraak"), no description, no attendees other than Dan's work address. Only `work`-visibility Dates qualify. Invites AC 4–7, 11. |
 | T10 | The digest or invites go to the wrong people | One recipient guard in the domain: the recipient must be in the configured set, otherwise the send is rejected. Missing config makes the job refuse to run. Digest AC 9, invites AC 12. |
 | T11 | Secrets in git or logs | Cloudflare secrets only (`wrangler secret`, dashboard). Local `.dev.vars` is gitignored and hook-blocked. `scripts/check.sh` secret scan, and a repo-hygiene unit test fails on non-`example.test` addresses, phone numbers and postcodes in `tests/` and `src/`. |

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { CardRow, DateRow, SummaryRow } from "../../../core/model";
 import {
-  buildCalendar, buildOverview, buildTests, columnOf, datesOnDay, filterCards, filterDates, groupByColumn, kidName,
-  layoutFor, monthGrid, scheduleViews, statusFor, toCardView, toDateView, twoWeekRange, weekDays,
+  buildCalendar, buildOverview, buildTasks, buildTests, columnOf, datesOnDay, filterCards, filterDates, groupByColumn, kidName,
+  HIDE_SCHOOL_IN_AGENDA, layoutFor, monthGrid, scheduleViews, statusFor, toCardView, toDateView, twoWeekRange, weekDays,
 } from "./views";
 
 const date = (o: Partial<DateRow>): DateRow => ({
-  id: "d", title: "Titel", start: "2026-09-21", end: null, all_day: true, kind: "event", kid_id: null, visibility: "cockpit",
+  notes: "", id: "d", title: "Titel", start: "2026-09-21", end: null, all_day: true, kind: "event", kid_id: null, visibility: "cockpit",
   dedup_key: "k", confidence: null, status: "confirmed", attend: false, created_at: "2026-09-01T00:00:00Z", ...o,
 });
 const card = (o: Partial<CardRow>): CardRow => ({ position: 0,
@@ -146,6 +146,11 @@ describe("scheduleViews (HC-28)", () => {
     expect(v.map((x) => [x.day, x.title, x.time, x.kidId])).toEqual([["2026-12-05", "Karate", "09:45", "L"], ["2026-12-07", "BSO - middag (na school)", null, "L"]]);
     expect(v[0]).toMatchObject({ layer: "family", status: "confirmed", id: "schedule:e1:2026-12-05" });
   });
+  it("keeps seeded School entries out of the agenda while HIDE_SCHOOL_IN_AGENDA is on (one-line flip)", () => {
+    expect(HIDE_SCHOOL_IN_AGENDA).toBe(true);
+    const v = scheduleViews([entry({ id: "s", title: "School", weekday: 1, start_time: "08:30", end_time: "14:30" }), entry({ weekday: 1, title: "Judo" })], "2026-12-07", "2026-12-07", []);
+    expect(v.map((x) => x.title)).toEqual(["Judo"]);
+  });
   it("skip_school_holidays hides the occurrence inside a holiday Date", () => {
     const hol = date({ kind: "holiday", start: "2026-12-05", end: "2026-12-06" });
     expect(scheduleViews([entry({ skip_school_holidays: true })], "2026-12-05", "2026-12-12", [hol]).map((x) => x.day)).toEqual(["2026-12-12"]);
@@ -154,5 +159,43 @@ describe("scheduleViews (HC-28)", () => {
     expect(buildCalendar([], undefined, [entry({})], "2026-12-02").some((x) => x.day === "2026-12-05")).toBe(true);
     const o = buildOverview({ me: "Dan", today: "2026-12-02", dates: [], cards: [], summaries: [], reviewOpen: 0, entries: [entry({})] });
     expect(o.dates.map((x) => x.day)).toEqual(["2026-12-05", "2026-12-12"]);
+  });
+});
+
+describe("testDay on card views (HC-34)", () => {
+  const dates = [
+    date({ id: "t1", kind: "test", start: "2026-12-08", all_day: true }),
+    date({ id: "t2", kind: "test", start: "2026-12-09T08:30:00Z", all_day: false }), // 09:30 Amsterdam
+    date({ id: "t3", kind: "test", start: "2026-12-10", status: "rejected" }),
+    date({ id: "t4", kind: "test", start: "2026-11-01" }), // in the past
+  ];
+  const cards = [
+    card({ id: "a", owner: "Dan", test_date_id: "t1" }), card({ id: "b", owner: "Dan", test_date_id: "t2" }),
+    card({ id: "c", owner: "Dan", test_date_id: "t3" }), card({ id: "d", owner: "Dan", test_date_id: "gone" }),
+    card({ id: "e", owner: "Dan" }), card({ id: "f", owner: "Dan", test_date_id: "t4" }),
+    card({ id: "g", owner: "Dan", test_date_id: "t1", status: "done", column: "done" }),
+  ];
+  const days = (cs: { id: string; testDay: string | null }[]) => Object.fromEntries(cs.map((c) => [c.id, c.testDay]));
+  const want = { a: "2026-12-08", b: "2026-12-09", c: null, d: null, e: null, f: "2026-11-01" };
+  it("is the Amsterdam civil day, null without a usable test, and keeps testDateId", () => {
+    expect(toCardView(cards[0]).testDay).toBeNull(); // no dates given
+    const t = buildTasks(cards, new Map(), undefined, dates);
+    expect(days(t)).toMatchObject(want);
+    expect(t.find((c) => c.id === "a")!.testDateId).toBe("t1");
+    expect(t.find((c) => c.id === "g")!.testDay).toBe("2026-12-08"); // done cards too
+  });
+  it("is set in the overview and the tests view", () => {
+    const o = buildOverview({ me: "Dan", today: "2026-12-02", dates, cards, summaries: [], reviewOpen: 0 });
+    expect(days(o.myCards)).toMatchObject(want);
+    const tv = buildTests(dates, cards, "2026-11-01");
+    expect(tv.find((x) => x.test.id === "t1")!.moments.map((m) => m.testDay)).toEqual(["2026-12-08", "2026-12-08"]);
+  });
+});
+
+describe("toDateView source link (HC-35)", () => {
+  it("shows the first safe http(s) link of the notes as source, nothing for other text", () => {
+    expect(toDateView(date({ notes: "Neem mee. Bron: https://www.artis.nl/nl, tot dan https://b.test" })).source).toBe("https://www.artis.nl/nl");
+    expect("source" in toDateView(date({ notes: "javascript:alert(1) of ftp://x.test" }))).toBe(false);
+    expect("source" in toDateView(date({}))).toBe(false);
   });
 });

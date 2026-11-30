@@ -11,6 +11,7 @@ HC-28 needs fixed weekly appointments per kid (BSO, karate, judo) with an end da
 - Occurrences are never stored: the pure function `occurrences(entries, from, to, holidays)` (src/features/schedule/domain/schedule.ts) generates them. `holidays` are inclusive spans, applied only to entries with `skip_school_holidays`.
 - Seeds live in the migration. It runs exactly once per database, so no separate idempotent seed job is needed; edits in the app are never overwritten.
 - DELETE removes an entry; "ending" is a PUT that sets `valid_until`.
+- HC-35 (ADR 0015) adds: `weekGrid()`/`holidaySpans()` (domain/week.ts) for the Schema top tab; migration 0023 seeds School hours (data migration, needs Dan's yes before the live apply); `GET /api/app/schedule` also returns `holidays`, `today`, `kids`. School entries are hidden from Overzicht/Kalender by `HIDE_SCHOOL_IN_AGENDA` (views.ts), pending the user's answer.
 
 ## Consequences
 Generic recurrence stays out of scope (PRD non-goal). Later slices call `listEntries(db)` plus `occurrences()` for Kalender, Overzicht and Loui's week.

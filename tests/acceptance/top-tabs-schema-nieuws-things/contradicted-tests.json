@@ -1,0 +1,43 @@
+{
+ "phone_bottom_bar_or_tab_navigation_on_phone": [
+  "mobile-ux-act-paths/connection.ui.test.ts :: c48: with the connection gone, switching tab replaces 'Laden...' with 'geen verbinding' and a retry within 5 seconds",
+  "mobile-ux-act-paths/connection.ui.test.ts :: c49: switching back to a tab loaded earlier shows its previous content at once and refreshes in the background",
+  "mobile-ux-act-paths/connection.ui.test.ts :: c50: ticking a practise moment on Toetsen shows the new state within 100 ms; a failed save reverts with a message",
+  "mobile-ux-act-paths/connection.ui.test.ts :: c51: browser Back closes an opened Meer section and shows the Meer menu",
+  "mobile-ux-act-paths/connection.ui.test.ts :: c51: browser Back closes the task drawer (inspector) of a card before the app is left",
+  "mobile-ux-act-paths/connection.ui.test.ts :: c52: after a session through the tabs, no family data sits in localStorage, IndexedDB or Cache Storage; tabs are remembered in memory only; a reload offline shows none of it",
+  "mobile-ux-act-paths/forms.ui.test.ts :: c12: Controleren edit is a sheet too: Escape closes it and focus returns to 'Aanpassen'",
+  "mobile-ux-act-paths/kalender-polish.ui.test.ts :: c56: 'Maand / Week' is visible without scrolling the filter row and the selected day's list starts in the first viewport (360px)",
+  "mobile-ux-act-paths/kalender-polish.ui.test.ts :: c58: on a phone with no stored choice Kalender opens in Week; Maand is one tap away and the choice is remembered",
+  "mobile-ux-act-paths/kalender-polish.ui.test.ts :: c59: chips, switches, '‹ Meer', range arrows, search results, the top-bar search and + Plan have a tap area of at least 44x44 (${vp.w}px)",
+  "mobile-ux-act-paths/kalender-polish.ui.test.ts :: c62: at ${w} px the top bar stays on one line, the range label and + Plan do not wrap",
+  "mobile-ux-act-paths/kalender-polish.ui.test.ts :: c63: the board column is 'Nieuw' (not 'Triage')",
+  "mobile-ux-act-paths/kalender-polish.ui.test.ts :: c63: 'Alleen app' reads 'Alleen in de app' in Kalender",
+  "mobile-ux-act-paths/kalender-polish.ui.test.ts :: c63: 'Print week' reads 'Week afdrukken' on Loui's and Edial's week",
+  "mobile-ux-act-paths/kalender-polish.ui.test.ts :: c63: 'Weg' reads 'Weggooien' on a draft concept",
+  "mobile-ux-act-paths/kalender-polish.ui.test.ts :: c63: no parent-facing text names 'Claude': screens, Meer sections, + Plan, and the run error reasons the server sends to Automatisering",
+  "mobile-ux-act-paths/kalender-polish.ui.test.ts :: c64: inside a Meer section, tapping the active Meer tab again shows the Meer menu",
+  "mobile-ux-act-paths/kidweek.ui.test.ts :: c34: ${kid}: the week page has a visible 'Afdrukken' action and a way back to Meer, is styled like the app, and both controls are hidden in print",
+  "mobile-ux-act-paths/overzicht-nieuws.ui.test.ts :: c46: Automatisering shows no internal identifiers by default, closed or opened (details may sit behind an explicit action)",
+  "mobile-ux-act-paths/quickfixes.ui.test.ts :: c2: Meer shows the number of open proposals next to Controleren, and no number (or 0) when there are none",
+  "mobile-ux-act-paths/taken.ui.test.ts :: c16: the chosen Bord/Lijst view is still shown after a reload (phone: Bord, laptop: Lijst)"
+ ],
+ "five_tabs_or_bottom_bar_assertion": [
+  "ipad-kanban-layout/layout.test.ts :: c2: Hoofdmenu lists the five tabs in order; clicking moves aria-current and switches content",
+  "ipad-kanban-layout/layout.test.ts :: c11: phone layout has a bottom tab bar, every tab reachable, agenda then tasks then news",
+  "mobile-ux-act-paths/kalender-polish.ui.test.ts :: c56: 'Maand / Week' is visible without scrolling the filter row and the selected day's list starts in the first viewport (360px)"
+ ],
+ "meer_lists_schema_schoolnieuws_uitjes": [
+  "mobile-ux-act-paths/connection.ui.test.ts :: c51: browser Back closes an opened Meer section and shows the Meer menu",
+  "mobile-ux-act-paths/connection.ui.test.ts :: c52: after a session through the tabs, no family data sits in localStorage, IndexedDB or Cache Storage; tabs are remembered in memory only; a reload offline shows none of it",
+  "mobile-ux-act-paths/controleren.ui.test.ts :: c30: tapping a 'Voorstel' in the Overzicht agenda opens Controleren with that proposal visible and highlighted (${vp.w}px)",
+  "mobile-ux-act-paths/kalender-polish.ui.test.ts :: c63: no parent-facing text names 'Claude': screens, Meer sections, + Plan, and the run error reasons the server sends to Automatisering",
+  "mobile-ux-act-paths/kalender-polish.ui.test.ts :: c64: inside a Meer section, tapping the active Meer tab again shows the Meer menu",
+  "mobile-ux-act-paths/kalender-polish.ui.test.ts :: c65: every screen has exactly one h1 that names the screen",
+  "mobile-ux-act-paths/overzicht-nieuws.ui.test.ts :: c40: an agenda row with a one-line title is at most 72 px high (${vp.w}px)",
+  "mobile-ux-act-paths/quickfixes.ui.test.ts :: c1: the Overzicht banner opens the Controleren list directly, not the Meer menu (${vp.w}px)"
+ ],
+ "uitjes_never_in_calendar_or_no_per_idea": [
+  "uitjes-ideas/api.test.ts :: c11 (a stored brief creates nothing in dates or cards ...): still holds for the stored brief (nothing is created automatically); NOT contradicted unless the coordinator reads c11 as 'never in calendars'. Check only; uitjes-ideas/ui.test.ts c1 (ol/ul/li markup of list items) may break if list items render as cards instead of li/ol/ul."
+ ]
+}

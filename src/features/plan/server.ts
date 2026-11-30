@@ -35,7 +35,7 @@ app.get("/plan/template", (c) => {
   const type = c.req.query("type") ?? "";
   const date = c.req.query("date") ?? "";
   if (!(PLAN_TYPES as readonly string[]).includes(type) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return bad(c);
-  return c.json({ cards: templateFor(type as (typeof PLAN_TYPES)[number], c.req.query("title") ?? "", date) });
+  return c.json({ cards: templateFor(type as (typeof PLAN_TYPES)[number], c.req.query("title") ?? "", date, "Unassigned", todayLocal(c.get("clock"))) });
 });
 
 app.post("/plan", async (c) => {

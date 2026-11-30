@@ -1,9 +1,10 @@
-// UI contribution of schedule: Meer, Schema (per-kid list; add, edit, end an entry; edit exception periods).
+// UI contribution of schedule: the Schema top tab (Monday-to-Sunday week per kid, then the entry list; add, edit, end an entry; edit exception periods).
 import { useState } from "preact/hooks";
 import { api, usePoll } from "../../../ui/api";
 import { Empty, ErrorNote, Loading } from "../../../ui/components";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
-import { DAY_PARTS, validityLabel, whenLabel, type ExceptionPeriod, type ScheduleEntry } from "../domain/schedule";
+import { DAY_PARTS, validityLabel, whenLabel, type ExceptionPeriod, type HolidaySpan, type Occurrence, type ScheduleEntry } from "../domain/schedule";
+import { mondayOfWeek, weekGrid, type KidWeek, type StudyDay } from "../domain/week";
 
 const DAYS = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"];
 interface Kid { id: string; name: string }
@@ -97,9 +98,39 @@ export function SchemaList({ entries, kids, onEdit, onEnd }: { entries: Schedule
   );
 }
 
+const itemLabel = (o: Occurrence) => `${o.title}${o.place ? ` (${o.place})` : ""} ${whenLabel({ start_time: o.start, end_time: o.end, day_part: o.dayPart })}`;
+
+/** This week, Monday to Sunday, per kid. A day without anything says "Niets gepland". */
+export function SchemaWeek({ grid, today, hasEntries }: { grid: KidWeek[]; today: string; hasEntries: boolean }) {
+  return (
+    <div class="schema-week">
+      {hasEntries ? null : <p class="muted">Nog geen vaste afspraken. Voeg School toe met + Afspraak.</p>}
+      {grid.map((k) => (
+        <section key={k.kidId} aria-label={`Week van ${k.name}`}>
+          <h3>{k.name}</h3>
+          <ul class="rows card">
+            {k.days.map((d) => (
+              <li key={d.date} data-day={d.date} aria-current={d.date === today ? "date" : undefined}>
+                <strong class="day-name">{d.weekday}</strong>
+                {d.items.length
+                  ? <span class="grow">{d.items.map((o, i) => <span key={`${o.entryId}-${i}`} class="week-item">{itemLabel(o)}</span>)}</span>
+                  : <span class="grow muted">Niets gepland</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 function Schema(p: SectionProps) {
-  const { data, error, reload } = usePoll<{ entries: ScheduleEntry[] }>("/schedule", p.onUnauthorized, 60_000);
-  const { data: cal, error: calError, reload: reloadCal } = usePoll<{ kids: Kid[]; today: string }>("/views/calendar", p.onUnauthorized, 60_000);
+  const { data, error, reload } = usePoll<{ entries: ScheduleEntry[]; holidays?: HolidaySpan[]; studyDays?: StudyDay[]; today?: string; kids?: Kid[] }>("/schedule", p.onUnauthorized, 60_000);
+  // Today and the kids come with /schedule; an older answer without them falls back to the calendar view
+  // (kept: locked acceptance fixtures answer /schedule without them and serve /views/calendar).
+  const complete = !!data?.today && !!data.kids;
+  const { data: calData, error: calError, reload: reloadCal } = usePoll<{ kids: Kid[]; today: string }>(data && !complete ? "/views/calendar" : null, p.onUnauthorized, 60_000);
+  const cal = data?.today && data.kids ? { today: data.today, kids: data.kids } : calData;
   const [editing, setEditing] = useState<ScheduleEntry | "new" | null>(null);
   const [note, setNote] = useState<string | null>(null);
   if (!data || !cal) return <div><ErrorNote message={data ? error : null} /><Loading error={error ?? calError} onRetry={() => { void reload(); void reloadCal(); }} /></div>;
@@ -114,6 +145,8 @@ function Schema(p: SectionProps) {
   return (
     <div>
       <ErrorNote message={error ?? note} />
+      <SchemaWeek grid={weekGrid(data.entries, data.holidays ?? [], mondayOfWeek(cal.today), cal.kids, data.studyDays ?? [])} today={cal.today} hasEntries={data.entries.length > 0} />
+      <h2 class="section-title">Alle afspraken</h2>
       <p><button type="button" class="btn" onClick={() => setEditing("new")}>+ Afspraak</button></p>
       <SchemaList entries={data.entries} kids={cal.kids} onEdit={setEditing} onEnd={end} />
     </div>
@@ -121,5 +154,5 @@ function Schema(p: SectionProps) {
 }
 
 export const ui: UiContribution = {
-  meerSections: [{ id: "schema", title: "Schema", order: 25, component: Schema }],
+  topTabs: [{ id: "schema", label: "Schema", order: 30, component: Schema }],
 };

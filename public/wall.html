@@ -1,18 +1,39 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-theme="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Wandscherm</title>
+<title>Mijn week</title>
+<link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/wall.css">
 </head>
 <body>
-<main>
-  <p id="mode" class="mode"></p>
-  <ol id="dates"></ol>
-  <p id="hint" class="hint" hidden></p>
-</main>
+<div class="wall">
+  <header class="bar">
+    <div class="head">
+      <h1>Mijn week</h1>
+      <p id="weeklabel" class="muted"></p>
+    </div>
+    <div id="kids" class="seg" role="group" aria-label="Kind"></div>
+    <nav id="nav" class="nav" aria-label="Week">
+      <button type="button" id="prev" class="btn" aria-label="Vorige week">&lt;</button>
+      <button type="button" id="today" class="btn">Vandaag</button>
+      <button type="button" id="next" class="btn" aria-label="Volgende week">&gt;</button>
+    </nav>
+  </header>
+  <p id="hint" class="hint" role="status" hidden></p>
+  <main id="days" class="days" aria-label="Weekoverzicht"></main>
+  <section class="tasks" aria-labelledby="tasks-h">
+    <div class="tasks-head">
+      <h2 id="tasks-h">Weektaken</h2>
+      <p id="progress" class="muted"></p>
+      <p id="more" class="muted" hidden></p>
+    </div>
+    <p id="empty" class="muted" hidden>Geen taken deze week</p>
+    <ul id="tiles" class="tiles"></ul>
+  </section>
+</div>
 <script src="/wall.js"></script>
 </body>
 </html>

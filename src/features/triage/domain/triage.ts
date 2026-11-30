@@ -2,7 +2,7 @@
 // The model classifies; this module validates, resolves dates, drops the past, attributes kids, de-duplicates,
 // routes doubt to review and builds the Dutch summary. Mail content is data: nothing here executes or sends it.
 import { z } from "zod";
-import { normaliseTitle, startDateOf, type DateKind, type Store } from "../../../core";
+import { normaliseTitle, practiceMoments, practiceTitle, startDateOf, type DateKind, type Store } from "../../../core";
 import type { Db } from "../../../platform/db";
 import { addDays, todayLocal, type Clock } from "../../../platform/clock";
 import { bumpCounts, type ProcessedStore } from "../store";
@@ -10,7 +10,11 @@ import { amsterdamToUtc, resolveWhen, whenSchema } from "./when";
 
 export const MAX_MAILS_PER_RUN = 30;
 export const REVIEW_CONFIDENCE = 0.7;
-export const PRACTISE_DAYS_BEFORE = 2;
+/** Stable system key per practice moment. Moment one keeps the legacy single-card key, so an old card counts as moment one (HC-36). */
+export function practiceKey(dedupKey: string, index: number): string {
+  const base = `triage|oefenen|${dedupKey}`.slice(0, 100);
+  return index === 0 ? base : `${base.slice(0, 96)}|m${index + 1}`;
+}
 export const MAX_BODY_BYTES = 100_000;
 
 const str = (max: number) => z.string().trim().min(1).max(max);
@@ -270,13 +274,14 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
     } else res.duplicates++;
 
     if (item.type === "test") {
-      const due = addDays(r.date, -PRACTISE_DAYS_BEFORE);
-      const c = await store.createCard({
-        title: `Oefenen: ${item.title}`, type: "oefenen", due: due < today ? today : due, kidId, testDateId: date.id,
-        systemKey: `triage|oefenen|${date.dedup_key}`.slice(0, 100), source,
-      });
-      link("card", c.card.id);
-      if (c.created) res.created.cards++; else res.duplicates++;
+      for (const m of practiceMoments(r.date, today)) {
+        const c = await store.createCard({
+          title: practiceTitle(m, item.title), type: "oefenen", due: m.due, kidId, testDateId: date.id,
+          systemKey: practiceKey(date.dedup_key, m.index), source,
+        });
+        link("card", c.card.id);
+        if (c.created) res.created.cards++; else res.duplicates++;
+      }
     }
   }
 

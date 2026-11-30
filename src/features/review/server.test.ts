@@ -114,6 +114,34 @@ describe("review queue API", () => {
     expect(await s.getDate(d.id)).toMatchObject({ start: "2026-12-17", status: "confirmed" });
   });
 
+  it("moved test: open untouched system practice cards move with it; done and hand-edited cards stay (HC-36)", async () => {
+    const { t, c, s } = await setup();
+    const d = (await s.createDate({ title: "Rekenen", start: "2026-12-20", allDay: true, kind: "test", status: "confirmed" })).date;
+    const mk = (title: string, due: string, i: number) => s.createCard({ title, type: "oefenen", due, testDateId: d.id, systemKey: i === 0 ? `triage|oefenen|${d.dedup_key}` : `triage|oefenen|${d.dedup_key}|m${i + 1}` });
+    // created "today" per the test clock (2026-11-29): D = 21, fixed offsets
+    const a = (await mk("Oefenen: Rekenen", "2026-12-10", 0)).card;
+    const b = (await mk("Oefenen: Rekenen", "2026-12-15", 1)).card;
+    const e = (await mk("Herhalen: Rekenen", "2026-12-19", 2)).card;
+    await s.placeCard(a.id, "done", null);
+    await s.updateCard(b.id, { due: "2026-12-16" }); // Dan changed it
+    const moved = await s.createReviewItem({ targetType: "date", targetId: d.id, reason: "Verplaatst?" });
+    expect((await post(t, c, `/${moved.id}/accept`, { edit: { start: "2026-12-27" } })).status).toBe(200);
+    expect((await s.getCard(a.id))!.due).toBe("2026-12-10");
+    expect((await s.getCard(b.id))!.due).toBe("2026-12-16");
+    expect((await s.getCard(e.id))!.due).toBe("2026-12-26");
+  });
+  it("moved test: all three untouched cards get the new moments", async () => {
+    const { t, c, s } = await setup();
+    const d = (await s.createDate({ title: "Rekenen", start: "2026-12-20", allDay: true, kind: "test", status: "confirmed" })).date;
+    const ids: string[] = [];
+    for (const [i, due] of ["2026-12-10", "2026-12-15", "2026-12-19"].entries()) {
+      ids.push((await s.createCard({ title: i < 2 ? "Oefenen: Rekenen" : "Herhalen: Rekenen", type: "oefenen", due, testDateId: d.id, systemKey: i === 0 ? `triage|oefenen|${d.dedup_key}` : `triage|oefenen|${d.dedup_key}|m${i + 1}` })).card.id);
+    }
+    const moved = await s.createReviewItem({ targetType: "date", targetId: d.id, reason: "Verplaatst?" });
+    await post(t, c, `/${moved.id}/accept`, { edit: { start: "2026-12-27" } });
+    expect(await Promise.all(ids.map(async (id) => (await s.getCard(id))!.due))).toEqual(["2026-12-17", "2026-12-22", "2026-12-26"]);
+  });
+
   it("cancelled: accept removes the Date and closes its other items", async () => {
     const { t, c, s } = await setup();
     const d = (await s.createDate({ title: "Excursie", start: "2026-12-10", allDay: true, kind: "event", status: "confirmed" })).date;

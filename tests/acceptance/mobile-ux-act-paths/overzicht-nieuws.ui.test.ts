@@ -5,7 +5,7 @@
 // sender of a summary: the fixtures give them under several plausible keys (manifest questions). The summary text is the one triage
 // stores today ("- bullet" lines, then "Wat we ermee deden: 2 Dates, 1 Card, ..."), so existing rows are handled too.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { P1, P2, cls, fixtures, gotoMeer, gotoTab, holding, installEnv, loadAll, mountApp, pathTo, runView, styleOf, textOf, visibleName, ownLine, px, type Mount, type N, type VP } from "./helpers";
+import { P1, P2, cls, fixtures, gotoMeer, gotoTab, holding, installEnv, loadAll, mountApp, pathTo, runView, textOf, visibleName, ownLine, type Mount, type N, type VP } from "./helpers";
 import { layoutTree } from "./layout";
 import { CARDS, TODAY, cardRow, dateRow, kids } from "../ipad-kanban-layout/data";
 import { buildOverview, toCardView } from "../../../src/features/views/domain/views";
@@ -40,7 +40,7 @@ type Where = "overzicht" | "meer";
 async function toNews(where: Where, items: ReturnType<typeof summary>[], vp: VP = P1) {
   installEnv(vp); loadNews(items);
   const m = await mountApp(vp);
-  if (where === "meer") await gotoMeer(m, "Schoolnieuws");
+  if (where === "meer") await gotoTab(m, "Schoolnieuws"); // HC-35 c7: Schoolnieuws is a top tab now, not a Meer section
   return m;
 }
 const WHERES: Where[] = ["overzicht", "meer"];
@@ -63,7 +63,6 @@ function loadDense() {
 }
 const agendaRows = (m: Mount) => m.all((n) => n.tag === "li" && cls(n).includes("agenda-card"));
 const taskRows = (m: Mount) => m.all((n) => n.tag === "li" && textOf(n).includes("Klaar: ") === false && /Pasfoto|Lunchgeld|Zwemspullen/.test(textOf(n)) && m.all((k) => k.tag === "li", n.kids).length === 0);
-const px0 = (v: string | undefined, fb: number) => px(v, { w: 360, fs: 16 }) ?? fb;
 
 describe("HC-32 slice 6: Overzicht density on a phone", () => {
   for (const vp of [P1, P2]) {
@@ -72,9 +71,9 @@ describe("HC-32 slice 6: Overzicht density on a phone", () => {
       const m = await mountApp(vp);
       const main = m.all((n) => n.tag === "main")[0]!;
       const header = m.all((n) => n.tag === "header")[0]!;
-      const nav = m.all((n) => n.tag === "nav" && n.props["aria-label"] === "Hoofdmenu").pop()!;
       const top = layoutTree(m, header, vp.w, vp.w).get(header)?.h ?? 48;
-      const bar = px0(styleOf(m, nav, vp.w)["--tabbar-height"], 56);
+      // HC-35 c15: no bottom tab bar on phone any more; what sits at the bottom is the 44 px "Menu" button
+      const bar = 44;
       const rec = layoutTree(m, main, vp.w, vp.w, top);
       const bottom = vp.h - bar;
       const rows = agendaRows(m);

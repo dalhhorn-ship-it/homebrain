@@ -309,3 +309,20 @@ describe("review-item failure", () => {
     expect((await s2.store.listReviewItems("open"))[0]!.target_id).toBe("period:4");
   });
 });
+
+describe("Bron line from the notes (HC-35, ADR 0015)", () => {
+  it("the family event carries only the checked link, never the free text; Dates without a link keep their exact description and hash", async () => {
+    const s = setup();
+    await s.store.createDate(fam("Rijksmuseum", "2026-12-12", { notes: "Neem pannenkoeken mee. Geheim: Loui heeft koorts. https://www.rijksmuseum.nl/nl/bezoek." }));
+    await s.store.createDate(fam("Zonder link", "2026-12-13", { notes: "javascript:alert(1) en geen link" }));
+    await s.go();
+    const withLink = s.cal.events.find((e) => e.title.endsWith("Rijksmuseum"))!;
+    expect(withLink.description).toMatch(/^Bron: https:\/\/www\.rijksmuseum\.nl\/nl\/bezoek\nBekijk in Parent OS/);
+    expect(withLink.description).not.toContain("pannenkoeken");
+    expect(withLink.description).not.toContain("koorts");
+    const without = s.cal.events.find((e) => e.title.endsWith("Zonder link"))!;
+    expect(without.description).not.toContain("Bron:");
+    const hashes = (await s.t.db.prepare("SELECT hash FROM calendar_events WHERE item_key IN (SELECT id FROM dates WHERE title = 'Zonder link')").all<{ hash: string }>()).results;
+    expect(hashes[0]!.hash).not.toContain("source");
+  });
+});

@@ -5,6 +5,7 @@ import { summaryLine } from "../../../core/summary-text";
 import { mailLinkOf, type MailLink } from "../../../core/mail-link";
 import { DATE_KINDS, VISIBILITIES, ValidationError, isRealCivil, type CardRow, type DateRow, type ReviewItemRow, type SourceLink } from "../../../core/model";
 import type { Store } from "../../../core/store";
+import { movePracticeCards } from "./practice-move";
 import type { Db } from "../../../platform/db";
 
 export const MOVED = "Verplaatst?";
@@ -134,6 +135,10 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
       if (it.reason === "unknown_group" && !(kidId ?? t.date.kid_id)) throw new ValidationError("kid required");
       const end = e.end !== undefined || !e.start ? e.end : shiftEnd(t.date, e.start);
       await store.updateDate(t.date.id, clean({ title: e.title, start: e.start, end, kidId, visibility: e.visibility, status: "confirmed" }));
+      if (it.reason.startsWith(MOVED) && t.date.kind === "test" && e.start) {
+        // The accept already succeeded: a failure moving practice cards must not reopen the item or lose it.
+        try { await movePracticeCards(store, db, t.date.id, t.date.start, e.start, now()); } catch { console.error("practice cards not moved after accepted test move"); }
+      }
       return;
     }
     if (t.card) {

@@ -3,7 +3,10 @@
 import { Hono, type Context } from "hono";
 import type { Db } from "../../platform/db";
 import type { AppEnv, Feature } from "../../platform/feature";
+import { createStore } from "../../core/store";
+import { todayLocal } from "../../platform/clock";
 import { entryInput, exceptionSchema, type ScheduleEntry } from "./domain/schedule";
+import { holidaySpans, studyDays } from "./domain/week";
 import { z } from "zod";
 
 interface Row {
@@ -38,7 +41,12 @@ const binds = (v: z.infer<typeof entryInput>) => [
 ];
 const one = async (db: Db, id: string) => { const r = await db.prepare("SELECT * FROM schedule_entries WHERE id = ?").bind(id).first<Row>(); return r ? toEntry(r) : null; };
 
-app.get("/schedule", async (c) => c.json({ entries: await listEntries(c.get("db")) }));
+// Entries plus what the Schema week needs from the same fetch: school-holiday spans, today and the kids (ADR 0015).
+app.get("/schedule", async (c) => {
+  const store = createStore(c.get("db"), c.get("clock"));
+  const [entries, dates, kids] = await Promise.all([listEntries(c.get("db")), store.listDates(), store.kids()]);
+  return c.json({ entries, holidays: holidaySpans(dates), studyDays: studyDays(dates), today: todayLocal(c.get("clock")), kids });
+});
 
 app.post("/schedule", async (c) => {
   const r = await parse(c);

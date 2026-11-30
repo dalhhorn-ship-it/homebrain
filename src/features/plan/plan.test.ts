@@ -39,11 +39,15 @@ describe("pure helpers", () => {
     expect(() => datePieces({ date: "2026-12-05", endDate: "2026-12-01" })).toThrow();
   });
   it("templates fill the title and count back from the date; every type has a default level", () => {
-    const cards = templateFor("toets", "Rekenen", "2026-12-10");
+    const cards = templateFor("toets", "Rekenen", "2026-12-20", "Unassigned", "2026-11-30");
     expect(cards).toEqual([
-      { title: "Oefenen: Rekenen", type: "oefenen", owner: "Unassigned", due: "2026-12-07" },
-      { title: "Herhalen: Rekenen", type: "oefenen", owner: "Unassigned", due: "2026-12-09" },
+      { title: "Oefenen: Rekenen", type: "oefenen", owner: "Unassigned", due: "2026-12-10" },
+      { title: "Oefenen: Rekenen", type: "oefenen", owner: "Unassigned", due: "2026-12-15" },
+      { title: "Herhalen: Rekenen", type: "oefenen", owner: "Unassigned", due: "2026-12-19" },
     ]);
+    expect(templateFor("toets", "Rekenen", "2026-12-07", "Unassigned", "2026-11-30").map((c) => c.due)).toEqual(["2026-11-30", "2026-12-03", "2026-12-06"]);
+    expect(templateFor("toets", "Rekenen", "2026-11-30", "Unassigned", "2026-11-30")).toEqual([]);
+    expect(templateFor("verjaardag", "Opa", "2026-12-10")).toHaveLength(2);
     for (const t of PLAN_TYPES) { expect(DEFAULT_LEVEL[t]).toBeTruthy(); expect(TEMPLATES[t]).toBeDefined(); }
   });
 });
@@ -136,6 +140,19 @@ describe("undo of a + Plan save (HC-32)", () => {
     expect(await s.getDate(other.dateId)).not.toBeNull();
     expect(await s.getCard(other.cardIds[0]!)).not.toBeNull();
     expect((await post("/undo", { dateId: mine.dateId })).status).toBe(404); // already gone
+  });
+  it("a toets prefilled with three cards: template route squeezes, undo removes all three (HC-36)", async () => {
+    const { get, post, s } = await setup();
+    const tpl = (await (await get("/template?type=toets&date=2026-12-20&title=Rekenen")).json()) as { cards: { title: string; due: string; type: string; owner: string }[] };
+    expect(tpl.cards.map((c) => [c.title, c.due])).toEqual([["Oefenen: Rekenen", "2026-12-10"], ["Oefenen: Rekenen", "2026-12-15"], ["Herhalen: Rekenen", "2026-12-19"]]);
+    const near = (await (await get("/template?type=toets&date=2026-11-30&title=Rekenen")).json()) as { cards: { due: string }[] };
+    expect(near.cards.map((c) => c.due)).toEqual(["2026-11-29"]); // today is 2026-11-29: one card, today
+    const r = (await (await post("", { title: "Rekenen", date: "2026-12-20", who: "child", kidId: "loui", type: "toets", cards: tpl.cards })).json()) as { dateId: string; cardIds: string[] };
+    expect(r.cardIds).toHaveLength(3);
+    expect((await s.listCards()).every((c) => c.test_date_id === r.dateId)).toBe(true);
+    const u = await post("/undo", { dateId: r.dateId });
+    expect(await u.json()).toEqual({ ok: true, cards: 3 });
+    expect(await s.listCards()).toEqual([]);
   });
   it("also removes the cards from a project and untangles a toets", async () => {
     const { post, s } = await setup();
@@ -249,5 +266,18 @@ describe("drafts and the triage run", () => {
     const d2 = (await (await post("/drafts", { text: "weg" })).json()) as { id: string };
     expect((await post(`/drafts/${d2.id}/discard`, {})).status).toBe(200);
     expect((await post(`/drafts/${d2.id}/discard`, {})).status).toBe(404);
+  });
+});
+
+describe("notes on a planned Date (HC-35)", () => {
+  it("stores optional plain-text notes, defaults to empty, caps at 1000, and keeps the text as text", async () => {
+    const { post, s } = await setup();
+    const note = "Bron: https://www.rijksmuseum.nl/nl <b>x</b>";
+    const r = (await (await post("", { title: "Rijksmuseum", date: "2026-12-12", who: "family", type: "uitje", notes: `  ${note}  ` })).json()) as { dateId: string };
+    expect((await s.getDate(r.dateId))!.notes).toBe(note);
+    const r2 = (await (await post("", { title: "Zonder notitie", date: "2026-12-13", who: "family", type: "uitje" })).json()) as { dateId: string };
+    expect((await s.getDate(r2.dateId))!.notes).toBe("");
+    expect((await post("", { title: "Te lang", date: "2026-12-14", who: "family", type: "uitje", notes: "x".repeat(1001) })).status).toBe(400);
+    expect((await post("", { title: "Max", date: "2026-12-15", who: "family", type: "uitje", notes: "x".repeat(1000) })).status).toBe(201);
   });
 });

@@ -29,7 +29,7 @@ const textOfHtml = (h: string) => decode(h.replace(/<[^>]*>/g, " ")).replace(/\s
 const tags = (h: string, tag: string) => [...h.matchAll(new RegExp(`<${tag}(\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "g"))].map((m) => ({ attrs: m[1] ?? "", inner: m[2] }));
 const attr = (attrs: string, name: string) => { const m = attrs.match(new RegExp(`\\s${name}="([^"]*)"`)); return m ? decode(m[1]) : undefined; };
 
-/** Store `text` (or nothing), open Meer -> Uitjes and return the section's markup. */
+/** Store `text` (or nothing), open the Things to do tab and return the section's markup. */
 async function screen(text: string | null, now?: string) {
   const s = await setup(now);
   if (text !== null) expect((await s.post(text)).status).toBeLessThan(300);
@@ -44,26 +44,28 @@ async function screen(text: string | null, now?: string) {
   const { Shell } = await import("../../../src/ui/App");
   const { Mount } = await import("../ipad-kanban-layout/harness");
   const m: Mount = new Mount(h(Shell as any, { me: "Dan", registry: buildRegistry(featureUis), layout: "laptop", onUnauthorized: () => undefined, onLogout: () => undefined }));
-  await goto(m, "Meer");
-  const entry = m.button("Uitjes");
-  if (!entry) throw new Error("Meer has no Uitjes entry");
-  await m.click(entry);
+  // HC-35 c14: Uitjes is the top tab "Things to do" now, no longer an entry under Meer
+  await goto(m, "Things to do");
   await m.settle();
   return html(m.tree);
 }
 
-describe("HC-31 Meer -> Uitjes rendering", () => {
+describe("HC-31 Meer -> Uitjes rendering" /* now the Things to do tab, HC-35 c14 */, () => {
   it("c1: ## Weather, a numbered list and a bullet list render as h2, ol/li and ul/li with the text in order", async () => {
     const h = await screen(BRIEF);
     expect(textOfHtml(tags(h, "h2").map((x) => x.inner).join(" "))).toContain("Weather");
-    const ol = tags(h, "ol"), ul = tags(h, "ul");
-    expect(ol.length).toBeGreaterThanOrEqual(1); expect(ul.length).toBeGreaterThanOrEqual(1);
-    const olItems = tags(ol[0].inner, "li").map((x) => textOfHtml(x.inner));
-    expect(olItems).toHaveLength(3);
-    expect(olItems[0]).toContain("Zoo Example"); expect(olItems[1]).toContain("Museum Sample"); expect(olItems[2]).toContain("Pancake Boat");
-    const ulItems = tags(ul[0].inner, "li").map((x) => textOfHtml(x.inner));
-    expect(ulItems.length).toBeGreaterThanOrEqual(3);
-    expect(ulItems[0]).toContain("Indoor pool"); expect(ulItems[1]).toContain("Library story hour");
+    // (test id kept; the title says ol/li, the rule is now cards.) Revised by HC-35 c9/c10 (docs/specs/top-tabs-schema-nieuws-things.md): list items (bullet or numbered) now render as idea cards,
+    // not as ol/ul/li. Each item shows as its own card holding its text, with a "Bron" link when it has an http/https link, else "geen link".
+    const card = (needle: string) => [...h.matchAll(/<(li|article)(\s[^>]*)?>([\s\S]*?)<\/\1>/g)].map((x) => x[3]).filter((x) => x.includes(needle)).sort((a, b) => a.length - b.length)[0];
+    const titles = ["Zoo Example", "Museum Sample", "Pancake Boat", "Indoor pool", "Library story hour", "Movie"];
+    const cards = titles.map((x) => card(x));
+    titles.forEach((x, i) => expect(cards[i], `a card for "${x}"`).toBeTruthy());
+    expect(new Set(cards).size, "one card per item").toBe(titles.length);
+    const plain = textOfHtml(h);
+    const at = titles.map((x) => plain.indexOf(x));
+    expect(at, "items in brief order").toEqual([...at].sort((a, b) => a - b));
+    for (const i of [0, 1, 2, 3]) expect(textOfHtml(tags(cards[i]!, "a").map((x) => x.inner).join(" ")), `"${titles[i]}" shows a Bron link`).toContain("Bron");
+    expect(textOfHtml(cards[4]!), "an item without a link shows geen link").toMatch(/geen link/i);
     const t = textOfHtml(h);
     expect(t.indexOf("Weather")).toBeLessThan(t.indexOf("Top 3 picks"));
     expect(t.indexOf("Top 3 picks")).toBeLessThan(t.indexOf("Rain backup"));

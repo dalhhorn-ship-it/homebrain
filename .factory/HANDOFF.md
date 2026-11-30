@@ -1,26 +1,23 @@
-# Handoff — 2026-11-30 — HC-28 building; HC-29 draft; delivery test
+# Handoff — 2026-11-30 (night) — HC-34..37, 39 built on branch; HC-38 building
 
 ## State
-- main = 58465f4 (2026-11-30): squash of HC-29 Quick-Plan modal, HC-30 HTML digest, HC-23 calendar kind settings, on top of HC-33 (babf11e). Migration 0022 applied live first at Dan's 'Ja'. Gate PASS on the squash. Earlier live: HC-32 dab4453, HC-31 4d4ed36 (0021), HC-28 bc1786f (0019, 0020), D1 null-bind fix 798da0d.
-- Work branch claude/dazzling-pasteur-5i1cby has main merged back (7ae5ce7).
-- HC-23: personal (dan/partner) rows stored but not yet used: needs personal delivery targets (calendarKey) + delivery config. TD-037, TD-039.
-- Offered Dan: a test digest in the new HTML design to dalhhorn@gmail.com.
+- main = 58465f4 (unchanged). Work branch `claude/inspiring-lovelace-sidoet` (pushed, HEAD c4081a6+). Nothing pushed to main or live. Each push to main and each live schema/data change needs Dan's explicit yes.
+- Done and ticked on the branch: HC-34 toets subtitle; HC-35 top tabs/Schema week/Things to do/phone Menu (+ rev 1: no School on a confirmed study day); HC-36 three practice cards; HC-37 wall "Mijn week" + tick + A4 print + Saturday mail 07:00 (+ rev 2: all confirmed tests of the kid in any layer but work; rev 3: stable tile order, built as assumption, asked Dan); HC-39 small UI fixes. All non-settings acceptance tests pass (564); unit tests green.
+- HC-38 settings matrix: BUILT and merged, 70/70; all acceptance pass except the 13 superseded HC-23 tests (tests/acceptance/calendar-kind-settings; test-writer's table: 11 covered by HC-38 tests, 2 superseded, nothing to port). Final reviewer said "Review: fix first": (1) my-week.ts new wall kinds birthday/deadline/other must require visibility === "family" (cockpit kid-less items would leak to the wall token when switched on); (2) DEPLOY-CHECKLIST 5b stale line (fixed); nice: channel-matrix.tsx toggle snapshot per click, PUT writes an audit row on a no-op + audit never pruned (TD note). Browser test (uitest5, PORT 8822) running: no src edits until it returns; then developer fixes (1) + nice ones + its findings, re-review for `Review: ship`, tick HC-38.
+- Dan 2026-11-30: "1 ja, 2 ja 3 ja 4 allebei" = (1) retire the 24 stale tests (11 stale admitted ids + the HC-23 suite calendar-kind-settings) with `baseline --allow-shrink` and Acceptance-Change trailers; (2) re-admit the 5 hand-renamed ids (kidweek c35/c36/c38, wallboard c4) via the process from pre-change commit 5ba9c7f; (3) wall rev 3 tile order approved; (4) wallboard-both-kids default = Allebei, but explicit approval of that PRD still asked (not built). A test-writer (background) does (1) and (2). NEVER hand-write admitted entries.
+- Draft PRD waiting for Dan: docs/specs/wallboard-both-kids.md ("Allebei" view; 2 questions).
 
-## Open
-- 2026-11-30 calendar week view fix (CSS only, laptop: 7 equal columns, stacked cards; 9261f99) pushed to main at Dan's 'ok push'. Gate acceptance flaked once on HC-23 c8 under load (passes alone and on rerun).
-- Test invite + digest sent to dalhhorn@gmail.com 2026-11-30 (OK). Digest '- - ' bug fixed on branch. 'Uitnodigingen FOUT' in run reports not yet investigated. Delivery config.json still REPLACE_WITH_ calendar ids.
-- Live data 2026-11-30: Edial class letter dates (Sinterklaas 4 Dec 13:00, kersttrui + kerstdiner 17 Dec, last school day 18 Dec 12:00, instroomgroep 5 Jan, juffendag 10 Feb, schoolfotograaf 5 Apr; dedup_key manual:*) + card doosjes/inpakpapier due 3 Dec.
-- Social Schools: not logging in. Drive folder 'Key docs' (1MXzSheMWOHFJ7Bg1fwfW-zjcs104pQhB) is now drive.folderId for newsletters AND holds uitjes.md (Dan's own weekly Claude task writes it). Standing card manual:socialschools-nieuwsbrief-drive set done after HC-32 went live.
-- Dan: Cloudflare Access session duration → 1 month (told).
+- Another session pushed a calendar week view fix to main on 2026-11-30 (CSS only, laptop: 7 equal columns, stacked cards; 9261f99); merged into this branch.
 
-## HC-33 phone act paths (was HC-32 in commits/TDs; PRD docs/specs/mobile-ux-act-paths.md, approved "Ok bouw" 2026-11-30)
-- main = a59b74e: slices 1-3 + review fixes, pushed at Dan's "Push to main" 2026-11-30. Live not confirmed: factory.json has no production_url, deploy-watcher could not check; GitHub `gate` was still running.
-- Branch ccr-f66ed294-lykon3 (pushed): ALL 8 slices built + review fixes (slices 4-6: 0bb356d b5fd314 fadfb75; 7-8: b45c265 8ce549b c7dae86; review follow-ups e33a58c; gate lint/secret fixes b21c251 4af87ef). Acceptance 340/340, check ok, lint clean, no migration. Slices 4-8 NOT on main.
-- main's GitHub `gate` is RED on a59b74e (lint + secret-in-diff, both fixed on the branch; `review-missing`). Cloudflare builds succeeded, so slices 1-3 are live. Lesson: run the FULL `python3 scripts/gate.py --no-record` before any push to main, not `--only`.
-- Next: final reviewer over d2c923b, b45c265..c7dae86, e33a58c → `Review: ship` trailer (policy docs/policies/merge-gate.md) → full gate green → `acceptance.py baseline` → ask Dan for "push" (slices 4-8) → karen/jenny, tick HC-33. Dan to check on his phone: sign-in behind Cloudflare Access when offline/expired (TD-044a), iOS zoom, keyboard over sheets.
-- Second reading of the locked tests never ran (TD-040). Sub-agents sometimes rewrite coordinator WIP commits: after each agent, `git fetch` and merge, never force-push.
-- Local demo: `npm run dev`, then "Demo-account (alleen lokaal)"; in-memory DB reseeds on restart.
+## Before asking Dan for "push"
+- All six items HC-34..39 built and ticked; acceptance 621/621 admitted and passing; stale tests retired at Dan's yes; origin/main (5766ca3) merged into the branch.
+- Dan said "push en ja" 2026-11-30: migrations 0023-0026 APPLIED to live D1 (via the Cloudflare D1 query tool, rows added to d1_migrations; verified: notes column, wall_ticks, settings_audit, 10 School entries); push of the squash in progress (first push rejected: main had moved). Practice top-up NOT yet run (dry run first, show Dan the counts). Earlier note: local-only branch `ship-hc34-39` = origin/main (5766ca3) + one squash commit a8fea3d of the work branch with `Review: ship` (reviewer verdict 2026-11-30), `Refs: HC-34..39` and one `Acceptance-Change: <slug>` line per touched suite; full `python3 scripts/gate.py --no-record` on it = PASS (only warnings open-prd-questions, acceptance-unmapped). If the work branch changes again, rebuild the squash (`git checkout -B ship-hc34-39 origin/main && git merge --squash claude/inspiring-lovelace-sidoet`, reuse the message) and rerun the gate. Push = `git push origin ship-hc34-39:main` ONLY after Dan says push; then deploy-watcher in background. The work branch's own history fails the gate's protected check (comma-separated trailers in old commits): expected, main only gets the squash. tests/acceptance/calendar-kind-settings/README.md keeps the retired dir present (gate.py reads a removed protected dir as dirty: tooling bug, tell Dan / TECH-DEBT).
+- Dashboard republished 2026-11-30 to https://claude.ai/artifact/26kZii7ybp45ynQBB47X8D (publish via a subagent: the page is ~290 KB).
+- Live steps needing Dan's yes (docs/DEPLOY-CHECKLIST.md): migrations 0023 (School seed), 0024 (date notes), 0025 (wall ticks), 0026 (settings audit), practice top-up (dry run, then apply); tablet reloads once.
+- Open with Dan: explicit approval of docs/specs/wallboard-both-kids.md (he answered "allebei" = default Allebei; not built); earlier items untouched (HC-33 slices 4-8 on branch ccr-f66ed294-lykon3; delivery config REPLACE_WITH_ ids; 'Uitnodigingen FOUT').
 
-## Watch out
-- PRD gate: HC-29, HC-30 no code before Dan's ok. Each push to main needs Dan's explicit ok. Live schema changes need Dan's explicit yes.
-- Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.
+## How to work here
+- PRD gate: product-manager PRD -> present -> explicit approval -> test-writer -> build. A change to acceptance criteria goes back to Dan as a PRD revision.
+- Second reading: build from the PRD alone in a worktree, merge, run the suite (`admit --reference-dir` does not work for vitest). Admit new tests BEFORE the product change exists in the tree, else use a detached worktree at the pre-change commit.
+- Agent worktrees start on an old "Initial commit": tell them to `git reset --hard claude/inspiring-lovelace-sidoet` and symlink node_modules. Only one agent at a time may run acceptance.py map/admit (manifest race). Browser testers use `npm run dev` on this checkout: no src edits while one runs; tell agents to use their own PORT and never pkill.
+- Keep this note short (always-loaded budget 2500 tokens). Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.

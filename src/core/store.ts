@@ -1,6 +1,6 @@
 // Storage layer over the D1-shaped Db (node:sqlite stand-in in tests). All writes validate first.
 import type { Clock } from "../platform/clock";
-import type { Db } from "../platform/db";
+import type { Db, DbStatement } from "../platform/db";
 import { dedupKey } from "./dedup";
 import { normaliseGroup } from "./groups";
 import {
@@ -77,10 +77,13 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       const v = parse(dateInput, input);
       await assertKid(v.kidId);
       const key = dedupKey({ kind: v.kind, title: v.title, start: v.start, kidId: v.kidId });
+      // `notes` is named only when there is text, so a database without migration 0024 still accepts every other date.
+      const cols = ["id", "title", "start", '"end"', "all_day", "kind", "kid_id", "visibility", "dedup_key", "confidence", "status", "attend", "created_at"];
+      const vals: unknown[] = [newId(), v.title, v.start, v.end, v.allDay, v.kind, v.kidId, v.visibility, key, v.confidence, v.status, v.attend, nowIso()];
+      if (v.notes) { cols.push("notes"); vals.push(v.notes); }
       const r = await db.prepare(
-        `INSERT OR IGNORE INTO dates (id, title, start, "end", all_day, kind, kid_id, visibility, dedup_key, confidence, status, attend, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).bind(newId(), v.title, v.start, v.end, v.allDay, v.kind, v.kidId, v.visibility, key, v.confidence, v.status, v.attend, nowIso()).run();
+        `INSERT OR IGNORE INTO dates (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`,
+      ).bind(...vals).run();
       const row = (await one<Raw>("SELECT * FROM dates WHERE dedup_key = ?", key))!;
       // A plan save must not claim a Date that already existed (e.g. from mail): undo could then delete it.
       if (v.source && (r.meta.changes === 1 || v.source.kind !== "plan")) await addSourceLink("date", String(row.id), v.source);
@@ -165,6 +168,15 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       }
       await db.prepare('UPDATE cards SET "column" = ?, status = ?, position = ? WHERE id = ?').bind(column, column === "done" ? "done" : "open", pos, id).run();
       return (await one<CardRow>("SELECT * FROM cards WHERE id = ?", id))!;
+    },
+    /**
+     * Tick or untick a card: the one narrow write the wall may do (ADR 0016) and what the parent tick uses too. Sets the column
+     * (done / todo) and the status that follows it; no other column. `also` statements (e.g. an audit row) run in the same batch.
+     */
+    async setCardDone(id: string, done: boolean, also: DbStatement[] = []): Promise<void> {
+      const set = db.prepare('UPDATE cards SET "column" = ?, status = ? WHERE id = ?').bind(done ? "done" : "todo", done ? "done" : "open", id);
+      if (also.length) await db.batch([set, ...also]);
+      else await set.run();
     },
     getCard: (id: string) => one<CardRow>("SELECT * FROM cards WHERE id = ?", id),
     listCards: () => many<CardRow>("SELECT * FROM cards ORDER BY created_at, id"),

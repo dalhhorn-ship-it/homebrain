@@ -1,25 +1,38 @@
-// UI contribution of the wall feature (HC-32 slice 5): Meer, "Wandscherm". Create a link for the tablet wall (whole family or only
-// Loui), see and copy it right after creating, revoke it. The link is shown once: the server keeps only a hash, so a later visit shows
-// the scope of the link, not the link itself (create a new one when it is lost).
+// UI contribution of the wall feature (HC-32 slice 5, HC-37): Meer, "Wandscherm". Create a link for the tablet wall ("Mijn week" with
+// a kid switch on the wall itself), see and copy it right after creating, revoke it. The link is shown once: the server keeps only a
+// hash, so a later visit shows that a link is active, not the link itself (create a new one when it is lost).
 import { useState } from "preact/hooks";
 import { api, usePoll } from "../../../ui/api";
 import { ErrorNote, Loading } from "../../../ui/components";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
 
-type Mode = "family" | "loui";
-interface LinkState { active: boolean; mode: Mode | null; createdAt: string | null }
-const MODES: { id: Mode; label: string; about: string }[] = [
-  { id: "family", label: "Hele gezin", about: "Toont de eerstvolgende afspraken van het hele gezin." },
-  { id: "loui", label: "Alleen Loui", about: "Toont de eerstvolgende afspraken zonder die van Edial, plus Loui's toetsen en de oefenmomenten van deze week." },
-];
-const labelOf = (m: Mode | null) => MODES.find((x) => x.id === m)?.label ?? "";
+interface LinkState { active: boolean; createdAt: string | null }
+interface Tick { id: string; done: boolean; at: string; title: string | null; kid: string | null }
+const stamp = (iso: string) => new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+
+/** The last 20 ticks made on the wall (HC-37): who ticked what and when, so a wrong tick can be spotted and undone in the app. */
+export function WallTicks(p: { onUnauthorized?: () => void }) {
+  const { data } = usePoll<{ ticks: Tick[] }>("/wall/ticks", p.onUnauthorized, 30_000);
+  if (!data) return null;
+  return (
+    <div class="form-card">
+      <p><strong>Laatste vinkjes op het wandscherm</strong></p>
+      {data.ticks.length ? (
+        <ul class="rows">
+          {data.ticks.map((t) => (
+            <li key={t.id}><span class="mono muted">{stamp(t.at)}</span> <span class="grow">{t.title ?? "(kaart is weg)"}{t.kid ? ` (${t.kid})` : ""}</span> <span>{t.done ? "afgevinkt" : "weer open"}</span></li>
+          ))}
+        </ul>
+      ) : <p class="muted">Nog niets afgevinkt.</p>}
+    </div>
+  );
+}
 const origin = () => (typeof location !== "undefined" && typeof location.origin === "string" ? location.origin : "");
 const since = (iso: string | null) => (iso ? new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", day: "numeric", month: "long" }).format(new Date(iso)) : "");
 
 export function WallSection(p: SectionProps) {
   const { data, error, reload } = usePoll<LinkState>("/wall/link", p.onUnauthorized);
   const [local, setLocal] = useState<LinkState | null>(null);
-  const [choice, setChoice] = useState<Mode>("family");
   const [shown, setShown] = useState<string | null>(null); // the full link, only right after creating
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -30,9 +43,9 @@ export function WallSection(p: SectionProps) {
   const create = async () => {
     setBusy(true); setFail(null);
     try {
-      const r = await api<{ mode: Mode; token: string; url: string }>("/wall/link", { method: "POST", body: { mode: choice } });
+      const r = await api<{ token: string; url: string }>("/wall/link", { method: "POST", body: {} });
       setShown(`${origin()}${r.url}`);
-      setLocal({ active: true, mode: r.mode, createdAt: new Date().toISOString() });
+      setLocal({ active: true, createdAt: new Date().toISOString() });
       setConfirm(false);
       void reload();
     } catch { setFail("Dat lukte niet. Probeer het opnieuw."); }
@@ -42,7 +55,7 @@ export function WallSection(p: SectionProps) {
     setBusy(true); setFail(null);
     try {
       await api("/wall/link", { method: "DELETE", body: {} });
-      setLocal({ active: false, mode: null, createdAt: null }); setShown(null); setConfirm(false);
+      setLocal({ active: false, createdAt: null }); setShown(null); setConfirm(false);
       p.onNotice?.("Link ingetrokken");
       void reload();
     } catch { setFail("Dat lukte niet. De link is nog actief."); }
@@ -54,13 +67,12 @@ export function WallSection(p: SectionProps) {
   };
 
   if (!link) return <div><Loading error={error} onRetry={reload} /></div>;
-  const about = MODES.find((m) => m.id === choice)!.about;
   return (
     <div class="form">
       <ErrorNote message={fail ?? error} />
       {active ? (
         <div class="form-card">
-          <p><strong>Wandscherm actief: {labelOf(link.mode)}</strong>{link.createdAt ? <span class="muted"> (sinds {since(link.createdAt)})</span> : null}</p>
+          <p><strong>Wandscherm actief: Mijn week</strong>{link.createdAt ? <span class="muted"> (sinds {since(link.createdAt)})</span> : null}</p>
           {shown ? (
             <>
               <label>Link voor het wandscherm <input readOnly value={shown} onFocus={(e) => (e.target as HTMLInputElement).select?.()} /></label>
@@ -76,15 +88,9 @@ export function WallSection(p: SectionProps) {
             </div>
           ) : <div class="form-actions"><button type="button" class="btn" onClick={() => setConfirm(true)}>Link intrekken</button></div>}
         </div>
-      ) : <p class="muted">Er is geen wandscherm-link actief. Kies wat het scherm toont en maak een link.</p>}
-      <fieldset>
-        <legend>{active ? "Nieuwe link" : "Wat toont het scherm?"}</legend>
-        <div class="filters" role="group" aria-label="Wat toont het scherm?">
-          {MODES.map((m) => <button type="button" key={m.id} class="btn" aria-pressed={choice === m.id} onClick={() => setChoice(m.id)}>{m.label}</button>)}
-        </div>
-        <p class="muted">{about}</p>
-        <div class="form-actions"><button type="button" class="btn primary" disabled={busy} onClick={() => void create()}>{active ? "Nieuwe link maken" : "Link maken"}</button></div>
-      </fieldset>
+      ) : <p class="muted">Er is geen wandscherm-link actief. Maak een link voor de tablet: het scherm toont Mijn week, met een keuze tussen Loui en Edial.</p>}
+      <div class="form-actions"><button type="button" class="btn primary" disabled={busy} onClick={() => void create()}>{active ? "Nieuwe link maken" : "Link maken"}</button></div>
+      <WallTicks onUnauthorized={p.onUnauthorized} />
     </div>
   );
 }

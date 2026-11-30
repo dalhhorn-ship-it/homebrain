@@ -15,8 +15,9 @@ ul { list-style: none; margin: 0; padding: 0; }
 .shell[data-locked] { overscroll-behavior: none; }
 .topbar { flex: none; height: var(--bar-h); display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); border-bottom: 1px solid var(--line); background: var(--bg); }
 .topbar .spacer { flex: 1; }
-.nav { display: flex; gap: var(--space-1); height: 100%; }
-.nav button { white-space: nowrap; position: relative; display: flex; align-items: center; padding: 0 var(--space-3); background: none; border: 0; color: var(--ink-muted); cursor: pointer; }
+.nav { display: flex; gap: var(--space-1); height: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav button { flex: none; white-space: nowrap; position: relative; display: flex; align-items: center; padding: 0 var(--space-3); background: none; border: 0; color: var(--ink-muted); cursor: pointer; }
 .nav button:hover { color: var(--ink); background: var(--surface-hover); }
 .nav button[aria-current="page"] { color: var(--ink); font-weight: 600; }
 .nav button[aria-current="page"]::after { content: ""; position: absolute; left: var(--space-2); right: var(--space-2); bottom: 0; height: 2px; background: var(--beacon); }
@@ -57,9 +58,15 @@ ul { list-style: none; margin: 0; padding: 0; }
 .title { font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; }
 
 /* Phone: single column, bottom tab bar; the page body scrolls inside .main, panes stack. */
-[data-layout="phone"] .nav { position: static; flex: none; height: calc(var(--tabbar-height) + env(safe-area-inset-bottom)); padding: 0 var(--space-1) env(safe-area-inset-bottom); background: var(--surface-raised); border-top: 1px solid var(--line); justify-content: space-around; }
-[data-layout="phone"] .nav button { flex: 1; justify-content: center; padding: 0; font-size: 12px; line-height: 16px; }
-[data-layout="phone"] .nav button[aria-current="page"]::after { top: 0; bottom: auto; }
+/* Phone menu (ADR 0015): a fixed 44 px "Menu" button bottom-left replaces the tab bar; its panel lists every destination. */
+.phone-menu-btn { position: fixed; z-index: 4; left: var(--space-3); bottom: calc(var(--space-3) + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: var(--space-2); max-width: calc(100vw - 2 * var(--space-3)); min-height: var(--control-touch); padding: 0 var(--space-3); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-full); cursor: pointer; }
+.phone-menu-btn .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone-menu-back { position: fixed; inset: 0; z-index: 5; background: rgba(0, 0, 0, 0.3); display: flex; align-items: flex-end; justify-content: flex-start; }
+.phone-menu { display: flex; flex-direction: column; width: min(320px, 100vw); max-height: 100%; overflow-y: auto; margin: 0 0 calc(var(--space-3) + var(--control-touch) + var(--space-2) + env(safe-area-inset-bottom)) var(--space-3); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); }
+.phone-menu button { min-height: var(--control-touch); height: var(--control-touch); padding: 0 var(--space-3); text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.phone-menu button:last-child { border-bottom: 0; }
+.phone-menu button[aria-current="page"] { font-weight: 600; background: var(--surface-hover); box-shadow: inset 3px 0 0 var(--beacon); }
+[data-layout="phone"] .main { padding-bottom: calc(var(--control-touch) + var(--space-4) + env(safe-area-inset-bottom)); }
 [data-layout="phone"] .body.split { display: block; overflow-y: auto; }
 [data-layout="phone"] .pane, [data-layout="phone"] .right { display: block; min-height: auto; }
 [data-layout="phone"] .right { border-left: 0; }
@@ -120,6 +127,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .kcard.selected { border-color: var(--beacon); }
 .kcard.dragging { opacity: 0.4; }
 .ktitle { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 20px; }
+.test-sub { display: block; font-size: 12px; line-height: 16px; }
 .kfoot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-2); }
 .kmeta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: 12px; min-width: 0; }
 .kind { font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.04em; }
@@ -202,6 +210,11 @@ ul { list-style: none; margin: 0; padding: 0; }
 .agenda-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: 12px; line-height: 20px; }
 .agenda-chips { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1); max-width: 40%; }
 /* Phone (HC-32 c40): one compact row, title and meta beside the chips; "Bevestigd" is the normal state and is left out. */
+/* Tablet (HC-39): the agenda pane is narrow, so the card grows with its content (no 80px clip), the pills stack at their own width
+   instead of taking 40% of the row, and the title keeps the rest (2 lines, ellipsis); kind label and kid chip wrap onto the line below. */
+[data-layout="tablet"] .rows > li.agenda-card { max-height: none; align-items: flex-start; gap: var(--space-2); }
+[data-layout="tablet"] .agenda-main { min-width: 0; }
+[data-layout="tablet"] .agenda-chips { max-width: none; flex-direction: column; align-items: flex-end; flex-wrap: nowrap; }
 [data-layout="phone"] .rows > li.agenda-card { max-height: none; flex-wrap: nowrap; gap: var(--space-2); }
 [data-layout="phone"] .agenda-chips { width: 76px; max-width: none; flex-wrap: wrap; justify-content: flex-end; }
 [data-layout="phone"] .agenda-chips .status-ok { display: none; }
@@ -284,7 +297,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .task-row .due { white-space: nowrap; }
 .drafts-head { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--control-touch); padding: 0; background: none; border: 0; color: var(--ink); font-size: 13px; text-align: left; cursor: pointer; }
 .drafts > .rows { margin-bottom: var(--space-2); }
-[data-layout="phone"] .toast-host { bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + var(--space-2)); }
+[data-layout="phone"] .toast-host { bottom: calc(var(--space-3) + var(--control-touch) + var(--space-2) + env(safe-area-inset-bottom)); } /* clear of the fixed Menu button */
 [data-layout="phone"] .extras { padding-block: 0; }
 /* Taken sub-bar wraps (switch and filters stay in view); chips and switch get a thumb-sized tap area */
 [data-layout="phone"] .subbar { flex-wrap: wrap; justify-content: flex-start; overflow-x: visible; padding-block: var(--space-1); }
@@ -334,9 +347,23 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 [data-layout="phone"] .cal .day { height: 52px; min-height: 52px; }
 [data-layout="phone"] .cal .dow { line-height: 16px; }
 [data-layout="phone"] .subbar .filters.end { flex-wrap: nowrap; flex: none; margin: 0; }
+/* Tablet (744-1179: the tablet layout): the tab nav gets its own full-width row under the top bar; date control, search and + Plan stay on the first row. */
+.nav { --fade: 24px; }
+.nav[data-fade-end="true"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent); }
+.nav[data-fade-start="true"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade)); mask-image: linear-gradient(to right, transparent, #000 var(--fade)); }
+.nav[data-fade-start="true"][data-fade-end="true"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+@media (min-width: 744px) and (max-width: 1179px) {
+  .topbar { flex-wrap: wrap; height: auto; min-height: var(--bar-h); row-gap: 0; padding-top: var(--space-1); }
+  .topbar > :not(.nav) { min-height: 32px; }
+  .topbar .nav { order: 10; flex: 1 0 100%; height: var(--control-touch); margin-top: var(--space-1); }
+  .nav button { min-height: var(--control-touch); padding: 0 var(--space-2); font-size: 14px; }
+}
 @media (max-width: 800px) { .nav button { padding: 0 var(--space-2); } }
 /* every control has a 44px tap area on a phone */
 [data-layout="phone"] .icon-btn, [data-layout="phone"] .search-btn { min-width: var(--control-touch); min-height: var(--control-touch); }
+/* The "⌕" glyph is tiny in most fonts (about 8px at 15px); on the phone it is a drawn icon (24px box, about 19px ink) inside the 44px target (HC-39). */
+[data-layout="phone"] .search-btn::before { content: ""; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--search-glyph) center / contain no-repeat; mask: var(--search-glyph) center / contain no-repeat; }
+[data-layout="phone"] .search-btn { --search-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E"); }
 [data-layout="phone"] .plan, [data-layout="phone"] .range-label, [data-layout="phone"] .hit, [data-layout="phone"] .btn.slim { min-height: var(--control-touch); }
 [data-layout="phone"] .range-label { min-width: var(--control-touch); }
 [data-layout="phone"] .chip, [data-layout="phone"] .seg button { min-width: var(--control-touch); }
@@ -345,3 +372,38 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 [data-layout="phone"] .search-input { min-height: var(--control-touch); font-size: 16px; }
 .cal + .section { margin-top: var(--space-3); }
 .subbar .filters.scroll { flex: 1 1 auto; min-width: 0; overflow-x: auto; padding: 2px; }
+
+/* ---- HC-35: Schema week, idea cards ---- */
+.schema-week section { margin-bottom: var(--space-4); }
+.schema-week .day-name { flex: none; width: 7.5em; }
+.schema-week li[aria-current="date"] .day-name { color: var(--beacon); }
+.week-item { display: block; }
+.section-title { margin: var(--space-4) 0 var(--space-2); font-size: 17px; line-height: 24px; font-weight: 600; }
+.ideas { gap: var(--space-2); }
+.idea { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); }
+.idea-text { display: block; overflow-wrap: anywhere; }
+.idea-meta { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); font-size: 13px; }
+.idea .btn { flex: none; }
+[data-layout="phone"] .idea { flex-wrap: wrap; }
+.agenda-meta .source { color: var(--beacon); }
+
+/* HC-38 switch and "Wat gaat waarheen" matrix: one DOM tree, a grid on tablet and laptop, a card per kind on a phone. */
+.switch { min-width: var(--control-touch); min-height: var(--control-touch); display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; padding: 0; color: var(--ink-muted); }
+.switch-track { width: 44px; height: 24px; border-radius: 12px; background: var(--line-strong); display: inline-flex; align-items: center; padding: 2px; box-sizing: border-box; }
+.switch-knob { width: 20px; height: 20px; border-radius: 50%; background: var(--surface); transition: none; }
+.switch[aria-checked="true"] .switch-track { background: var(--clear); justify-content: flex-end; }
+.switch:focus-visible { outline: 2px solid var(--beacon); outline-offset: 2px; }
+.switch.na { cursor: default; opacity: 0.5; }
+.matrix { display: grid; gap: 0; }
+.matrix-head, .matrix-row { display: grid; grid-template-columns: minmax(8rem, 1.4fr) repeat(3, minmax(6rem, 1fr)); align-items: center; border-bottom: 1px solid var(--line); }
+.matrix-head { font-weight: 600; padding: var(--space-2) 0; }
+.matrix-cell { display: flex; justify-content: flex-start; align-items: center; }
+.matrix-chan { display: none; }
+.matrix-confirm { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; margin: var(--space-2) 0; }
+@media (max-width: 743px) {
+  .matrix-head { display: none; }
+  .matrix-row { grid-template-columns: 1fr; padding: var(--space-3); margin-bottom: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
+  .matrix-label { font-weight: 600; }
+  .matrix-cell { justify-content: space-between; }
+  .matrix-chan { display: inline; }
+}

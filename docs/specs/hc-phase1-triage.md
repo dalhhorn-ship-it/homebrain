@@ -61,7 +61,7 @@ In:
 - Assumption: Klassenbrief 4 "Maandag" for Week tegen het pesten means the Monday after the sent date (21 Sep). Dropped either way, as it is before 2026-11-29.
 - Assumption: group-to-kid mapping lives in app settings, seeded with a fixture mapping in tests. Real names never enter fixtures (use "Kind A").
 - Assumption: "marked processed" is stored in the app, not as a Gmail label (Gmail changes are out of mission scope). The `copilot/processed` label is added later.
-- Assumption: practise Cards: one per test, placed 2 days before the test date (default, changeable in review).
+- Assumption: practise Cards: one per test, placed 2 days before the test date (default, changeable in review). Superseded by HC-36 (docs/specs/toets-three-practice.md): up to three moments from the shared rule in `src/core/practice.ts`.
 - Assumption: the batch is read-only from Gmail, only to build anonymised fixtures. Real mail never lands in git.
 - Assumption: Gmail is replaced by a stand-in (folder of fixture files) in all tests and until credentials exist.
 

@@ -14,6 +14,7 @@ One optional string, `PAUSED`, read on every request and cron tick (src/env.ts `
 | `digest` | the `sunday-digest` cron job is skipped | src/worker.ts scheduled loop |
 | `ingest` | `/api/automation/v1/*` answers 503 `paused` after the token check | src/platform/app.ts |
 | `wall` | `/api/wall/*` answers 503 `paused` | src/platform/app.ts |
+| `weekmail` | the `weekmail` cron job (Saturday week mail, ADR 0016) is skipped and `outbox/claim` hides `weekmail:` mail; `digest` then hides only `digest:` mail, so each stops only its own mail | src/worker.ts scheduled loop, src/features/delivery/server.ts |
 
 Set it as a Worker **secret** (`wrangler secret put PAUSED`), not in wrangler.jsonc `vars`, so a later Git deploy does not overwrite it; remove it with `wrangler secret delete PAUSED`. Unknown values are ignored. Unset means everything runs.
 

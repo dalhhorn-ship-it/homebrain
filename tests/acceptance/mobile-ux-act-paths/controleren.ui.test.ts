@@ -173,7 +173,8 @@ describe("HC-32 slice 4: a Voorstel in the agenda leads to its proposal", () => 
       const pill = m.all((n) => /^Voorstel$/.test(visibleName(n)), [row!])[0];
       const handler = [pill, ...tap].find((n) => n && typeof n.props.onClick === "function")!;
       await m.click(handler);
-      expect(m.button("Schoolnieuws"), "not the Meer menu").toBeUndefined();
+      // HC-35 c6/c7/c14: Schoolnieuws is a top tab now (visible on tablet); the Meer menu is recognised by "Week van Loui" instead
+      expect(m.button(/^Week van Loui/), "not the Meer menu").toBeUndefined();
       const target = rowOf(m, "Uitnodiging ouderavond");
       expect(target, "the proposal is visible in Controleren").toBeTruthy();
       const mark = (n: N) => /highlight|active|selected|focus|current|target/i.test(cls(n).join(" ")) || ["aria-current", "data-highlight", "data-highlighted", "data-selected", "data-active"].some((a) => n.props[a] !== undefined && n.props[a] !== false && n.props[a] !== "false");
