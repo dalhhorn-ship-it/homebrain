@@ -55,7 +55,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 
 - [x] HC-29 Quick plan modal: grid + Meer opties, inline field validation, instant Dutch smart-input parsing (M, 3 slices) (docs/specs/quick-plan-modal.md)
 
-- [~] HC-30 Sunday digest email in the app's design: shared tokens, email-safe HTML cards, Schoolnieuws cap, htmlBody + plain-text send (M, 3 slices) (docs/specs/digest-email-design.md)
+- [x] HC-30 Sunday digest email in the app's design: shared tokens, email-safe HTML cards, Schoolnieuws cap, htmlBody + plain-text send (M, 3 slices) (docs/specs/digest-email-design.md)
 
 - [x] HC-31 Uitjes: show Dan's weekly brief (Drive Key docs/uitjes.md) in Meer → Uitjes, safe Markdown with clickable event links; ingested by the daily run (M) (docs/specs/uitjes-ideas.md)
 

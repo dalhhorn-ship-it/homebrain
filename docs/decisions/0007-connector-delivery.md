@@ -26,7 +26,7 @@ Parent browser → Cloudflare Access (allowlist, OTP) → Worker verifies Cf-Acc
 - Auth is bearer `DELIVERY_TOKEN`: 32+ random bytes, a constant-time compare, fail closed when unset. It is accepted only on this prefix. `AUTOMATION_TOKEN` is rejected here and `DELIVERY_TOKEN` is rejected on the automation zone.
 - `POST /outbox/claim {limit≤20}` returns `{leaseSeconds: 900, items: [{id, op, idemKey, payload}]}`. `op` is one of `event.create | event.update | event.cancel | mail.send`.
   - Event payload: `{calendarKey: family|work, marker, title, description, start, end, allDay, attendees[], busy}`; update and cancel also carry `externalId` (the id stored from the create ack). `busy` maps to the connector's `availability`; `description` ends with the marker `[parent-os:key=<idemKey>]` (app-generated, opaque).
-  - Mail payload: `{to, subject, text}`. It is text plus html (HC-30), ≤ 96 KB (Gmail clips at ~102 KB), and has one parent per item.
+  - Mail payload: `{to, subject, text, html}`. It is text plus html (HC-30), ≤ 96 KB (Gmail clips at ~102 KB), and has one parent per item.
 - `POST /outbox/:id/ack {idemKey, result: done|gone|failed, externalId?, code?, echo: {calendarKey?, to?|attendees?}}`. Acking twice is a no-op (200). An ack for a superseded item returns 409, and the run moves on. `POST /finish {tokensIn, tokensOut, counts}` writes a run report for automation `delivery`.
 - Table `deliveries` (migration 0017): `id, op, target, item_key, idem_key UNIQUE, payload JSON, state pending|claimed|done|gone|failed|uncertain|expired, attempts, lease_until, external_id, code, created_at, updated_at`. There is at most one open item per `(target, item_key)`: a newer plan replaces a pending one.
 - Idempotency:

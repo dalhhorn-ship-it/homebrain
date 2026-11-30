@@ -23,7 +23,7 @@
 | docs/DEPLOY-CHECKLIST.md | 106 | For Dan, every deploy.… — sections: 1. One-time…:5, 2. Config…:24, 3. Database:53, 4. Go /…:57, 5. Smoke…:66, 6. Kill…:76, 7. Rollback…:91 |
 | docs/GOAL.md | 63 | Parent OS… |
 | docs/OPERATING-MODEL.md | 71 | How this project is… — sections: Path and rigor:5, Agents and…:11, Practices…:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations…:68 |
-| docs/TECH-DEBT.md | 48 | Known shortcuts and… — sections: Open:7, Resolved:43 |
+| docs/TECH-DEBT.md | 49 | Known shortcuts and… — sections: Open:7, Resolved:43 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for… — sections: Start a new…:5, Adopt an…:18, The flow:38, What's inside:69, Guard rails,…:84, Autonomy pack:91, Commands:111, Maintaining…:128, License:132 |
 | docs/decisions/0003-threat-model.md | 83 | 0003 — Threat model… — sections: Context:5, Assets:8, Trust…:18, Threats and…:36, Options…:64, Decision:69, Assumptions…:72, Residual risks:78, Consequences:82 |
 | docs/decisions/0004-architecture.md | 114 | 0004 — Architecture:… — sections: Context:5, Options:8, Decision:14, Components…:17, Data model…:36, Triage…:39, Test strategy:60, Commands…:66, Folder layout:79, Secrets and…:82, Risks and…:85, Assumptions:89, Build order…:92, Consequences:113 |
