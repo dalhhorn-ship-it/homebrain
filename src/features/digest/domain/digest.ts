@@ -27,7 +27,7 @@ const shortDay = (civil: string) => {
 
 /** First sentence or line of a summary, capped; the full text stays behind the link. */
 export function headline(text: string, max = 100): string {
-  const first = sanitiseTitle(text.trim().split(/\n|(?<=[.!?])\s/)[0] ?? "", 400); // T18: no marker text, no control characters
+  const first = sanitiseTitle((text.trim().split(/\n|(?<=[.!?])\s/)[0] ?? "").replace(/^[-*•]\s+/, ""), 400); // T18: no marker text, no control characters
   return first.length > max ? `${first.slice(0, max - 1).trimEnd()}…` : first;
 }
 

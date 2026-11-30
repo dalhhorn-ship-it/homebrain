@@ -7,6 +7,8 @@ import { usePoll } from "../api";
 import type { CalMode } from "../range";
 import type { SectionProps } from "../registry";
 
+const isBreak = (d: DateView) => d.kind === "holiday" || d.kind === "study_day";
+
 export interface CalendarData { today: string; kids: Kid[]; dates: DateView[] }
 
 export interface CalendarProps {
@@ -34,6 +36,7 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
   const month = Number(anchor.slice(5, 7));
   const toggleLayer = (l: Visibility) => setLayers(layers.includes(l) ? layers.filter((x) => x !== l) : [...layers, l]);
   const shown = datesOnDay(dates, selected);
+  const named = new Set<string>();
 
   const sub = (
     <>
@@ -55,11 +58,15 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
         <div class="cal" role="grid" aria-label={formatMonth(year, month)}>
           {WEEKDAY_HEADS.map((w) => <div key={w} class="dow">{w}</div>)}
           {monthGrid(year, month).map((day) => {
-            const on = datesOnDay(dates, day);
+            const all = datesOnDay(dates, day);
+            const brk = all.find(isBreak); // holiday / study day: the day is tinted, the name shows once per span (first day in this view)
+            const name = brk && !named.has(brk.id) ? (named.add(brk.id), brk.title) : null;
+            const on = all.filter((d) => !isBreak(d));
             return (
-              <button type="button" key={day} class={`day${Number(day.slice(5, 7)) !== month ? " out" : ""}${day === data.today ? " today" : ""}`} aria-pressed={day === selected} aria-label={`${formatLongDay(day)}, ${on.length} afspraken`} onClick={() => { setSelected(day); if (!on.length) onPlanDay?.(day); }}>
+              <button type="button" key={day} class={`day${Number(day.slice(5, 7)) !== month ? " out" : ""}${day === data.today ? " today" : ""}${brk ? (brk.kind === "holiday" ? " holiday" : " study") : ""}`} aria-pressed={day === selected} aria-label={`${formatLongDay(day)}, ${all.length} afspraken`} onClick={() => { setSelected(day); if (!all.length) onPlanDay?.(day); }}>
                 <span class="num mono">{dayNumber(day)}</span>
-                {on.length ? <span class="pill beacon n">{on.length}</span> : null}
+                {all.length ? <span class="pill beacon n">{all.length}</span> : null}
+                {name ? <span class="ev hol-name">{name}</span> : null}
                 {on.slice(0, 3).map((d) => <span key={d.id} class="ev">{d.title}</span>)}
                 {on.length > 3 ? <span class="ev muted">+{on.length - 3}</span> : null}
               </button>
@@ -71,7 +78,7 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
           {weekDays(anchor).map((day) => {
             const on = datesOnDay(dates, day);
             return (
-              <Section key={day} title={formatDay(day)}>
+              <Section key={day} title={formatDay(day)} tint={on.some(isBreak) ? (on.find(isBreak)!.kind === "holiday" ? "holiday" : "study") : undefined}>
                 {on.length ? <ul class="rows card">{on.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} today={data.today} />)}</ul> : <p class="muted">Niets gepland.</p>}
               </Section>
             );

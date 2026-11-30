@@ -1,33 +1,74 @@
-// Meer section "Loui's week": week picker plus a button that opens the A4 print page.
+// Meer sections "Week van Loui" / "Week van Edial": one screen with a kid switcher (the URL carries ?kid=), week picker, the 7 days,
+// a Binnenkort block, a link to Schema and a button that opens the A4 print page.
 import { useState } from "preact/hooks";
-import { Empty, ErrorNote } from "../../../ui/components";
+import { ErrorNote } from "../../../ui/components";
 import { usePoll } from "../../../ui/api";
 import type { SectionProps, UiContribution } from "../../../ui/registry";
-import type { LouiWeek } from "../domain/week";
+import { ICONS, SOON_EMPTY, type LineType, type LouiWeek, type WeekDay } from "../domain/week";
 
-function LouiWeekSection(p: SectionProps) {
+const KIDS = ["Loui", "Edial"];
+const quiet = (d: WeekDay) => !d.school && !d.holiday && !d.schedule.length && !d.events.length && !d.tests.length && !d.practise.length && !d.bring.length;
+
+function KidWeekSection({ start, ...p }: SectionProps & { start: string }) {
+  const [kid, setKidState] = useState(start);
   const [week, setWeek] = useState("");
-  const q = week ? `?week=${week}` : "";
-  const { data, error } = usePoll<LouiWeek>(`/loui-week${q}${q ? "&" : "?"}format=json`, p.onUnauthorized);
+  const setKid = (k: string) => {
+    setKidState(k);
+    if (typeof history !== "undefined") history.replaceState(null, "", `?kid=${encodeURIComponent(k)}`);
+  };
+  const q = `?kid=${encodeURIComponent(kid)}${week ? `&week=${week}` : ""}`;
+  const { data, error } = usePoll<LouiWeek>(`/loui-week${q}&format=json`, p.onUnauthorized);
+  const ic = (t: LineType) => (data?.icons ? <span class="wk-ic" aria-hidden="true">{ICONS[t]} </span> : null);
   return (
     <div>
       <ErrorNote message={error} />
+      <div class="filters" role="group" aria-label="Kind">
+        {KIDS.map((k) => <button type="button" key={k} class="chip" aria-pressed={kid === k} onClick={() => setKid(k)}>{k}</button>)}
+      </div>
       <p>
         <label>Week van <input type="date" value={week || data?.weekStart || ""} onInput={(e) => setWeek((e.target as HTMLInputElement).value)} /></label>{" "}
-        <a class="btn" href={`/api/app/loui-week/print${q}`} target="_blank" rel="noopener">Print week</a>
+        <a class="btn" href={`/api/app/loui-week/print${q}`} target="_blank" rel="noopener">Print week</a>{" "}
+        <button type="button" class="btn" onClick={() => p.onOpenSection?.("schema")}>Schema</button>
       </p>
-      {data ? (data.empty ? <Empty>Geen toetsen of afspraken deze week</Empty> : (
-        <ul class="rows card">
-          {data.days.filter((d) => d.tests.length || d.bring.length || d.events.length).map((d) => (
-            <li key={d.date}><span class="mono muted" style={{ minWidth: "7em" }}>{d.weekday} {d.label}</span>
-              <span class="grow">{[...d.events.map((e) => e.title), ...d.tests.map((t) => `Toets: ${t.title}`), ...d.bring.map((b) => `Meenemen: ${b}`)].join(", ")}</span></li>
-          ))}
-        </ul>
-      )) : <p class="muted">Laden...</p>}
+      {data ? (
+        <>
+          <ul class="rows card">
+            {data.days.map((d) => (
+              <li key={d.date} class={d.holiday ? "holiday" : ""}>
+                <span class="mono muted" style={{ minWidth: "7em" }}>{d.weekday} {d.label}</span>
+                <span class="grow">
+                  {d.school ? <div>{ic("school")}{d.school}</div> : d.holiday ? <div>{d.holiday}</div> : null}
+                  {d.schedule.map((e) => <div key={e.id}>{ic(e.type)}{e.text}</div>)}
+                  {d.events.map((e) => <div key={e.id}>{e.time ? `${e.time} ` : ""}{e.title}</div>)}
+                  {d.tests.map((t) => <div key={t.id}>{ic("toets")}Toets: {t.title}</div>)}
+                  {d.practise.map((x, i) => <div key={`p${i}`}>{ic("oefenen")}Oefenen: {x}</div>)}
+                  {d.bring.map((b, i) => <div key={`b${i}`}>{ic("meenemen")}Meenemen: {b}</div>)}
+                  {quiet(d) ? <span class="muted">Niets bijzonders</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <h3 class="headline" style={{ margin: "var(--space-3) 0 var(--space-1)" }}>Binnenkort</h3>
+          {data.soon.length ? (
+            <ul class="rows card">
+              {data.soon.map((s, i) => <li key={i}><span class="mono muted" style={{ minWidth: "7em" }}>{s.weekday} {s.label}</span><span class="grow">{s.title}</span></li>)}
+              {data.soonMore ? <li><span class="muted">+{data.soonMore} meer</span></li> : null}
+            </ul>
+          ) : <p class="muted">{SOON_EMPTY}</p>}
+        </>
+      ) : <p class="muted">Laden...</p>}
     </div>
   );
 }
 
+const fromUrl = (fallback: string) => {
+  const q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("kid") : null;
+  return q && KIDS.includes(q) ? q : fallback;
+};
+
 export const ui: UiContribution = {
-  meerSections: [{ id: "loui-week", title: "Loui's week", order: 30, component: LouiWeekSection }],
+  meerSections: [
+    { id: "loui-week", title: "Week van Loui", order: 30, component: (p) => <KidWeekSection {...p} start={fromUrl("Loui")} /> },
+    { id: "edial-week", title: "Week van Edial", order: 31, component: (p) => <KidWeekSection {...p} start="Edial" /> },
+  ],
 };

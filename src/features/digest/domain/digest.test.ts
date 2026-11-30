@@ -95,6 +95,7 @@ describe("buildDigest", () => {
   });
   it("helpers", () => {
     expect(headline("x".repeat(200)).length).toBe(100);
+    expect(headline("- Er is een nieuwe klassenbrief.\n- Inhoud in bijlage.")).toBe("Er is een nieuwe klassenbrief.");
     expect(dutchDate("2026-01-05")).toBe("5 januari 2026");
   });
 });

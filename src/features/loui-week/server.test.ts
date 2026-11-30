@@ -55,4 +55,16 @@ describe("loui-week routes", () => {
     expect(html).not.toContain("<script>");
     expect(html).not.toContain("Alleen ouder");
   });
+  it("?kid= picks a kid by name or id, 404 for an unknown kid", async () => {
+    const { get, store } = await app();
+    const edial = (await store.kids()).find((k) => k.name === "Edial")!;
+    for (const q of ["Edial", "edial", edial.id]) expect(((await (await get(`?format=json&kid=${q}`)).json()) as any).kid.name).toBe("Edial");
+    expect(((await (await get("?format=json")).json()) as any).kid.name).toBe("Loui");
+    expect((await get("?kid=Nobody")).status).toBe(404);
+  });
+  it("Edial's print page has icons, Loui's does not", async () => {
+    const { get } = await app();
+    expect(await (await get("/print?kid=Edial")).text()).toContain("🏫");
+    expect(await (await get("/print?kid=Loui")).text()).not.toContain("🏫");
+  });
 });

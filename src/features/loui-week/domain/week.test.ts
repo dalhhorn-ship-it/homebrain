@@ -8,19 +8,22 @@ const c = (o: Partial<CardRow>): CardRow => ({ position: 0, id: "c", system_key:
 describe("loui week", () => {
   it("snaps to Monday", () => { expect(mondayOf("2026-12-06")).toBe("2026-11-30"); expect(mondayOf("2026-11-30")).toBe("2026-11-30"); });
   it("pads practise boxes to 2, excludes other kid and parent cards", () => {
-    const w = buildLouiWeek({ monday: "2026-11-30", loui: "L", dates: [d({ id: "t", kind: "test", kid_id: "L", title: "Topo" }), d({ id: "e", kind: "test", kid_id: "E", title: "Breuk" })], cards: [c({ type: "oefenen", test_date_id: "t", kid_id: "L" }), c({ title: "Facturen" })] });
+    const w = buildLouiWeek({ monday: "2026-11-30", kid: "L", dates: [d({ id: "t", kind: "test", kid_id: "L", title: "Topo" }), d({ id: "e", kind: "test", kid_id: "E", title: "Breuk" })], cards: [c({ type: "oefenen", test_date_id: "t", kid_id: "L" }), c({ title: "Facturen" })] });
     expect(w.days[3]!.tests).toEqual([{ id: "t", title: "Topo", boxes: ["x", ""] }]);
     const html = renderPrint(w);
     expect(html).not.toContain("Breuk");
     expect(html).not.toContain("Facturen");
   });
   it("empty week and escaping", () => {
-    expect(renderPrint(buildLouiWeek({ monday: "2026-11-30", loui: "L", dates: [], cards: [] }))).toContain("Geen toetsen of afspraken deze week");
-    const w = buildLouiWeek({ monday: "2026-11-30", loui: "L", dates: [d({ title: "<b>" })], cards: [] });
+    const empty = renderPrint(buildLouiWeek({ monday: "2026-11-30", kid: "L", dates: [], cards: [] }));
+    expect(empty).not.toContain("Geen toetsen");
+    for (const day of ["Maandag", "Zondag"]) expect(empty).toContain(day);
+    expect(empty).toContain("Niets belangrijks de 2 weken erna");
+    const w = buildLouiWeek({ monday: "2026-11-30", kid: "L", dates: [d({ title: "<b>" })], cards: [] });
     expect(renderPrint(w)).toContain("&lt;b&gt;");
   });
   it("ignores proposed dates and work-visibility events", () => {
-    const w = buildLouiWeek({ monday: "2026-11-30", loui: "L", dates: [d({ status: "proposed" }), d({ visibility: "work" })], cards: [] });
+    const w = buildLouiWeek({ monday: "2026-11-30", kid: "L", dates: [d({ status: "proposed" }), d({ visibility: "work" })], cards: [] });
     expect(w.empty).toBe(true);
   });
 });

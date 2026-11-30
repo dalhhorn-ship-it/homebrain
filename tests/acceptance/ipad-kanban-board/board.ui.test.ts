@@ -28,7 +28,7 @@ describe("HC-25 kanban board (UI)", () => {
     const scopes = [/^Mijn taken/, /^Niet toegewezen/, /^Alles/].map((r) => m.button(r));
     expect(scopes.every(Boolean)).toBe(true);
     expect(scopes.filter((b) => selected(b!))).toHaveLength(1);
-    expect(selected(scopes[0]!)).toBe(true);
+    expect(selected(scopes[2]!)).toBe(true); // HC-28 c23: default scope is Alles (was Mijn taken); test id kept for the manifest
     expect(m.button("Bord")).toBeTruthy(); expect(m.button("Lijst")).toBeTruthy();
     expect(selected(m.button("Bord")!)).toBe(true);
     for (const p of ["Kind", "Eigenaar", "Deadline"]) expect(m.button(new RegExp(`^${p}`)), p).toBeTruthy();
@@ -39,6 +39,9 @@ describe("HC-25 kanban board (UI)", () => {
   it("c2: scope tabs filter the board by owner", async () => {
     const m = await taken();
     let t = m.text();
+    for (const x of ["Zwemspullen meenemen", "Lunchgeld overmaken", "Breuken oefenen"]) expect(t).toContain(x); // default scope is Alles (HC-28 c23)
+    await m.click(m.button(/^Mijn taken/)!);
+    t = m.text();
     expect(t).toContain("Zwemspullen meenemen"); expect(t).not.toContain("Lunchgeld overmaken"); expect(t).not.toContain("Breuken oefenen");
     await m.click(m.button(/^Niet toegewezen/)!);
     t = m.text();

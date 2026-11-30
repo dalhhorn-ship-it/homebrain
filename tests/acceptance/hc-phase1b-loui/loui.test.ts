@@ -103,10 +103,11 @@ describe("HC-14 Loui's week (API and print)", () => {
     expect(html).toMatch(/08[:.]30/);
   });
 
-  it("c3: the print page is A4 and says 'Geen toetsen of afspraken deze week' when the week is empty", async () => {
+  it("c3: the print page is A4 and an empty week shows all 7 day rows (HC-28 c12: no bare 'Geen ...' empty state) and no tests", async () => {
     const s = await setup();
     const html = await (await s.print()).text();
-    expect(html).toContain("Geen toetsen of afspraken deze week");
+    for (const d of ["Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag", "Zondag"]) expect(html).toContain(d);
+    expect(html).not.toContain("Geen toetsen of afspraken deze week");
     expect(html).toMatch(/@page[^}]*A4/i);
   });
 

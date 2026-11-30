@@ -3,7 +3,8 @@
 // Usage:
 //   node post-proposals.mjs start [triage|backfill]          -> prints {runId, limit}
 //   node post-proposals.mjs check <id> [<id>...]             -> prints {processed: [...]}
-//   node post-proposals.mjs mail <runId> < proposal.json     -> prints {outcome, created, dropped, review, duplicates}
+//   node post-proposals.mjs mail <runId> < proposal.json     -> (JSON may carry rfcMessageId = the mail's Message-ID header, passed through as is) prints {outcome, created, dropped, review, duplicates}
+//   node post-proposals.mjs uitjes < uitjes.md               -> posts the file text unchanged to /uitjes
 //   node post-proposals.mjs error <runId> <messageId> <code>
 //   node post-proposals.mjs finish <runId> <tokensIn> <tokensOut> <leftOver>
 // Env: APP_URL, AUTOMATION_TOKEN. The token is never printed.
@@ -34,6 +35,13 @@ switch (cmd) {
   case "start": out = await call("/runs", { automation: a[0] ?? "triage" }); break;
   case "check": out = await call("/processed-check", { messageIds: a }); break;
   case "mail": out = await call(`/runs/${a[0]}/mails`, JSON.parse(readFileSync(0, "utf8"))); break;
+  case "uitjes": { // HC-31: the Drive file text, unchanged, as text/markdown; prints {status: stored|replaced|unchanged}
+    const res = await fetch(`${base}/uitjes`, { method: "POST", headers: { Authorization: `Bearer ${AUTOMATION_TOKEN}`, "Content-Type": "text/markdown" }, body: readFileSync(0, "utf8") });
+    const t = await res.text();
+    let json; try { json = JSON.parse(t); } catch { json = { error: "bad_response" }; }
+    out = { status: res.status, json };
+    break;
+  }
   case "error": out = await call(`/runs/${a[0]}/errors`, { messageId: a[1], code: a[2] }); break;
   case "finish": out = await call(`/runs/${a[0]}/finish`, { tokensIn: Number(a[1]), tokensOut: Number(a[2]), leftOver: Number(a[3]) }); break;
   default:

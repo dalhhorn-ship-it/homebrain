@@ -19,11 +19,11 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded… |
-| docs/BACKLOG.md | 65 | Milestones and work… — sections: Milestone:…:7, Milestone:…:12, Milestone:…:39, Milestone:…:44, Milestone:…:51, Milestone:…:56, Milestone:…:61 |
+| docs/BACKLOG.md | 71 | Milestones and work… — sections: Milestone:…:7, Milestone:…:12, Milestone:…:39, Milestone:…:44, Milestone:…:51, Milestone:…:62, Milestone:…:67 |
 | docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every deploy.… — sections: 1. One-time…:5, 2. Config…:24, 3. Database:52, 4. Go /…:56, 5. Smoke…:65, 6. Kill…:75, 7. Rollback…:90 |
 | docs/GOAL.md | 63 | Parent OS… |
 | docs/OPERATING-MODEL.md | 71 | How this project is… — sections: Path and rigor:5, Agents and…:11, Practices…:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations…:68 |
-| docs/TECH-DEBT.md | 45 | Known shortcuts and… — sections: Open:7, Resolved:41 |
+| docs/TECH-DEBT.md | 48 | Known shortcuts and… — sections: Open:7, Resolved:43 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for… — sections: Start a new…:5, Adopt an…:18, The flow:38, What's inside:69, Guard rails,…:84, Autonomy pack:91, Commands:111, Maintaining…:128, License:132 |
 | docs/decisions/0000-template.md | 15 | NNNN — Title |
 | docs/decisions/0001-use-danfactory-template.md | 12 | 0001 — Start from the… |
@@ -34,6 +34,7 @@
 | docs/decisions/0006-gate-trailer-parsing.md | 17 | 0006 — Gate reads… |
 | docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound… — sections: Context:5, Options:8, Decision:17, Threat-model…:60, Spikes and…:72, Test strategy:81, Build order:89, Consequences:99 |
 | docs/decisions/0013-card-position.md | 17 | 0013 — Card position… |
+| docs/decisions/0014-schedule-model.md | 16 | 0014 — Schema (weekly… |
 | docs/missions/_TEMPLATE.md | 23 | Copy to… |
 | docs/missions/hc-connectors-report.md | 56 | Mission report:… |
 | docs/missions/hc-connectors.md | 30 | Mission: Real delivery… — sections: Brief:17, Decision log:20 |
@@ -92,10 +93,12 @@
 | docs/reference/copilothome/design-system/platforms.md | 37 | Platforms |
 | docs/reference/ipad/layout-feedback.md | 32 | Layout Feedback: iPad… |
 | docs/reference/ipad/tasks-kanban-layout.md | 43 | Layout Spec: Tasks… |
+| docs/reference/uitjes/2026-12.md | 17 | docs/reference/uitjes/2… |
 | docs/reviews/ux-review-2026-11-30.md | 262 | UX review, 2026-11-30 — sections: 1. Verdict:19, 2. What…:25, 3.…:38, 4.…:219, 5. Not tested:251 |
 | docs/security/audit-2026-11-29.md | 60 | Skill:… — sections: Summary for…:5, Method and…:11, Coverage:14, Findings:32, Accepted by…:57 |
 | docs/specs/_TEMPLATE.md | 33 | PRD: <feature name> |
 | docs/specs/calendar-recurring-maillinks.md | 87 | PRD: Calendar… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:17, Non-goals:32, Acceptance…:40, UX /…:70, Risks and…:75, Effort and…:81, Answered…:84 |
+| docs/specs/digest-email-design.md | 53 | PRD: Sunday digest… |
 | docs/specs/gate-trailer-parsing.md | 45 | PRD: Merge gate reads… |
 | docs/specs/hc-connectors-access.md | 47 | PRD: Parent sign-in… |
 | docs/specs/hc-connectors-delivery.md | 61 | PRD: Real delivery via… |
@@ -119,5 +122,7 @@
 | docs/specs/ipad-kanban-mail-data.md | 59 | PRD: First data from… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:16, Non-goals:25, Acceptance…:28, UX /…:44, Risks and…:47, Effort and…:55, Open questions:58 |
 | docs/specs/landing-hero-visual.md | 77 | PRD: Landing hero… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:16, Non-goals:30, Acceptance…:38, UX /…:61, Risks and…:66, Effort and…:72, Open questions:75 |
 | docs/specs/landing-page.md | 90 | PRD: Landing page — sections: Problem:7, Goal and…:10, Users:14, Scope:21, Non-goals:37, Hosting and…:45, Acceptance…:54, UX notes:68, Risks:74, Effort:81, Open…:84 |
-| docs/specs/mobile-ux-act-paths.md | 200 | PRD: Phone "act" paths… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:21, Non-goals:52, Acceptance…:60, Traceability:…:145, UX /…:164, Risks and…:170, Effort and…:178, Open…:190 |
+| docs/specs/mobile-ux-act-paths.md | 202 | PRD: Phone "act" paths… — sections: Problem:7, Goal and…:10, Users and…:13, Scope:23, Non-goals:54, Acceptance…:62, Traceability:…:147, UX /…:166, Risks and…:172, Effort and…:180, Open…:192 |
 | docs/specs/morning-schedule.md | 42 | PRD: Morning schedule… |
+| docs/specs/quick-plan-modal.md | 55 | PRD: Quick plan modal… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:16, Non-goals:24, Acceptance…:29, UX /…:43, Risks and…:46, Effort and…:49, Open questions:52 |
+| docs/specs/uitjes-ideas.md | 51 | PRD: Uitjes (weekend… |

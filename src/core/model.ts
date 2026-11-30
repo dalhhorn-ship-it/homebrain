@@ -1,5 +1,6 @@
 // Domain model types and validation (pure; zod at the boundary, ADR 0003 T2).
 import { z } from "zod";
+import { RFC_ID } from "./mail-link";
 
 export const OWNERS = ["Dan", "Partner", "Unassigned"] as const;
 export const VISIBILITIES = ["cockpit", "family", "work"] as const;
@@ -19,7 +20,7 @@ export type SourceKind = (typeof SOURCE_KINDS)[number];
 export type ReviewState = (typeof REVIEW_STATES)[number];
 export type ItemType = (typeof ITEM_TYPES)[number];
 
-export interface SourceLink { kind: SourceKind; ref: string }
+export interface SourceLink { kind: SourceKind; ref: string; rfcId?: string | null }
 export interface Kid { id: string; name: string }
 
 export interface DateRow {
@@ -59,7 +60,7 @@ export function isRealUtc(s: string): boolean {
 const instant = (s: string): number => new Date(/^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s}T00:00:00Z` : s).getTime();
 
 const text = z.string().trim().min(1).max(500);
-const source = z.object({ kind: z.enum(SOURCE_KINDS), ref: z.string().min(1).max(300) });
+const source = z.object({ kind: z.enum(SOURCE_KINDS), ref: z.string().min(1).max(300), rfcId: z.string().regex(RFC_ID).nullish() });
 
 export const dateInput = z.object({
   title: text,

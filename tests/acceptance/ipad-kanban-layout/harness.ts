@@ -114,6 +114,10 @@ export const selected = (n: N) => [n.props["aria-pressed"], n.props["aria-select
 export const calls: { method: string; url: string; body: any }[] = [];
 export function stubFetch(opts: { fail?: boolean } = {}) {
   calls.length = 0;
+  // Freeze Date to the fixtures' today (2026-11-25, Amsterdam): src/ui/App.tsx reads the real clock (TD-038).
+  // Restored by tests/acceptance/setup-clock.ts (global afterEach).
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-25T09:00:00+01:00"));
   vi.stubGlobal("fetch", async (url: string, init?: any) => {
     calls.push({ method: init?.method ?? "GET", url: String(url), body: init?.body ? JSON.parse(init.body) : undefined });
     if (opts.fail && init?.method && init.method !== "GET") return { ok: false, status: 500, json: async () => ({}) };

@@ -35,7 +35,7 @@ const TABLES: { table: string; cols: string[] }[] = [
   { table: "cards", cols: ["id", "system_key", "title", "notes", "due", "owner", "status", "column", "type", "test_date_id", "kid_id", "created_at"] },
   { table: "summaries", cols: ["id", "text", "kid_id", "group_name", "created_at"] },
   { table: "summary_links", cols: ["summary_id", "item_type", "item_id"] },
-  { table: "source_links", cols: ["item_type", "item_id", "kind", "ref"] },
+  { table: "source_links", cols: ["item_type", "item_id", "kind", "ref", "rfc_id"] },
   { table: "review_items", cols: ["id", "target_type", "target_id", "reason", "confidence", "state", "created_at"] },
 ];
 export const IMPORT_TABLES = TABLES.map((t) => t.table);
@@ -58,7 +58,7 @@ export async function planImport(opts: ImportOptions): Promise<ImportPlan> {
   const db = new NodeSqliteDb();
   try {
     applyMigrations(db, opts.migrationsDir);
-    db.exec("DELETE FROM groups; DELETE FROM kids;"); // scratch only: mirror the live rows so ids match production
+    db.exec("DELETE FROM schedule_entries; DELETE FROM groups; DELETE FROM kids;"); // scratch only: mirror the live rows so ids match production
     for (const k of opts.kids) db.raw.prepare("INSERT INTO kids (id, name) VALUES (?, ?)").run(k.id, k.name);
     for (const g of opts.groups) db.raw.prepare("INSERT INTO groups (name, kid_id) VALUES (?, ?)").run(g.name, g.kid_id);
 
