@@ -30,6 +30,7 @@ Plain vars in wrangler.jsonc. Check, don't change:
 | `ADAPTERS` | `google` | `standin` makes every request 503 (T15). Guard still checks it until TD-023 is done |
 | `AUTH_PROVIDER` | `access` | Cloudflare Access sign-in. `standin` only in development/test |
 | `OFFICE_HOURS` | `08:30-17:30` | Work-calendar busy check |
+| `DRIVE_DROP_OWNER` | optional, default `Dan` | Owner of the Social Schools klassenbrief card (HC-32); `Dan` or `Partner` |
 
 Secrets: `npx wrangler secret put <NAME>` (or dashboard). Never in wrangler.jsonc or git:
 

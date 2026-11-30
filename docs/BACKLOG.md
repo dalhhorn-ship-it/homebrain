@@ -59,7 +59,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 
 - [x] HC-31 Uitjes: show Dan's weekly brief (Drive Key docs/uitjes.md) in Meer → Uitjes, safe Markdown with clickable event links; ingested by the daily run (M) (docs/specs/uitjes-ideas.md)
 
-- [ ] HC-32 Social Schools klassenbrief card: "Klassenbrief in Drive-map zetten" with Dan as owner, server-controlled (S) (docs/specs/socialschools-drive-card.md)
+- [x] HC-32 Social Schools klassenbrief card: "Klassenbrief in Drive-map zetten" with Dan as owner, server-controlled (S) (docs/specs/socialschools-drive-card.md)
 
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.

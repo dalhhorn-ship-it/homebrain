@@ -2,7 +2,7 @@
  "nodes": [
   {"id": "CLAUDE.md", "title": "CLAUDE.md", "lines": 42, "summary": "Always-loaded instructions. Keep short and stable (it is paid every turn). Details live\u2026"},
   {"id": "docs/BACKLOG.md", "title": "Backlog", "lines": 68, "summary": "Milestones and work items; the dashboard reads this file. Seeded by `choose-path`,\u2026"},
-  {"id": "docs/DEPLOY-CHECKLIST.md", "title": "Deploy checklist and rollback plan", "lines": 105, "summary": "For Dan, every deploy. Names only, never values. Sources: src/env.ts, wrangler.jsonc,\u2026"},
+  {"id": "docs/DEPLOY-CHECKLIST.md", "title": "Deploy checklist and rollback plan", "lines": 106, "summary": "For Dan, every deploy. Names only, never values. Sources: src/env.ts, wrangler.jsonc,\u2026"},
   {"id": "docs/GOAL.md", "title": "Goal", "lines": 63, "summary": "Parent OS (`parent-os`, formerly Home Copilot): a quiet family assistant that keeps\u2026"},
   {"id": "docs/OPERATING-MODEL.md", "title": "Operating model", "lines": 71, "summary": "How this project is built: chosen path(s), rigor, agents, practices, gates, budgets.\u2026"},
   {"id": "docs/TECH-DEBT.md", "title": "Tech debt register", "lines": 48, "summary": "Known shortcuts and their cost; the dashboard reads this file plus automated signals\u2026"},

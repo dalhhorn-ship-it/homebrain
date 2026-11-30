@@ -19,7 +19,7 @@ async function body(c: Context<AppEnv>): Promise<unknown> {
 const bad = (c: Context<AppEnv>, message = "invalid") => c.json({ error: "invalid", message }, 400);
 const ctx = (c: Context<AppEnv>) => {
   const store = createStore(c.get("db"), c.get("clock"));
-  return { db: c.get("db"), store, processed: createProcessedStore(c.get("db")), clock: c.get("clock"), allowlist: c.get("env").SENDER_ALLOWLIST };
+  return { db: c.get("db"), store, processed: createProcessedStore(c.get("db")), clock: c.get("clock"), allowlist: c.get("env").SENDER_ALLOWLIST, driveOwner: c.get("env").DRIVE_DROP_OWNER };
 };
 
 const startSchema = z.object({ automation: z.enum(["triage", "backfill"]) }).strict();

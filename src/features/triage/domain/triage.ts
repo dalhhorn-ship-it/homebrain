@@ -40,6 +40,8 @@ const itemSchema = z.object({
   kind: z.enum(["study_day", "holiday", "birthday", "event", "deadline", "test", "other"]).optional(),
   attend: z.boolean().optional(),
   confidence: z.number().min(0).max(1),
+  /** HC-32: marker on a card item. Honoured only for socialschools.eu senders; owner never comes from the payload. */
+  action: z.literal("drive_drop").optional(),
   change: z.object({ action: z.enum(["moved", "cancelled"]), newWhen: whenSchema.optional() }).strict().optional(),
 }).strict();
 
@@ -76,7 +78,8 @@ export function isAllowedSender(raw: string | undefined, from: string): boolean 
   // Strict: exactly one distinct address anywhere in the (model-supplied) header, else reject as ambiguous.
   const addr = parseSender(from);
   if (!addr) return false;
-  return list.some((e) => (e.startsWith("@") ? addr.endsWith(e) && addr.length > e.length : addr === e));
+  // "@domain" or a bare "domain" (no @) matches the whole domain; anything with an @ in the middle is a full address.
+  return list.some((e) => (e.startsWith("@") ? addr.endsWith(e) && addr.length > e.length : e.includes("@") ? addr === e : addr.endsWith(`@${e}`)));
 }
 
 export interface MailResult {
@@ -93,7 +96,7 @@ export type SubmitResult =
   | { kind: "no_run" }
   | { kind: "invalid"; message: string };
 
-export interface TriageDeps { db: Db; store: Store; processed: ProcessedStore; clock: Clock; allowlist: string | undefined }
+export interface TriageDeps { db: Db; store: Store; processed: ProcessedStore; clock: Clock; allowlist: string | undefined; driveOwner?: string }
 
 const zero = (outcome: MailResult["outcome"]): MailResult => ({ outcome, created: { dates: 0, cards: 0 }, dropped: 0, review: 0, duplicates: 0 });
 
@@ -131,9 +134,23 @@ export const isDriveId = (id: string): boolean => /^drive:[A-Za-z0-9_-]+@\d{4}-\
 /** Only a well-formed Drive id sent with from "drive" skips the allowlist; anything else is a normal mail. */
 export const skipsAllowlist = (id: string, from: string): boolean => from === "drive" && isDriveId(id);
 
+/** HC-32: owner/assignee never come from the payload. Drop them (mail, proposal, items) before the strict parse so they cannot matter. */
+function dropOwnerFields(input: unknown): unknown {
+  const strip = (o: unknown): unknown => {
+    if (!o || typeof o !== "object" || Array.isArray(o)) return o;
+    const { owner: _o, assignee: _a, ...rest } = o as Record<string, unknown>;
+    return rest;
+  };
+  const m = strip(input) as Record<string, unknown>;
+  if (!m || typeof m !== "object" || Array.isArray(m)) return m;
+  const p = strip(m.proposal) as Record<string, unknown>;
+  if (p && typeof p === "object" && Array.isArray(p.items)) p.items = p.items.map(strip);
+  return { ...m, proposal: p };
+}
+
 export async function submitMail(deps: TriageDeps, runId: string, input: unknown): Promise<SubmitResult> {
   const { store, processed, clock } = deps;
-  const parsed = mailSchema.safeParse(input);
+  const parsed = mailSchema.safeParse(dropOwnerFields(input));
   if (!parsed.success) return { kind: "invalid", message: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ").slice(0, 300) };
   const mail = parsed.data;
   const run = await store.getRunReport(runId);
@@ -163,12 +180,22 @@ export async function submitMail(deps: TriageDeps, runId: string, input: unknown
   return { kind: "ok", body: res };
 }
 
+export const DRIVE_DROP_DOMAIN = "socialschools.eu";
+const DRIVE_DROP_NOTES = [
+  "1. Open de Social Schools-app en zoek het bericht met de klassenbrief.",
+  "2. Kies Delen en deel de brief (bijlage) met Drive.",
+  "3. Sla hem op in de Drive-map 'Key docs'.",
+].join("\n");
+
 async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchema>): Promise<MailResult> {
   const { store, clock } = deps;
   const drive = isDriveId(mail.messageId);
   const source = { kind: drive ? "import" as const : "mail" as const, ref: mail.messageId, rfcId: drive ? null : mail.rfcMessageId ?? null };
   const today = todayLocal(clock);
   const res = zero("processed");
+  const sender = parseSender(mail.from);
+  const driveDropOk = !drive && !!sender && sender.endsWith(`@${DRIVE_DROP_DOMAIN}`);
+  const driveOwner = deps.driveOwner === "Partner" ? "Partner" : "Dan"; // server config only, never the payload
   const links: { type: "date" | "card"; id: string }[] = [];
   const pendingReview: { reason: string; confidence: number | null }[] = []; // attached to the summary once it exists
   const reviews: { type: "date" | "card"; id: string; reason: string; confidence: number | null }[] = [];
@@ -185,6 +212,16 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
 
     if (item.type === "change") {
       await handleChange(store, item, r, kidId, mail, res, pendingReview, source.kind);
+      continue;
+    }
+
+    if (driveDropOk && item.type === "card" && item.action === "drive_drop") {
+      const word = /nieuwsbrief/i.test(`${mail.subject} ${item.title}`) ? "Nieuwsbrief" : "Klassenbrief";
+      const { card } = await store.createCard({
+        title: `${word}${group ? ` ${group}` : ""} in Drive-map 'Key docs' zetten`.slice(0, 200), notes: DRIVE_DROP_NOTES, type: "taak",
+        owner: driveOwner, due: addDays(today, 1), kidId: kidId ?? null, systemKey: `triage|drive_drop|${mail.messageId}`.slice(0, 100), source,
+      });
+      link("card", card.id);
       continue;
     }
 
