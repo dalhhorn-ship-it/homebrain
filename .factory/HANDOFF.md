@@ -4,7 +4,7 @@
 - main = dab4453 (HC-32 live 2026-11-30: Dan-owned drive-drop card per Social Schools notification; sender check hardened; docs index compacts short specs/decisions/missions/reference). Before: 4d4ed36 (HC-31 Uitjes live 2026-11-30; migration 0021 applied live at Dan's 'Ja'). Before: bc1786f (HC-28 live; migrations 0019+0020 applied live at Dan's 'Ja'). Earlier main 798da0d: D1 null-bind fix (nullSafeDb) + scheduler throttle (Job.minIntervalHours, jobDue; holiday-import 24h) + index trim. Pushed at Dan's "push to main". Fixes + Plan save and holiday import live.
 - Work branch claude/dazzling-pasteur-5i1cby: main merged in; HC-28 slice 1 (Schema: src/features/schedule, migration 0019, ADR 0014) and slice 3 (mail links rfc822msgid, migration 0020 source_links.rfc_id, kanban default Alles, Toetsen per kid) merged; tests green. Locked tests updated (74f8c49: hc-phase1b-loui c3; c28 route GET /api/app/loui-week?kid=).
 - HC-28 all 3 slices merged, acceptance 198/198, Review: ship (320f019) + review fix; gate only warnings. Ticked. Gap TD-037 (short Wednesday only in week view).
-- HC-29 (quick-plan-modal) and HC-30 (digest-email-design) APPROVED 2026-11-30 ("Ok", defaults): building via test-writer + developer agents. HC-23 (per-calendar kind settings, e.g. toetsen to Family calendar) PRD being drafted, needs Dan's ok.
+- HC-29 (quick-plan-modal) + HC-30 (HTML digest) built, reviewed (ship after fixes 9d5b4ae), gate PASS at 9797f0e; on work branch, NOT on main: waiting for Dan's 'push' (no migration needed). TD-039 too_large retry. HC-23 (per-calendar kind settings, e.g. toetsen to Family calendar) PRD being drafted, needs Dan's ok.
 - Live data adds: first mail batch, Edial voetbal card, test mail (Loui topografie 7 Dec, Engels 16 Dec).
 
 ## Open
