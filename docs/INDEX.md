@@ -74,7 +74,7 @@
 | docs/specs/ipad-kanban-mail-data.md | 59 | PRD: First data… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Non-goa…:25, Accepta…:28, UX /…:44, Risks…:47, Effort…:55, Open…:58 |
 | docs/specs/landing-hero-visual.md | 77 | PRD: Landing hero… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Non-goa…:30, Accepta…:38, UX /…:61, Risks…:66, Effort…:72, Open…:75 |
 | docs/specs/landing-page.md | 90 | PRD: Landing page — sections: Problem:7, Goal…:10, Users:14, Scope:21, Non-goa…:37, Hosting…:45, Accepta…:54, UX notes:68, Risks:74, Effort:81, Open…:84 |
-| docs/specs/mobile-ux-act-paths.md | 202 | PRD: Phone "act"… — sections: Problem:7, Goal…:10, Users…:13, Scope:23, Non-goa…:54, Accepta…:62, Traceab…:147, UX /…:166, Risks…:172, Effort…:180, Open…:192 |
+| docs/specs/mobile-ux-act-paths.md | 232 | PRD: Phone "act"… — sections: Problem:7, Goal…:10, Users…:13, Scope:23, Non-goa…:54, Accepta…:62, Traceab…:147, UX /…:166, Risks…:172, Effort…:180, Open…:192, Amendme…:204 |
 | docs/specs/quick-plan-modal.md | 55 | PRD: Quick plan… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Non-goa…:24, Accepta…:29, UX /…:43, Risks…:46, Effort…:49, Open…:52 |
 | docs/specs/ (19) | | _TEMPLATE, digest-email-design, gate-trailer-parsing, hc-connectors-access, hc-connectors-delivery, hc-connectors-drive, hc-phase1-digest, hc-phase1-invites, hc-phase1-loui, hc-phase1-review-runs, hc-phase1b-invites, hc-phase1b-loui, hc-phase1b-rebrand, hc-phase1b-release, hc-phase1b-school-dates, ipad-kanban-agenda-cards, morning-schedule, socialschools-drive-card, uitjes-ideas |
 | docs/decisions/ (7) | | 0000-template, 0001-use-danfactory-template, 0002-operating-model, 0005-kill-switches, 0006-gate-trailer-parsing, 0013-card-position, 0014-schedule-model |

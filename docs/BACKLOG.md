@@ -64,7 +64,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 ## Milestone: M6 — Phone act paths (target: 2026-12-18)
 > Sequence: quick fixes first (two reproducible defects), then forms, then Taken on a phone (slices 1-3 are the minimum before 19 Dec), then Controleren with context, Loui's week and wall setup (after HC-28 slice 2), then read-side polish, connection handling and Kalender last.
 
-- [ ] HC-33 Phone act paths, UX review 2026-11-30 items 1-11 in 8 slices: quick fixes, phone forms, Taken on a phone, Controleren with context, Loui's week and wall setup, Overzicht + Schoolnieuws, poor connection, Kalender + touch targets + wording (L) — PRD approved 2026-11-30; all 8 slices built 2026-11-30 (criteria 1-66; locked tests green; real-browser pass done at 360/390/820 px, see docs/reviews/screenshots/hc-32/; shortcuts TD-044); awaiting review, not ticked (docs/specs/mobile-ux-act-paths.md)
+- [ ] HC-33 Phone act paths, UX review 2026-11-30 items 1-11 in 8 slices: quick fixes, phone forms, Taken on a phone, Controleren with context, Loui's week and wall setup, Overzicht + Schoolnieuws, poor connection, Kalender + touch targets + wording (L) — PRD approved 2026-11-30; all 8 slices built 2026-11-30 (criteria 1-66; locked tests green; real-browser pass done at 360/390/820 px, see docs/reviews/screenshots/hc-32/; shortcuts TD-044); awaiting review, not ticked; Amendment A1 (Loui wall) drafted, awaiting approval (docs/specs/mobile-ux-act-paths.md)
 
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.
