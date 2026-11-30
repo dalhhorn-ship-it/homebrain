@@ -2,6 +2,8 @@
 // All text from the server is set with textContent, never as markup.
 (function () {
   var REFRESH_MS = Math.max(30000, Number(new URLSearchParams(location.search).get("refresh")) || 5 * 60 * 1000);
+  // After this long without a touch the wall goes back to the current week and the saved kid (?idle= overrides, for tests).
+  var IDLE_MS = Math.max(1000, Number(new URLSearchParams(location.search).get("idle")) || 5 * 60 * 1000);
   var m = /(?:^#|&)t=([A-Za-z0-9_-]+)/.exec(location.hash);
   var token = m && m[1];
   var el = function (id) { return document.getElementById(id); };
@@ -126,7 +128,7 @@
         t.done = before;
         paint(btn, t);
         updateProgress();
-        btn.removeAttribute("disabled");
+        btn.disabled = false;
         say("Opslaan lukte niet, probeer opnieuw");
       });
   }
@@ -178,7 +180,21 @@
   el("next").addEventListener("click", function () { if (state.data && state.data.next) go(state.data.next); });
   el("today").addEventListener("click", function () { go(null); });
 
+  var idleTimer = null;
+  function savedKid() { try { return localStorage.getItem("wall.kid"); } catch (e) { return null; } }
+  function backHome() {
+    idleTimer = null;
+    var kid = savedKid();
+    if (state.week === null && (!kid || kid === state.kid)) return; // already home
+    state.week = null;
+    if (kid) state.kid = kid;
+    load();
+  }
+  function touched() { if (idleTimer) clearTimeout(idleTimer); idleTimer = setTimeout(backHome, IDLE_MS); }
+  document.addEventListener("pointerdown", touched, true);
+
   requestWake();
+  touched();
   load();
   setInterval(load, REFRESH_MS);
 })();

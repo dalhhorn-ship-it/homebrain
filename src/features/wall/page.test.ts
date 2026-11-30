@@ -18,6 +18,14 @@ describe("wall page", () => {
     expect(js).toContain('Authorization: "Bearer " + token');
     expect(js).not.toMatch(/token=|\?t=|"\/api\/wall[^"]*" \+ token/);
   });
+  it("keeps every control at 44px or more and the page itself from scrolling", () => {
+    const css = readFileSync("public/wall.css", "utf8");
+    expect(css).toMatch(/\.btn, \.seg button \{[^}]*min-height: 44px; min-width: 44px/);
+    expect(css).toMatch(/\.tile \{[^}]*min-height: 48px/);
+    expect(css).toMatch(/html, body \{[^}]*overflow: hidden/);
+    expect(css).toMatch(/\.blocks \{[^}]*overflow-y: auto/); // a busy column scrolls, not the page
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,6}\b/); // design-system tokens only
+  });
   it("shows the fixed Dutch strings of the design", () => {
     for (const s of ["Mijn week", "Weektaken", "Vandaag"]) expect(html + js).toContain(s);
     for (const s of ["Vrije dag, geen vaste blokken", "Deze link werkt niet meer", "Offline, laatste gegevens getoond", "klaar", "meer"]) expect(js).toContain(s);

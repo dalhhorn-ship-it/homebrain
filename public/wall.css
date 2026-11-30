@@ -1,6 +1,6 @@
 /* Wall "Mijn week" (HC-37). Design-system tokens only (tokens.css); iPad landscape 1024x768 first, touch targets >= 44px. */
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font-sans, system-ui, sans-serif); font-size: 16px; line-height: 22px; }
+html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; background: var(--bg); color: var(--ink); font-family: var(--font-sans, system-ui, sans-serif); font-size: 16px; line-height: 22px; }
 h1, h2, p { margin: 0; }
 ul { list-style: none; margin: 0; padding: 0; }
 .muted { color: var(--ink-muted); }
@@ -45,3 +45,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .tile[aria-checked="true"] .box { background: var(--clear); border-color: var(--clear); color: var(--bg); }
 .tile[data-failed] { border-color: var(--warning); }
 .tile-note { font-size: 13px; color: var(--warning); }
+.tile:active { background: var(--surface-hover); }
+.tile:disabled { cursor: progress; }
+.btn:active, .seg button:active { background: var(--surface-hover); }
+@media (max-width: 800px) { .days { grid-template-columns: repeat(7, minmax(130px, 1fr)); overflow-x: auto; } }
