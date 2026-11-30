@@ -32,9 +32,9 @@ export async function loadMyWeekData(db: Db, clock: Clock): Promise<MyWeekData> 
 /** Wall and print: the Wandscherm column. The Saturday mail is the printed wall week, so it needs Wandscherm AND Weekmail (ADR 0017). */
 export const allowFor = (s: ChannelSettings, mail: boolean) => (row: Row): boolean => channelAllows(s, "wandscherm", row) && (!mail || channelAllows(s, "weekmail", row));
 
-/** The week of `kidId` (unknown or missing = first kid by name) starting at the Monday of `day`; null when there are no kids. */
+/** The week of `kidId` (an id, or a first name for old ?kid=Edial links; unknown or missing = first kid by name) starting at the Monday of `day`; null when there are no kids. */
 export function weekFor(data: MyWeekData, kidId: string | undefined, day: string, bounded = true, mail = false): MyWeek | null {
-  const kid = data.kids.find((k) => k.id === kidId) ?? data.kids[0];
+  const kid = data.kids.find((k) => k.id === kidId) ?? data.kids.find((k) => !!kidId && k.name.toLowerCase() === kidId.toLowerCase()) ?? data.kids[0];
   if (!kid) return null;
   return buildMyWeek({ ...data, kid, monday: mondayOfWeek(day), bounds: bounded ? weekBounds(data.today) : undefined, allow: allowFor(data.settings, mail) });
 }

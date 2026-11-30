@@ -5,7 +5,7 @@
   {"id": "docs/DEPLOY-CHECKLIST.md", "title": "Deploy checklist and rollback plan", "lines": 106, "summary": "For Dan, every deploy. Names only, never values. Deploy only via git -> Cloudflare\u2026"},
   {"id": "docs/GOAL.md", "title": "Goal", "lines": 63, "summary": "Parent OS (`parent-os`, formerly Home Copilot): a quiet family assistant that keeps\u2026"},
   {"id": "docs/OPERATING-MODEL.md", "title": "Operating model", "lines": 71, "summary": "How this project is built: chosen path(s), rigor, agents, practices, gates, budgets.\u2026"},
-  {"id": "docs/TECH-DEBT.md", "title": "Tech debt register", "lines": 60, "summary": "Known shortcuts and their cost; the dashboard reads this file plus automated signals\u2026"},
+  {"id": "docs/TECH-DEBT.md", "title": "Tech debt register", "lines": 61, "summary": "Known shortcuts and their cost; the dashboard reads this file plus automated signals\u2026"},
   {"id": "docs/TEMPLATE-GUIDE.md", "title": "danfactory", "lines": 134, "summary": "A template for starting Claude Code projects. It gives you a guided start (brainstorm \u2192\u2026"},
   {"id": "docs/decisions/0000-template.md", "title": "NNNN \u2014 Title", "lines": 15, "summary": "Status: proposed \\| accepted \\| superseded by NNNN \u00b7 Date: YYYY-MM-DD (add ` \u00b7 Supersedes:\u2026"},
   {"id": "docs/decisions/0001-use-danfactory-template.md", "title": "0001 \u2014 Start from the danfactory template", "lines": 12, "summary": "Status: accepted \u00b7 Date: 2026-11-06"},
@@ -121,7 +121,7 @@
   {"id": "docs/specs/toets-three-practice.md", "title": "PRD: Elke toets standaard 3x oefenen", "lines": 53, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Akkoord go\"; open questions settled\u2026"},
   {"id": "docs/specs/top-tabs-schema-nieuws-things.md", "title": "PRD: Schema, Schoolnieuws and Things to do as top tabs", "lines": 90, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"akkoord\"; phone = hamburger menu,\u2026"},
   {"id": "docs/specs/uitjes-ideas.md", "title": "PRD: Uitjes (weekend brief in the app)", "lines": 51, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Ok\", source = Drive Key\u2026"},
-  {"id": "docs/specs/wallboard-both-kids.md", "title": "PRD: Wallboard \"Allebei\" + Meer \"Mijn week\" (one wall view for tablet and parent app)", "lines": 83, "summary": "Status: approved 2026-11-30 by Dan (revision 2) \u00b7 Owner: product-manager \u00b7 Backlog: HC-40"},
+  {"id": "docs/specs/wallboard-both-kids.md", "title": "PRD: Wallboard \"Allebei\" + Meer \"Mijn week\" (one wall view for tablet and parent app)", "lines": 84, "summary": "Status: approved 2026-11-30 by Dan (revision 2) \u00b7 Owner: product-manager \u00b7 Backlog: HC-40"},
   {"id": "docs/specs/wallboard-my-week.md", "title": "PRD: Wallboard \"Mijn week\" with tickable week tasks", "lines": 111, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Akkoord go\"; open questions settled\u2026"}
  ],
  "edges": [
@@ -398,6 +398,7 @@
   {"from": "docs/specs/uitjes-ideas.md", "to": "docs/GOAL.md"},
   {"from": "docs/specs/uitjes-ideas.md", "to": "docs/reference/uitjes/2026-12.md"},
   {"from": "docs/specs/wallboard-both-kids.md", "to": "docs/specs/wallboard-my-week.md"},
+  {"from": "docs/specs/wallboard-both-kids.md", "to": "tests/acceptance/wallboard-both-kids/SUPERSEDED.md"},
   {"from": "docs/specs/wallboard-my-week.md", "to": "docs/specs/hc-phase1b-loui.md"}
  ]
 }

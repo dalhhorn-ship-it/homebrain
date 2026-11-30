@@ -60,3 +60,11 @@
 .board .panel-head h2 { font-size: 18px; line-height: 24px; font-weight: 700; }
 .board .panel .tiles { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); min-height: 0; }
 .board .panel .tile { min-height: 44px; padding: 2px 8px; font-size: 15px; }
+
+/* Parent app (read-only Board, HC-40): static tiles, the board scrolls inside its own container on a phone. */
+.board .tile.static { cursor: default; }
+.board .tile.done { background: var(--surface); color: var(--ink-muted); }
+.board .tile.done .label span.t { text-decoration: line-through; }
+.board .tile.done .box { background: var(--clear); border-color: var(--clear); color: var(--bg); }
+.board-scroll { overflow-x: auto; max-width: 100%; }
+.board-scroll .board { min-width: 720px; }

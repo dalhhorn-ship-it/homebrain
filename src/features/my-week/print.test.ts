@@ -63,17 +63,37 @@ describe("print page", () => {
     expect(empty).toContain("Geen taken deze week");
   });
 
-  it("'both' gives two pages with a page break and no content of one kid on the other's page", async () => {
+  it("'both' gives ONE page (one sheet, no forced break), both kids, solid and dashed cues, capped blocks and +N meer", async () => {
     const s = await setup();
     await s.store.createCard({ title: "Alleen Loui", type: "taak", kidId: s.loui.id, due: "2026-12-03" });
     await s.store.createCard({ title: "Alleen Edial", type: "taak", kidId: s.edial.id, due: "2026-12-03" });
+    for (const l of "ABCDEFGHIJ") await s.store.createDate({ title: `Blok ${l}`, start: "2026-12-03", allDay: true, kind: "test", visibility: "family", status: "confirmed", kidId: s.loui.id } as never);
     const html = await (await s.get("?kid=both&week=2026-12-02")).text();
-    const pages = html.split('<section class="kid">').slice(1);
-    expect(pages).toHaveLength(2);
-    expect(html).toContain("break-after:page");
-    const [a, b] = [pages.find((p) => p.includes("Alleen Loui"))!, pages.find((p) => p.includes("Alleen Edial"))!];
-    expect(a).not.toContain("Alleen Edial");
-    expect(b).not.toContain("Alleen Loui");
+    expect(html.split('<section class="sheet">')).toHaveLength(2);
+    expect(html).not.toContain('<section class="kid">');
+    expect(html).not.toMatch(/break-after:page|page-break-after:always/);
+    expect(html).toContain("Mijn week &ndash; Edial en Loui");
+    expect(html).toContain("Alleen Loui");
+    expect(html).toContain("Alleen Edial");
+    expect(html).toContain("1.5px solid");
+    expect(html).toContain("1.5px dashed");
+    // cap: 10 blocks (+ the seeded schedule) in one cell: first BOTH_CAP-1 shown, the rest as +N meer
+    expect(html).toContain("Blok A<");
+    expect(html).not.toContain("Blok J<");
+    expect(html).toMatch(/<p class="more">\+\d+ meer<\/p>/);
+    expect(html).toContain("Vrij");
+  });
+
+  it("the app week read is parent-only and equals the wall shape for one kid and { weeks } for both", async () => {
+    const s = await setup();
+    const get = (q: string, headers: Record<string, string> = { cookie: s.cookie }) => s.t.request(`/api/app/my-week/week${q}`, { headers });
+    const one: any = await (await get(`?kid=${s.loui.id}&week=2026-12-02`)).json();
+    expect(one.kid.name).toBe("Loui");
+    const both: any = await (await get("?kid=both")).json();
+    expect(both.weeks.map((w: any) => w.kid.name)).toEqual(["Edial", "Loui"]);
+    expect((await get("?kid=both&week=2030-01-01")).status).toBe(400);
+    expect((await get("?kid=both", {})).status).toBe(401);
+    expect((await get("?kid=both", { authorization: "Bearer nope" })).status).toBe(401);
   });
 
   it("escapes titles, has no buttons in print media, and rejects bad input", async () => {
@@ -99,9 +119,12 @@ describe("print page", () => {
     expect((await s.t.request("/api/wall/my-week/print", { headers: { authorization: `Bearer ${token}` } })).status).toBe(404);
   });
 
-  it("renderPrint has one section per week model", () => {
+  it("renderPrint: one kid page for one week, one sheet for two weeks", () => {
     const k = { id: "L", name: "Loui" };
     const w = buildMyWeek({ monday: "2026-12-07", today: "2026-12-09", kid: k, kids: [k], dates: [], cards: [], entries: [] });
-    expect(renderPrint([w, w]).match(/<section class="kid"/g)).toHaveLength(2);
+    expect(renderPrint([w]).match(/<section class="kid"/g)).toHaveLength(1);
+    const two = renderPrint([w, w]);
+    expect(two.match(/<section class="sheet"/g)).toHaveLength(1);
+    expect(two).not.toContain('<section class="kid"');
   });
 });
