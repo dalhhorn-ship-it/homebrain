@@ -27,7 +27,7 @@ Saturday dry, Sunday rain from noon.
 - Library story hour
 - Movie: _Kid Film_ at [Cinema](https://cinema.example.com/film)
 `;
-export const MARK = "ZooExampleMARK";
+export const MARK = "Zoo Example";
 
 export async function setup(now = NOW) {
   const t = createTestApp({ now });

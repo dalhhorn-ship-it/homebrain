@@ -9,7 +9,7 @@ describe("HC-31 uitjes endpoint", () => {
     expect(a.status).toBeGreaterThanOrEqual(200); expect(a.status).toBeLessThan(300);
     const g1 = await s.get();
     expect(g1.status).toBe(200); expect(g1.raw).toContain(MARK);
-    const next = BRIEF.replace(MARK.slice(0, 3) + "o Example", "Aquarium Other").replace("Zoo Example", "NEWBRIEFMARK Aquarium");
+    const next = BRIEF.replace(MARK, "NEWBRIEFMARK Aquarium");
     const b = await s.post(next);
     expect(b.status).toBeGreaterThanOrEqual(200); expect(b.status).toBeLessThan(300);
     expect(b.raw).toMatch(/replaced/i);
