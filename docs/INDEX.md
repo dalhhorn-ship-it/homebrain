@@ -34,6 +34,7 @@
 | docs/decisions/0006-gate-trailer-parsing.md | 17 | 0006 — Gate reads… |
 | docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound… — sections: Context:5, Options:8, Decision:17, Threat-model…:60, Spikes and…:72, Test strategy:81, Build order:89, Consequences:99 |
 | docs/decisions/0013-card-position.md | 17 | 0013 — Card position… |
+| docs/decisions/0014-schedule-model.md | 16 | 0014 — Schema (weekly… |
 | docs/missions/_TEMPLATE.md | 23 | Copy to… |
 | docs/missions/hc-connectors-report.md | 56 | Mission report:… |
 | docs/missions/hc-connectors.md | 30 | Mission: Real delivery… — sections: Brief:17, Decision log:20 |
