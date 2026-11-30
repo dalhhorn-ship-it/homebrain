@@ -193,12 +193,10 @@ export async function setOn(s: S, kind: Kind, channel: Channel, on: boolean, coo
 
 /** Seed an HC-23 row (calendar family|dan|partner, kind) through the HC-23 route (docs/specs/calendar-kind-settings.md), as the old screen did. */
 export async function seedLegacyRow(s: S, calendar: "family" | "dan" | "partner", kind: string, enabled: boolean, cookie = s.cookieA) {
-  const bodies = [{ calendar, kind, enabled }, { calendar, kinds: { [kind]: enabled } }, { calendars: { [calendar]: { [kind]: enabled } } }, { calendar, kinds: [kind], enabled }];
-  let last = 0;
-  for (const b of bodies) {
-    const r = await s.t.request("/api/app/settings/calendars", { method: "PUT", headers: s.hdr(cookie), body: JSON.stringify(b) });
-    last = r.status;
-    if (r.status === 200) return;
-  }
-  throw new Error(`could not seed the HC-23 row ${calendar}/${kind} through /api/app/settings/calendars (last status ${last}); if ADR 0017 removes that route, seed through the migrated table instead`);
+  // ADR 0017 removes the /settings/calendars route but keeps the stored rows (criterion 13), so seed the migrated table through the test app's db handle.
+  void cookie;
+  await s.t.db
+    .prepare("INSERT INTO calendar_settings (calendar, kind, enabled, updated_at) VALUES (?, ?, ?, 'x') ON CONFLICT (calendar, kind) DO UPDATE SET enabled = excluded.enabled")
+    .bind(calendar, kind, enabled ? 1 : 0)
+    .run();
 }
