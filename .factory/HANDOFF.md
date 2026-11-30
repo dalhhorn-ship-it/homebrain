@@ -1,14 +1,16 @@
-# Handoff — 2026-11-29 ~23:00 — mission ipad-kanban finished
+# Handoff — 2026-11-30 — after mission ipad-kanban; HC-28 PRD awaiting approval
 
 ## State
-- Mission ipad-kanban done (docs/missions/ipad-kanban-report.md). HC-24..27 ticked. Pushed to main 2026-11-30 (7a45c48) at Dan's request; gate PASS before push.
-- Live D1 has the first mail data (add-only). Migration 0018 applied on live D1 (with d1_migrations row) before the push, at Dan's yes.
-- Tests green, tsc clean, acceptance 43/43, Review: ship. Open debt: TD-035 (kanban minors).
-- karen/jenny not run: replaced by the Playwright run + reviewer (budget).
+- main = 7a45c48 (mission ipad-kanban). Live works (no 1101 seen by Dan 2026-11-30). Migration 0018 applied live.
+- Work branch claude/dazzling-pasteur-5i1cby is ahead of main with: fix(db) nullSafeDb (D1 rejects undefined binds; holiday import failed live every 15 min) + holiday job at most once per 24h. NOT on main yet: waiting for Dan's "push".
+- Live D1 data added (add-only): first mail batch (5 dates, 2 cards, 47 summaries), card "Edial opgeven voor voetbal (vanaf maart)" (system_key manual:edial-voetbal-2027), test mail Groep 6 Klassenbrief 4: Loui topografie Groningen 2026-12-07, Engels song 5 2026-12-16, one practise card each.
+- PRD docs/specs/calendar-recurring-maillinks.md (HC-28, M5) DRAFT, waiting for Dan's ok: holiday/study-day tints, Saturday karate (Loui) + judo (Edial, until 2027-02-27) 09:45, "Open mail" link via rfc822msgid, kanban default "Alles", tests grouped per kid. 3 open questions (holidays continue? invites? 1 hour?) with defaults yes/no/yes.
 
 ## Open
-- Live 1101 error on homebrain.dalhhorn.workers.dev (needs `wrangler tail` output from Dan).
-- Check that the Cloudflare git build of 7a45c48 succeeded (sandbox cannot reach workers.dev).
+- Dan: Cloudflare Access session duration → 1 month (told him the steps).
+- Tests get 1 practise card; GOAL says 2–3 practise moments: check triage/plan logic.
+- TD-035, TD-036.
 
 ## Watch out
-- Dan: plain Dutch, one recommendation, commands with `cd <folder> &&` (his clone path is still unknown; ask once).
+- PRD gate: no HC-28 code before Dan's explicit ok. Pushing main needs Dan's explicit ok each time.
+- Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.
