@@ -308,3 +308,13 @@ describe("Schoolnieuws summary card (HC-32 slice 6)", () => {
     expect(squash(text(c))).toContain("<img src=x onerror=alert(1)>");
   });
 });
+
+describe("NoAccess (HC-33 review: a 403 on the session check)", () => {
+  it("says this account has no access and offers another account, without 'Geen verbinding'", async () => {
+    const { NoAccess } = await import("./App");
+    const t = text(NoAccess({ onOtherAccount: () => undefined }) as unknown as Node);
+    expect(t).toContain("Geen toegang");
+    expect(t).toContain("ander account");
+    expect(t).not.toContain("Geen verbinding");
+  });
+});

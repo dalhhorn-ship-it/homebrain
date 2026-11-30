@@ -1,8 +1,8 @@
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import type { Kid } from "../../core/model";
 import type { CardView, DateView, Me, Overview } from "../../features/views/domain/views";
 import { DateItem, Empty, ErrorNote, Loading, Pill, SummaryCard, TabFrame, TaskRow } from "../components";
-import { api, usePoll } from "../api";
+import { api, newestPerKey, usePoll } from "../api";
 import type { SectionProps } from "../registry";
 import { noticeFor, type CardPatch } from "./board";
 import type { Notify } from "../toast";
@@ -118,7 +118,8 @@ export function OverviewTab(p: OverviewTabProps) {
   const [list, setList] = useState<TaskList>("mine");
   /** Ticks shown before the server has answered (id -> done); dropped when the answer is in, so a failed save reverts. */
   const [ticks, setTicks] = useState<Record<string, boolean>>({});
-  const settle = (id: string) => setTicks((t) => { const { [id]: _gone, ...rest } = t; return rest; });
+  const own = useRef(newestPerKey()); // the newest tap per card: an older tap's answer must not drop a newer tap's shown state
+  const settle = (id: string, n: number) => { if (own.current.isNewest(id, n)) setTicks((t) => { const { [id]: _gone, ...rest } = t; return rest; }); };
   /** Runs the request, reloads, and reports whether it worked (callers confirm only after success). */
   const act = async (fn: () => Promise<unknown>): Promise<boolean> => {
     let ok = true;
@@ -131,11 +132,12 @@ export function OverviewTab(p: OverviewTabProps) {
   const actions: OverviewActions = {
     tick: (id, done) => {
       const prev = find(id);
+      const n = own.current.take(id);
       setTicks((t) => ({ ...t, [id]: done })); // the new state shows on the moment
       void api(`/views/cards/${id}/tick`, { method: "POST", body: { done } }).then(() => true, () => false).then(async (ok) => {
-        if (!ok) { settle(id); p.onNotice?.("Dat lukte niet. Het vinkje is teruggezet."); }
+        if (!ok) { settle(id, n); p.onNotice?.("Dat lukte niet. Het vinkje is teruggezet."); }
         await reload();
-        settle(id);
+        settle(id, n);
         if (ok && prev) p.onNotice?.(done ? "Klaar" : "Weer open", () => void patch(id, { column: prev.column }));
       });
     },

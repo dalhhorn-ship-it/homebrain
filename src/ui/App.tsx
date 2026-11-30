@@ -1,7 +1,8 @@
 // App shell (HC-24): session gate, one top bar (tabs, range switcher, search, "+ Plan"), locked panes; bottom tab bar on phone.
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { layoutFor, type Layout } from "../features/views/domain/views";
-import { api, forgetSession, POLL_MS, Unauthorized } from "./api";
+import { api, forgetSession, Forbidden, Unauthorized } from "./api";
+import { createRetry, type Retry } from "./retry";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor, type CalMode } from "./range";
 import { RangeSwitcher, SearchDialog, TabNav } from "./chrome";
 import { Empty, NoConnection, ScreenTitle } from "./components";
@@ -38,6 +39,16 @@ export function LoginScreen() {
       <p class="muted" style={{ margin: "var(--space-3) 0 var(--space-5)" }}>Log in om het weekoverzicht van het gezin te zien.</p>
       <a class="plan" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={local ? "/auth/login" : "/"}>Inloggen</a>
       {local ? <p style={{ marginTop: "var(--space-4)" }}><a href="/auth/dev-login">Demo-account (alleen lokaal)</a></p> : null}
+    </main>
+  );
+}
+
+export function NoAccess({ onOtherAccount }: { onOtherAccount: () => void }) {
+  return (
+    <main class="main login">
+      <h1 class="title">Geen toegang</h1>
+      <p class="muted" style={{ margin: "var(--space-3) 0 var(--space-5)" }}>Dit account heeft geen toegang tot Parent OS. Log in met een ander account.</p>
+      <button type="button" class="plan" onClick={onOtherAccount}>Inloggen met een ander account</button>
     </main>
   );
 }
@@ -136,16 +147,24 @@ export function App({ registry }: { registry: UiRegistry }) {
   const layout = useLayout();
   const [me, setMe] = useState<string | null | undefined>(undefined); // undefined: checking, null: signed out
   const [down, setDown] = useState(false); // the check got no usable answer (offline, server trouble): not the same as signed out
-  const check = () => {
+  const [denied, setDenied] = useState(false); // signed in with an account that is not allowed (HTTP 403): no retry, offer another account
+  const retry = useRef<Retry | null>(null);
+  const check = (): Promise<void> => {
     forgetSession(); // a new session (or a retry before one exists) starts with nothing remembered
-    api<{ owner: string }>("/me").then((r) => { setDown(false); setMe(r.owner); }, (e) => { if (e instanceof Unauthorized) { setDown(false); setMe(null); } else setDown(true); });
+    return api<{ owner: string }>("/me").then((r) => { setDown(false); setDenied(false); setMe(r.owner); }, (e) => {
+      if (e instanceof Unauthorized) { setDown(false); setDenied(false); setMe(null); }
+      else if (e instanceof Forbidden) { setDown(false); setDenied(true); }
+      else setDown(true);
+    });
   };
-  useEffect(check, []);
-  useEffect(() => { // while there is no connection: try again by itself every few seconds and as soon as the browser says it is back
+  useEffect(() => { void check(); }, []);
+  useEffect(() => { // while there is no connection: try again by itself (backing off, not while hidden, never overlapping) and when the browser says it is back
     if (!down) return undefined;
-    const t = setInterval(check, POLL_MS);
-    window.addEventListener("online", check);
-    return () => { clearInterval(t); window.removeEventListener("online", check); };
+    const r = createRetry(check, () => typeof document !== "undefined" && document.visibilityState === "hidden");
+    retry.current = r;
+    const on = () => r.reset();
+    window.addEventListener("online", on);
+    return () => { r.stop(); retry.current = null; window.removeEventListener("online", on); };
   }, [down]);
   const signedOut = () => { forgetSession(); setMe(null); };
   const logout = async () => {
@@ -153,7 +172,8 @@ export function App({ registry }: { registry: UiRegistry }) {
     await fetch("/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
     signedOut();
   };
-  if (down) return <div data-layout={layout}><main class="main login"><h1 class="title">Parent OS</h1><NoConnection onRetry={check} /></main></div>;
+  if (denied) return <div data-layout={layout}><NoAccess onOtherAccount={logout} /></div>;
+  if (down) return <div data-layout={layout}><main class="main login"><h1 class="title">Parent OS</h1><NoConnection onRetry={() => (retry.current ? retry.current.reset() : void check())} /></main></div>;
   if (me === undefined) return <p class="boot">Laden...</p>;
   if (me === null) return <div data-layout={layout}><LoginScreen /></div>;
   return <Shell me={me} registry={registry} layout={layout} onUnauthorized={signedOut} onLogout={logout} />;
