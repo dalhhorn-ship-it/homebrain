@@ -608,14 +608,6 @@
       "reference": null,
       "sha": "a8cefbc"
     },
-    "hc-phase1-app/app.test::HC-9 app shell (PWA files) > c15: the web manifest names the app, has icons and standalone display, and the app has a service worker; strings are Dutch": {
-      "before": "fail",
-      "criterion": "15",
-      "date": "2026-11-29",
-      "prd": "hc-phase1-app",
-      "reference": "reference",
-      "sha": "9f53227"
-    },
     "hc-phase1-app/app.test::HC-9 views API > c3: seeded Dates for two children appear on the right days in the calendar view": {
       "before": "fail",
       "criterion": "3",
