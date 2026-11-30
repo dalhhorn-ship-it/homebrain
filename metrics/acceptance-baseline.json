@@ -238,7 +238,7 @@
     "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: 'Alleen app' reads 'Alleen in de app' in Kalender",
     "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: 'Print week' reads 'Week afdrukken' on Loui's and Edial's week",
     "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: 'Weg' reads 'Weggooien' on a draft concept",
-    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: in + Plan 'Project (optioneel)' has an explanatory hint and the concept line says 'De volgende ronde zoekt de datum erbij'",
+    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: in + Plan 'Project (optioneel)' has an explanatory hint and the modal has no Claude-ronde wording (concept line removed by HC-29)",
     "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: no parent-facing text names 'Claude': screens, Meer sections, + Plan, and the run error reasons the server sends to Automatisering",
     "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: the board column is 'Nieuw' (not 'Triage')",
     "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: navigation and structure > c64: inside a Meer section, tapping the active Meer tab again shows the Meer menu",
@@ -336,6 +336,8 @@
     "quick-plan-modal/modal.test::HC-29 quick plan modal: inline validation > c6: network failure -> one short message next to the buttons, values kept, modal stays open",
     "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c12: no 'Claude-ronde' text and no save-as-concept button in the modal",
     "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c1: only Titel, Datum, Voor wie, Soort are visible; Tot en met, Tijd, Agenda, Project appear after toggling Meer opties (aria-expanded flips)",
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c2: labels precede their inputs; Datum+Tijd and Soort+Voor wie each share a grid row; Opslaan primary; no text button Sluiten and no Annuleren; the x (aria-label Sluiten) is the single close control",
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c3: the x button closes the modal without saving (also after typing)",
     "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c7: the smart bar exists with the specified placeholder",
     "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c10: a Datum set by hand is not overwritten by later smart input; a hand-edited Titel is not either",
     "quick-plan-modal/modal.test::HC-29 quick plan modal: local Dutch parser through the smart bar (today = Wed 2026-11-25 09:00) > c11: auto-filled fields send no create request until Opslaan; Opslaan then sends the filled values",
@@ -379,5 +381,5 @@
     "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: with an 'Updated 28 Nov 2026' line the header reads 'Bijgewerkt: Updated 28 Nov 2026'",
     "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: without an Updated line the header shows 'Bijgewerkt:' with the fetch time (a date or time, not an Updated line)"
   ],
-  "sha": "c3833bf"
+  "sha": "8aa729c"
 }

@@ -1920,6 +1920,14 @@
       "reference": null,
       "sha": "d20d5e4"
     },
+    "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: in + Plan 'Project (optioneel)' has an explanatory hint and the modal has no Claude-ronde wording (concept line removed by HC-29)": {
+      "before": "fail",
+      "criterion": "63",
+      "date": "2026-11-30",
+      "prd": "mobile-ux-act-paths",
+      "reference": null,
+      "sha": "8df7b10"
+    },
     "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: no parent-facing text names 'Claude': screens, Meer sections, + Plan, and the run error reasons the server sends to Automatisering": {
       "before": "fail",
       "criterion": "63",
@@ -2712,6 +2720,14 @@
       "reference": null,
       "sha": "fbd1d6f"
     },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c2: labels precede their inputs; Datum+Tijd and Soort+Voor wie each share a grid row; Opslaan primary; no text button Sluiten and no Annuleren; the x (aria-label Sluiten) is the single close control": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "babf11e"
+    },
     "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c3: the x button and Annuleren close the modal without saving": {
       "before": "fail",
       "criterion": "3",
@@ -2719,6 +2735,14 @@
       "prd": "quick-plan-modal",
       "reference": null,
       "sha": "fbd1d6f"
+    },
+    "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c3: the x button closes the modal without saving (also after typing)": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-11-30",
+      "prd": "quick-plan-modal",
+      "reference": null,
+      "sha": "babf11e"
     },
     "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c7: the smart bar exists with the specified placeholder": {
       "before": "fail",
@@ -3980,7 +4004,7 @@
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: 'Alleen app' reads 'Alleen in de app' in Kalender",
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: 'Print week' reads 'Week afdrukken' on Loui's and Edial's week",
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: 'Weg' reads 'Weggooien' on a draft concept",
-          "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: in + Plan 'Project (optioneel)' has an explanatory hint and the concept line says 'De volgende ronde zoekt de datum erbij'",
+          "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: in + Plan 'Project (optioneel)' has an explanatory hint and the modal has no Claude-ronde wording (concept line removed by HC-29)",
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: no parent-facing text names 'Claude': screens, Meer sections, + Plan, and the run error reasons the server sends to Automatisering",
           "mobile-ux-act-paths/kalender-polish.ui.test::HC-32 slice 8: agreed wording > c63: the board column is 'Nieuw' (not 'Triage')"
         ],
@@ -4029,10 +4053,10 @@
           "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c12: no 'Claude-ronde' text and no save-as-concept button in the modal"
         ],
         "2": [
-          "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c2: labels precede their inputs; Datum+Tijd and Soort+Voor wie each share a grid row; Opslaan primary, Annuleren secondary; no text button Sluiten; one x button with aria-label Sluiten"
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c2: labels precede their inputs; Datum+Tijd and Soort+Voor wie each share a grid row; Opslaan primary; no text button Sluiten and no Annuleren; the x (aria-label Sluiten) is the single close control"
         ],
         "3": [
-          "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c3: the x button and Annuleren close the modal without saving"
+          "quick-plan-modal/modal.test::HC-29 quick plan modal: layout > c3: the x button closes the modal without saving (also after typing)"
         ],
         "4": [
           "quick-plan-modal/modal.test::HC-29 quick plan modal: inline validation > c4: empty Titel + Opslaan -> Titel aria-invalid, aria-describedby helper with text, no generic banner, no request",
