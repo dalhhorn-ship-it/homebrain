@@ -69,4 +69,13 @@ describe("prefillOf", () => {
     expect(p).toEqual({ title: "Park zonder datum", type: "uitje", notes: "" });
     expect("date" in p).toBe(false);
   });
+  it("title is the item's own text, not the link label, URL or date", () => {
+    const a = prefillOf(idea("Pannenkoekenboot, za 12 dec. [Info](https://pb.example.com/menu)"));
+    expect(a.title).toBe("Pannenkoekenboot");
+    expect(a).toMatchObject({ date: "2026-12-12", notes: "Bron: https://pb.example.com/menu" });
+    expect(prefillOf(idea("**Naam** - tekst [link](https://x.example.com)")).title).toBe("Naam");
+    expect(prefillOf(idea("Speeltuin - leuk [link](https://x.example.com)")).title).toBe("Speeltuin");
+    const bare = prefillOf(idea("https://www.artis.nl/tickets")).title;
+    expect(bare).not.toMatch(/https?:/);
+  });
 });

@@ -57,7 +57,17 @@ export function PhoneMenu({ tabs, tab, onTab }: { tabs: TopTab[]; tab: TabId; on
     const rows = Array.from(panel.current?.querySelectorAll?.<HTMLElement>(ROWS) ?? []);
     (rows.find((r) => r.getAttribute("aria-current") === "page") ?? rows[0])?.focus?.();
   }, [open]);
-  const label = tabs.find((t) => t.id === tab)?.label ?? "";
+  useEffect(() => { // a tap anywhere outside the panel and the Menu button (the page itself too) closes the menu
+    if (!open) return;
+    const away = (e: Event) => {
+      const t = e.target as Node | null;
+      if (t && (panel.current?.contains?.(t) || button.current?.contains?.(t))) return;
+      close();
+    };
+    document.addEventListener("click", away);
+    return () => document.removeEventListener("click", away);
+  }, [open]);
+  const label =tabs.find((t) => t.id === tab)?.label ?? "";
   return (
     <>
       <button type="button" ref={button} class="phone-menu-btn" data-menu="button" aria-label="Menu" aria-expanded={open} aria-controls="phone-menu-panel" aria-haspopup="true" onClick={() => (open ? close() : setOpen(true))}>

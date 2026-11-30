@@ -39,11 +39,22 @@ function hrefOf(xs: Inline[]): string | null {
   return null;
 }
 
+/** Text without link nodes (their label is not the idea's name). */
+const plainNoLinks = (xs: Inline[]): string => xs.map((x) => (x.t === "text" ? x.v : x.t === "a" ? " " : plainNoLinks(x.c))).join("");
+const trimEnds = (s: string) => clean(s).replace(/^[\s,;:.\-–—([]+|[\s,;:.\-–—)\]]+$/g, "");
+
+const hostOf = (href: string | null): string => { try { return href ? new URL(href).hostname.replace(/^www\./, "") : ""; } catch { return ""; } };
+
 function titleOf(xs: Inline[]): string {
   const first = xs.find((x) => !(x.t === "text" && !x.v.trim()));
   let t = first?.t === "strong" ? clean(plain(first.c)) : "";
-  if (!t) t = clean(firstLink(xs)?.label ?? "");
-  if (!t) { const all = clean(plain(xs).replace(/https?:\/\/\S+/gi, " ")) || clean(plain(xs)); t = clean(all.split(/ - |:\s/)[0] ?? all) || all; }
+  if (!t && first?.t === "a") t = trimEnds(plain(first.c));
+  if (!t) {
+    const all = clean(plainNoLinks(xs).replace(/https?:\/\/\S+/gi, " ").replace(new RegExp(DUTCH.source, "iu"), " ").replace(ISO, " "));
+    t = trimEnds(trimEnds(all).split(/ - |:\s/)[0] ?? all);
+  }
+  if (!t) t = trimEnds(firstLink(xs)?.label ?? "");
+  if (!t) t = trimEnds(plain(xs).replace(/https?:\/\/\S+/gi, " ")) || hostOf(hrefOf(xs)) || clean(plain(xs));
   return t.slice(0, TITLE_CAP).trim();
 }
 
