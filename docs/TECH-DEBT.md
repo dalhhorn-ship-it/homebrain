@@ -39,6 +39,7 @@ Format: `- [ ] TD-NNN Title — impact: high|medium|low · effort: S|M|L · area
 - [ ] TD-036 Test DB (node-sqlite.ts toParam) accepts undefined while D1 rejects it; production now wraps D1 in nullSafeDb (src/platform/db.ts), so the two agree. Cleaner: pass null explicitly at the ~15 bind sites and make the test adapter strict.
 
 - [ ] TD-037 HC-28 slice 2 gaps: (a) c26 "School (korte dag)" and school lines are only in the kid's week, not in Kalender/Overzicht; (b) no national-holiday source, only Dates of kind holiday/study_day drive the school line; (c) Schema occurrences in Kalender cover today-62d..today+400d only; (d) Edial icons are emoji glyphs, entry type sport/bso is guessed (day part or title starts with BSO). impact: low · effort: M · area: ui
+- [ ] TD-039 docs/INDEX.md (generated) sits at ~2.97k of the 3000-token doc budget with 111 docs; widths were cut again (summary 20, section names 8 chars) on 2026-11-30 and get less readable each time. The next few docs will fail check.sh DocBudget. Fix: split the index (e.g. specs/decisions in a second file) or exclude it from the budget. impact: medium · effort: S · area: docs
 
 ## Resolved
 - [x] TD-038 ipad-kanban time-bombs (layout c4, agenda-cards c11): resolved by freezing Date to 2026-11-25 in harness stubFetch plus a global restore in tests/acceptance/setup-clock.ts.
