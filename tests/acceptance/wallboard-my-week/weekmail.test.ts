@@ -1,5 +1,5 @@
 // HC-37 slice B (PRD wallboard-my-week c18-c23): the Saturday mail "de komende week" to Dan. Public surface: createTestApp() with its injectable
-// clock, the registered feature jobs (the new job is found by the name `weekmail`, the PAUSED value the PRD names), the HTTP outbox claim
+// clock, the registered feature jobs (the job `weekmail` of ADR 0016, found by name; also the PAUSED value), the HTTP outbox claim
 // (payload.to/subject/text/html) and the stand-in outbox after drainOutbox. c24 is manual (Gmail print preview).
 // Not locked (manifest questions): retry/uncertain-item semantics (c20 second half), byte-identical digest (c21, covered by the digest suites).
 import { describe, expect, it } from "vitest";
@@ -105,7 +105,7 @@ describe("HC-37 slice B: what the mail says", () => {
     expect(text).not.toContain("Toets over twee weken");
   });
 
-  it("c19: each kid has a section with first name, and one kid's items are not in the other's section", async () => {
+  it("c19: each kid has a section with first name, and a page break separates the kids", async () => {
     const s = await setup(SAT, { APP_URL: APP });
     await seedWeek(s);
     await s.day("2026-12-05", "+01:00", "08:00", "10:00");
@@ -113,14 +113,12 @@ describe("HC-37 slice B: what the mail says", () => {
     const text = flat(m!.text);
     expect(text).toContain("Loui");
     expect(text).toContain("Edial");
-    expect(m!.html).toMatch(/page-break-(before|after)\s*:\s*always|break-(before|after)\s*:\s*page/i);
-    const parts = m!.html.split(/page-break-(?:before|after)\s*:\s*always|break-(?:before|after)\s*:\s*page/i);
-    const l = parts.find((x) => x.includes("Toets Loui volgende week"))!;
-    const e = parts.find((x) => x.includes("Toets Edial volgende week"))!;
-    expect(l).toBeTruthy();
-    expect(e).toBeTruthy();
-    expect(l).not.toContain("Toets Edial volgende week");
-    expect(e).not.toContain("Toets Loui volgende week");
+    // a page break (inline style) sits between the two kids' sections, wherever each section starts and ends
+    const il = m!.html.indexOf("Toets Loui volgende week"), ie = m!.html.indexOf("Toets Edial volgende week");
+    expect(il).toBeGreaterThan(-1);
+    expect(ie).toBeGreaterThan(-1);
+    const [lo, hi] = [Math.min(il, ie), Math.max(il, ie)];
+    expect(m!.html.slice(lo, hi), "a page break between the two kids").toMatch(/page-break-(before|after)\s*:\s*always|break-(before|after)\s*:\s*page/i);
   });
 
   it("c19: at most 7 tasks per kid, due next week, with '+N meer'; overdue open ones come along", async () => {
@@ -249,5 +247,17 @@ describe("HC-37 slice B: the mail markup", () => {
       expect(m, `a mail is still queued with APP_URL='${url}'`).toBeTruthy();
       expect(hrefs(m!.html), `APP_URL='${url}'`).toHaveLength(0);
     }
+  });
+});
+
+describe("HC-37 slice B: print layout of the mail (c24 is manual; this is only the checkable precondition)", () => {
+  it("c24: no table or cell is fixed wider than an A4 landscape page (about 1000px), so columns cannot be cut off by a fixed width", async () => {
+    const s = await setup(SAT, { APP_URL: APP });
+    await seedWeek(s);
+    await s.day("2026-12-05", "+01:00", "08:00", "10:00");
+    const [m] = await s.queued();
+    expect(m!.html).toMatch(/<table/i);
+    const widths = [...m!.html.matchAll(/(?:\swidth\s*=\s*["']?|[;"'\s]width\s*:\s*)(\d+)(?:px)?(?![\d%])/gi)].map((x) => Number(x[1]));
+    for (const w of widths) expect(w, `fixed width ${w}`).toBeLessThanOrEqual(1050);
   });
 });

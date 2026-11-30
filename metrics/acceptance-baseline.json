@@ -398,6 +398,21 @@
     "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c3: the marker from a non-socialschools sender is ignored: normal card, owner Unassigned, normal title",
     "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c4: owner/assignee fields in the payload are ignored; the owner comes from server config",
     "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c5: PROMPT.md documents the drive_drop rule and still forbids opening attachments",
+    "toets-three-practice/practice.test::HC-36 moved tests > c8: a card whose date Dan changed keeps it; the other open cards move",
+    "toets-three-practice/practice.test::HC-36 moved tests > c8: a done card keeps its date; the other open cards move",
+    "toets-three-practice/practice.test::HC-36 moved tests > c8: after accepting the move, the open untouched cards are due 12-17, 12-22 and 12-26",
+    "toets-three-practice/practice.test::HC-36 three practice moments per test: + Plan > c4: through the template, D=1 offers exactly 1 card (11-30) and D=2 exactly 2 (11-30, 12-01); D=1 via triage also has just that one card",
+    "toets-three-practice/practice.test::HC-36 three practice moments per test: + Plan > c7: saving the prefilled 3 cards saves 3; removing one before saving saves only two",
+    "toets-three-practice/practice.test::HC-36 three practice moments per test: + Plan > c7: the template follows the short-notice rule too (D=7: 11-30, 12-03, 12-06)",
+    "toets-three-practice/practice.test::HC-36 three practice moments per test: + Plan > c7: the toets template for 2026-12-20 offers the same 3 cards and dates as triage",
+    "toets-three-practice/practice.test::HC-36 three practice moments per test: triage > c1: a test on 2026-12-20 gets Oefenen 12-10, Oefenen 12-15 and Herhalen 12-19, all linked to the test",
+    "toets-three-practice/practice.test::HC-36 three practice moments per test: triage > c2: D=7 (test 2026-12-07) gives cards on 11-30, 12-03 and 12-06; none before today, none on the test day",
+    "toets-three-practice/practice.test::HC-36 three practice moments per test: triage > c3: D=3 (test 2026-12-03) gives one card per day on 11-30, 12-01 and 12-02",
+    "toets-three-practice/practice.test::HC-36 three practice moments per test: triage > c4: D=2 gives exactly 2 cards (11-30, 12-01)",
+    "toets-three-practice/practice.test::HC-36 three practice moments per test: triage > c4: a test today (D=0) gets no practice cards at all",
+    "toets-three-practice/practice.test::HC-36 three practice moments per test: triage > c5: the same mail processed twice keeps 3 cards for the test (runner path and direct re-post)",
+    "toets-three-practice/practice.test::HC-36 three practice moments per test: triage > c6: a test that has only the legacy single triage card ends with 3 cards in total after its mail is re-run, not 4",
+    "toets-three-practice/practice.test::HC-36 undo > c9: undo of a saved toets from the template removes the test and all three cards",
     "uitjes-ideas/api.test::HC-31 uitjes endpoint > c11: a stored brief creates nothing in dates or cards and appears in no view, week print, calendar stand-in or digest",
     "uitjes-ideas/api.test::HC-31 uitjes endpoint > c6: an authenticated POST stores the brief, GET returns it; a second POST replaces it, says replaced and keeps the previous",
     "uitjes-ideas/api.test::HC-31 uitjes endpoint > c7: a POST with the same content hash changes nothing and says unchanged",
@@ -413,5 +428,5 @@
     "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: with an 'Updated 28 Nov 2026' line the header reads 'Bijgewerkt: Updated 28 Nov 2026'",
     "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: without an Updated line the header shows 'Bijgewerkt:' with the fetch time (a date or time, not an Updated line)"
   ],
-  "sha": "b03c349"
+  "sha": "508b2e8"
 }

@@ -1,0 +1,15 @@
+{
+ "questions": {
+  "wallboard-my-week": [
+   "c6: Do done tasks count toward '+N meer'? ADR 0016 says more = the rest of the ordered list (done included, so 9 open + 1 done gives +3), the PRD says '9 qualifying tasks' only. The 9-open-task test pins +2; the 9-open-plus-1-done test accepts +2 or +3.",
+   "c5: Where does 'te laat' sit (tile, tag, separate list)? The PRD says only 'shown as te laat'; ADR gives the data flag `late`. Tests check the flag/word through the week JSON, not the DOM.",
+   "c2: The ADR keeps loui-week's rule that an event shows only with attend=true (PRD: 'confirmed, family-visible dated items, family-wide events included'). Tests set attend=true on events; whether a family event without attend should show is not tested.",
+   "c7/c8/c11/c12/c4 (DOM-only, stay manual on a real iPad): tile ticks at once and is restored on failure with 'Opslaan lukte niet, probeer opnieuw'; idle return after 5 minutes (needs timers); kid choice kept after reload; controls >= 44px and no page scroll at 1024x768; empty-day and empty-week texts in the rendered DOM. Locked tests only grep the shipped page source for these strings, the 5 minute constant, localStorage, and the controls.",
+   "c20: second half (a failed item may be re-queued, an uncertain one never) is not locked: PRD says 'may'; ADR rule 'skip unless outbox.latest is absent or failed' needs a failing delivery ack, not tested. One-mail-per-week across reruns and delivery is locked.",
+   "c21: 'Sunday digest byte-identical' is not tested here (covered by the digest suites and digest-regression).",
+   "c24 is manual (Gmail print preview). The locked c24 test only checks that no table/cell has a fixed width above ~1000px.",
+   "Rate limit (ADR: 30 successful ticks per minute per isolate, 429) is not tested: its scope (isolate-global) would couple tests in one process.",
+   "ADR open point for Dan, not a test: the delivery run claims once a day at 07:15, so the Saturday 08:xx mail goes out Sunday 07:15 unless a Saturday delivery run is added or the slot moves to 07:00 (c18 locks 08:00 plus jitter)."
+  ]
+ }
+}

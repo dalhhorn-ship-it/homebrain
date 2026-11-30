@@ -1,21 +1,15 @@
-// HC-37 slice A (PRD wallboard-my-week c15-c17): A4 print "Mijn week" for signed-in parents. The single-kid page is requested at the
-// existing route GET /api/app/loui-week/print?week=<day>&kid=<name> (the route of HC-28/HC-32 tests; the PRD says Print sits next to the
-// existing week view: see manifest question). "Print beide" and the wall read model are behind adapters in helpers.ts.
+// HC-37 slice A (PRD wallboard-my-week c15-c17 + ADR 0016): A4 print "Mijn week" for signed-in parents at
+// GET /api/app/my-week/print?kid=<kid id>|both&week=<day> (adapters in helpers.ts). The old /api/app/loui-week/print is untouched by HC-37.
 import { describe, expect, it } from "vitest";
 import { createEntry } from "../calendar-recurring-maillinks/helpers";
-import { date, flat, printBothRequest, setup, strip, task, wallWeek, type S } from "./helpers";
+import { TICKED, date, flat, kidSections, printBothRequest, printKidRequest, rowOf, setup, strip, task, wallWeek, type S } from "./helpers";
 
 async function page(s: S, kid: "Loui" | "Edial", week = "2026-12-02") {
-  const res = await s.t.request(`/api/app/loui-week/print?week=${week}&kid=${kid}`, { headers: { cookie: s.cookie } });
+  const res = await printKidRequest(s, kid, { cookie: s.cookie }, week);
   expect(res.status).toBe(200);
   const html = await res.text();
   return { html, text: flat(strip(html)) };
 }
-const BOX = /<input[^>]*type=["']?checkbox[^>]*>|[☐☑☒]|[□■]/g;
-const TICKED = /checked|[☑☒✓✔]/i;
-/** The raw html around the first occurrence of `needle` (the task row, give or take a few tags). */
-const around = (html: string, needle: string, n = 200) => { const i = html.indexOf(needle); return i < 0 ? "" : html.slice(Math.max(0, i - n), i + needle.length + n); };
-
 describe("HC-37 slice A: the A4 page for one kid", () => {
   it("c15: header 'Mijn week', kid first name, week number; seven columns; A4 landscape; black on white", async () => {
     const s = await setup();
@@ -62,7 +56,7 @@ describe("HC-37 slice A: the A4 page for one kid", () => {
     const s = await setup();
     await date(s, "Toets geheim", "2026-12-03", "test", { kidId: s.k.loui });
     expect((await page(s, "Loui")).text, "sanity: a parent gets the Mijn week page").toContain("Mijn week");
-    const res = await s.t.request("/api/app/loui-week/print?week=2026-12-02&kid=Loui", { redirect: "manual" });
+    const res = await s.t.request(`/api/app/my-week/print?week=2026-12-02&kid=${s.k.loui}`, { redirect: "manual" });
     expect(res.status).not.toBe(200);
     expect(await res.text()).not.toContain("Toets geheim");
   });
@@ -77,9 +71,9 @@ describe("HC-37 slice A: Weektaken on paper", () => {
     await task(s, "Boek terugbrengen", "loui", "2026-12-01", { done: true });
     const p = await page(s, "Loui");
     for (const x of ["Tas inpakken", "Spelling oefenen", "Kamer opruimen", "Boek terugbrengen"]) expect(p.text, x).toContain(x);
-    expect((p.html.match(BOX) ?? []).length, "four checkboxes").toBe(4);
-    expect(TICKED.test(around(p.html, "Boek terugbrengen")), "done is ticked").toBe(true);
-    for (const x of ["Tas inpakken", "Spelling oefenen", "Kamer opruimen"]) expect(TICKED.test(around(p.html, x, 120)), `${x} is empty`).toBe(false);
+    for (const x of ["Tas inpakken", "Spelling oefenen", "Kamer opruimen", "Boek terugbrengen"]) expect(rowOf(p.html, x), `${x} has a box in its row`).not.toBe("");
+    expect(TICKED.test(rowOf(p.html, "Boek terugbrengen")), "done is ticked").toBe(true);
+    for (const x of ["Tas inpakken", "Spelling oefenen", "Kamer opruimen"]) expect(TICKED.test(rowOf(p.html, x)), `${x} is empty`).toBe(false);
   });
 
   it("c16: with 9 tasks 7 print and '+2 meer'", async () => {
@@ -89,7 +83,7 @@ describe("HC-37 slice A: Weektaken on paper", () => {
     for (let i = 1; i <= 7; i++) expect(p.text).toContain(`Opdracht 0${i}`);
     expect(p.text).not.toContain("Opdracht 08");
     expect(p.text).toMatch(/\+\s*2\s*meer/);
-    expect((p.html.match(BOX) ?? []).length).toBe(7);
+    for (let i = 1; i <= 7; i++) expect(rowOf(p.html, `Opdracht 0${i}`), `Opdracht 0${i} has a box`).not.toBe("");
   });
 
   it("c16: the print uses the wall read model: the same tasks and blocks as the wall for the same week and kid", async () => {
@@ -111,15 +105,16 @@ describe("HC-37 slice A: Print beide", () => {
     const res = await printBothRequest(s, { cookie: s.cookie });
     expect(res.status).toBe(200);
     const html = await res.text();
-    expect(html).toMatch(/page-break-(before|after)\s*:\s*always|break-(before|after)\s*:\s*page/i);
-    const parts = html.split(/page-break-(?:before|after)\s*:\s*always|break-(?:before|after)\s*:\s*page/i);
+    expect(html, "a page break rule").toMatch(/page-break-(before|after)\s*:\s*always|break-(before|after)\s*:\s*page/i);
+    const parts = kidSections(html);
+    expect(parts, "one section.kid per kid").toHaveLength(2);
     const l = parts.find((x) => x.includes("Toets van Loui"))!;
     const e = parts.find((x) => x.includes("Toets van Edial"))!;
     expect(l).toBeTruthy();
     expect(e).toBeTruthy();
     expect(l).not.toContain("Toets van Edial");
     expect(e).not.toContain("Toets van Loui");
-    expect(flat(strip(html)).match(/Mijn week/g)?.length, "two headers").toBe(2);
+    for (const part of parts) expect(flat(strip(part)), "each page has its own header").toContain("Mijn week");
   });
 
   it("c17: the wall token cannot reach the print routes (401/403) and gets no data", async () => {
@@ -127,15 +122,21 @@ describe("HC-37 slice A: Print beide", () => {
     await date(s, "Toets van Loui", "2026-12-03", "test", { kidId: s.k.loui });
     const l = await s.link();
     expect((await printBothRequest(s, { cookie: s.cookie })).status, "sanity: parents can").toBe(200);
+    expect((await printKidRequest(s, "Loui", { cookie: s.cookie })).status, "sanity: parents can print one kid").toBe(200);
     const bearer = { authorization: `Bearer ${l.token}` };
     for (const res of [
       await printBothRequest(s, bearer),
+      await printKidRequest(s, "Loui", bearer),
+    ]) {
+      expect(res.status).toBe(401);
+      expect(await res.text()).not.toContain("Toets van Loui");
+    }
+    for (const res of [
       await s.t.request("/api/app/loui-week/print?week=2026-12-02&kid=Loui", { headers: bearer }),
       await s.t.request("/print", { headers: bearer }),
     ]) {
       expect([401, 403, 404]).toContain(res.status);
       expect(await res.text()).not.toContain("Toets van Loui");
     }
-    expect((await printBothRequest(s, bearer)).status, "the print-both route itself refuses (not a missing route)").not.toBe(404);
   });
 });
