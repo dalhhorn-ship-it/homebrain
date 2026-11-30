@@ -142,7 +142,7 @@ async function mountMeer(wall: { active: boolean; mode: "family" | "loui" | null
   installEnv(P1); loadAll();
   const state = { ...wall };
   route(/\/wall\/link$/, (c) => {
-    if (c.method === "POST") { state.active = true; state.mode = c.body?.mode ?? "family"; return { id: "w1", mode: state.mode, token: "tok_0123456789abcdefghijABCDEF", url: "/wall#t=tok_0123456789abcdefghijABCDEF" }; }
+    if (c.method === "POST") { state.active = true; state.mode = c.body?.mode ?? "family"; return { id: "w1", mode: state.mode, token: "tok_fake_wall_link_0001", url: "/wall#t=tok_fake_wall_link_0001" }; }
     if (c.method === "DELETE") { state.active = false; state.mode = null; return { ok: true }; }
     return { active: state.active, mode: state.mode, createdAt: state.active ? "2026-11-24T10:00:00Z" : null };
   });
@@ -187,11 +187,11 @@ describe("HC-32 slice 5: wall link setup in Meer", () => {
     const text = m.text();
     expect(text, "the scope").toContain("Alleen Loui");
     const inputs = m.all((n) => n.tag === "input" || n.tag === "textarea").map((n) => String(n.props.value ?? ""));
-    expect(text + " " + inputs.join(" "), "the link can be seen").toContain("/wall#t=tok_0123456789abcdefghijABCDEF");
+    expect(text + " " + inputs.join(" "), "the link can be seen").toContain("/wall#t=tok_fake_wall_link_0001");
     const copy = m.button(/kopi/i);
     expect(copy, "a copy control").toBeTruthy();
     await m.click(copy!);
-    expect(copied.join(" "), "the link went to the clipboard").toContain("/wall#t=tok_0123456789abcdefghijABCDEF");
+    expect(copied.join(" "), "the link went to the clipboard").toContain("/wall#t=tok_fake_wall_link_0001");
     // a later visit (the token is stored hashed, only the scope is known)
     const later = await mountMeer({ active: true, mode: "loui" });
     expect(later.m.text(), "Meer shows the scope of the existing link").toContain("Alleen Loui");
