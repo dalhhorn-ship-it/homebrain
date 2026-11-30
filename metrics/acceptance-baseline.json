@@ -339,6 +339,11 @@
     "mobile-ux-act-paths/taken.ui.test::HC-32 slice 3: reassign, tick and plan with confirmation and undo > c21: saving a + Plan item says what was created ('... gepland, 2 taken gemaakt') with Ongedaan maken for at least 5 s",
     "mobile-ux-act-paths/taken.ui.test::HC-32 slice 3: reassign, tick and plan with confirmation and undo > c22: text typed in 'Nieuwe taak' is saved or kept when focus leaves the field (1280px)",
     "mobile-ux-act-paths/taken.ui.test::HC-32 slice 3: reassign, tick and plan with confirmation and undo > c22: text typed in 'Nieuwe taak' is saved or kept when focus leaves the field (360px)",
+    "mobile-ux-act-paths/wall-loui.ui.test::HC-33 A1.8: hint in Meer -> Wandscherm > c38: A1.8: picking 'Alleen Loui' shows the hint; picking 'Hele gezin' does not",
+    "mobile-ux-act-paths/wall-loui.ui.test::HC-33 A1: Loui's wall shows all his confirmed tests > c38: A1.3 + A1.4 + A1.5: no Edial test (any visibility), no proposed Loui test, no work or non-test non-family Loui date on Loui's link",
+    "mobile-ux-act-paths/wall-loui.ui.test::HC-33 A1: Loui's wall shows all his confirmed tests > c38: A1.6: a practise card due this week and not done, linked to a confirmed Loui test of any visibility, shows; unlinked, proposed-test, other-kid, done and next-week cards do not",
+    "mobile-ux-act-paths/wall-loui.ui.test::HC-33 A1: Loui's wall shows all his confirmed tests > c38: A1.7: the Loui wall response items carry only title, day/time and (practise) due day: no notes, ids, owners or mail text",
+    "mobile-ux-act-paths/wall-loui.ui.test::HC-33 A1: Loui's wall shows all his confirmed tests > c38: revised + A1.1 + A1.2: a confirmed Loui test with visibility cockpit is on 'Alleen Loui' with his family next dates, not on 'Hele gezin'",
     "morning-schedule/schedule.test::morning-schedule > c3: triage RUNBOOK states 06:30 daily and delivery RUNBOOK 07:15 daily, Europe/Amsterdam",
     "morning-schedule/schedule.test::morning-schedule > c4: hc-phase1-digest, hc-connectors-delivery Scope 3 and DEPLOY-CHECKLIST no longer mention 19:00 or a post-19:00 delivery run",
     "quick-plan-modal/modal.test::HC-29 quick plan modal: inline validation > c4: empty Titel + Opslaan -> Titel aria-invalid, aria-describedby helper with text, no generic banner, no request",
@@ -394,5 +399,5 @@
     "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: with an 'Updated 28 Nov 2026' line the header reads 'Bijgewerkt: Updated 28 Nov 2026'",
     "uitjes-ideas/ui.test::HC-31 Meer -> Uitjes rendering > c9: without an Updated line the header shows 'Bijgewerkt:' with the fetch time (a date or time, not an Updated line)"
   ],
-  "sha": "22d1ad5"
+  "sha": "fdafe33"
 }
