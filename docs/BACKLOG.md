@@ -55,6 +55,8 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 
 - [ ] HC-29 Quick plan modal: grid + Meer opties, inline field validation, instant Dutch smart-input parsing (M, 3 slices) (docs/specs/quick-plan-modal.md)
 
+- [ ] HC-30 Sunday digest email in the app's design: shared tokens, email-safe HTML cards, Schoolnieuws cap, htmlBody + plain-text send (M, 3 slices) (docs/specs/digest-email-design.md)
+
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.
 

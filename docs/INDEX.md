@@ -19,7 +19,7 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded… |
-| docs/BACKLOG.md | 62 | Milestones and work… — sections: Milestone:…:7, Milestone:…:12, Milestone:…:39, Milestone:…:44, Milestone:…:51, Milestone:…:58 |
+| docs/BACKLOG.md | 64 | Milestones and work… — sections: Milestone:…:7, Milestone:…:12, Milestone:…:39, Milestone:…:44, Milestone:…:51, Milestone:…:60 |
 | docs/DEPLOY-CHECKLIST.md | 105 | For Dan, every deploy.… — sections: 1. One-time…:5, 2. Config…:24, 3. Database:52, 4. Go /…:56, 5. Smoke…:65, 6. Kill…:75, 7. Rollback…:90 |
 | docs/GOAL.md | 63 | Parent OS… |
 | docs/OPERATING-MODEL.md | 71 | How this project is… — sections: Path and rigor:5, Agents and…:11, Practices…:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations…:68 |
@@ -96,6 +96,7 @@
 | docs/security/audit-2026-11-29.md | 60 | Skill:… — sections: Summary for…:5, Method and…:11, Coverage:14, Findings:32, Accepted by…:57 |
 | docs/specs/_TEMPLATE.md | 33 | PRD: <feature name> |
 | docs/specs/calendar-recurring-maillinks.md | 87 | PRD: Calendar… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:17, Non-goals:32, Acceptance…:40, UX /…:70, Risks and…:75, Effort and…:81, Answered…:84 |
+| docs/specs/digest-email-design.md | 53 | PRD: Sunday digest… |
 | docs/specs/gate-trailer-parsing.md | 45 | PRD: Merge gate reads… |
 | docs/specs/hc-connectors-access.md | 47 | PRD: Parent sign-in… |
 | docs/specs/hc-connectors-delivery.md | 61 | PRD: Real delivery via… |
