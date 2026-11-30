@@ -21,15 +21,24 @@ const OWNER_OPTIONS: Owner[] = ["Dan", "Partner", "Unassigned"];
 
 interface DropAt { col: Column; after: string | null }
 
-function FilterPill({ name, value, open, options, onToggle, onPick }: {
-  name: string; value: string | null; open: boolean; options: { id: string; label: string }[]; onToggle(): void; onPick(id: string | null): void;
+interface PillPos { left: number; top: number }
+/** Menu position (fixed, so the sub-bar's horizontal scroll cannot clip it): under the chip, kept inside the viewport. */
+const placeMenu = (e: Event): PillPos => {
+  const r = (e.currentTarget as HTMLElement | null)?.getBoundingClientRect?.();
+  const w = typeof window === "undefined" ? 1024 : window.innerWidth;
+  return { left: Math.max(8, Math.min(r?.left ?? 8, w - 216)), top: (r?.bottom ?? 0) + 4 };
+};
+
+function FilterPill({ name, value, open, pos, options, onToggle, onPick }: {
+  name: string; value: string | null; open: boolean; pos: PillPos | null; options: { id: string; label: string }[]; onToggle(e: Event): void; onPick(id: string | null): void;
 }) {
+  const at = pos ?? { left: 8, top: 0 };
   return (
     <span class="pillwrap">
-      <button type="button" class="chip" aria-pressed={value !== null} aria-haspopup="menu" aria-expanded={open} onClick={onToggle}>{value ? `${name}: ${value}` : name}</button>
+      <button type="button" class="chip" aria-pressed={value !== null} aria-haspopup="menu" aria-expanded={open} onClick={(e) => onToggle(e)}>{value ? `${name}: ${value}` : name}</button>
       {value ? <button type="button" class="chip clear-x" aria-label={`Filter ${name} wissen`} onClick={() => onPick(null)}>✕</button> : null}
       {open ? (
-        <div class="menu pillmenu" role="menu" aria-label={`Filter ${name}`}>
+        <div class="menu" role="menu" aria-label={`Filter ${name}`} style={{ left: `${at.left}px`, top: `${at.top}px`, maxHeight: `calc(100vh - ${at.top + 12}px)` }}>
           {options.map((o) => <button type="button" role="menuitem" key={o.id} onClick={() => onPick(o.id)}>{o.label}</button>)}
         </div>
       ) : null}
@@ -44,6 +53,7 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
   const [scope, setScope] = useState<Scope>("all");
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [pill, setPill] = useState<string | null>(null);
+  const [pillPos, setPillPos] = useState<PillPos | null>(null);
   const [showDone, setShowDone] = useState(true);
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState<string | null>(openCardId);
@@ -73,7 +83,7 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
   const openCard = open ? data.cards.find((c) => c.id === open) ?? null : null;
   const menuCard = menu ? data.cards.find((c) => c.id === menu.id) ?? null : null;
   const setFilter = (f: Partial<Filters>) => { setFilters({ ...filters, ...f }); setPill(null); };
-  const togglePill = (id: string) => setPill(pill === id ? null : id);
+  const togglePill = (id: string, e: Event) => { setPillPos(placeMenu(e)); setPill(pill === id ? null : id); };
 
   const lastOf = (col: Column) => { const l = groups[col].filter((c) => c.id !== drag); return l.length ? l[l.length - 1]!.id : null; };
   const aim = (col: Column, after: string | null) => setDrop((p) => (p && p.col === col && p.after === after ? p : { col, after }));
@@ -114,9 +124,9 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
         <button type="button" aria-pressed={view === "lijst"} onClick={() => onView?.("lijst")}>Lijst</button>
       </div>
       <div class="filters" role="group" aria-label="Filters">
-        <FilterPill name="Kind" value={kidName} open={pill === "kind"} options={kids.map((k) => ({ id: k.id, label: k.name }))} onToggle={() => togglePill("kind")} onPick={(id) => setFilter({ kidId: id })} />
-        <FilterPill name="Eigenaar" value={filters.owner ? OWNER_LABELS[filters.owner] ?? null : null} open={pill === "eigenaar"} options={OWNER_OPTIONS.map((o) => ({ id: o, label: OWNER_LABELS[o]! }))} onToggle={() => togglePill("eigenaar")} onPick={(id) => setFilter({ owner: id as Owner | null })} />
-        <FilterPill name="Deadline" value={filters.deadline ? DEADLINE_LABELS[filters.deadline] : null} open={pill === "deadline"} options={(Object.keys(DEADLINE_LABELS) as Deadline[]).map((d) => ({ id: d, label: DEADLINE_LABELS[d] }))} onToggle={() => togglePill("deadline")} onPick={(id) => setFilter({ deadline: id as Deadline | null })} />
+        <FilterPill name="Kind" value={kidName} open={pill === "kind"} pos={pillPos} options={kids.map((k) => ({ id: k.id, label: k.name }))} onToggle={(e) => togglePill("kind", e)} onPick={(id) => setFilter({ kidId: id })} />
+        <FilterPill name="Eigenaar" value={filters.owner ? OWNER_LABELS[filters.owner] ?? null : null} open={pill === "eigenaar"} pos={pillPos} options={OWNER_OPTIONS.map((o) => ({ id: o, label: OWNER_LABELS[o]! }))} onToggle={(e) => togglePill("eigenaar", e)} onPick={(id) => setFilter({ owner: id as Owner | null })} />
+        <FilterPill name="Deadline" value={filters.deadline ? DEADLINE_LABELS[filters.deadline] : null} open={pill === "deadline"} pos={pillPos} options={(Object.keys(DEADLINE_LABELS) as Deadline[]).map((d) => ({ id: d, label: DEADLINE_LABELS[d] }))} onToggle={(e) => togglePill("deadline", e)} onPick={(id) => setFilter({ deadline: id as Deadline | null })} />
         <button type="button" class="chip" role="switch" aria-checked={showDone} onClick={() => setShowDone(!showDone)}>Klaar tonen</button>
       </div>
     </>

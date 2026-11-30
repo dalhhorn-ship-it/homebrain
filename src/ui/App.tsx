@@ -98,7 +98,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
       </header>
       {phone && switcher ? <div class="rangebar">{switcher}</div> : null}
       <main class="main">
-        {tab === "overzicht" ? <OverviewTab onUnauthorized={onUnauthorized} range={ovRange} shifted={ovOffset !== 0} newsOpen={newsOpen} onNewsToggle={setNewsOpen} onPlan={() => openPlan()} onOpenReview={() => { setMeerStart("review"); setTab("meer"); }} /> : null}
+        {tab === "overzicht" ? <OverviewTab onUnauthorized={onUnauthorized} range={ovRange} shifted={ovOffset !== 0} newsOpen={newsOpen} onNewsToggle={setNewsOpen} onPlan={() => openPlan()} onOpenReview={() => { setMeerStart("controleren"); setTab("meer"); }} /> : null}
         {tab === "kalender" ? <CalendarTab onUnauthorized={onUnauthorized} anchor={calAnchor} mode={calMode} onMode={setCalMode} focusDay={focusDay} onPlanDay={(d) => openPlan(d)} /> : null}
         {tab === "toetsen" ? <TestsTab onUnauthorized={onUnauthorized} /> : null}
         {tab === "taken" ? <TasksTab onUnauthorized={onUnauthorized} openCardId={openCard} view={tasksView} onView={setTasksView} /> : null}
