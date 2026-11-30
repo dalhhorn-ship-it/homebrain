@@ -1,10 +1,10 @@
 # Handoff — 2026-11-30 — HC-28 building; HC-29 draft; delivery test
 
 ## State
-- main = 58465f4 (2026-11-30): squash of HC-29 Quick-Plan modal, HC-30 HTML digest, HC-23 calendar kind settings, on top of HC-33 (babf11e). Migration 0022 applied live first at Dan's 'Ja'. Gate PASS on the squash. Earlier live: HC-32 dab4453, HC-31 4d4ed36 (0021), HC-28 bc1786f (0019, 0020), D1 null-bind fix 798da0d.
+- main = 5766ca3 (2026-11-30): holiday import monthly (retryAfterHours 24 on failure), digest Schoolnieuws newest first. Before: 9637714 docs; 58465f4: squash of HC-29 Quick-Plan modal, HC-30 HTML digest, HC-23 calendar kind settings, on top of HC-33 (babf11e). Migration 0022 applied live first at Dan's 'Ja'. Gate PASS on the squash. Earlier live: HC-32 dab4453, HC-31 4d4ed36 (0021), HC-28 bc1786f (0019, 0020), D1 null-bind fix 798da0d.
 - Work branch claude/dazzling-pasteur-5i1cby has main merged back (7ae5ce7).
 - HC-23: personal (dan/partner) rows stored but not yet used: needs personal delivery targets (calendarKey) + delivery config. TD-037, TD-039.
-- Offered Dan: a test digest in the new HTML design to dalhhorn@gmail.com.
+- HTML test digest sent to dalhhorn@gmail.com 2026-11-30 (msg 1a22cf5166d397d5). Holidays: last holiday-import (06:45 UTC) failed with old code; next try ~06:45 UTC 2026-12-01 with fixed code. Run reports for 'invites' show triage-style counts (display bug, not fixed). Summaries have no mail sent-date; first batch all created 29 Nov.
 
 ## Open
 - Test invite + digest sent to dalhhorn@gmail.com 2026-11-30 (OK). Digest '- - ' bug fixed on branch. 'Uitnodigingen FOUT' in run reports not yet investigated. Delivery config.json still REPLACE_WITH_ calendar ids.
