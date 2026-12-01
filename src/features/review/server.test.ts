@@ -245,3 +245,33 @@ describe("review entries carry context (HC-32 slice 4)", () => {
     expect(((await (await get(t, c, "")).json()) as { items: { summary: string | null }[] }).items[0]!.summary).toBeNull();
   });
 });
+
+describe("review accept of Goedgekeurd? (HC-53)", () => {
+  it("approves the Date", async () => {
+    const { t, c, s } = await setup();
+    const d = (await s.createDate({ title: "Extra BSO-opvang", start: "2026-12-21", allDay: true, kind: "event", status: "proposed" })).date;
+    const it = await s.createReviewItem({ targetType: "date", targetId: d.id, reason: "Goedgekeurd?", confidence: 0.5 });
+    expect((await post(t, c, `/${it.id}/accept`, {})).status).toBe(200);
+    const got = (await s.getDate(d.id))!;
+    expect(got.status).toBe("confirmed");
+    expect(got.approved_at).toBeTruthy();
+  });
+  it("discarding leaves the Date untouched and has a Dutch label", async () => {
+    const { t, c, s } = await setup();
+    const d = (await s.createDate({ title: "Extra BSO-opvang", start: "2026-12-21", allDay: true, kind: "event", status: "proposed" })).date;
+    const it = await s.createReviewItem({ targetType: "date", targetId: d.id, reason: "Goedgekeurd?", confidence: 0.5 });
+    expect((await list(t, c))[0]!.reasonLabel).toBe("Goedgekeurd?");
+    expect((await post(t, c, `/${it.id}/discard`, {})).status).toBe(200);
+    expect((await s.getDate(d.id))!.status).toBe("proposed");
+  });
+  it("accepting with a changed start (Verplaatst?) clears the approval", async () => {
+    const { s } = await setup();
+    const d = (await s.createDate({ title: "BSO", start: "2026-12-21", allDay: true, kind: "event", status: "proposed" })).date;
+    await s.setDateApproved(d.id, true);
+    await s.updateDate(d.id, { start: "2026-12-22" });
+    expect(await s.getDate(d.id)).toMatchObject({ status: "confirmed", approved_at: null });
+    await s.setDateApproved(d.id, true);
+    await s.updateDate(d.id, { title: "BSO nieuw" });
+    expect((await s.getDate(d.id))!.approved_at).toBeTruthy();
+  });
+});

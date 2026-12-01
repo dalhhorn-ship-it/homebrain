@@ -1,22 +1,23 @@
-# Handoff — 2026-12-01 — HC-51 Kanban column in "Wat gaat waarheen"
+# Handoff — 2026-12-01 — HC-53 BSO approval in agenda: done on branch, waiting for Dan's push yes
 
 ## Task
-Dan: "laat ook hier kiezen wat wel en niet naar kanban taken gaat; toetsoefenen is overwhelming in kanban, toetsdeadlines niet." Add a Kanban column to the channel matrix.
+Dan: when a BSO request is approved by mail, the agenda must clearly say "Goedgekeurd".
 
 ## State
-- HC-51 DONE on branch `claude/epic-cray-oht02y` (86645da, pushed): build 0c86a39, tests admitted 7fdf38a (second reading = blind build), baseline 6dbfb65, review `Review: ship` + fixes 86645da. Unit green, check ok, acceptance 721/721. HC-51 ticked.
-- Nothing on main. Push to main needs Dan's yes (no migration for HC-51).
-- TD-057: stale admitted HC-47 id reported "missing" (unrelated).
+- HC-53 done and ticked on claude/friendly-lamport-9s90ns (pushed): PRD docs/specs/bso-approval-in-agenda.md approved; build 102d930, review fixes 8968cb4, reviewer `Review: ship`; 12/12 acceptance admitted (second reading); `check.sh` ok (659 passed); unit tests green.
+- Not on main. Push to main needs Dan's yes (squash, `Review: ship`, gate.py first). Migration 0029 (dates.approved_at) must be applied live BEFORE that deploy.
+- Older branch claude/beautiful-babbage-m13cia (HC-40..42, migration 0027) also still waits for Dan's yes; this branch is from main, check which migrations main already has before applying.
 
-## Decisions (and why)
-- Kanban column only for Taken, Oefenen, Meenemen (only these create cards; date kinds never do). Defaults on. Storage: calendar_settings calendar='kanban', no migration.
-- Off stops mail triage + practice top-up only; + Plan, manual cards, rollover reminder, Drive-drop task always work. Existing cards untouched, no backfill.
-- Test-writer questions (routes, skip-count wording) resolved as technical defaults in the PRD, not product questions.
+## Decisions
+- Triage change action `approved`; conf >= 0.7 auto-approves; below -> review "Goedgekeurd?"; unresolved date or >1 live match -> summary review; rejected Date never overwritten (route 409).
+- Manual POST /api/app/dates/:id/approve|unapprove, buttons on Kalender rows only (TD-058). Moving a Date's start clears approved_at.
+- Admit with a migration: migrations load from cwd, so admit from a pre-build worktree with the new migration copied in (see commit messages b4c6d32 and the guard-test admit).
 
 ## Next steps
-1. Ask Dan whether to ship HC-51 to main (gate.py first, squash with `Review: ship`).
+1. Dan: yes to push? Then apply 0029 live, push, deploy-watcher in background.
+2. After live: Dan taps "Markeer als goedgekeurd" on Extra BSO-opvang Edial (21 dec).
+3. TD-058 (Mijn week / wall show no status pill; Overzicht no buttons) if Dan wants it.
 
 ## Watch out
-- Never edit tests/acceptance/** yourself; only test-writer, with `Acceptance-Change: settings-kanban-channel`.
-- Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.
-- Older open items for Dan (from previous note): migration 0027 live before next deploy; GOAL 19 vs 18 Dec; HC-33 tick; TD-013 token length.
+- Dan: plain Dutch, one recommendation, commands with `cd <folder> &&` (his local clone path still unknown: ask once).
+- Never edit admitted tests/acceptance/**; never hand-write admitted entries.

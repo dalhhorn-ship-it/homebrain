@@ -10,6 +10,7 @@ import type { Db } from "../../../platform/db";
 
 export const MOVED = "Verplaatst?";
 export const CANCELLED = "Geannuleerd?";
+export const APPROVED = "Goedgekeurd?";
 
 export type Needs = "newStart" | "kid" | "date" | null;
 export interface ReviewEntry {
@@ -55,10 +56,11 @@ export function reasonLabel(reason: string): string {
   if (reason === "unknown_group") return "Onbekende groep: kies een kind";
   if (reason.startsWith(MOVED)) return "Verplaatst?";
   if (reason.startsWith(CANCELLED)) return "Geannuleerd?";
+  if (reason.startsWith(APPROVED)) return "Goedgekeurd?";
   if (reason.startsWith("unresolved_date")) return "Datum niet te bepalen";
   return reason.slice(0, 80);
 }
-const isChange = (r: string) => r.startsWith(MOVED) || r.startsWith(CANCELLED);
+const isChange = (r: string) => r.startsWith(MOVED) || r.startsWith(CANCELLED) || r.startsWith(APPROVED);
 const stripReason = (r: string) => r.slice(r.indexOf(": ") + 2);
 
 export function createReviewService(store: Store, db: Db, now: () => string) {
@@ -137,6 +139,7 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
       if (it.reason === "unknown_group" && kidId === undefined && !t.date.kid_id) throw new ValidationError("kid required");
       const end = e.end !== undefined || !e.start ? e.end : shiftEnd(t.date, e.start);
       await store.updateDate(t.date.id, clean({ title: e.title, start: e.start, end, kidId, visibility: e.visibility, status: "confirmed" }));
+      if (it.reason === APPROVED) await store.setDateApproved(t.date.id, true); // HC-53: accepting "Goedgekeurd?" approves the Date
       if (it.reason.startsWith(MOVED) && t.date.kind === "test" && e.start) {
         // The accept already succeeded: a failure moving practice cards must not reopen the item or lose it.
         try { await movePracticeCards(store, db, t.date.id, t.date.start, e.start, now()); } catch { console.error("practice cards not moved after accepted test move"); }

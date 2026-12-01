@@ -162,3 +162,38 @@ describe("views API", () => {
     expect(ticked.card.testDay).toBe(patched.card.testDay);
   });
 });
+
+describe("date approval routes (HC-53)", () => {
+  const post = (t: T, cookie: string | null, path: string) =>
+    t.request(`/api/app/dates/${path}`, { method: "POST", body: "{}", headers: { ...(cookie ? { Cookie: cookie } : {}), "Content-Type": "application/json", Origin: "http://localhost" } });
+  it("approves, is idempotent, unapproves keeping confirmed, 404 unknown, 401 without session", async () => {
+    const t = createTestApp();
+    const store = createStore(t.db, t.clock);
+    const d = (await store.createDate({ title: "Extra BSO-opvang", start: "2026-12-21", allDay: true, kind: "event", status: "proposed" })).date;
+    expect((await post(t, null, `${d.id}/approve`)).status).toBe(401);
+    const c = await signIn(t, "parent-a@example.test");
+    expect((await post(t, c, "nope/approve")).status).toBe(404);
+    expect((await post(t, c, "nope/unapprove")).status).toBe(404);
+    expect((await post(t, c, `${d.id}/approve`)).status).toBe(200);
+    const first = (await store.getDate(d.id))!;
+    expect(first).toMatchObject({ status: "confirmed" });
+    expect(first.approved_at).toBeTruthy();
+    expect(await store.sourceLinks("date", d.id)).toHaveLength(0);
+    expect((await post(t, c, `${d.id}/approve`)).status).toBe(200);
+    expect((await store.getDate(d.id))!.approved_at).toBe(first.approved_at);
+    const cal = await (await get(t, c, "calendar")).json() as { dates: { id: string; approvedAt: string | null }[] };
+    expect(cal.dates.find((x) => x.id === d.id)!.approvedAt).toBe(first.approved_at);
+    expect((await post(t, c, `${d.id}/unapprove`)).status).toBe(200);
+    expect(await store.getDate(d.id)).toMatchObject({ status: "confirmed", approved_at: null });
+    expect((await post(t, c, `${d.id}/unapprove`)).status).toBe(200);
+  });
+  it("refuses to approve a rejected Date (409, no change) but still unapproves", async () => {
+    const t = createTestApp();
+    const store = createStore(t.db, t.clock);
+    const d = (await store.createDate({ title: "Extra BSO-opvang", start: "2026-12-21", allDay: true, kind: "event", status: "rejected" })).date;
+    const c = await signIn(t, "parent-a@example.test");
+    expect((await post(t, c, `${d.id}/approve`)).status).toBe(409);
+    expect(await store.getDate(d.id)).toMatchObject({ status: "rejected", approved_at: null });
+    expect((await post(t, c, `${d.id}/unapprove`)).status).toBe(200);
+  });
+});
