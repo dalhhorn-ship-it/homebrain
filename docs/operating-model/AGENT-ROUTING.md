@@ -20,6 +20,7 @@
 | PRD (gate) | any feature or behaviour change, before design or build; user approves in chat (docs/policies/prd-approval.md) | `product-manager`, then main agent presents and waits | sonnet |
 | Acceptance tests | after PRD approval at L2+ and in autonomy mode, before build: the test-writer writes and maps the tests, a separate fresh agent writes a throwaway implementation from the PRD alone into a scratch dir (the second reading), the coordinator runs `acceptance.py admit <slug> --reference-dir DIR`; ambiguities go back to the user as PRD questions | `test-writer`, then a fresh `developer` (scratch dir) or general-purpose agent | sonnet |
 | Design (software) | software-product / library-cli / infra-ops at L2+, or a risky or large feature at any level | `software-architect` | opus |
+| Design (UX/UI) | always for larger features with UI/UX impact (owner rule 2026-12-01): after PRD approval, before test-writer; design system docs/reference/copilothome/design-system; output docs/design/<slug>/; coordinator relays its "For the architect" questions to `software-architect` and back; small UI fixes skip it | `ux-ui-designer` | sonnet |
 | Design (spreadsheet/data) | data-spreadsheet path; restructuring a model | `spreadsheet-architect` | sonnet |
 | Build: small change (< ~50 lines, one area) | – | main agent | – |
 | Build: specified backlog item | approved PRD exists and its backlog item is marked `[~]` (the write guard blocks product edits otherwise, subagents included); can run in its own context; parallel slices | `developer` | sonnet |

@@ -9,7 +9,7 @@
 - **Autonomy mode: on** (pack installed, `autonomy.enabled` true). Large builds run as a mission (docs/policies/mission.md) after Dan approves the PRDs.
 
 ## Agents and skills
-Roster (factory.json `agents.roster`): product-manager, software-architect, test-writer, developer, code-writer, test-runner, finder, reviewer, task-completion-validator, ui-comprehensive-tester, karen, jenny, deploy-watcher, doc-keeper, code-quality-pragmatist, claude-md-compliance-checker.
+Roster (factory.json `agents.roster`): product-manager, software-architect, ux-ui-designer, test-writer, developer, code-writer, test-runner, finder, reviewer, task-completion-validator, ui-comprehensive-tester, karen, jenny, deploy-watcher, doc-keeper, code-quality-pragmatist, claude-md-compliance-checker.
 
 | When | Use |
 |---|---|
