@@ -245,3 +245,15 @@ describe("review entries carry context (HC-32 slice 4)", () => {
     expect(((await (await get(t, c, "")).json()) as { items: { summary: string | null }[] }).items[0]!.summary).toBeNull();
   });
 });
+
+describe("review accept of Goedgekeurd? (HC-51)", () => {
+  it("approves the Date", async () => {
+    const { t, c, s } = await setup();
+    const d = (await s.createDate({ title: "Extra BSO-opvang", start: "2026-12-21", allDay: true, kind: "event", status: "proposed" })).date;
+    const it = await s.createReviewItem({ targetType: "date", targetId: d.id, reason: "Goedgekeurd?", confidence: 0.5 });
+    expect((await post(t, c, `/${it.id}/accept`, {})).status).toBe(200);
+    const got = (await s.getDate(d.id))!;
+    expect(got.status).toBe("confirmed");
+    expect(got.approved_at).toBeTruthy();
+  });
+});

@@ -21,7 +21,7 @@ import { PhoneMenuPanel, SearchResults } from "./chrome";
 import { searchItems } from "./search";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor } from "./range";
 import { CardItem, DateItem, Empty, KIND_ICONS, isLate, KidTag, reassignOf, SummaryCard, TaskRow } from "./components";
-import { BREAK_GLYPH, CalendarView, Legend } from "./tabs/Calendar";
+import { BREAK_GLYPH, CalendarView, Legend, markerGlyphs } from "./tabs/Calendar";
 import { MoreView } from "./tabs/More";
 import { OverviewView } from "./tabs/Overview";
 import { TasksView } from "./tabs/Tasks";
@@ -382,5 +382,23 @@ describe("test subtitle (HC-34)", () => {
     expect(squash(text(<TaskRow card={toCardView(cardRow({ owner: "Dan" }))} kids={kids} me="Dan" />))).not.toContain("Toets");
     const t = squash(text(<TaskRow card={withDay({ due: "2026-11-20" })} kids={kids} me="Dan" today="2026-11-25" />));
     expect(t).toMatch(/Toets: di 8 dec.*20 nov.*te laat/);
+  });
+});
+
+describe("approved Dates (HC-51)", () => {
+  const approved = toDateView(dateRow({ id: "a", status: "confirmed", approved_at: "2026-12-01T10:00:00.000Z" }));
+  it("shows the Goedgekeurd pill instead of Bevestigd or Voorstel, and Bevestigd without approval", () => {
+    expect(squash(text(<DateItem date={approved} kids={kids} />))).toMatch(/✓ Goedgekeurd/);
+    expect(squash(text(<DateItem date={approved} kids={kids} />))).not.toMatch(/Bevestigd|Voorstel/);
+    expect(squash(text(<DateItem date={toDateView(dateRow({ status: "confirmed" }))} kids={kids} />))).toMatch(/Bevestigd/);
+  });
+  it("offers the manual action only when a handler is given, labelled by state", () => {
+    expect(squash(text(<DateItem date={approved} kids={kids} />))).not.toMatch(/Goedkeuring weghalen/);
+    expect(squash(text(<DateItem date={approved} kids={kids} onApproval={() => undefined} />))).toMatch(/Goedkeuring weghalen/);
+    expect(squash(text(<DateItem date={toDateView(dateRow({ status: "proposed" }))} kids={kids} onApproval={() => undefined} />))).toMatch(/Markeer als goedgekeurd/);
+  });
+  it("month-grid markers show ✓ in place of the kind marker for an approved Date", () => {
+    expect(markerGlyphs([approved]).map((m) => m.glyph)).toEqual(["✓"]);
+    expect(markerGlyphs([approved, toDateView(dateRow({ id: "b", kind: "test" }))]).map((m) => m.glyph)).toEqual(["✓", KIND_ICONS.test]);
   });
 });

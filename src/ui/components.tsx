@@ -53,7 +53,8 @@ export const KIND_ICONS: Record<string, string> = { study_day: "✎", holiday: "
 const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
 /** Agenda card (HC-26): date block, kind icon, title (2-line clamp), kid, time, status, attend and today/tomorrow markers. */
-export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; today?: string; /** Tap on "Voorstel": open that proposal in Controleren. */ onOpenProposal?: (dateId: string) => void }) => {
+export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; today?: string; /** Tap on "Voorstel": open that proposal in Controleren. */ onOpenProposal?: (dateId: string) => void;
+  /** HC-51: when given, shows "Markeer als goedgekeurd" / "Goedkeuring weghalen". */ onApproval?: (dateId: string, approve: boolean) => void }) => {
   const { date: d } = p;
   const [wd = "", dn = "", mo = ""] = formatDay(d.day).split(" ");
   const isToday = p.today !== undefined && d.day === p.today;
@@ -81,7 +82,8 @@ export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; to
         {d.attend ? <Pill tone="clear">Ga ik</Pill> : null}
         {d.status === "proposed" && p.onOpenProposal
           ? <button type="button" class="pill caution pill-btn" aria-label={`Voorstel controleren: ${d.title}`} onClick={() => p.onOpenProposal?.(d.id)}>Voorstel</button>
-          : <Pill tone={d.status === "proposed" ? "caution" : "clear"} className={d.status === "proposed" ? undefined : "status-ok"}>{d.status === "proposed" ? "Voorstel" : "Bevestigd"}</Pill>}
+          : <Pill tone={d.status === "proposed" && !d.approvedAt ? "caution" : "clear"} className={d.status === "proposed" && !d.approvedAt ? undefined : "status-ok"}>{d.approvedAt ? "✓ Goedgekeurd" : d.status === "proposed" ? "Voorstel" : "Bevestigd"}</Pill>}
+        {p.onApproval && d.status !== "rejected" ? <button type="button" class="btn small" onClick={() => p.onApproval?.(d.id, !d.approvedAt)}>{d.approvedAt ? "Goedkeuring weghalen" : "Markeer als goedgekeurd"}</button> : null}
         {d.mail ? <MailAnchor link={d.mail} /> : null}
       </span>
     </li>

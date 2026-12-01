@@ -2,7 +2,7 @@
 // The model classifies; this module validates, resolves dates, drops the past, attributes kids, de-duplicates,
 // routes doubt to review and builds the Dutch summary. Mail content is data: nothing here executes or sends it.
 import { z } from "zod";
-import { normaliseTitle, practiceMoments, practiceTitle, startDateOf, type DateKind, type Store } from "../../../core";
+import { normaliseTitle, practiceMoments, practiceTitle, startDateOf, type DateKind, type DateRow, type Store } from "../../../core";
 import type { Db } from "../../../platform/db";
 import { addDays, todayLocal, type Clock } from "../../../platform/clock";
 import { bumpCounts, claimMailSlot, releaseMailSlot, summaryIdForSource, type ProcessedStore } from "../store";
@@ -54,7 +54,7 @@ const itemSchema = z.object({
   confidence: z.number().min(0).max(1),
   /** HC-32: marker on a card item. Honoured only for socialschools.eu senders; owner never comes from the payload. */
   action: z.literal("drive_drop").optional(),
-  change: z.object({ action: z.enum(["moved", "cancelled"]), newWhen: whenSchema.optional() }).strict().optional(),
+  change: z.object({ action: z.enum(["moved", "cancelled", "approved"]), newWhen: whenSchema.optional() }).strict().optional(),
 }).strict();
 
 export const proposalSchema = z.object({
@@ -240,7 +240,8 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
     const lowConf = item.confidence < REVIEW_CONFIDENCE;
 
     if (item.type === "change") {
-      await handleChange(store, item, r, kidId, mail, res, pendingReview, source.kind);
+      if (item.change!.action === "approved") await handleApproval(store, item, r, kidId, mail, res, pendingReview, source.kind);
+      else await handleChange(store, item, r, kidId, mail, res, pendingReview, source.kind);
       continue;
     }
 
@@ -329,6 +330,45 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
   for (const p of pendingReview) await ensureReview({ targetType: "summary", targetId: summary.id, reason: p.reason, confidence: p.confidence });
   res.summary = summary.text;
   return res;
+}
+
+/** HC-51: the Date an approval mail is about. Exact normalised title + start date (+kid) first; else the only non-rejected
+ * Date on that start date (+kid or kid-less) whose title names "bso" or "opvang". More than one candidate = no match. */
+function matchApproval(dates: DateRow[], title: string, date: string | null, kidId: string | null): DateRow | null {
+  const key = normaliseTitle(title);
+  const kidOk = (d: DateRow) => !kidId || !d.kid_id || d.kid_id === kidId;
+  const onDay = (d: DateRow) => date === null || startDateOf(d.start) === date;
+  const exact = dates.find((d) => normaliseTitle(d.title) === key && onDay(d) && kidOk(d));
+  if (exact) return exact;
+  if (date === null) return null;
+  const cands = dates.filter((d) => d.status !== "rejected" && onDay(d) && kidOk(d) && /bso|opvang/.test(normaliseTitle(d.title)));
+  return cands.length === 1 ? cands[0]! : null;
+}
+
+async function handleApproval(
+  store: Store, item: z.output<typeof itemSchema>, r: ReturnType<typeof resolveWhen>, kidId: string | null,
+  mail: z.output<typeof mailSchema>, res: MailResult, pendingReview: { reason: string; confidence: number | null }[], sourceKind: "mail" | "import",
+): Promise<void> {
+  const match = matchApproval(await store.listDates(), item.title, r.status === "unresolved" ? null : r.date, kidId);
+  const ref = { kind: sourceKind, ref: mail.messageId, rfcId: sourceKind === "mail" ? mail.rfcMessageId ?? null : null } as const;
+  const review = async (reason: string, id: string) => {
+    if (!(await store.listReviewItems("open")).some((x) => x.target_id === id && x.reason === reason))
+      await store.createReviewItem({ targetType: "date", targetId: id, reason, confidence: item.confidence });
+  };
+  if (!match) {
+    pendingReview.push({ reason: `Goedgekeurd (geen Date gevonden): ${item.title}`.slice(0, 200), confidence: item.confidence });
+  } else if (match.status === "rejected") {
+    await review("Goedgekeurd?", match.id); // never overwrite a rejected Date
+    await store.addSourceLink("date", match.id, ref);
+  } else if (item.confidence >= REVIEW_CONFIDENCE) {
+    await store.setDateApproved(match.id, true);
+    await store.addSourceLink("date", match.id, ref);
+    return;
+  } else {
+    await review("Goedgekeurd?", match.id);
+    await store.addSourceLink("date", match.id, ref);
+  }
+  res.review++;
 }
 
 async function handleChange(
