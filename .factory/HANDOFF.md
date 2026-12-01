@@ -4,10 +4,9 @@
 Dan: "laat ook hier kiezen wat wel en niet naar kanban taken gaat; toetsoefenen is overwhelming in kanban, toetsdeadlines niet." Add a Kanban column to the channel matrix.
 
 ## State
-- Branch `claude/epic-cray-oht02y` (pushed up to bb11394). Nothing on main.
-- PRD docs/specs/settings-kanban-channel.md approved by Dan in chat ("akkoord") 2026-12-01; HC-51 `[~]` in docs/BACKLOG.md.
-- Acceptance tests written by test-writer: a2871fe (tests/acceptance/settings-kanban-channel/, 12 ACs, 32 tests, all failing as expected). NOT admitted yet.
-- In progress: test-writer updating sibling suite settings-channel-toggles for a 4th channel + adding "Technical contract" section to the PRD.
+- HC-51 DONE on branch `claude/epic-cray-oht02y` (86645da, pushed): build 0c86a39, tests admitted 7fdf38a (second reading = blind build), baseline 6dbfb65, review `Review: ship` + fixes 86645da. Unit green, check ok, acceptance 721/721. HC-51 ticked.
+- Nothing on main. Push to main needs Dan's yes (no migration for HC-51).
+- TD-057: stale admitted HC-47 id reported "missing" (unrelated).
 
 ## Decisions (and why)
 - Kanban column only for Taken, Oefenen, Meenemen (only these create cards; date kinds never do). Defaults on. Storage: calendar_settings calendar='kanban', no migration.
@@ -15,10 +14,7 @@ Dan: "laat ook hier kiezen wat wel en niet naar kanban taken gaat; toetsoefenen 
 - Test-writer questions (routes, skip-count wording) resolved as technical defaults in the PRD, not product questions.
 
 ## Next steps
-1. After sibling-suite update: second reading (fresh agent builds from PRD alone in a worktree with node_modules), then `python3 scripts/acceptance.py admit settings-kanban-channel --reference-dir <dir>` (also re-admit changed sibling ids).
-2. `developer` builds HC-51 (channel-matrix.tsx, settings/server.ts restore deletes 'kanban', triage.ts:249-299, top-up).
-3. `python3 scripts/metrics.py test`, reviewer, `bash scripts/check.sh`, docs-sync (ADR 0017 addendum), tick HC-51.
-4. Push to main only with Dan's yes.
+1. Ask Dan whether to ship HC-51 to main (gate.py first, squash with `Review: ship`).
 
 ## Watch out
 - Never edit tests/acceptance/** yourself; only test-writer, with `Acceptance-Change: settings-kanban-channel`.
