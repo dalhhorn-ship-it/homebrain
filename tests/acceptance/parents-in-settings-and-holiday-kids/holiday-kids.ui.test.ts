@@ -60,7 +60,7 @@ describe("HC-47 the kid picker", () => {
 });
 
 describe("HC-47 choosing Alle kinderen", () => {
-  const messages = (m: Mount, dlg: N) => m.all((n) => n.kids.every((k) => typeof k === "string") && /kind/i.test(textOf(n)) && /verplicht/i.test(textOf(n)), dlg.kids);
+  const messages = (m: Mount, _dlg: N) => { const d = m.all((n) => n.props.role === "dialog")[0]; return d ? m.all((n) => n.kids.every((k) => typeof k === "string") && /kind/i.test(textOf(n)) && /verplicht/i.test(textOf(n)), d.kids) : []; };
 
   it("c13: B3 a holiday needing a kid: with Alle kinderen chosen there is no 'kind is verplicht' error and the accept sends kidId null", async () => {
     const { m, dlg } = await open("holiday", "kid", null);

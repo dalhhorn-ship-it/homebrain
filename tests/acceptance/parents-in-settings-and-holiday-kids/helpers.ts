@@ -51,7 +51,8 @@ export async function publish(s: S): Promise<string[]> { const e = await runInvi
 export const eventsOf = (s: S, title: string) => (s.t.standins.calendar.events as any[]).filter((e) => JSON.stringify(e).includes(title));
 
 // ------------------------------------------------------------------------------------------------ ADAPTERS (CONTRACT.md)
-export const parentsResponse = (s: S, cookie: string | undefined = s.cookieA): Promise<Response> => s.t.request("/api/app/settings/parents", { headers: s.hdr(cookie) });
+// an explicit `undefined` cookie means "not signed in" (no default-parameter fallback to Dan)
+export const parentsResponse = (s: S, ...c: [cookie?: string]): Promise<Response> => s.t.request("/api/app/settings/parents", { headers: s.hdr(c.length ? c[0] : s.cookieA) });
 export async function readParents(s: S, cookie: string | undefined = s.cookieA): Promise<{ parents: Parent[]; audit: ParentAudit[] }> {
   const r = await parentsResponse(s, cookie);
   if (r.status !== 200) throw new Error(`parents read answered ${r.status}`);
