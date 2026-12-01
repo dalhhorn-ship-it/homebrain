@@ -6287,6 +6287,50 @@
       },
       "prd": "docs/specs/kanban-toets-subtitle.md"
     },
+    "mijn-week-layout": {
+      "criteria": {
+        "1": [
+          "mijn-week-layout/ui.test::HC-51: theme toggle in the header row (c1) > c1: Systeem, Licht and Donker sit in the same header row as Afdrukken (A4), 44 px targets (1280px)",
+          "mijn-week-layout/ui.test::HC-51: theme toggle in the header row (c1) > c1: Systeem, Licht and Donker sit in the same header row as Afdrukken (A4), 44 px targets (820px)",
+          "mijn-week-layout/ui.test::HC-51: theme toggle in the header row (c1) > c1: the three choices form one group named Thema; Systeem is selected on a fresh device"
+        ],
+        "11": [
+          "mijn-week-layout/ui.test::HC-51: the print hint is a tooltip (c11) > c11: 'Randloze afdruk' is not in the page, the print button has the hint as title and keeps aria-label 'Afdrukken (A4)'"
+        ],
+        "12": [
+          "mijn-week-layout/ui.test::HC-51: task progress (c12) > c12: 5 tasks of which 2 are done (and 0 tasks) read '2 / 5 klaar' next to a progress bar for 2 of 5; with 0 tasks neither shows",
+          "mijn-week-layout/ui.test::HC-51: task progress (c12) > c12: with more than 7 tasks the bar covers all of them"
+        ],
+        "13": [
+          "mijn-week-layout/ui.test::HC-51: done tasks (c13) and kid borders (c14) > c13: a done task is struck through and has a different (muted) background than an open task"
+        ],
+        "14": [
+          "mijn-week-layout/ui.test::HC-51: done tasks (c13) and kid borders (c14) > c14: Edial's grid blocks and task tiles have solid borders and Loui's dashed, in the single-kid view"
+        ],
+        "2": [
+          "mijn-week-layout/ui.test::HC-51: one theme setting (c2) > c2: a choice in the header toggle shows in Instellingen and after a reload, and only the theme key is written",
+          "mijn-week-layout/ui.test::HC-51: one theme setting (c2) > c2: and vice versa: Donker chosen in Instellingen is selected in the Mijn week header toggle"
+        ],
+        "5": [
+          "mijn-week-layout/order.test::HC-51: block order (domain) > c5: Bsoep 07:00, School 08:30, Voetbal 16:00, then the untimed BSO"
+        ],
+        "6": [
+          "mijn-week-layout/order.test::HC-51: block order (domain) > c6: an all-day Toets sorts after the timed lessons and the untimed day-part blocks",
+          "mijn-week-layout/order.test::HC-51: block order (domain) > c6: two untimed blocks of the same day part come after every timed block, alphabetical",
+          "mijn-week-layout/order.test::HC-51: block order (domain) > c6: untimed blocks go by day part (ochtend, middag, avond, then none), not by title"
+        ],
+        "7": [
+          "mijn-week-layout/order.test::HC-51: the same order in print and weekmail (c7) > c7: the A4 print page lists Bsoep, School, Voetbal and then the untimed BSO Opvang",
+          "mijn-week-layout/order.test::HC-51: the same order in print and weekmail (c7) > c7: the Saturday mail (text and html) lists Bsoep, School, Voetbal and then the untimed BSO Opvang",
+          "mijn-week-layout/order.test::HC-51: the same order on the wall (c7) > c7: GET /api/wall/week puts an all-day Toets after the timed Schema entries of the same day",
+          "mijn-week-layout/ui.test::HC-51: the time line (c7) > c7: start and end read 08:30\u201314:30 with an en dash, a start alone reads 08:30, an untimed block has no time line"
+        ],
+        "8": [
+          "mijn-week-layout/ui.test::HC-51: the card (c8) > c8: a 40-character title is fully present, the card reads time, title, badge and no ellipsis is applied"
+        ]
+      },
+      "prd": "docs/specs/mijn-week-layout.md"
+    },
     "mijn-week-tab-print-margins-theme": {
       "criteria": {
         "1": [
@@ -7375,6 +7419,19 @@
       "The import command's name, CLI (flags, dry-run, allowlist input, payload path) and module path are not stated, so c1-c11 and c13-c14 cannot be written against a public interface. Please add them to the PRD (for example scripts/mail-import.ts with exported planImport(payloads, env) and a --dry-run flag).",
       "c12: only 'a gitignore entry for the local payload folder' is required; the test assumes the 'e.g.' path .local/mail-import/. The address scan treats example.* and voorbeeld.nl (a placeholder in docs/specs/landing-page.md) as allowed.",
       "c13: the existing demo seed (src/features/views/demo.ts) already shows summaries and a review item, so a test would pass before the build; fixture-based seeding needs a stated fixture name to be testable."
+    ],
+    "mijn-week-layout": [
+      "c3: print page unchanged in Licht/Donker already holds today (print has no theme hooks); locked test would pass before the build, so none written.",
+      "c4: Licht palette contrast (day tokens) already passes today and the PRD names no token/selector for 'badges soft-tinted' (design.md uses new --tag-*-soft tokens, not PRD); not tested, manual in a browser.",
+      "c9/c10: 'no page scroll' at 1024x768 and 1180x820 and 'one row at 1024, no overlap below' need a real layout engine; the test renderer cannot measure. Manual (Playwright/iPad). c10 'same row' is approximated only in c1 (shared flex/grid ancestor).",
+      "c12: PRD names no DOM hook for the 5 segments. Locked (from design.md section 5, which Decision 1 makes authoritative): a role=img element with aria-label 'N van M taken klaar' next to the visible 'N / M klaar'; the number of filled segments is not counted. Ticking updating counter and bar immediately is not tested: the tick route/handler for Mijn week tiles is not named in the PRD.",
+      "c13: a done tile struck through with a differing background already holds today (.tile.done); the locked test would pass before the build (passes-without-behaviour) and is kept only as a regression check; un-ticking and the 4.5:1 muted-text contrast are not tested (no named tick interface; tokens in design only).",
+      "c7: PRD says untimed shows no time line, design.md section 2 says it shows a part label ('Middag') in the time line: PRD wins here (test forbids any hh:mm in an untimed card only). Print keeps timeText '08:30-14:30' with a hyphen; c7 locks the en dash only on the Mijn week screen, not in print/weekmail.",
+      "c11: design.md puts the hint in a visually hidden span (aria-describedby) which would put 'Randloze afdruk' in the page text; the test (rendered text of the page) forbids that, following the PRD. 'Kept on the printed page' (Decision 5) already holds and is not tested.",
+      "c8: 'narrow day cell' width cannot be measured; locked: full title in one text node, card text order time, title, badge, each on its own line (ownLine from the renderer) and no text-overflow:ellipsis / line-clamp on the card parts (shipped board.css included).",
+      "c14: 'both themes' not tested (the renderer has no [data-theme] selector matching); locked in the single-kid view only: Edial solid and no dashed, Loui dashed, on the grid block and the task tile. The Allebei board layout is not locked.",
+      "c1: icons-only below 1100 px not tested; toggle found by name Systeem/Licht/Donker (text or aria-label) inside a group aria-label 'Thema' (as HC-50 Instellingen).",
+      "c7 wall/print/weekmail: wall tested via GET /api/wall/week, print via renderPrint, weekmail via buildWeekmail; order only, formatting untouched."
     ],
     "mobile-ux-act-paths": [
       "c1: where the Controleren list opens (Meer tab, a section, or an overlay) is not stated. Assumption: tests only require that the proposals are listed and the Meer menu entries (Schoolnieuws, Automatisering) are NOT shown.",
