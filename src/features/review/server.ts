@@ -3,7 +3,7 @@ import { readJsonCapped } from "../../platform/body";
 import { Hono, type Context } from "hono";
 import { createStore } from "../../core/store";
 import type { AppEnv, Feature } from "../../platform/feature";
-import { acceptBody, createReviewService } from "./domain/review";
+import { acceptBody, createReviewService, MERGE_CLASH_MESSAGE } from "./domain/review";
 
 const app = new Hono<AppEnv>();
 const svc = (c: Context<AppEnv>) => {
@@ -24,6 +24,7 @@ app.post("/review/:id/accept", async (c) => {
   const r = await svc(c).accept(c.req.param("id"), p.data.edit ?? {}, p.data.decision);
   if (r === "not_found") return c.json({ error: "not_found" }, 404);
   if (r === "invalid") return c.json({ error: "invalid" }, 400);
+  if (r === "conflict") return c.json({ error: "conflict", message: MERGE_CLASH_MESSAGE }, 409);
   return c.json({ ok: true });
 });
 

@@ -80,10 +80,12 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
 
     // Dates
     /** Creates a Date, or merges the source link into the existing row with the same de-dup key. */
-    async createDate(input: DateInput): Promise<{ date: DateRow; created: boolean }> {
+    async createDate(input: DateInput, opts: { keySuffix?: string } = {}): Promise<{ date: DateRow; created: boolean }> {
       const v = parse(dateInput, input);
       await assertKid(v.kidId);
-      const key = dedupKey({ kind: v.kind, title: v.title, start: v.start, kidId: v.kidId });
+      // A suffix (HC-51 "Apart houden") makes the key distinct so the Date is not swallowed by the one it was kept apart from.
+      const plain = dedupKey({ kind: v.kind, title: v.title, start: v.start, kidId: v.kidId });
+      const key = opts.keySuffix ? plain.replace("|", `~${opts.keySuffix}|`) : plain;
       // `notes` is named only when there is text, so a database without migration 0024 still accepts every other date.
       const cols = ["id", "title", "start", '"end"', "all_day", "kind", "kid_id", "visibility", "dedup_key", "confidence", "status", "attend", "created_at"];
       const vals: unknown[] = [newId(), v.title, v.start, v.end ?? null, v.allDay, v.kind, v.kidId ?? null, v.visibility, key, v.confidence ?? null, v.status, v.attend, nowIso()];

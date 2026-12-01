@@ -5,7 +5,8 @@ import { summaryLine } from "../../../core/summary-text";
 import { mailLinkOf, type MailLink } from "../../../core/mail-link";
 import { DATE_KINDS, VISIBILITIES, ValidationError, isRealCivil, type CardRow, type DateRow, type ReviewItemRow, type SourceLink } from "../../../core/model";
 import type { Store } from "../../../core/store";
-import { createPracticeCards, createProposedDate, duplicatePayload, mergeFill, practiceMissing, type DuplicatePayload, type FillField } from "../../../core/propose";
+import { createPracticeCards, createProposedDate, duplicatePayload, mergeFill, pairSuffix, practiceMissing, type DuplicatePayload, type FillField } from "../../../core/propose";
+import { dedupKey } from "../../../core/dedup";
 import { localParts } from "../../../platform/clock";
 import { movePracticeCards } from "./practice-move";
 import type { Db } from "../../../platform/db";
@@ -30,6 +31,8 @@ export interface DuplicateView {
   proposed: { title: string; start: string; hasTime: boolean; kidId: string | null; source: string | null; notes: string };
   fill: FillField[];
 }
+export class MergeClash extends Error {}
+export const MERGE_CLASH_MESSAGE = "Samenvoegen kan niet: er bestaat al een gelijk item. Kies Apart houden.";
 export const POSSIBLE_DUPLICATE = "possible_duplicate";
 
 const edit = z.object({
@@ -211,7 +214,10 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
     if (fill.includes("kind")) patch.kidId = pr.kidId;
     if (fill.includes("tijd")) { patch.start = pr.start; patch.allDay = false; }
     if (fill.includes("notitie")) patch.notes = pr.notes;
-    if (Object.keys(patch).length) await store.updateDate(ex.id, patch);
+    try { if (Object.keys(patch).length) await store.updateDate(ex.id, patch); } catch (err) {
+      if (err instanceof ValidationError && err.message === "dedup clash") throw new MergeClash();
+      throw err;
+    }
     await store.addSourceLink("date", ex.id, pr.source);
     if (fill.includes("oefenkaarten")) {
       const merged = (await store.getDate(ex.id))!;
@@ -222,7 +228,9 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
   /** HC-51 "Apart houden": the proposed Date and its practice cards are created, with the usual flags. */
   async function applyApart(p: DuplicatePayload): Promise<void> {
     const pr = p.proposed;
-    const { date, created } = await createProposedDate(store, pr, today());
+    // Same dedup key as the existing Date (all-day vs timed): keep it apart under its own key, or it would be swallowed.
+    const clash = (await store.listDates()).some((d) => d.dedup_key === dedupKey(pr));
+    const { date, created } = await createProposedDate(store, pr, today(), true, clash ? pairSuffix(p.pairKey) : undefined);
     if (!created) return;
     const flag = (reason: string) => store.createReviewItem({ targetType: "date", targetId: date.id, reason, confidence: pr.confidence });
     if ((pr.confidence ?? 1) < 0.7) await flag("low_confidence");
@@ -244,7 +252,7 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
     },
     async count(): Promise<number> { return (await store.listReviewItems("open")).length; },
 
-    async accept(id: string, e: Edit, decision?: "merge" | "apart"): Promise<"ok" | "not_found" | "invalid"> {
+    async accept(id: string, e: Edit, decision?: "merge" | "apart"): Promise<"ok" | "not_found" | "invalid" | "conflict"> {
       const it = await store.getReviewItem(id);
       if (!it || it.state !== "open") return "not_found";
       const edited = Object.keys(e).length > 0;
@@ -253,6 +261,7 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
       if (!(await claim(id, edited ? "edited" : "approved"))) return "not_found";
       try { if (decision) await decide(it, decision); else await applyAccept(it, e); } catch (err) {
         await reopen(id);
+        if (err instanceof MergeClash) return "conflict";
         if (err instanceof ValidationError) return "invalid";
         throw err;
       }

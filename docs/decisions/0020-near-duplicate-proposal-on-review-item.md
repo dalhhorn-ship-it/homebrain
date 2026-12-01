@@ -17,3 +17,4 @@ Option 1. `review_items.payload TEXT NULL` (migration 0029), used only by `reaso
 - Easier: no new table, the review queue lifecycle and idempotent claim are reused; nothing to filter in wall/print/delivery.
 - Harder: payload shape is a contract held in code (zod schema in review domain); idempotency relies on triage runs being sequential. If runs ever overlap, add a `pair_key` column with a unique index (option 2's strength).
 - Measure: number of `possible_duplicate` items per run and merge vs apart ratio, to tune the 0.6 threshold.
+- "Apart houden" when the proposal has the same dedup key as the existing Date (all-day vs timed): the new Date is created under a distinct key (`kind~<hash of pairKey>|...`) so it is not swallowed; practice cards attach to the new Date. A merge whose filled kid makes the existing key clash answers 409 with a Dutch message and the card stays open.

@@ -69,11 +69,18 @@ export async function createPracticeCards(
 }
 
 /** Creates the proposed Date (exact dedup still applies) plus, for a test, its practice cards (unless `withCards` is false). */
-export async function createProposedDate(store: Store, p: ProposedDate, today: string, withCards = true) {
+export async function createProposedDate(store: Store, p: ProposedDate, today: string, withCards = true, keySuffix?: string) {
   const { date, created } = await store.createDate({
     title: p.title, kind: p.kind, kidId: p.kidId, allDay: p.allDay, confidence: p.confidence, attend: p.attend, visibility: p.visibility,
     start: p.start, end: p.end, notes: p.notes, source: p.source,
-  });
+  }, { keySuffix });
   const cards = p.kind === "test" && withCards ? await createPracticeCards(store, date, p.kidId, today, p.source) : [];
   return { date, created, cards };
+}
+
+/** Short stable token from a pair key: the distinct dedup-key part of a Date kept apart from an equal-key Date. */
+export function pairSuffix(pairKey: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < pairKey.length; i++) { h ^= pairKey.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(36);
 }

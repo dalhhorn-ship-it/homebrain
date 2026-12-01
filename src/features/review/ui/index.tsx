@@ -1,7 +1,7 @@
 // UI contribution of the review feature: the "Controleren" queue in the Meer tab.
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Kid } from "../../../core/model";
-import { api, usePoll } from "../../../ui/api";
+import { api, ApiError, usePoll } from "../../../ui/api";
 import { Empty, ErrorNote, Loading, Pill } from "../../../ui/components";
 import { moveToLocalDay, localParts } from "../../../platform/clock";
 import { formatDay, KIND_LABELS } from "../../../ui/format";
@@ -37,7 +37,7 @@ const sourceWord = (ref: string | null) => (ref ? "Schoolmail" : "");
 
 /** HC-51: side-by-side card for a held-back near-duplicate. Samenvoegen / Apart houden are the only actions. */
 function DuplicateCard({ item, kids, act, focused }: { item: ReviewEntry; kids: Kid[]; act: Actions; focused?: boolean }) {
-  const d = item.duplicate!;
+  const d = item.duplicate ?? { existing: null, proposed: { title: item.title, start: "", hasTime: false, kidId: null, source: null, notes: "" }, fill: [] };
   const ex = d.existing;
   const pr = d.proposed;
   const li = useRef<HTMLLIElement | null>(null);
@@ -51,7 +51,7 @@ function DuplicateCard({ item, kids, act, focused }: { item: ReviewEntry; kids: 
     { head: "Kind", a: ex ? kidName(kids, ex.kidId) ?? "" : "", b: kidName(kids, pr.kidId) ?? "" },
     { head: "Bron", a: ex ? sourceWord(ex.source) : "", b: sourceWord(pr.source) },
   ];
-  const badge = (r: { a: string; b: string }) => (!ex || r.a === r.b ? null : !r.a && r.b ? "Vult aan" : r.a && r.b ? "Verschilt" : null);
+  const badge = (r: { a: string; b: string }) => (!ex || r.a === r.b ? null : !r.a && r.b ? "Vult aan" : "Verschilt");
   const cell = (v: string) => (v ? v : <>-<span class="sr-only"> leeg</span></>);
   const kidLabel = kidName(kids, pr.kidId) ?? "";
   const fillWords = d.fill.map((f) => (f === "kind" ? `kind ${kidLabel}`.trim() : f === "tijd" ? `tijd ${timeOf(pr.start, pr.hasTime)}`.trim() : f));
@@ -68,15 +68,15 @@ function DuplicateCard({ item, kids, act, focused }: { item: ReviewEntry; kids: 
       {ex ? (
         <table class="dup-compare">
           <caption class="sr-only">Vergelijking tussen het bestaande en het nieuwe item</caption>
-          <thead><tr><td /><th scope="col">Al in agenda</th><th scope="col">Nieuw in mail</th></tr></thead>
+          <thead><tr><th scope="col"><span class="sr-only">Veld</span></th><th scope="col">Al in agenda</th><th scope="col">Nieuw in mail</th></tr></thead>
           <tbody>
             {rows.map((r) => {
               const b = badge(r);
               return (
                 <tr key={r.head}>
                   <th scope="row">{r.head}{b ? <> <Pill tone="advisory">{b}</Pill></> : null}</th>
-                  <td>{cell(r.a)}</td>
-                  <td>{cell(r.b)}</td>
+                  <td class={b && !r.b ? "dup-new" : undefined}>{cell(r.a)}</td>
+                  <td class={b && r.b ? "dup-new" : undefined}>{cell(r.b)}</td>
                 </tr>
               );
             })}
@@ -95,7 +95,7 @@ function DuplicateCard({ item, kids, act, focused }: { item: ReviewEntry; kids: 
 
 const ALL_KIDS = "__all__";
 function Row(p: { item: ReviewEntry; kids: Kid[]; act: Actions; focused?: boolean }) {
-  return p.item.reason === "possible_duplicate" && p.item.duplicate ? <DuplicateCard {...p} /> : <ReviewRow {...p} />;
+  return p.item.reason === "possible_duplicate" ? <DuplicateCard {...p} /> : <ReviewRow {...p} />;
 }
 function ReviewRow({ item, kids, act, focused }: { item: ReviewEntry; kids: Kid[]; act: Actions; focused?: boolean }) {
   const [editing, setEditing] = useState(false);
@@ -206,7 +206,7 @@ function ReviewQueue(p: SectionProps) {
   const [fail, setFail] = useState<string | null>(null);
   const run = async (path: string, body: unknown) => {
     let ok = true;
-    try { await api(path, { method: "POST", body }); setFail(null); } catch { ok = false; setFail("Dat lukte niet. Controleer de invoer."); }
+    try { await api(path, { method: "POST", body }); setFail(null); } catch (e) { ok = false; setFail(e instanceof ApiError && e.detail ? e.detail : "Dat lukte niet. Controleer de invoer."); }
     await reload();
     return ok;
   };

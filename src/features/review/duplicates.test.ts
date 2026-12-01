@@ -103,6 +103,37 @@ describe("possible duplicates (HC-51)", () => {
     expect(await s.reviews()).toHaveLength(1);
   });
 
+  it("Apart houden of an all-day Date and its timed copy (same key) still creates the new Date, with its own cards", async () => {
+    const s = await setup();
+    await s.mail(TOPO, "Groep 6B");
+    await s.mail({ ...TOPO, when: { day: 7, month: 12, time: "09:00" } }, "Groep 6B");
+    const [item] = await s.reviews();
+    expect((await s.app(`/review/${item.id}/accept`, { decision: "apart" })).status).toBe(200);
+    const dates = await s.store.listDates();
+    expect(dates).toHaveLength(2);
+    expect(new Set(dates.map((d) => d.dedup_key)).size).toBe(2);
+    const fresh = dates.find((d) => !d.all_day)!;
+    const mine = (await s.cards()).filter((c) => c.test_date_id === fresh.id);
+    expect(mine).toHaveLength(3);
+    expect(await s.cards()).toHaveLength(6);
+    await s.mail({ ...TOPO, when: { day: 7, month: 12, time: "09:00" } }, "Groep 6B");
+    expect(await s.reviews()).toHaveLength(0);
+    expect(await s.store.listDates()).toHaveLength(2);
+  });
+
+  it("a merge whose kid clashes with another Date answers 409 with a Dutch message and the item stays open", async () => {
+    const s = await setup();
+    await s.mail({ title: "Engels song 5" });
+    await s.mail({ title: "Engels song 5" }, "Groep 6B"); // held: same day, no kid vs Loui? existing has no kid
+    const [item] = await s.reviews();
+    // another Date already holds the key the merged Date would get (kid Loui)
+    await s.store.createDate({ title: "Engels song 5", kind: "test", start: "2026-12-07", allDay: true, kidId: "loui", status: "confirmed" });
+    const res = await s.app(`/review/${item.id}/accept`, { decision: "merge" });
+    expect(res.status).toBe(409);
+    expect(((await res.json()) as { message: string }).message).toBe("Samenvoegen kan niet: er bestaat al een gelijk item. Kies Apart houden.");
+    expect(await s.reviews()).toHaveLength(1);
+  });
+
   it("Samenvoegen creates the practice cards an existing test lacks", async () => {
     const s = await setup();
     const { date } = await s.store.createDate({ title: "Topografie Groningen", kind: "test", start: "2026-12-07", allDay: true, status: "confirmed" });

@@ -225,18 +225,20 @@ async function holdNearDuplicate(store: Store, p: ProposedDate, exact: DateRow |
     .map((d) => ({ d, score: nearMatch(p, { kind: d.kind, title: d.title, start: d.start, kidId: d.kid_id }) }))
     .filter((x): x is { d: typeof x.d; score: number } => x.score !== null)
     .sort((x, y) => y.score - x.score);
-  for (const { d, score } of near) {
-    const prior = await store.findPossibleDuplicate(pairKeyOf(d.id, p));
-    if (!prior) {
+  // The parent already kept this proposal apart from one of the candidates: it is decided, not asked again.
+  const priors = await Promise.all(near.map(({ d }) => store.findPossibleDuplicate(pairKeyOf(d.id, p))));
+  const decisionOf = (r: { payload?: string | null } | null): string | undefined => {
+    try { return (JSON.parse(r?.payload ?? "{}") as { decision?: string }).decision; } catch { return undefined; } // unreadable counts as undecided
+  };
+  if (priors.some((r) => decisionOf(r) === "apart")) return null;
+  for (const [i, { d, score }] of near.entries()) {
+    if (!priors[i]) {
       await store.createReviewItem({
         targetType: "date", targetId: d.id, reason: "possible_duplicate", confidence: score,
         payload: duplicatePayload.parse({ pairKey: pairKeyOf(d.id, p), score, proposed: p }),
       });
       return { existingId: d.id, isNew: true };
     }
-    let decision: string | undefined;
-    try { decision = (JSON.parse(prior.payload ?? "{}") as { decision?: string }).decision; } catch { /* unreadable payload counts as undecided */ }
-    if (decision === "apart") continue; // the parent kept this pair apart: not asked again
     return { existingId: d.id, isNew: false };
   }
   return null;

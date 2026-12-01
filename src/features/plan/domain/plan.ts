@@ -204,7 +204,7 @@ export function createPlanService(store: Store, db: Db, now: () => string, newId
         stmts.push(del("DELETE FROM cards WHERE id = ?", id));
       }
       stmts.push(del("UPDATE cards SET test_date_id = NULL WHERE test_date_id = ?", dateId));
-      stmts.push(del("DELETE FROM review_items WHERE target_type = 'date' AND target_id = ?", dateId));
+      stmts.push(del("DELETE FROM review_items WHERE target_type = 'date' AND target_id = ? AND reason != 'possible_duplicate'", dateId));
       stmts.push(del("DELETE FROM source_links WHERE item_type = 'date' AND item_id = ?", dateId));
       stmts.push(del("DELETE FROM dates WHERE id = ?", dateId));
       await db.batch(stmts); // one atomic batch: a failure leaves everything in place, so a retry is safe
