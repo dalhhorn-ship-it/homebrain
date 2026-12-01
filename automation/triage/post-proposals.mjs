@@ -9,6 +9,13 @@
 //   node post-proposals.mjs finish <runId> <tokensIn> <tokensOut> <leftOver>
 // Env: APP_URL, AUTOMATION_TOKEN. The token is never printed.
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+// Cloud runs reach the app only through the session's HTTPS proxy, which also adds the saved token. Node 22's fetch ignores
+// HTTPS_PROXY unless NODE_USE_ENV_PROXY=1 (a variable the environment cannot set), so re-run this script once with it.
+if ((process.env.HTTPS_PROXY || process.env.https_proxy) && !process.env.NODE_USE_ENV_PROXY) {
+  const r = spawnSync(process.execPath, process.argv.slice(1), { stdio: "inherit", env: { ...process.env, NODE_USE_ENV_PROXY: "1", NODE_NO_WARNINGS: "1" } });
+  process.exit(r.status ?? 1);
+}
 
 const { APP_URL, AUTOMATION_TOKEN } = process.env;
 if (!APP_URL || !AUTOMATION_TOKEN) {

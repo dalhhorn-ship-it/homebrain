@@ -8,3 +8,5 @@
 2026-11-30 chore: tech-debt sweep, no behaviour change: TD-006 query batching, TD-014 ADR text, TD-020 ADR slice table, TD-022 demo seed label, TD-023 remove unused Google adapters (HC-20b done), TD-031 auth log noise, TD-036 strict test adapter
 2026-11-30 bugfix: dashboard traceability rejected suffixed backlog ids (HC-20a, HC-5b); ID_RE now accepts one lowercase suffix letter
 2026-12-01 bugfix/chore: squash of the 2026-11-30 tech-debt sweep (claims dated 2026-11-30 above) onto main, pushed at Dan's "push en ja"
+2026-12-01 chore: fill delivery/triage config ids Dan gave in chat (family calendar id, Drive Key docs folder id); no code change
+2026-12-01 bugfix: automation/delivery/triage node clients re-run themselves with NODE_USE_ENV_PROXY=1 when HTTPS_PROXY is set, so cloud runs reach the app through the proxy that injects the saved token (dry run finish got 401)
