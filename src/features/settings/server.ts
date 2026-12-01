@@ -90,13 +90,13 @@ app.get("/settings/parents", async (c) => {
 
 app.put("/settings/parents", async (c) => {
   const b = (await readJsonCapped(c)) as { owner?: unknown; email?: unknown; active?: unknown } | null;
-  if (typeof b?.owner !== "string" || !b.owner.trim() || b.owner.length > 40) return refuse(c, "Ongeldige ouder");
+  if (b?.owner !== "Dan" && b?.owner !== "Partner") return refuse(c, "Ongeldige ouder");
   if (b.email !== undefined && typeof b.email !== "string") return refuse(c, "Ongeldig e-mailadres");
   if (b.active !== undefined && typeof b.active !== "boolean") return refuse(c, "Ongeldige instelling voor ouder");
   const db = c.get("db");
   let rows: ParentRow[];
   try { rows = await loadParents(db, c.get("env")); } catch { return c.json({ message: "Ouders konden niet worden gelezen" }, 503); }
-  const owner = b.owner.trim();
+  const owner = b.owner;
   const cur = rows.find((r) => r.owner === owner);
   if (!cur && rows.length >= MAX_PARENTS) return refuse(c, "Er zijn al twee ouders: een derde ouder kan niet.");
   const email = typeof b.email === "string" ? b.email.trim().toLowerCase() : undefined;

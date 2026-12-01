@@ -12,7 +12,7 @@
 
 ## Decision
 Option 3.
-- Table `parents` (migration 0028): owner (key, "Dan"/"Partner"), email, active. At most 2 rows, emails unique case-insensitively, at least one active.
+- Table `parents` (migration 0028): owner (key, only "Dan" or "Partner"), email, active. At most 2 rows, emails unique case-insensitively, at least one active.
 - `src/core/parents.ts` is the one reader. It seeds the table once from env `PARENTS` when it has no rows; after that env is never read for these rows. A table that cannot be read, or no rows and no valid `PARENTS`, throws `ParentsUnavailable`: digest, weekmail and invites queue nothing and report an error (fail closed). "No active parent" is not an error: nothing is sent.
 - Reading: digest to all active parents; weekmail to the active parent "Dan"; invite attendees (and cancel re-check, TD-027) = active parents. One active parent is fine.
 - Claim time (`POST /outbox/claim`): each served item is re-checked against active parents. A disabled attendee is dropped and the stored payload rewritten (so the ack echo matches); a `mail.send` to a disabled parent is set to `superseded` with code `parent_inactive` and not served. Unreadable settings: claim serves nothing.

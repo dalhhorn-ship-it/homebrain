@@ -133,7 +133,7 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
       if (it.reason.startsWith(CANCELLED)) { await deleteDate(t.date.id); return; }
       if (it.reason.startsWith(MOVED) && !e.start) throw new ValidationError("new start required");
       // kidId null = "all kids" (HC-47): valid for holidays and study days, clears an existing kid.
-      if (kidId === null && t.date.kind !== "holiday" && t.date.kind !== "study_day" && it.reason === "unknown_group") throw new ValidationError("kid required");
+      if (kidId === null && t.date.kind !== "holiday" && t.date.kind !== "study_day") throw new ValidationError("kid required: alle kinderen geldt alleen voor vakantie en studiedag");
       if (it.reason === "unknown_group" && kidId === undefined && !t.date.kid_id) throw new ValidationError("kid required");
       const end = e.end !== undefined || !e.start ? e.end : shiftEnd(t.date, e.start);
       await store.updateDate(t.date.id, clean({ title: e.title, start: e.start, end, kidId, visibility: e.visibility, status: "confirmed" }));
@@ -144,6 +144,7 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
       return;
     }
     if (t.card) {
+      if (kidId === null) throw new ValidationError("kid required: alle kinderen geldt niet voor een kaart");
       if (it.reason === "unknown_group" && !(kidId ?? t.card.kid_id)) throw new ValidationError("kid required");
       if (e.due && !isRealCivil(e.due)) throw new ValidationError("invalid due");
       if (e.title !== undefined && (!e.title.trim() || e.title.length > 500)) throw new ValidationError("invalid title");

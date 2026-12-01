@@ -103,4 +103,4 @@ Each step needs Dan's explicit yes; never automatic. How-to and response: automa
 
 ## One-off: parents in Settings (HC-46, ADR 0019)
 Needs Dan's explicit yes; never automatic.
-- [ ] Apply migration 0028 (`parents` table, `settings_audit` text columns) to the remote D1, then open Meer > Instellingen > Ouders: check both addresses (seeded once from `PARENTS`), test with only Dan active before switching the partner on. `config.json` `recipients` must still list every active parent.
+- [ ] In this order: (1) fix env `PARENTS` (real addresses: every entry is seeded active and receives mail and invites), (2) apply migration 0028 (`parents` table, `settings_audit` text columns) to the remote D1, (3) deploy, (4) open Meer > Instellingen > Ouders, check both addresses and switch a wrong one off or fix it. `config.json` `recipients` must still list every active parent.

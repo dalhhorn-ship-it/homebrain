@@ -50,7 +50,7 @@ describe("parents settings API", () => {
     expect(r.audit.map((a: any) => [a.parent, a.field, a.old, a.new, a.by])).toEqual([
       ["Partner", "email", B, "new@example.test", "Dan"], ["Partner", "active", true, false, "Dan"],
     ]);
-    for (const body of [{ owner: "Partner", email: "" }, { owner: "Partner", email: "a b@x.y" }, { owner: "Partner", email: "nope" }, { owner: "Partner", email: A.toUpperCase() }, { owner: "Dan", active: false }, { owner: "Third", email: "t@example.test" }]) {
+    for (const body of [{ owner: "Partner", email: "" }, { owner: "Partner", email: "a b@x.y" }, { owner: "Partner", email: "nope" }, { owner: "Partner", email: A.toUpperCase() }, { owner: "Dan", active: false }, { owner: "Third", email: "t@example.test" }, { owner: "Anna", email: "t@example.test" }]) {
       const res = await put(t, c, body);
       expect(res.status).toBe(400);
       expect(((await res.json()) as { message: string }).message).toMatch(/e-mail|ongeldig|ouder|dubbel|gebruik/i);
@@ -67,8 +67,6 @@ describe("parents in jobs", () => {
     expect(await runDigest({ env: t.env, db: t.db, clock: t.clock })).toBe(1);
     t.clock.set("2026-12-05T06:00:00Z");
     expect(await runWeekmail({ env: t.env, db: t.db, clock: t.clock })).toBeLessThanOrEqual(1);
-    await put(t, c, { owner: "Partner", active: true });
-    await put(t, c, { owner: "Dan", active: false });
     const n = mk();
     await get(n, await login(n));
     await n.db.prepare("UPDATE parents SET active = 0").run();
@@ -118,5 +116,21 @@ describe("HC-47 accept with kidId null (all kids)", () => {
     expect(res.status).toBe(200);
     expect(await s.getDate(d.id)).toMatchObject({ kid_id: null, status: "confirmed" });
     expect((await s.getReviewItem(item!.id))!.state).toBe("edited");
+  });
+
+  it("rejects all kids for a non-holiday date and for a card, any reason", async () => {
+    const t = mk();
+    const c = await login(t);
+    const s = createStore(t.db, t.clock);
+    const d = (await s.createDate({ title: "Ouderavond", start: "2026-12-02", allDay: true, kind: "event", kidId: "loui" })).date;
+    const card = (await s.createCard({ title: "Kaart", systemKey: "k9" })).card;
+    await s.createReviewItem({ targetType: "date", targetId: d.id, reason: "low_confidence" });
+    await s.createReviewItem({ targetType: "card", targetId: card.id, reason: "low_confidence" });
+    const items = ((await (await t.request("/api/app/review", { headers: { cookie: c } })).json()) as { items: { id: string }[] }).items;
+    for (const i of items) {
+      const res = await t.request(`/api/app/review/${i.id}/accept`, { method: "POST", headers: hdr(c), body: JSON.stringify({ edit: { kidId: null } }) });
+      expect(res.status).toBe(400);
+    }
+    expect(await s.getDate(d.id)).toMatchObject({ kid_id: "loui" });
   });
 });

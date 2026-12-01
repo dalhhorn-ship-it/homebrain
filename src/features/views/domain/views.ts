@@ -166,7 +166,7 @@ export function groupByColumn(cards: CardView[]): Record<Column, CardView[]> {
 }
 
 export function filterDates(dates: DateView[], f: { kidId: string | null; layers: Visibility[] }): DateView[] {
-  return dates.filter((d) => (!f.kidId || d.kidId === f.kidId) && f.layers.includes(d.layer));
+  return dates.filter((d) => (!f.kidId || d.kidId === f.kidId || (d.kidId === null && (d.kind === "holiday" || d.kind === "study_day"))) && f.layers.includes(d.layer));
 }
 
 const weekdayOf = (day: string) => localParts(new Date(`${day}T12:00:00Z`)).weekday;
