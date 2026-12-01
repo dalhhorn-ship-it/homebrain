@@ -200,3 +200,35 @@ If scope gets tight, cut in the review's order: slice 8, then slice 7 except cri
 8. Kalender op de telefoon: opent standaard in weekweergave; maand blijft één tik weg.
 9. Woorden: "Alleen app" wordt "Alleen in de app", "Print week" wordt "Week afdrukken", "Weg" wordt "Weggooien", "Concepten" blijft, "Project" krijgt een korte uitleg, en in de app staat nergens "Claude".
 10. Schoolnieuws: onderwerp en afzender van de mail mogen bij elke samenvatting getoond worden (alleen aan jullie twee zichtbaar). Is het onderwerp niet opgeslagen, dan tonen we afzender en datum.
+
+## Amendment A1 (2026-11-30): Loui's wall shows all his confirmed tests
+
+> **Superseded (2026-12-01, at merge into main):** the wall this amendment changed ("Hele gezin / Alleen Loui" links, `selectLouiExtras`, Meer → Wandscherm hint) was replaced by HC-37 rev 2 and HC-40 (docs/specs/wallboard-my-week.md, docs/specs/wallboard-both-kids.md). HC-37 rev 2 criterion 25 covers the intent: a kid's wall shows all their confirmed tests, cockpit included. The A1 wall tests (wall-loui.ui.test.ts) were dropped with the code they tested.
+Status: approved · 2026-11-30 · by user in chat ("Ok progress and implement"; practise moments follow the test rule). Effort: S.
+
+**Problem.** Criterion 38 is built (`selectLouiExtras`) but only shows tests with visibility "family". Tests almost always have "cockpit" (UI: "Alleen in de app"): triage creates mail dates as cockpit, + Plan defaults "toets" to cockpit, accepting in Controleren keeps it. So the "Alleen Loui" wall is in practice empty of tests.
+
+**Decision (Dan, 2026-11-30):** "kies Optie B – Loui's eigen link toont al zijn bevestigde toetsen, ook als ze op "Alleen in de app" staan. De wand werkt dan vanzelf. De link "Hele gezin" verandert niet."
+
+**Changes:** on an "Alleen Loui" link only, the visibility filter is dropped for Loui's confirmed tests and for practise cards linked to such a test. **Does not change:** the "Hele gezin" link and its next dates; calendar invites; visibility values in the data; revoke and rate limiting. Still true: other kids' data never on Loui's link; only confirmed tests (proposed stay off); titles and dates only (no notes, no mail content, no ids).
+
+**Criterion 38 (revised).** Given an "Alleen Loui" link, then the wall shows his next dates (family-visible, as before) and, in addition, all his confirmed upcoming tests whatever their visibility, and this week's open practise moments linked to such a test. A "Hele gezin" link shows next dates as today.
+
+**New criteria**
+- A1.1 Given a confirmed Loui test with visibility "cockpit", then it appears on an "Alleen Loui" link.
+- A1.2 Given that same test, then it does NOT appear on a "Hele gezin" link.
+- A1.3 Given a test of Edial (or any other kid), whatever its visibility, then it never appears on Loui's link.
+- A1.4 Given a Loui test still "proposed" (unconfirmed), then it does not appear on Loui's link.
+- A1.5 Given a Loui date with visibility "work", or a date that is not a test and not family-visible, then it does not appear.
+- A1.6 Given a practise card due this week, not done, linked to a confirmed Loui test of any visibility, then it shows on Loui's link; a card without a linked test, or linked to a proposed or other kid's test, does not.
+- A1.7 Given the Loui wall response, then it holds only title, day/time and (for practise) due day: no notes, ids, owners or mail text.
+
+**Practise moments (proposed default):** same rule as the tests: shown when the linked test is Loui's and confirmed, regardless of visibility; unlinked cards stay excluded.
+
+**UI honesty.** "Alleen in de app" is no longer literally true for Loui's tests. Smallest fix: one hint line in Meer → Wandscherm when choosing "Alleen Loui": "Deze link toont ook Loui's toetsen en oefenmomenten, ook die op "Alleen in de app" staan." Criterion: A1.8 Given I pick "Alleen Loui" in Meer → Wandscherm, then that hint shows; for "Hele gezin" it does not.
+
+**Policy check.** docs/decisions/0003-threat-model.md T8 says the wall response carries "only title, day, kind and first name: no cards, owners, summaries or addresses". Criterion 38 as built already shows practise card titles, so T8 is already out of date; this amendment widens it further (cockpit-visibility tests). The model also says Loui's link is "his things only" (open question in GOAL.md) and first names are allowed on the wall. No conflict with docs/policies/security.md (it has no wall rule) or GOAL.md, but T8 needs a one-line update (on approval: "Loui link adds his confirmed tests and this week's practise card titles, any visibility; same token, read-only, revocable").
+
+**Dependency.** Until TD-055 is solved (confident mail dates stay "proposed"), this only helps tests entered via + Plan or accepted in Controleren. Recommend TD-046 as its own PRD, not part of A1.
+
+**Open question for Dan (default applies):** practise moments follow the test rule (see above). Default: yes.

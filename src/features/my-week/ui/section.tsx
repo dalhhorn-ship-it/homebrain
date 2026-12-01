@@ -1,6 +1,6 @@
 // Meer > "Mijn week" (HC-40, ADR 0018; registered by loui-week/ui/index.tsx, see there): the wall's week view for the parent, read-only. Filter Loui | Edial | Allebei (saved on this device,
 // ?kid= preselects), "<" "Vandaag" ">" within -4/+8 weeks, "Afdrukken (A4)", then the wall link card and the tick log (moved here from "Wandscherm").
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { usePoll } from "../../../ui/api";
 import { ErrorNote, Loading } from "../../../ui/components";
 import type { SectionProps } from "../../../ui/registry";
@@ -26,7 +26,9 @@ export function MyWeekSection(p: SectionProps) {
   const { data, error, reload } = usePoll<WeekAnswer>(`/my-week/week${q}`, p.onUnauthorized);
   const weeks = data ? weeksOf(data) : [];
   const first = weeks[0];
-  if (first && (!seen || seen.length !== first.kids.length)) setSeen(first.kids);
+  // Remember the kids of the last answer; set in an effect, not during render (HC-40 review).
+  const kidsKey = first ? first.kids.map((k) => `${k.id}:${k.name}`).join("|") : "";
+  useEffect(() => { if (first) setSeen(first.kids); }, [kidsKey]);
   const kids = first?.kids ?? [];
   const picked = kids.find(match);
   const setChoice = (c: string) => { setChoiceState(c); setWeek(""); store((s) => s.setItem(KEY, c)); };

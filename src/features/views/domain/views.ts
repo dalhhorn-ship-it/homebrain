@@ -94,11 +94,13 @@ export function scheduleViews(entries: ScheduleEntry[], from: string, to: string
 export interface Overview {
   me: Me; today: string; range: { from: string; to: string };
   dates: DateView[]; myCards: CardView[]; unassigned: CardView[]; news: SummaryView[]; reviewCount: number;
+  /** Dates with an open review item: only their "Voorstel" chip leads somewhere (absent = unknown, treated as all). */
+  reviewDateIds?: string[];
 }
 
 export const NEWS_DAYS = 14;
 
-export function buildOverview(a: { me: Me; today: string; dates: DateRow[]; cards: CardRow[]; summaries: (SummaryRow & { sender?: string | null })[]; reviewOpen: number; mail?: MailSources; entries?: ScheduleEntry[] }): Overview {
+export function buildOverview(a: { me: Me; today: string; dates: DateRow[]; cards: CardRow[]; summaries: (SummaryRow & { sender?: string | null })[]; reviewOpen: number; reviewDates?: string[]; mail?: MailSources; entries?: ScheduleEntry[] }): Overview {
   const range = twoWeekRange(a.today);
   const days = testDays(a.dates);
   const open = a.cards.map((r) => toCardView(r, null, a.mail, days)).filter((c) => !c.done);
@@ -111,6 +113,7 @@ export function buildOverview(a: { me: Me; today: string; dates: DateRow[]; card
     unassigned: open.filter((c) => c.owner === "Unassigned"),
     news: a.summaries.filter((s) => dayOf(s.created_at, false) >= since).sort((x, y) => y.created_at.localeCompare(x.created_at)).map(toSummaryView),
     reviewCount: a.reviewOpen,
+    ...(a.reviewDates ? { reviewDateIds: a.reviewDates } : {}),
   };
 }
 

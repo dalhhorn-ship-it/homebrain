@@ -11,12 +11,17 @@ export function createRetry(run: () => Promise<unknown>, isHidden: () => boolean
   const attempt = (backOff: boolean) => {
     if (busy || stopped) return;
     busy = true;
-    void run().catch(() => undefined).then(() => { busy = false; if (stopped) return; if (backOff && !reset) step++; reset = false; schedule(); });
+    void run().catch(() => undefined).then(() => {
+      busy = false; if (stopped) return;
+      if (reset) { reset = false; attempt(false); return; } // a reset came in while this check ran: check again right after it, back-off over
+      if (backOff) step++;
+      schedule();
+    });
   };
   function fire() { if (stopped) return; if (isHidden()) { schedule(); return; } attempt(true); }
   schedule();
   return {
-    reset() { step = 0; if (timer) clearTimeout(timer); if (busy) { reset = true; return; } attempt(false); }, // a running check reschedules itself when it ends
+    reset() { step = 0; if (timer) clearTimeout(timer); if (busy) { reset = true; return; } attempt(false); }, // a running check is followed by a new one when it ends
     stop() { stopped = true; if (timer) clearTimeout(timer); },
   };
 }

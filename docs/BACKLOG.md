@@ -64,7 +64,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 ## Milestone: M6 — Phone act paths (target: 2026-12-18)
 > Sequence: quick fixes first (two reproducible defects), then forms, then Taken on a phone (slices 1-3 are the minimum before 19 Dec), then Controleren with context, Loui's week and wall setup (after HC-28 slice 2), then read-side polish, connection handling and Kalender last.
 
-- [ ] HC-33 Phone act paths, UX review 2026-11-30 items 1-11 in 8 slices: quick fixes, phone forms, Taken on a phone, Controleren with context, Loui's week and wall setup, Overzicht + Schoolnieuws, poor connection, Kalender + touch targets + wording (L) — PRD approved 2026-11-30; all 8 slices built 2026-11-30 (criteria 1-66; locked tests green; real-browser pass done at 360/390/820 px, see docs/reviews/screenshots/hc-32/; shortcuts TD-044); awaiting review, not ticked (docs/specs/mobile-ux-act-paths.md)
+- [x] HC-33 Phone act paths, UX review 2026-11-30 items 1-11 in 8 slices: quick fixes, phone forms, Taken on a phone, Controleren with context, Loui's week and wall setup, Overzicht + Schoolnieuws, poor connection, Kalender + touch targets + wording (L) — PRD approved 2026-11-30; all 8 slices built 2026-11-30 (criteria 1-66; locked tests green; real-browser pass done at 360/390/820 px, see docs/reviews/screenshots/hc-32/; shortcuts TD-044); reviewed and merged with main 2026-12-01 (Amendment A1 superseded by HC-37 rev 2/HC-40; leftovers TD-054..TD-056) (docs/specs/mobile-ux-act-paths.md)
 - [x] HC-34 Toets date as a subtitle on every linked task card: "Toets: di 8 dec" in Bord, Lijst and Overzicht (S) (docs/specs/kanban-toets-subtitle.md)
 - [x] HC-35 Top tabs Schema (full Mon-Sun week, School seeded), Schoolnieuws and Things to do (source link, "+ Agenda" via Plan sheet); phone hamburger menu; 3 slices, order 2, 1, 3 (M+S+M) (docs/specs/top-tabs-schema-nieuws-things.md)
 - [x] HC-36 Three practice cards per test by default (10, 5, 1 days before; squeezed when the test is near), from triage and the Plan sheet; open system cards move with a confirmed moved test; one-off top-up of existing future tests only at Dan's yes (M) (docs/specs/toets-three-practice.md)
@@ -75,6 +75,8 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [x] HC-41 check.sh reuses the template self-test result when inputs are unchanged (S) (docs/specs/fast-check-and-debt-decisions.md)
 - [x] HC-42 Split the generated docs index under the doc budget, TD-039 (S) (docs/specs/fast-check-and-debt-decisions.md)
 - [x] HC-43 Untick returns a card to its previous column; wall tag colours; a11y of not-applicable cell, TD-049/TD-050 (S) (docs/specs/fast-check-and-debt-decisions.md)
+- [ ] HC-44 Delivery run without work invites for now: `calendars.work` and `workAttendee` optional (null), family items and parent mail deliver, work items skipped, not queued; docs G3, T9/T10 (S) (docs/specs/delivery-without-work-invites.md)
+- [ ] HC-45 "+N meer" cue on wall and print when a day cell has more than 7 blocks or the task panel overflows at 1024x768, HC-40 leftover, TD-051 (S) (docs/specs/wall-more-cue.md)
 
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.
