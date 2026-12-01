@@ -24,7 +24,7 @@
   {"id": "docs/decisions/0019-parents-in-settings.md", "title": "0019 - Delivery-facing parents live in Settings (D1), sign-in stays in env", "lines": 27, "summary": "Status: accepted \u00b7 Date: 2026-12-01 \u00b7 PRD:\u2026"},
   {"id": "docs/decisions/0020-near-duplicate-proposal-on-review-item.md", "title": "0020 \u2014 Near-duplicate proposals live on the review item", "lines": 19, "summary": "Status: accepted \u00b7 Date: 2026-12-01"},
   {"id": "docs/design/mijn-week-tab-print-margins-theme/ux-review.md", "title": "UX review: HC-48 Mijn week tab, HC-49 print margins, HC-50 theme", "lines": 24, "summary": "UX review: HC-48 Mijn week tab, HC-49 print margins, HC-50 theme"},
-  {"id": "docs/design/triage-near-duplicates/design.md", "title": "Design: possible_duplicate review item (HC-51)", "lines": 85, "summary": "2026-12-01 \u00b7 rigor L3 \u00b7 ADR 0020 (proposal stored on the review item)"},
+  {"id": "docs/design/triage-near-duplicates/design.md", "title": "Design: possible_duplicate review item (HC-51)", "lines": 100, "summary": "2026-12-01 \u00b7 code review only (no browser). Checked `src/features/review/ui/index.tsx`,\u2026"},
   {"id": "docs/missions/_TEMPLATE.md", "title": "Mission: <title>", "lines": 23, "summary": "Copy to docs/missions/<slug>.md with `python3 scripts/mission.py start`. Policy:\u2026"},
   {"id": "docs/missions/hc-connectors-report.md", "title": "Mission report: hc-connectors", "lines": 56, "summary": "Mission report: hc-connectors"},
   {"id": "docs/missions/hc-connectors.md", "title": "Mission: Real delivery via Claude connectors (HC-20)", "lines": 30, "summary": "Mission: Real delivery via Claude connectors (HC-20)"},
