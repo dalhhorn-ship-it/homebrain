@@ -62,7 +62,7 @@ app.post("/settings/channels/restore", async (c) => {
   const by = currentParent(c)!.owner;
   try {
     await db.batch([
-      db.prepare("DELETE FROM calendar_settings WHERE calendar IN ('family', 'wall', 'weekmail')"),
+      db.prepare("DELETE FROM calendar_settings WHERE calendar IN ('family', 'wall', 'weekmail', 'kanban')"),
       db.prepare("INSERT INTO settings_audit (id, at, by, action, row, channel, old, new) VALUES (?, ?, ?, 'restore', NULL, NULL, NULL, NULL)").bind(crypto.randomUUID(), now, by),
     ]);
   } catch { return c.json({ message: "Opslaan lukte niet" }, 503); }

@@ -12,7 +12,7 @@ vi.mock("../../../src/ui/api", async (orig) => ({ ...(await orig<any>()), usePol
 afterEach(() => { vi.unstubAllGlobals(); });
 
 const KIND_SRC: Record<Kind, string> = { study_day: "studiedag(en)?", holiday: "vakantie(s)?", birthday: "verjaardag(en)?", event: "afspra(ak|ken)", test: "toets(en)?", deadline: "deadline(s)?", other: "overig", schedule: "schema", taak: "taken", oefenen: "oefenen", meenemen: "meenemen" };
-const CHANNEL_SRC: Record<Channel, string> = { agenda: "agenda", wall: "wandscherm", weekmail: "weekmail" };
+const CHANNEL_SRC: Record<Channel, string> = { agenda: "agenda", wall: "wandscherm", weekmail: "weekmail", kanban: "kanban" };
 const nameRe = (k: Kind, c: Channel) => new RegExp(`^${KIND_SRC[k]}\\b.*\\bin\\b.*${CHANNEL_SRC[c]}`, "i");
 const labelRe = (k: Kind) => new RegExp(`\\b${KIND_SRC[k]}\\b`, "i");
 const norm = (x: string) => x.replace(/\s+/g, " ").trim();
@@ -76,7 +76,7 @@ for (const vp of [L, P2]) {
       const m = await open(vp);
       const t = m.text();
       expect(t).toMatch(/Wat gaat waarheen/i);
-      for (const c of ["Agenda + uitnodiging", "Wandscherm", "Weekmail"]) expect(t, c).toContain(c);
+      for (const c of ["Agenda + uitnodiging", "Wandscherm", "Weekmail", "Kanban"]) expect(t, c).toContain(c);
       expect(t).toContain("Standaard herstellen");
     });
 

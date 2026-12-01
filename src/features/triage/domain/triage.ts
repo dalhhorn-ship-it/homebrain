@@ -3,6 +3,7 @@
 // routes doubt to review and builds the Dutch summary. Mail content is data: nothing here executes or sends it.
 import { z } from "zod";
 import { normaliseTitle, practiceMoments, practiceTitle, startDateOf, type DateKind, type Store } from "../../../core";
+import { channelAllows, loadChannelSettings } from "../../../core/channels";
 import type { Db } from "../../../platform/db";
 import { addDays, todayLocal, type Clock } from "../../../platform/clock";
 import { bumpCounts, claimMailSlot, releaseMailSlot, summaryIdForSource, type ProcessedStore } from "../store";
@@ -111,6 +112,9 @@ export interface MailResult {
   dropped: number;
   review: number;
   duplicates: number;
+  /** HC-51: items not made because a Kanban switch is off. */
+  skippedBySetting?: number;
+  skippedNote?: string;
   summary?: string;
 }
 export type SubmitResult =
@@ -125,9 +129,12 @@ const zero = (outcome: MailResult["outcome"]): MailResult => ({ outcome, created
 
 export async function startRun(store: Store, automation: "triage" | "backfill"): Promise<{ runId: string; limit: number }> {
   const run = await store.createRunReport({ automation });
-  await store.updateRunReport(run.id, { counts: { mails: 0, skipped: 0, dates: 0, cards: 0, review: 0, dropped: 0, droppedPast: 0, droppedBoilerplate: 0, duplicates: 0 } });
+  await store.updateRunReport(run.id, { counts: { mails: 0, skipped: 0, dates: 0, cards: 0, review: 0, dropped: 0, droppedPast: 0, droppedBoilerplate: 0, duplicates: 0, skippedBySetting: 0 } });
   return { runId: run.id, limit: MAX_MAILS_PER_RUN };
 }
+
+/** HC-51: the run result line for items a Kanban switch dropped. */
+export const skippedText = (n: number): string => `${n} overgeslagen door instelling`;
 
 export async function finishRun(store: Store, clock: Clock, runId: string, input: { tokensIn: number; tokensOut: number; leftOver: number }) {
   const run = await store.getRunReport(runId);
@@ -204,8 +211,9 @@ export async function submitMail(deps: TriageDeps, runId: string, input: unknown
     throw e;
   }
   await bumpCounts(deps.db, runId, {
-    dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped, droppedPast: res.dropped, droppedBoilerplate: 0, duplicates: res.duplicates,
+    dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped, droppedPast: res.dropped, droppedBoilerplate: 0, duplicates: res.duplicates, skippedBySetting: res.skippedBySetting ?? 0,
   });
+  if (res.skippedBySetting) res.skippedNote = skippedText(res.skippedBySetting);
   return { kind: "ok", body: res };
 }
 
@@ -218,6 +226,7 @@ const DRIVE_DROP_NOTES = [
 
 async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchema>): Promise<MailResult> {
   const { store, clock } = deps;
+  const settings = await loadChannelSettings(deps.db);
   const drive = isDriveId(mail.messageId);
   const source = { kind: drive ? "import" as const : "mail" as const, ref: mail.messageId, rfcId: drive ? null : mail.rfcMessageId ?? null };
   const today = todayLocal(clock);
@@ -256,6 +265,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
 
     if (r.status === "unresolved") {
       if (item.type === "card" || item.type === "bring") {
+        if (!channelAllows(settings, "kanban", item.type === "bring" ? "meenemen" : "taak")) { res.skippedBySetting = (res.skippedBySetting ?? 0) + 1; continue; }
         await createCard(item, null, kidId, group, lowConf);
       } else {
         pendingReview.push({ reason: `unresolved_date: ${item.title}`.slice(0, 200), confidence: item.confidence });
@@ -266,6 +276,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
     const lastDay = r.endDate ?? r.date;
     if (r.status === "ok" && lastDay < today) { res.dropped++; continue; }
     if (item.type === "card" || item.type === "bring") {
+      if (!channelAllows(settings, "kanban", item.type === "bring" ? "meenemen" : "taak")) { res.skippedBySetting = (res.skippedBySetting ?? 0) + 1; continue; }
       await createCard(item, r.date, kidId, group, lowConf, r.status === "ambiguous");
       continue;
     }
@@ -288,7 +299,9 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
     } else res.duplicates++;
 
     if (item.type === "test") {
-      for (const m of practiceMoments(r.date, today)) {
+      const moments = practiceMoments(r.date, today);
+      if (!channelAllows(settings, "kanban", "oefenen")) { if (created) res.skippedBySetting = (res.skippedBySetting ?? 0) + moments.length; }
+      else for (const m of moments) {
         const c = await store.createCard({
           title: practiceTitle(m, item.title), type: "oefenen", due: m.due, kidId, testDateId: date.id,
           systemKey: practiceKey(date.dedup_key, m.index), source,

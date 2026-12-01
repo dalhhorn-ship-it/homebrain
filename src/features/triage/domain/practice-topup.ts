@@ -7,8 +7,9 @@ export interface TopUpResult { tests: number; toppedUp: number; cardsCreated: nu
 
 const isPractice = (c: { type: string; title: string }) => c.type === "oefenen" && /^(Oefenen|Herhalen): /.test(c.title);
 
-export async function topUpPractice(store: Store, today: string, apply: boolean): Promise<TopUpResult> {
+export async function topUpPractice(store: Store, today: string, apply: boolean, oefenenOn = true): Promise<TopUpResult> {
   const res: TopUpResult = { tests: 0, toppedUp: 0, cardsCreated: 0, applied: apply };
+  if (!oefenenOn) return res; // HC-51: the Kanban switch for Oefenen is off, so the system adds no practice cards
   const cards = await store.listCards();
   for (const d of await store.listDates()) {
     if (d.kind !== "test" || d.status !== "confirmed") continue;
