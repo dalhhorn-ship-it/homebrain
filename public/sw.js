@@ -1,6 +1,6 @@
 // Minimal service worker: caches the static app shell so the app opens offline. It never touches /api, /auth or /health.
-const CACHE = "hc-shell-v2";
-const SHELL = ["/", "/tokens.css", "/app.css", "/board.css", "/manifest.webmanifest", "/icon.svg", "/build/ui/main.js"];
+const CACHE = "hc-shell-v3";
+const SHELL = ["/", "/theme-init.js", "/tokens.css", "/app.css", "/board.css", "/manifest.webmanifest", "/icon.svg", "/build/ui/main.js"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

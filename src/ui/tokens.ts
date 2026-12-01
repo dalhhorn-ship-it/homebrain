@@ -12,7 +12,7 @@ export const lightPalette: Palette = {
   "line-strong": "#83888f",
   "ink": "#15161a",
   "ink-muted": "#5a5f6a",
-  "ink-faint": "#80858f",
+  "ink-faint": "#656a74",
   "beacon": "#4651d6",
   "beacon-strong": "#363fb8",
   "beacon-soft": "#eceeff",
