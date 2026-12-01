@@ -2,7 +2,7 @@
 import type { Clock } from "../platform/clock";
 import type { Db, DbStatement } from "../platform/db";
 import { dedupKey } from "./dedup";
-import { normaliseGroup } from "./groups";
+import { normaliseGroup, prefixGroup } from "./groups";
 import {
   cardInput, cardPatch, dateInput, parse, ValidationError,
   type CardInput, type CardPatch, type CardRow, type DateInput, type DateRow, type ItemType, type Kid,
@@ -64,9 +64,13 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
     /** Maps a group tag to a kid; an unknown group resolves to null and, when `target` is given, raises a review item. */
     async resolveGroup(tag: string, target?: { type: ItemType; id: string }): Promise<Kid | null> {
       const key = normaliseGroup(tag);
-      for (const g of await many<{ name: string; kid_id: string }>("SELECT name, kid_id FROM groups")) {
+      const known = await many<{ name: string; kid_id: string }>("SELECT name, kid_id FROM groups");
+      for (const g of known) {
         if (normaliseGroup(g.name) === key) return one<Kid>("SELECT id, name FROM kids WHERE id = ?", g.kid_id);
       }
+      const near = prefixGroup(tag, known.map((g) => g.name)); // HC-52: "groep 6" -> the single "Groep 6B"
+      const hit = near && known.find((g) => g.name === near);
+      if (hit) return one<Kid>("SELECT id, name FROM kids WHERE id = ?", hit.kid_id);
       if (target) await createReviewItem({ targetType: target.type, targetId: target.id, reason: "unknown_group" });
       return null;
     },

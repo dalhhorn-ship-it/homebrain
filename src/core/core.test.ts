@@ -6,7 +6,7 @@ import { fixedClock } from "../platform/clock";
 import { applyMigrations } from "../platform/migrate";
 import { NodeSqliteDb } from "../platform/node-sqlite";
 import {
-  canReachFamilyCalendar, canReachWorkCalendar, createStore, dedupKey, normaliseGroup, normaliseTitle,
+  canReachFamilyCalendar, canReachWorkCalendar, createStore, dedupKey, normaliseGroup, normaliseTitle, prefixGroup,
   startDateOf, ValidationError, type Store,
 } from "./index";
 
@@ -108,6 +108,18 @@ describe("kids and groups", () => {
     expect((await store.resolveGroup("Groep 6B"))?.id).toBe("loui");
     expect((await store.kids()).map((k) => k.name)).toEqual(["Edial", "Loui"]);
     expect(await store.groups()).toHaveLength(2);
+  });
+  it("prefixGroup returns the one known group that starts with the tag (HC-52)", () => {
+    expect(prefixGroup("groep 6", ["Groep 6B", "Groep 1/2B"])).toBe("Groep 6B");
+    expect(prefixGroup("6", ["Groep 6B", "Groep 6A"])).toBeNull();
+    expect(prefixGroup("7", ["Groep 6B"])).toBeNull();
+    expect(prefixGroup("  ", ["Groep 6B"])).toBeNull();
+  });
+  it("an unknown 'groep 6' resolves to the single known 6x group, not to two (HC-52)", async () => {
+    expect((await store.resolveGroup("groep 6"))?.id).toBe("loui");
+    await db.prepare("INSERT INTO groups (name, kid_id) VALUES ('Groep 6A', 'edial')").run();
+    expect(await store.resolveGroup("groep 6")).toBeNull();
+    expect((await store.resolveGroup("groep 6a"))?.id).toBe("edial");
   });
   it("unknown group resolves to null and raises a review item", async () => {
     expect(await store.resolveGroup("7C")).toBeNull();
