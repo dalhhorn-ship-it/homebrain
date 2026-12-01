@@ -29,17 +29,24 @@ describe("week header", () => {
 });
 
 describe("blocks", () => {
-  it("tags Schema entries and sorts them by start, untimed first", () => {
+  it("tags Schema entries and sorts them by start, untimed last", () => {
     const w = build({ entries: [
       entry({ id: "s" }), entry({ id: "b", title: "BSO", start_time: null, end_time: null, day_part: "middag" }),
       entry({ id: "v", title: "Voetbal", start_time: "16:00", end_time: "17:00" }), entry({ id: "x", title: "Bsoep", start_time: "07:00", end_time: "07:30" }),
     ] });
     expect(w.days[0]!.blocks).toEqual([
-      { start: null, end: null, title: "BSO", tag: "BSO" },
       { start: "07:00", end: "07:30", title: "Bsoep", tag: "BSO" },
       { start: "08:30", end: "14:30", title: "School", tag: "School" },
       { start: "16:00", end: "17:00", title: "Voetbal", tag: "Sport" },
+      { start: null, end: null, title: "BSO", tag: "BSO" },
     ]);
+  });
+  it("orders untimed blocks after timed ones by day part, then title", () => {
+    const un = (id: string, title: string, day_part: string) => entry({ id, title, start_time: null, end_time: null, day_part: day_part as never });
+    const w = build({ entries: [
+      un("1", "BSO Hockey", "middag"), un("2", "BSO Computer", "middag"), un("3", "Zwemmen", "ochtend"), un("4", "Overig", "hele dag"), entry({ id: "s" }),
+    ] });
+    expect(w.days[0]!.blocks.map((b) => b.title)).toEqual(["School", "Zwemmen", "BSO Computer", "BSO Hockey", "Overig"]);
     expect(JSON.stringify(w)).not.toContain("geheim");
   });
   it("shows only the kid's confirmed family dates: his test, his or family-wide attended events", () => {
@@ -55,8 +62,8 @@ describe("blocks", () => {
       date({ id: "9", title: "Volgende week", start: "2026-12-14" }),
     ] });
     expect(w.days[2]!.blocks).toEqual([
-      { start: null, end: null, title: "Toets", tag: "Toets" },
       { start: "16:00", end: "17:00", title: "Gezin", tag: "Event" },
+      { start: null, end: null, title: "Toets", tag: "Toets" },
     ]);
     expect(w.days.flatMap((d) => d.blocks).length).toBe(2);
   });

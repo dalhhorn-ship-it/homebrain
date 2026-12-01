@@ -25,7 +25,7 @@
 | docs/OPERATING-MODEL.md | 71 | How this project is built:… — sections: Path and rigor:5, Agents and…:11, Practices and…:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations…:68 |
 | docs/TECH-DEBT.md | 69 | Known shortcuts and their… — sections: Open:7, Resolved:39 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting… — sections: Start a new…:5, Adopt an…:18, The flow:38, What's inside:69, Guard rails,…:84, Autonomy pack:91, Commands:111, Maintaining…:128, License:132 |
-| docs/design/mijn-week-layout/design.md | 81 | Design: Mijn week layout… — sections: 1. Light mode…:7, 2.…:24, 3. Activity…:30, 4. Header row…:44, 5. Task…:56, 6. Kid borders…:62, 7. Vertical…:65, Open questions:78 |
+| docs/design/mijn-week-layout/design.md | 88 | Design: Mijn week layout… — sections: 1. Light mode…:7, 2.…:24, 3. Activity…:30, 4. Header row…:44, 5. Task…:56, 6. Kid borders…:62, 7. Vertical…:65, Open questions:78, Implementation…:83 |
 | docs/design/mijn-week-tab-print-margins-theme/ux-review.md | 24 | UX review: HC-48 Mijn week… — sections: Checked and fine:21 |
 | docs/operating-model/AGENT-ROUTING.md | 100 | Which agent gets involved… — sections: Principles:5, By moment:12, Verification…:46, Tie-breakers…:57, Path rosters…:70, Parallel build:86, Changelog:94 |
 | docs/operating-model/DECISION-TREE.md | 78 | Picks the operating model… |

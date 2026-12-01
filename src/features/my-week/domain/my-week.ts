@@ -59,8 +59,16 @@ export function weekLabel(monday: string): string {
 const tagOf = (title: string, dayPart: unknown): Tag =>
   /^school/i.test(title.trim()) ? "School" : dayPart || /^bso/i.test(title.trim()) ? "BSO" : "Sport";
 
-/** Blocks sort by start; blocks without a time (day part, all-day) come first, then by title. */
-const byStart = (a: Block, b: Block) => (a.start ?? "").localeCompare(b.start ?? "") || a.title.localeCompare(b.title);
+/** HC-51: timed blocks by start; then untimed ones by day part (ochtend, middag, avond, none such as all-day), then by title. One rule for the wall, print and mail. */
+const PART_RANK: Record<string, number> = { ochtend: 0, middag: 1, avond: 2 };
+type Keyed = { b: Block; part: number };
+const partOf = (dayPart: unknown): number => PART_RANK[String(dayPart)] ?? 3;
+const byStart = (x: Keyed, y: Keyed) => {
+  const a = x.b, b = y.b;
+  if (a.start && b.start) return a.start.localeCompare(b.start) || a.title.localeCompare(b.title);
+  if (a.start || b.start) return a.start ? -1 : 1;
+  return x.part - y.part || a.title.localeCompare(b.title);
+};
 
 export function buildMyWeek(input: MyWeekInput): MyWeek {
   const { monday, today, kid, dates, cards } = input;
@@ -70,7 +78,7 @@ export function buildMyWeek(input: MyWeekInput): MyWeek {
   // holidaySpans/studyDays above are not gated: hiding the Vakanties note never brings School back.
   const breaks = dates.filter((d) => (d.kind === "holiday" || d.kind === "study_day") && allow(d.kind) && d.status === "confirmed" && d.visibility !== "work");
   const days: DayView[] = grid.days.map((cell) => {
-    const blocks: Block[] = (allow("schedule") ? cell.items : []).map((o) => ({ start: o.start, end: o.end, title: o.title, tag: tagOf(o.title, o.dayPart) }));
+    const keyed: Keyed[] = (allow("schedule") ? cell.items : []).map((o) => ({ b: { start: o.start, end: o.end, title: o.title, tag: tagOf(o.title, o.dayPart) }, part: partOf(o.dayPart) }));
     for (const d of dates) {
       if (d.status !== "confirmed" || d.visibility === "work" || dateOf(d) !== cell.date) continue;
       const own = d.kid_id === kid.id;
@@ -81,9 +89,9 @@ export function buildMyWeek(input: MyWeekInput): MyWeek {
       const mine = own || d.kid_id === null;
       if (d.kind === "event" ? !(d.visibility === "family" && d.attend && mine) : d.kind === "test" ? !mine : !(d.visibility === "family" && mine)) continue;
       const end = d.end && !d.all_day && endDayOf(d) === cell.date ? timeOf(d.end) : null;
-      blocks.push({ start: d.all_day ? null : timeOf(d.start), end, title: d.title, tag });
+      keyed.push({ b: { start: d.all_day ? null : timeOf(d.start), end, title: d.title, tag }, part: 3 });
     }
-    blocks.sort(byStart);
+    const blocks = keyed.sort(byStart).map((k) => k.b);
     const note = breaks.find((d) => dateOf(d) <= cell.date && endDayOf(d) >= cell.date)?.title ?? null;
     return { date: cell.date, note, blocks };
   });

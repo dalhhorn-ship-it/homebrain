@@ -68,3 +68,43 @@
 .board .tile.done .box { background: var(--clear); border-color: var(--clear); color: var(--bg); }
 .board-scroll { overflow-x: auto; max-width: 100%; }
 .board-scroll .board { min-width: 720px; }
+
+/* HC-51 (design docs/design/mijn-week-layout): parent app only (.board.app). The wall keeps the rules above, so it changes only in block order. */
+[data-theme="day"] .board.app { --tag-school-soft: color-mix(in srgb, var(--kid-1) 10%, var(--surface)); --tag-bso-soft: color-mix(in srgb, var(--kid-4) 12%, var(--surface)); --tag-sport-soft: color-mix(in srgb, var(--kid-5) 12%, var(--surface)); }
+/* Stacked card: time, full title, badge. No nowrap, no ellipsis. */
+.board.app .block, .board.app .cell .block { display: block; white-space: normal; overflow: visible; padding: 4px 6px 4px 8px; border-left-width: 3px; font-size: 13px; line-height: 17px; }
+.board.app .block .time, .board.app .cell .block .time { display: block; font-size: 12px; line-height: 16px; }
+.board.app .block .title, .board.app .cell .block .title { display: block; overflow: visible; text-overflow: clip; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.board.app .days .block .title { font-size: 14px; line-height: 18px; }
+.board.app .block .tag, .board.app .cell .block .tag { display: inline-block; margin: 2px 0 0; padding: 0 5px; border: 1px solid var(--line-strong); border-radius: var(--radius-xs, 4px); font-size: 10px; line-height: 14px; letter-spacing: .04em; color: var(--ink-muted); }
+[data-theme="day"] .board.app .block .tag { color: var(--ink); border-color: var(--line); }
+[data-theme="day"] .board.app .block.t-School .tag { background: var(--tag-school-soft); }
+[data-theme="day"] .board.app .block.t-BSO .tag { background: var(--tag-bso-soft); }
+[data-theme="day"] .board.app .block.t-Sport .tag { background: var(--tag-sport-soft); }
+.board.app .cell { gap: 4px; }
+.board.app .blocks { gap: 4px; }
+/* Kid borders also in the single-kid view: first kid solid, second dashed. */
+.board.app .day.kid-a, .board.app .tasks.kid-a { border: 2px solid var(--ink-muted); }
+.board.app .day.kid-b, .board.app .tasks.kid-b { border: 2px dashed var(--ink-muted); background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 7px); }
+.board.app .tasks { padding: 6px; border-radius: var(--radius-sm, 6px); }
+/* Tasks: segmented progress, done = strikethrough + muted background. */
+.board.app .progress { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.board .segs { display: inline-flex; gap: 3px; }
+.board .seg-i { width: 10px; height: 10px; box-sizing: border-box; border-radius: var(--radius-xs, 4px); background: var(--surface); border: 1.5px solid var(--line-strong); }
+.board .seg-i.on { background: var(--clear); border-color: var(--clear); }
+.board.app .tile.done { background: var(--surface-inset); color: var(--ink-muted); }
+.board.app .tile.done .label span.t { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.board.app .panel .tiles, .board.app .tasks .tiles { max-height: 98px; }
+/* Fit 1024x768 / 1180x820: board fills the viewport under the app nav and the header row; cells scroll inside. */
+@media (min-width: 62.5em) { /* 1000px */
+  .board-scroll { height: calc(100dvh - 48px - 52px - 16px); }
+  .board.app { height: 100%; display: flex; flex-direction: column; min-width: 0; }
+  .board.app .both { flex: 1; }
+  .board.app .grid { flex: 1; }
+  .board.app .row:not(.head-row) { flex: 1; max-height: 230px; }
+  .board.app .days { flex: 1; min-height: 0; }
+  .board.app .tasks, .board.app .panels { flex: none; }
+}
+/* Kid filter chips in the Mijn week header act as the legend: Edial solid, Loui dashed. */
+.chip.kid-a { border: 2px solid var(--line-strong); }
+.chip.kid-b { border: 2px dashed var(--line-strong); }

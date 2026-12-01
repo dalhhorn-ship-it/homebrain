@@ -17,6 +17,8 @@ const mk = (kid: (typeof KIDS)[number], n: number) => ({
 });
 const data = { weeks: [mk(KIDS[0]!, 2), mk(KIDS[1]!, 3)] };
 const squash = (s: string) => s.replace(/\s+/g, "");
+/** HC-51: the app card shows start\u2013end where the wall shows the start only; compare the start. */
+const startOnly = (s: string) => s.replace(/\u2013\d\d:\d\d/g, "");
 
 describe("Board parity with the wall (Allebei)", () => {
   it("shows the same text per kid row and per task panel", async () => {
@@ -28,7 +30,7 @@ describe("Board parity with the wall (Allebei)", () => {
     const m = new Mount(h(Board as never, { data }));
     await m.settle();
     const cls = (n: N, re: RegExp) => re.test(String(n.props.class ?? ""));
-    const rows = m.all((n) => cls(n, /^row kid-/)).map((n) => squash(textOf(n)));
+    const rows = m.all((n) => cls(n, /^row kid-/)).map((n) => startOnly(squash(textOf(n))));
     const panels = m.all((n) => cls(n, /^panel kid-/)).map((n) => squash(textOf(n)));
     expect(rows).toHaveLength(2);
     expect(rows).toEqual(wallRows);
@@ -51,5 +53,16 @@ describe("Board parity with the wall (Allebei)", () => {
     await m.settle();
     expect(m.all((n) => /^day\b/.test(String(n.props.class ?? "")))).toHaveLength(7);
     expect(textOf(m.all((n) => n.tag === "section" && /tasks/.test(String(n.props.class ?? "")))[0]!)).toContain("Weektaken");
+  });
+
+  it("HC-51: stacked card with start\u2013end, segmented progress, kid border classes in the single view", async () => {
+    installEnv(P1);
+    const m = new Mount(h(Board as never, { data: data.weeks[1]! }));
+    await m.settle();
+    expect(textOf(m.all((n) => /\btime\b/.test(String(n.props.class ?? "")))[0]!)).toBe("08:30\u201314:30");
+    expect(m.all((n) => /\bseg-i\b/.test(String(n.props.class ?? "")))).toHaveLength(3);
+    expect(m.all((n) => /\bseg-i on\b/.test(String(n.props.class ?? "")))).toHaveLength(1);
+    expect(m.all((n) => /^day kid-b/.test(String(n.props.class ?? "")))).toHaveLength(7);
+    expect(m.all((n) => /^tasks kid-b/.test(String(n.props.class ?? "")))).toHaveLength(1);
   });
 });

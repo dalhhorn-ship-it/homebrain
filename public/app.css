@@ -418,3 +418,16 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   .matrix-cell { justify-content: space-between; }
   .matrix-chan { display: inline; }
 }
+
+/* HC-51: one header row for Mijn week (kid filter, week nav, theme, print). */
+.week-bar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-height: 44px; margin-bottom: var(--space-2); }
+.week-bar .filters, .week-bar .nav-group, .week-bar .seg { display: flex; align-items: center; gap: var(--space-2); margin: 0; flex-wrap: nowrap; }
+.week-bar .chip, .week-bar .btn, .week-bar .seg button { min-height: 44px; padding: 0 var(--space-3); font-size: 14px; white-space: nowrap; }
+.week-bar .nav-group .btn.sq { min-width: 44px; padding: 0; }
+.week-bar .week-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--ink-muted); }
+.week-bar .seg { gap: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+.week-bar .seg button { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 44px; justify-content: center; border-radius: 0; color: var(--ink); }
+.week-bar .seg button[aria-pressed="true"] { box-shadow: inset 0 -2px 0 var(--beacon); }
+.week-bar .seg svg { width: 16px; height: 16px; flex: none; }
+@media (max-width: 1099px) { .week-bar .seg .lbl { display: none; } }
+@media (max-width: 899px) { .week-bar .nav-group { order: 5; flex: 1 1 100%; } }

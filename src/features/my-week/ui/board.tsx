@@ -22,9 +22,27 @@ function Tile({ t }: { t: MyWeek["tasks"][number] }) {
   );
 }
 
-const cellBlocks = (d: DayView, compact: boolean) => d.blocks.map((b, i) => (
-  <div key={i} class={`block t-${b.tag}`}>
-    {b.start ? <span class="time">{compact || !b.end ? b.start : `${b.start}-${b.end}`}</span> : null}
+/** "08:30–14:30" (en dash) when the end is known, else "08:30"; blocks without a start have no time line. */
+const timeText = (b: DayView["blocks"][number]) => (b.end ? `${b.start}\u2013${b.end}` : b.start);
+const doneOf = (w: MyWeek) => w.tasks.filter((t) => t.done).length;
+
+/** One square per task, filled when done; the visible counter next to it is the text, so the bar is announced once. */
+function Progress({ w }: { w: MyWeek }) {
+  if (!w.tasks.length) return <p class="progress muted" />;
+  const done = doneOf(w);
+  return (
+    <p class="progress muted">
+      <span class="segs" role="img" aria-label={`${done} van ${w.tasks.length} taken klaar`}>
+        {w.tasks.map((t, i) => <span key={t.id} class={`seg-i${i < done ? " on" : ""}`} />)}
+      </span>
+      <span aria-hidden="true">{done} / {w.tasks.length} klaar</span>
+    </p>
+  );
+}
+
+const cellBlocks = (d: DayView) => d.blocks.map((b, i) => (
+  <div key={i} class={`block t-${b.tag}`} title={b.title}>
+    {b.start ? <span class="time">{timeText(b)}</span> : null}
     <span class="title">{b.title}</span>
     <span class="tag">{b.tag}</span>
   </div>
@@ -48,7 +66,7 @@ function Both({ weeks }: { weeks: MyWeek[] }) {
               <div key={d.date} class={`cell${d.date === w.today ? " today" : ""}`}>
                 {d.note ? <p class="note">{d.note}</p> : null}
                 {d.blocks.length ? null : <p class="free">Vrij</p>}
-                {cellBlocks(d, true)}
+                {cellBlocks(d)}
               </div>
             ))}
           </div>
@@ -59,7 +77,7 @@ function Both({ weeks }: { weeks: MyWeek[] }) {
           <section key={w.kid.id} class={`panel ${KIDCLS[k]}`}>
             <div class="panel-head">
               <h2>{w.kid.name}</h2>
-              <p class="progress muted">{w.tasks.length ? `${w.tasks.filter((t) => t.done).length} / ${w.tasks.length} klaar` : ""}</p>
+              <Progress w={w} />
               {w.more ? <p class="more muted">+{w.more} meer</p> : null}
             </div>
             {w.tasks.length ? null : <p class="muted">Geen taken deze week</p>}
@@ -72,24 +90,25 @@ function Both({ weeks }: { weeks: MyWeek[] }) {
 }
 
 function Single({ w }: { w: MyWeek }) {
+  const kidCls = KIDCLS[Math.max(0, w.kids.findIndex((k) => k.id === w.kid.id))] ?? "";
   return (
     <>
       <div class="days">
         {w.days.map((d, i) => (
-          <section key={d.date} class={`day${d.date === w.today ? " today" : ""}`}>
+          <section key={d.date} class={`day ${kidCls}${d.date === w.today ? " today" : ""}`}>
             <h2>{dayHead(d.date, i)}{d.date === w.today ? <span class="tag-today">Vandaag</span> : null}</h2>
             <div class="blocks">
               {d.note ? <p class="note">{d.note}</p> : null}
               {d.blocks.length ? null : <p class="free">Vrije dag, geen vaste blokken</p>}
-              {cellBlocks(d, false)}
+              {cellBlocks(d)}
             </div>
           </section>
         ))}
       </div>
-      <section class="tasks">
+      <section class={`tasks ${kidCls}`}>
         <div class="tasks-head">
           <h2>Weektaken</h2>
-          <p class="progress muted">{w.tasks.length ? `${w.tasks.filter((t) => t.done).length} / ${w.tasks.length} klaar` : ""}</p>
+          <Progress w={w} />
           {w.more ? <p class="more muted">+{w.more} meer</p> : null}
         </div>
         {w.tasks.length ? null : <p class="muted">Geen taken deze week</p>}
@@ -102,5 +121,5 @@ function Single({ w }: { w: MyWeek }) {
 /** One kid (week model) as seven day columns plus the task list, or two kids as the Allebei grid with two task panels. */
 export function Board({ data }: { data: WeekAnswer }) {
   const weeks = weeksOf(data);
-  return <div class="board">{weeks.length > 1 ? <Both weeks={weeks} /> : <Single w={weeks[0]!} />}</div>;
+  return <div class="board app">{weeks.length > 1 ? <Both weeks={weeks} /> : <Single w={weeks[0]!} />}</div>;
 }

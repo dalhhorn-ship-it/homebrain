@@ -79,3 +79,10 @@ Slack of about 86px: let the kid rows grow (`flex:1`) up to 230px. Make `.board-
 1. Hint-as-tooltip is invisible on iPad touch. Accept, or add it to the Afdrukken `aria-label` and the print page only?
 2. Change the sort for the wall too (the shared domain)? Assumed yes.
 3. Architect: `.board.app` modifier, the NEW `--tag-*-soft` tokens in `public/tokens.css` and `tokens.json`, and whether the second theme control may live in the Mijn week tab.
+
+## Implementation notes (HC-51, as built)
+- Sort: `byStart` in `my-week.ts` (timed by start; untimed by day part ochtend < middag < avond < none, "hele dag" and all-day dates count as none; then title). The day part is a sort key only; `Block` is unchanged. Wall, print and weekmail follow.
+- `.board.app` modifier (set by `Board`); all HC-51 CSS is at the end of `public/board.css`. The wall keeps its own rules. The app card shows `start–end`; the wall still shows the start only (the parity test compares the start).
+- Tag tints are `color-mix` of existing tokens inside `[data-theme="day"] .board.app` (no new hex values; `tokens.ts` parity untouched). Untimed cards have no time line (PRD AC7), not a day-part label.
+- Header: `.week-bar` (app.css). Theme segmented control uses `setTheme`/`readTheme`/`onThemeChange`; the print hint is the Afdrukken `title` only.
+- Fit: `.board-scroll` is viewport height from 1000px wide; task tiles are capped at about two rows and scroll inside (the "+N meer" cue stays HC-45). Not yet checked on a real iPad or browser at 1024x768 / 1180x820.
