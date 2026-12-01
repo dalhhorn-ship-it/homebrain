@@ -102,5 +102,4 @@ Each step needs Dan's explicit yes; never automatic. How-to and response: automa
 - [ ] Apply (Dan's yes after the dry run).
 
 ## One-off: parents in Settings (HC-46, ADR 0019)
-Needs Dan's explicit yes; never automatic.
-- [x] (done 2026-12-01: PARENTS fixed by Dan, 0028 applied live, recorded in d1_migrations id 22) In this order: (1) fix env `PARENTS` (real addresses: every entry is seeded active and receives mail and invites), (2) apply migration 0028 (`parents` table, `settings_audit` text columns) to the remote D1, (3) deploy, (4) open Meer > Instellingen > Ouders, check both addresses and switch a wrong one off or fix it. `config.json` `recipients` must still list every active parent.
+- [x] Done 2026-12-01 (0028 live, d1_migrations id 22). Order for a new setup: fix env `PARENTS` (every entry is seeded active), apply 0028, deploy, check Meer > Instellingen > Ouders. `config.json` `recipients` must list every active parent.
