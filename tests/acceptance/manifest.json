@@ -1,5 +1,85 @@
 {
   "admitted": {
+    "bso-approval-in-agenda/approval.test::HC-51 approval by mail (automation API, views, review) > c1: a change/approved proposal with confidence 0.9 confirms the proposed Date, sets approvedAt and links the approval mail": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-01",
+      "prd": "bso-approval-in-agenda",
+      "reference": "second-reading",
+      "sha": "3f6a0cb"
+    },
+    "bso-approval-in-agenda/approval.test::HC-51 approval by mail (automation API, views, review) > c2: confidence 0.5 leaves the Date proposed and queues a 'Goedgekeurd?' review item; accepting it equals c1": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-01",
+      "prd": "bso-approval-in-agenda",
+      "reference": "second-reading",
+      "sha": "3f6a0cb"
+    },
+    "bso-approval-in-agenda/approval.test::HC-51 approval by mail (automation API, views, review) > c3: no fitting Date gives one 'Goedgekeurd (geen Date gevonden): <titel>' review item and creates no Date": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-12-01",
+      "prd": "bso-approval-in-agenda",
+      "reference": "second-reading",
+      "sha": "3f6a0cb"
+    },
+    "bso-approval-in-agenda/approval.test::HC-51 approval by mail (automation API, views, review) > c6: posting the same approval twice equals once: one source link, one review item, same state": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-01",
+      "prd": "bso-approval-in-agenda",
+      "reference": "second-reading",
+      "sha": "3f6a0cb"
+    },
+    "bso-approval-in-agenda/approval.test::HC-51 approval by mail (automation API, views, review) > c7: a rejected Date is not silently overwritten; a review item appears": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-01",
+      "prd": "bso-approval-in-agenda",
+      "reference": "second-reading",
+      "sha": "3f6a0cb"
+    },
+    "bso-approval-in-agenda/approval.test::HC-51 approval by mail (automation API, views, review) > c8: match by date + kid + 'bso'/'opvang' in the title when the title differs; two candidates approve neither and give one summary review item": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-12-01",
+      "prd": "bso-approval-in-agenda",
+      "reference": "second-reading",
+      "sha": "3f6a0cb"
+    },
+    "bso-approval-in-agenda/approval.test::HC-51 manual approval > c9: 'Markeer als goedgekeurd' on a confirmed Date confirms it with approvedAt and no source link; 'Goedkeuring weghalen' clears only approvedAt": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-12-01",
+      "prd": "bso-approval-in-agenda",
+      "reference": "second-reading",
+      "sha": "3f6a0cb"
+    },
+    "bso-approval-in-agenda/approval.test::HC-51 manual approval > c9: 'Markeer als goedgekeurd' on a proposed Date confirms it with approvedAt and no source link; 'Goedkeuring weghalen' clears only approvedAt": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-12-01",
+      "prd": "bso-approval-in-agenda",
+      "reference": "second-reading",
+      "sha": "3f6a0cb"
+    },
+    "bso-approval-in-agenda/ui.test::HC-51 pills > c4: an approved Date shows Goedgekeurd with a check mark (not Bevestigd or Voorstel) in the Kalender day list, and the month grid shows a check mark on that day": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-12-01",
+      "prd": "bso-approval-in-agenda",
+      "reference": "second-reading",
+      "sha": "3f6a0cb"
+    },
+    "bso-approval-in-agenda/ui.test::HC-51 pills > c9: after 'Markeer als goedgekeurd' the pill reads Goedgekeurd; after 'Goedkeuring weghalen' it is back to Bevestigd": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-12-01",
+      "prd": "bso-approval-in-agenda",
+      "reference": "second-reading",
+      "sha": "3f6a0cb"
+    },
     "calendar-recurring-maillinks/defaults.ui.test::HC-28 small UI defaults > c23: a fresh Taken tab has scope Alles selected and shows cards of every owner": {
       "before": "fail",
       "criterion": "23",
