@@ -1,6 +1,6 @@
 # PRD: Instellingen — "Kanban" column (what becomes a Taken card)
 
-> Status: draft · awaiting approval (Dan, in chat) · Owner: product-manager · Backlog: M6 / HC-51 (to be added on approval) · Extends HC-38 (docs/specs/settings-channel-toggles.md, ADR 0017)
+> Status: approved · 2026-12-01 · by user in chat ("akkoord") · Owner: product-manager · Backlog: M6 / HC-51 · Extends HC-38 (docs/specs/settings-channel-toggles.md, ADR 0017)
 
 ## Problem
 Dan (2026-12-01): "toetsoefenen is overwhelming in kanban, toetsdeadlines niet. dus maak dat optional". Every test from a mail gets three practice cards (HC-36), so a few tests fill the Taken board. Today nothing can be switched off; the "Wat gaat waarheen" matrix only covers Agenda, Wandscherm and Weekmail.
