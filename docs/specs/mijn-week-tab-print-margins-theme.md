@@ -1,6 +1,6 @@
 # PRD: Mijn week top tab, print margins, light/dark theme
 
-> Status: draft · Owner: product-manager · Backlog: proposed HC-48 (Mijn week top tab), HC-49 (print margins), HC-50 (theme choice); highest existing id is HC-47
+> Status: approved · 2026-12-01 · by user in chat ("ok", incl. the recommended answers) · Owner: product-manager · Backlog: HC-48 (Mijn week top tab), HC-49 (print margins), HC-50 (theme choice)
 
 ## Problem
 Dan asked on 2026-12-01: "Stop Mijn week in top menu! Voeg marges toe voor print / pdf versie. Creëer ook een light stand vs dark stand in het thema menu."

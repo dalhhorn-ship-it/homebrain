@@ -79,6 +79,9 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [ ] HC-45 "+N meer" cue on wall and print when a day cell has more than 7 blocks or the task panel overflows at 1024x768, HC-40 leftover, TD-051 (S) (docs/specs/wall-more-cue.md)
 - [x] HC-47 Accept a holiday/study day for "Alle kinderen" (S) (docs/specs/parents-in-settings-and-holiday-kids.md)
 - [x] HC-46 Parents in Settings: max 2, active toggle, delivery only to active parents; sign-in stays in env (M) (docs/specs/parents-in-settings-and-holiday-kids.md)
+- [~] HC-49 Mijn week print: page margins and full-height sheet (S) (docs/specs/mijn-week-tab-print-margins-theme.md)
+- [~] HC-50 Theme choice Systeem/Licht/Donker in Meer > Instellingen (M) (docs/specs/mijn-week-tab-print-margins-theme.md)
+- [~] HC-48 Mijn week as a top tab (S) (docs/specs/mijn-week-tab-print-margins-theme.md)
 
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.
