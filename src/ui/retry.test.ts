@@ -44,6 +44,15 @@ describe("createRetry", () => {
     r.stop();
   });
 
+  it("a reset during a running check makes a new check right after it ends (not after the back-off)", async () => {
+    let done!: () => void; const run = vi.fn(() => new Promise<void>((res) => { done = res; }));
+    const r = createRetry(run, () => false);
+    await vi.advanceTimersByTimeAsync(5000); expect(run).toHaveBeenCalledTimes(1);
+    r.reset(); await vi.advanceTimersByTimeAsync(0); expect(run).toHaveBeenCalledTimes(1);
+    done(); await vi.advanceTimersByTimeAsync(0); expect(run).toHaveBeenCalledTimes(2);
+    r.stop();
+  });
+
   it("stop ends all checks", async () => {
     const run = vi.fn(async () => undefined);
     createRetry(run, () => false).stop();

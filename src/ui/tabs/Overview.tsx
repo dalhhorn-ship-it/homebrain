@@ -86,7 +86,7 @@ export function OverviewView(p: OverviewViewProps) {
           <button type="button" class="btn slim task-jump" aria-label={`Mijn taken (${data.myCards.length}): ga naar de lijst`} onClick={() => { setLocalList("mine"); p.onList?.("mine"); document.querySelector('[data-pane="tasks"]')?.scrollIntoView?.({ block: "start" }); }}>{`Mijn taken (${data.myCards.length})`} <span aria-hidden="true">{"\u2193"}</span></button>
         </div>
         <div class="pane-body">
-          {dates.length ? <ul class="rows">{dates.map((d) => <DateItem key={d.id} date={d} kids={kids} today={data.today} onOpenProposal={p.onOpenReview} />)}</ul>
+          {dates.length ? <ul class="rows">{dates.map((d) => <DateItem key={d.id} date={d} kids={kids} today={data.today} onOpenProposal={!data.reviewDateIds || data.reviewDateIds.includes(d.id) ? p.onOpenReview : undefined} />)}</ul>
             : <Empty icon="▦" action={{ label: "+ Afspraak plannen", onClick: () => p.onPlan?.() }}>Geen afspraken in deze periode.</Empty>}
         </div>
       </section>

@@ -176,7 +176,7 @@ export function App({ registry }: { registry: UiRegistry }) {
     window.addEventListener("online", on);
     return () => { r.stop(); retry.current = null; window.removeEventListener("online", on); };
   }, [down]);
-  const signedOut = () => { forgetSession(); setMe(null); };
+  const signedOut = () => { forgetSession(); setDenied(false); setMe(null); };
   const logout = async () => {
     if (!isLocal()) { forgetSession(); location.href = "/cdn-cgi/access/logout"; return; } // Cloudflare Access sign-out
     await fetch("/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
