@@ -44,6 +44,10 @@ describe("api()", () => {
 });
 
 describe("stale answers (HC-33 review)", () => {
+  it("sequencer: stale() is true only for an answer older than the latest applied", () => {
+    const s = sequencer(); const a = s.issue(); const b = s.issue();
+    expect(s.stale(a)).toBe(false); s.accept(b); expect(s.stale(a)).toBe(true); expect(s.stale(b)).toBe(false);
+  });
   it("sequencer: an answer older than one already applied is refused; newer and in-order ones are applied", () => {
     const s = sequencer();
     const a = s.issue(); const b = s.issue(); const c = s.issue();

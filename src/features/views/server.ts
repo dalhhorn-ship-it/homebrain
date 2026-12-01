@@ -24,7 +24,7 @@ const me = (c: Context<AppEnv>): Me => currentParent(c)!.owner;
 app.get("/views/overview", async (c) => {
   const s = store(c);
   const [dates, cards, summaries, review, mail, entries] = await Promise.all([s.listDates(), s.listCards(), listSummaries(c), s.listReviewItems("open"), s.mailSources(), listEntries(c.get("db"))]);
-  return c.json({ ...buildOverview({ me: me(c), today: todayLocal(c.get("clock")), dates, cards, summaries, reviewOpen: review.length, mail, entries }), kids: await s.kids() });
+  return c.json({ ...buildOverview({ me: me(c), today: todayLocal(c.get("clock")), dates, cards, summaries, reviewOpen: review.length, reviewDates: review.filter((r) => r.target_type === "date").map((r) => r.target_id), mail, entries }), kids: await s.kids() });
 });
 
 app.get("/views/calendar", async (c) => {
