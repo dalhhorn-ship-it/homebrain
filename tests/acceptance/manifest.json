@@ -2128,14 +2128,6 @@
       "reference": null,
       "sha": "d20d5e4"
     },
-    "mobile-ux-act-paths/connection.ui.test::HC-32 slice 7: tabs remembered in the session, instant ticks > c50: ticking a practise moment on Toetsen shows the new state within 100 ms; a failed save reverts with a message": {
-      "before": "fail",
-      "criterion": "50",
-      "date": "2026-11-30",
-      "prd": "mobile-ux-act-paths",
-      "reference": null,
-      "sha": "d20d5e4"
-    },
     "mobile-ux-act-paths/connection.ui.test::HC-32 slice 7: tabs remembered in the session, instant ticks > c50: ticking a task shows the new state within 100 ms; when saving fails it reverts and a message says so": {
       "before": "fail",
       "criterion": "50",
@@ -6629,7 +6621,6 @@
           "mobile-ux-act-paths/quickfixes.ui.test::HC-32 slice 1: Taken filter menus > c5: tap outside closes the open filter menu without changing the filter (360px)"
         ],
         "50": [
-          "mobile-ux-act-paths/connection.ui.test::HC-32 slice 7: tabs remembered in the session, instant ticks > c50: ticking a practise moment on Toetsen shows the new state within 100 ms; a failed save reverts with a message",
           "mobile-ux-act-paths/connection.ui.test::HC-32 slice 7: tabs remembered in the session, instant ticks > c50: ticking a task shows the new state within 100 ms; when saving fails it reverts and a message says so"
         ],
         "51": [
@@ -6995,6 +6986,10 @@
         ]
       },
       "prd": "docs/specs/toets-three-practice.md"
+    },
+    "toetsen-deadlines-only": {
+      "criteria": {},
+      "prd": "docs/specs/toetsen-deadlines-only.md"
     },
     "top-tabs-schema-nieuws-things": {
       "criteria": {

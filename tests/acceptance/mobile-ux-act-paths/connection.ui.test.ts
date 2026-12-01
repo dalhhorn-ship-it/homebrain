@@ -100,19 +100,6 @@ describe("HC-32 slice 7: tabs remembered in the session, instant ticks", () => {
     expect(back!.props["aria-checked"] === true || back!.props["aria-checked"] === "true", "reverted: not ticked").toBe(false);
     expect(m.text(), "a message says it failed").toMatch(/niet gelukt|mislukt|lukte niet|kon niet|niet opgeslagen/i);
   });
-
-  it("c50: ticking a practise moment on Toetsen shows the new state within 100 ms; a failed save reverts with a message", async () => {
-    const m = await app(true);
-    await gotoTab(m, "Toetsen"); await settleAll(m);
-    wire.holdWrites = [/tick/]; wire.failWrites = [/tick/];
-    const tick = () => m.all((n) => n.props.role === "checkbox" && /Provincies oefenen/.test(String(n.props["aria-label"] ?? "")))[0]!;
-    void m.click(tick()); // the handler waits for the held answer: do not wait for it
-    await wait(m, 100);
-    expect(tick().props["aria-checked"] === true || tick().props["aria-checked"] === "true", "ticked within 100 ms").toBe(true);
-    await wire.release(); await wait(m, 100); await settleAll(m);
-    expect(tick().props["aria-checked"] === true || tick().props["aria-checked"] === "true", "reverted").toBe(false);
-    expect(m.text()).toMatch(/niet gelukt|mislukt|lukte niet|kon niet|niet opgeslagen/i);
-  });
 });
 
 describe("HC-32 slice 7: Back closes what is open, nothing is stored", () => {

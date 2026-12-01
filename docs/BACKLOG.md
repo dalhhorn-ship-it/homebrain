@@ -83,6 +83,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [x] HC-50 Theme choice Systeem/Licht/Donker in Meer > Instellingen (M) (docs/specs/mijn-week-tab-print-margins-theme.md)
 - [x] HC-48 Mijn week as a top tab (S) (docs/specs/mijn-week-tab-print-margins-theme.md)
 - [x] HC-51 BSO approval by mail shows "✓ Goedgekeurd" in the agenda: triage `change` action `approved`, match on title or date+kid+bso/opvang, manual "Markeer als goedgekeurd" (S) (docs/specs/bso-approval-in-agenda.md)
+- [x] HC-52 Toetsen tab: deadlines only (S) (docs/specs/toetsen-deadlines-only.md)
 
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.
