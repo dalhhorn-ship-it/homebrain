@@ -494,4 +494,32 @@ describe("approved change (HC-51)", () => {
     expect(await s.store.getDate(d.id)).toMatchObject({ status: "rejected", approved_at: null });
     expect((await s.store.listReviewItems("open")).map((x) => x.reason)).toEqual(["Goedgekeurd?"]);
   });
+  it("an unresolved date never auto-approves: summary review item", async () => {
+    const s = await withKids(await run());
+    const d = await seed(s.store);
+    await post(s, "m1", [approved("Extra BSO-opvang Edial", { when: {} })]);
+    expect(await s.store.getDate(d.id)).toMatchObject({ status: "proposed", approved_at: null });
+    const rv = await s.store.listReviewItems("open");
+    expect(rv).toHaveLength(1);
+    expect(rv[0]).toMatchObject({ target_type: "summary", reason: "Goedgekeurd (geen Date gevonden): Extra BSO-opvang Edial" });
+  });
+  it("several live exact matches match nothing; one live beats a rejected twin; only rejected raises a review item", async () => {
+    const s = await withKids(await run());
+    await s.db.prepare("INSERT OR IGNORE INTO kids (id, name) VALUES ('ander', 'Ander')").run();
+    const a = await seed(s.store, "Extra BSO-opvang", { kidId: "edial" });
+    const b = await seed(s.store, "Extra BSO-opvang", { kidId: "ander" });
+    await post(s, "m1", [approved("Extra BSO-opvang", { group: undefined })]);
+    expect(await s.store.getDate(a.id)).toMatchObject({ approved_at: null });
+    expect(await s.store.getDate(b.id)).toMatchObject({ approved_at: null });
+    expect((await s.store.listReviewItems("open"))[0]).toMatchObject({ target_type: "summary" });
+    await s.store.updateDate(b.id, { status: "rejected" });
+    await post(s, "m2", [approved("Extra BSO-opvang", { group: undefined })]);
+    expect((await s.store.getDate(a.id))!.approved_at).toBeTruthy();
+    expect(await s.store.getDate(b.id)).toMatchObject({ status: "rejected", approved_at: null });
+    const s2 = await withKids(await run());
+    const r = await seed(s2.store, "Extra BSO-opvang", { status: "rejected" });
+    await post(s2, "m3", [approved("Extra BSO-opvang")]);
+    expect(await s2.store.getDate(r.id)).toMatchObject({ status: "rejected", approved_at: null });
+    expect((await s2.store.listReviewItems("open"))[0]).toMatchObject({ target_type: "date", target_id: r.id, reason: "Goedgekeurd?" });
+  });
 });

@@ -117,7 +117,9 @@ for (const [verb, on] of [["approve", true], ["unapprove", false]] as const) {
   app.post(`/dates/:id/${verb}`, async (c) => {
     const s = store(c);
     const id = c.req.param("id");
-    if (!(await s.setDateApproved(id, on))) return c.json({ error: "not_found" }, 404);
+    const r = await s.setDateApproved(id, on);
+    if (r === "not_found") return c.json({ error: "not_found" }, 404);
+    if (r === "rejected") return c.json({ error: "rejected" }, 409);
     return c.json({ date: toDateView((await s.getDate(id))!) });
   });
 }
