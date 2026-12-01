@@ -5,7 +5,7 @@ Dan: "laat ook hier kiezen wat wel en niet naar kanban taken gaat; toetsoefenen 
 
 ## State
 - HC-51 DONE on branch `claude/epic-cray-oht02y` (86645da, pushed): build 0c86a39, tests admitted 7fdf38a (second reading = blind build), baseline 6dbfb65, review `Review: ship` + fixes 86645da. Unit green, check ok, acceptance 721/721. HC-51 ticked.
-- Nothing on main. Push to main needs Dan's yes (no migration for HC-51).
+- SHIPPED: Dan said "ok push to main"; main = a2268ee (squash, merged HC-52 first), Cloudflare build live in 152s.
 - TD-057: stale admitted HC-47 id reported "missing" (unrelated).
 
 ## Decisions (and why)
@@ -14,7 +14,7 @@ Dan: "laat ook hier kiezen wat wel en niet naar kanban taken gaat; toetsoefenen 
 - Test-writer questions (routes, skip-count wording) resolved as technical defaults in the PRD, not product questions.
 
 ## Next steps
-1. Ask Dan whether to ship HC-51 to main (gate.py first, squash with `Review: ship`).
+1. Nothing open for HC-51. Next: Dan's older open items below; TD-057.
 
 ## Watch out
 - Never edit tests/acceptance/** yourself; only test-writer, with `Acceptance-Change: settings-kanban-channel`.
