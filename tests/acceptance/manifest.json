@@ -64,6 +64,14 @@
       "reference": "second-reading",
       "sha": "3f6a0cb"
     },
+    "bso-approval-in-agenda/approval.test::HC-51 manual approval > c9: the approve routes need a parent session and return 404 for an unknown Date": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-12-01",
+      "prd": "bso-approval-in-agenda",
+      "reference": "second-reading",
+      "sha": "b4c6d32"
+    },
     "bso-approval-in-agenda/ui.test::HC-51 pills > c4: an approved Date shows Goedgekeurd with a check mark (not Bevestigd or Voorstel) in the Kalender day list, and the month grid shows a check mark on that day": {
       "before": "fail",
       "criterion": "4",
@@ -71,6 +79,14 @@
       "prd": "bso-approval-in-agenda",
       "reference": "second-reading",
       "sha": "3f6a0cb"
+    },
+    "bso-approval-in-agenda/ui.test::HC-51 pills > c5: a manually confirmed Date without a mail approval still shows Bevestigd, next to an approved one that shows Goedgekeurd": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-01",
+      "prd": "bso-approval-in-agenda",
+      "reference": "second-reading",
+      "sha": "b4c6d32"
     },
     "bso-approval-in-agenda/ui.test::HC-51 pills > c9: after 'Markeer als goedgekeurd' the pill reads Goedgekeurd; after 'Goedkeuring weghalen' it is back to Bevestigd": {
       "before": "fail",
@@ -5617,7 +5633,7 @@
           "bso-approval-in-agenda/ui.test::HC-51 pills > c4: an approved Date shows Goedgekeurd with a check mark (not Bevestigd or Voorstel) in the Kalender day list, and the month grid shows a check mark on that day"
         ],
         "5": [
-          "bso-approval-in-agenda/ui.test::HC-51 pills > c5: a manually confirmed Date without a mail approval still shows Bevestigd"
+          "bso-approval-in-agenda/ui.test::HC-51 pills > c5: a manually confirmed Date without a mail approval still shows Bevestigd, next to an approved one that shows Goedgekeurd"
         ],
         "6": [
           "bso-approval-in-agenda/approval.test::HC-51 approval by mail (automation API, views, review) > c6: posting the same approval twice equals once: one source link, one review item, same state"

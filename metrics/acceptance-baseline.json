@@ -9,7 +9,9 @@
     "bso-approval-in-agenda/approval.test::HC-51 approval by mail (automation API, views, review) > c8: match by date + kid + 'bso'/'opvang' in the title when the title differs; two candidates approve neither and give one summary review item",
     "bso-approval-in-agenda/approval.test::HC-51 manual approval > c9: 'Markeer als goedgekeurd' on a confirmed Date confirms it with approvedAt and no source link; 'Goedkeuring weghalen' clears only approvedAt",
     "bso-approval-in-agenda/approval.test::HC-51 manual approval > c9: 'Markeer als goedgekeurd' on a proposed Date confirms it with approvedAt and no source link; 'Goedkeuring weghalen' clears only approvedAt",
+    "bso-approval-in-agenda/approval.test::HC-51 manual approval > c9: the approve routes need a parent session and return 404 for an unknown Date",
     "bso-approval-in-agenda/ui.test::HC-51 pills > c4: an approved Date shows Goedgekeurd with a check mark (not Bevestigd or Voorstel) in the Kalender day list, and the month grid shows a check mark on that day",
+    "bso-approval-in-agenda/ui.test::HC-51 pills > c5: a manually confirmed Date without a mail approval still shows Bevestigd, next to an approved one that shows Goedgekeurd",
     "bso-approval-in-agenda/ui.test::HC-51 pills > c9: after 'Markeer als goedgekeurd' the pill reads Goedgekeurd; after 'Goedkeuring weghalen' it is back to Bevestigd",
     "calendar-recurring-maillinks/defaults.ui.test::HC-28 small UI defaults > c23: a fresh Taken tab has scope Alles selected and shows cards of every owner",
     "calendar-recurring-maillinks/defaults.ui.test::HC-28 small UI defaults > c24: Toetsen are grouped under a heading per kid, in date order; a test without a kid sits under 'Onbekend kind' with a prompt to pick one",
@@ -701,5 +703,5 @@
     "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: the very first tick of the 07:xx hour queues it (no wait until 08:00, no jitter): a single run at 07:00 is enough",
     "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: when the first tick of the hour is later (07:30, 07:59) the mail is queued then, still before 08:00"
   ],
-  "sha": "358fc45"
+  "sha": "9d7692c"
 }

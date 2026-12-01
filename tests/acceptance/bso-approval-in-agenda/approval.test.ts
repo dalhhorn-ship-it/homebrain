@@ -144,5 +144,8 @@ describe("HC-51 manual approval", () => {
     expect(anon.status).toBeLessThan(500);
     expect((await s.store.getDate(d.id))!.status).toBe("proposed");
     expect((await s.app("POST", "dates/nope-123/approve", {})).status).toBe(404);
+    // with a valid session a known Date is approved (needs the new route)
+    expect((await s.app("POST", `dates/${d.id}/approve`, {})).status).toBeLessThan(300);
+    expect((await s.viewOf(d.id)).approvedAt).toBeTruthy();
   });
 });

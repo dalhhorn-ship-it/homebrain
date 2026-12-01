@@ -46,14 +46,18 @@ describe("HC-51 pills", () => {
     void d;
   });
 
-  it("c5: a manually confirmed Date without a mail approval still shows Bevestigd", async () => {
+  it("c5: a manually confirmed Date without a mail approval still shows Bevestigd, next to an approved one that shows Goedgekeurd", async () => {
     const s = await setup();
     await s.seed({ status: "confirmed" });
+    const other = (await s.store.createDate({ title: "Extra BSO-opvang Loui", start: "2026-12-22", allDay: true, kind: "event", kidId: s.edial, visibility: "family", status: "proposed" })).date;
+    expect((await s.app("POST", `dates/${other.id}/approve`, {})).status).toBeLessThan(300);
     const m = await mountWith(s);
     await kalenderDay(m, 21);
     const t = m.text([cardOf(m, TITLE)!]);
     expect(t).toContain("Bevestigd");
     expect(t).not.toContain("Goedgekeurd");
+    await m.click(cell(m, 22)!);
+    expect(m.text([cardOf(m, "Extra BSO-opvang Loui")!])).toContain("Goedgekeurd");
   });
 
   it("c9: after 'Markeer als goedgekeurd' the pill reads Goedgekeurd; after 'Goedkeuring weghalen' it is back to Bevestigd", async () => {
