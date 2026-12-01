@@ -19,13 +19,13 @@ describe("wall page", () => {
     expect(js).not.toMatch(/token=|\?t=|"\/api\/wall[^"]*" \+ token/);
   });
   it("keeps every control at 44px or more and the page itself from scrolling", () => {
-    const css = readFileSync("public/wall.css", "utf8");
+    const css = readFileSync("public/wall.css", "utf8") + readFileSync("public/board.css", "utf8"); // page rules + shared board rules (HC-40)
     expect(css).toMatch(/\.btn, \.seg button \{[^}]*min-height: 44px; min-width: 44px/);
     expect(css).toMatch(/\.tile \{[^}]*min-height: 48px/);
     expect(css).toMatch(/html, body \{[^}]*overflow: hidden/);
     expect(css).toMatch(/\.blocks \{[^}]*overflow-y: auto/); // a busy column scrolls, not the page
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,6}\b/); // design-system tokens only
-    for (const t of ["Verjaardag", "Deadline", "Overig"]) expect(css).toMatch(new RegExp(`\\.block\\.t-${t} \\.tag \\{[^}]*color: var\\(--`)); // HC-42: own colour per tag
+    for (const t of ["Verjaardag", "Deadline", "Overig"]) expect(css).toMatch(new RegExp(`\\.block\\.t-${t} \\.tag \\{[^}]*color: var\\(--`)); // HC-43: own colour per tag
   });
   it("shows the fixed Dutch strings of the design", () => {
     for (const s of ["Mijn week", "Weektaken", "Vandaag"]) expect(html + js).toContain(s);

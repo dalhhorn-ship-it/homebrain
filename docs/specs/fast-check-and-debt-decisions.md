@@ -1,6 +1,6 @@
 # PRD: Faster local check and tech-debt decisions
 
-> Status: approved · 2026-11-30 · by user in chat ("A en b ok": Part A and all recommended answers in Part B) · Owner: product-manager · Backlog: HC-40, HC-41, HC-42
+> Status: approved · 2026-11-30 · by user in chat ("A en b ok": Part A and all recommended answers in Part B) · Owner: product-manager · Backlog: HC-41, HC-42, HC-43
 
 ## Problem
 Every local `bash scripts/check.sh` takes about 228 s (measured 2026-11-30). Unit tests plus coverage take 20 s and the acceptance suite (621 tests) takes 12 s. The rest is 645 danfactory template self-tests (`.factory/tests`, run by `scripts/run_tests.py` on 4 CPUs). App changes almost never touch template files, so most of that time re-proves nothing (TD-019). Separately, several TECH-DEBT items sit open because they need a decision from Dan, not code.
@@ -59,18 +59,18 @@ One per item, recommended answer first.
 
 ## Decisions (Dan, 2026-11-30: "A en b ok" = the recommended answer for every question)
 1. TD-013: enforce only after the live token length is checked. The agent cannot read a secret value; Dan checks it (stays open, warning `automation_token_weak` already logs).
-2. TD-039: split the generated index into two files -> **HC-41**.
-3. TD-049: unticking returns a card to the column it had before it was ticked -> **HC-42** (needs migration 0027; applying it live needs Dan's yes like every live schema change).
-4. TD-050: wall tag colours (Verjaardag pink, Deadline red, Overig grey, WCAG AA contrast on the wall background) and the not-applicable cell gets an accessible state -> **HC-42**.
+2. TD-039: split the generated index into two files -> **HC-42**.
+3. TD-049: unticking returns a card to the column it had before it was ticked -> **HC-43** (needs migration 0027; applying it live needs Dan's yes like every live schema change).
+4. TD-050: wall tag colours (Verjaardag pink, Deadline red, Overig grey, WCAG AA contrast on the wall background) and the not-applicable cell gets an accessible state -> **HC-43**.
 5. TD-007: keep the projects tables (no action; revisit if unused at Phase 1 end).
 6. TD-010 / TD-030 / TD-012: closed as accepted risk with the revisit triggers above.
 7. TD-046: remove the old print route on or after 2026-12-28 (test-writer updates the two locked suites first).
 
-### Acceptance criteria for HC-42 (derived from decisions 3 and 4)
+### Acceptance criteria for HC-43 (derived from decisions 3 and 4)
 9. Given a card in column X (not "done") is ticked, when it is unticked, then it returns to column X (on top, ADR 0013).
 10. Given a card ticked before this change (no remembered column), when it is unticked, then it goes to "todo" as before.
 11. Given the wall shows items tagged Verjaardag, Deadline and Overig, then each tag has its own colour rule in public/wall.css, distinct from the default border, with text contrast of at least 4.5:1.
 12. Given the settings matrix shows a not-applicable cell, then a screen reader hears it as a disabled switch in the off state (role=switch, aria-checked=false, aria-disabled=true) with the label "niet van toepassing".
 
-### Acceptance criteria for HC-41 (decision 2)
+### Acceptance criteria for HC-42 (decision 2)
 13. Given `python3 scripts/docs_index.py`, then docs/INDEX.md stays under the doc token budget with all docs still reachable from it (a second generated file holds the specs/decisions rows and is linked from INDEX.md), and `docs_index.py --check` passes.

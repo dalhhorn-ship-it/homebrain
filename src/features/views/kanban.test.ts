@@ -119,7 +119,7 @@ describe("kanban card API (HC-25)", () => {
     expect(ids(await tasks(t, c), "todo")[0]).toBe(a);
   });
 
-  it("unticking returns the card to the column it had when ticked, on top (HC-42, ADR 0013); none remembered -> todo", async () => {
+  it("unticking returns the card to the column it had when ticked, on top (HC-43, ADR 0013); none remembered -> todo", async () => {
     const { t, c } = await setup();
     const made = (await (await send(t, c, "POST", "cards", { title: "Onderweg", column: "doing", owner: "Dan" })).json() as { card: CardJson }).card;
     await send(t, c, "POST", `cards/${made.id}/tick`, { done: true });

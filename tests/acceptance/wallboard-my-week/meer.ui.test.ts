@@ -23,8 +23,8 @@ async function mountMeer(wall: { active: boolean } = { active: false }) {
   const m = new MountCls(h(Shell as any, { me: "Dan", registry: buildRegistry(featureUis as Record<string, any>), layout: "phone", onUnauthorized: () => undefined, onLogout: () => undefined }));
   await m.settle();
   await gotoTab(m, "Meer");
-  const entry = m.button(/(wand|muur)\s*scherm|wall/i);
-  if (!entry) throw new Error("Meer has no wall screen section (Wandscherm / Muurscherm)");
+  const entry = m.button(/^Mijn week/);
+  if (!entry) throw new Error("Meer has no Mijn week section");
   await m.click(entry);
   return { m, state };
 }

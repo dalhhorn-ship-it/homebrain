@@ -1,4 +1,4 @@
-"""HC-40: check.sh reuses the self-test result when inputs are unchanged (docs/specs/fast-check-and-debt-decisions.md)."""
+"""HC-41: check.sh reuses the self-test result when inputs are unchanged (docs/specs/fast-check-and-debt-decisions.md)."""
 import glob
 import json
 import os
@@ -148,7 +148,7 @@ if __name__ == "__main__":
 
 
 class RepoWideInputs(unittest.TestCase):
-    """Review HC-40: some self-tests read the project itself, so the real hash covers every repo file, not the list."""
+    """Review HC-41: some self-tests read the project itself, so the real hash covers every repo file, not the list."""
 
     def test_project_files_feed_the_hash(self):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "scripts"))

@@ -12,7 +12,7 @@ import type { AppEnv, Feature } from "../../platform/feature";
 import { randomToken, sha256Hex } from "../auth/sessions";
 import { mondayOfWeek } from "../schedule/domain/week";
 import { TASK_TYPES } from "../my-week/domain/my-week";
-import { isCivilDay, loadMyWeekData, WEEKS_AHEAD, weekBounds, weekFor } from "../my-week/load";
+import { loadMyWeekData, readWeek, WEEKS_AHEAD } from "../my-week/load";
 
 interface TokenRow { id: string; token_hash: string }
 
@@ -96,17 +96,10 @@ app.get("/wall/link", async (c) => {
 });
 
 const wall = new Hono<AppEnv>();
-/** The kid's week: ?kid=<kid id> (unknown or missing = first kid by name), ?week=<any civil day> (Monday-normalised, today -4..+8 weeks). */
+/** The kid's week: ?kid=<kid id> (unknown or missing = first kid by name) or ?kid=both ({ weeks } for the first two kids), ?week=<any civil day> (Monday-normalised, today -4..+8 weeks). */
 wall.get("/week", async (c) => {
-  const q = c.req.query("week");
-  if (q !== undefined && !isCivilDay(q)) return c.json({ error: "invalid_week" }, 400);
-  const data = await loadMyWeekData(c.get("db"), c.get("clock"));
-  const monday = mondayOfWeek(q ?? data.today);
-  const { min, max } = weekBounds(data.today);
-  if (monday < min || monday > max) return c.json({ error: "week_out_of_range" }, 400);
-  const week = weekFor(data, c.req.query("kid"), monday);
-  if (!week) return c.json({ error: "no_kids" }, 404);
-  return c.json(week);
+  const r = readWeek(await loadMyWeekData(c.get("db"), c.get("clock")), c.req.query("kid"), c.req.query("week"));
+  return c.json(r.body, r.status);
 });
 
 const tickBody = z.object({ done: z.boolean() }).strict();

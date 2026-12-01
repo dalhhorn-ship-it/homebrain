@@ -44,7 +44,7 @@ No session secret: ids are random 256-bit values, only their SHA-256 is stored (
 ## 3. Database
 - [ ] Apply migrations **before** the code needing them: `npx wrangler d1 migrations apply homebrain --remote` (the Git build does not). Forward-only and additive. Check: `npx wrangler d1 migrations list homebrain --remote` shows nothing pending.
 - [x] **0023-0026** (HC-35 School seed + date notes, HC-37 wall_ticks, HC-38 settings_audit): applied to live D1 2026-11-30.
-- [ ] **0027_card_prev_column.sql (HC-42, column):** NOT yet applied to live D1 (needs Dan's explicit yes). Without it ticking and unticking a card fail until applied (the UPDATE names the column), so apply before the deploy. Check: `npx wrangler d1 execute homebrain --remote --command "SELECT count(prev_column) FROM cards"`.
+- [ ] **0027_card_prev_column.sql (HC-43, column):** NOT yet applied to live D1 (needs Dan's explicit yes). Without it ticking and unticking a card fail until applied (the UPDATE names the column), so apply before the deploy. Check: `npx wrangler d1 execute homebrain --remote --command "SELECT count(prev_column) FROM cards"`.
 
 ## 4. Go / no-go (all must be yes)
 - [ ] **Google sign-in implemented:** `googleProvider.complete` (src/features/auth/provider.ts) does token exchange and ID-token checks, with tests. **Today a parked stub: NO-GO.**
@@ -62,7 +62,7 @@ No session secret: ids are random 256-bit values, only their SHA-256 is stored (
 4. **Automation:** `POST /api/automation/v1/runs` and `POST /api/delivery/v1/outbox/claim` without a token both give 401. First triage run: Meer -> Automatisering.
 5. **Digest:** Sunday 07:00 Amsterdam the digest job queues one mail per parent; after delivery (07:15) each parent has one, and runs "digest" and "delivery" report ok. An item stuck "uncertain" was probably sent but not acknowledged: check the inbox first. It is never resent automatically.
 5b. **Weekmail (HC-37):** approved (Dan, 2026-11-30): queued Saturday 07:00 Amsterdam, no jitter (ADR 0016). Verify `WEEKMAIL_HOUR` in src/features/my-week/domain/weekmail.ts reads 7. The job queues one mail to Dan for Monday to Sunday of the coming week (outbox `weekmail:<monday>`, at most once). **The delivery run claims daily at 07:15, so the mail leaves Saturday 07:15.** Manual check (AC 24): print preview of the mail in Gmail gives one A4 landscape page per kid. Stuck "uncertain" is never resent: check the inbox. Stop: `PAUSED=weekmail`.
-6. **Wall link (HC-37):** the existing wall link gains ticking at this deploy, and the tablet needs one reload. Meer -> Wandscherm -> open the link on the tablet: "Mijn week" with the Loui / Edial switch appears. Revoke: the tablet shows "Deze link werkt niet meer" within the refresh interval.
+6. **Wall link (HC-37):** the existing wall link gains ticking at this deploy, and the tablet needs one reload. Meer -> Mijn week (link card below the view) -> open the link on the tablet: "Mijn week" with the Loui / Edial switch appears. Revoke: the tablet shows "Deze link werkt niet meer" within the refresh interval.
 7. **Invites off/on:** `npx wrangler secret put PAUSED` with `invites`: no new "invites" run report after the next 15-minute tick. Then `npx wrangler secret delete PAUSED`; the next tick publishes again.
 8. **Stand-in guard:** covered by src/worker.test.ts; don't flip production vars to test it.
 
@@ -89,7 +89,7 @@ Example: `wrangler secret put PAUSED` with `invites,ingest`. Resume: `wrangler s
 | Delivery token leaked | `wrangler secret put DELIVERY_TOKEN` with a new value; update the scheduled task; `PAUSED=delivery` meanwhile | Dan |
 | Invites, digest or weekmail misbehave | `PAUSED=invites`, `digest` or `weekmail`. Wrong events already sent: delete by hand in Google Calendar; the app never recreates them | Dan |
 | Ingest misbehaves (bad items, prompt injection) | `PAUSED=ingest` or pause the triage run; clean up in the review queue | Dan |
-| Wall link leaked | Meer -> Wandscherm -> Link intrekken (`DELETE /api/app/wall/link`); create a new one for the tablet. `PAUSED=wall` stops the wall | Dan or partner |
+| Wall link leaked | Meer -> Mijn week -> Link intrekken (`DELETE /api/app/wall/link`); create a new one for the tablet. `PAUSED=wall` stops the wall | Dan or partner |
 | Automation token leaked | `wrangler secret put AUTOMATION_TOKEN` with a new value; update the scheduled run's secret. Old token stops immediately | Dan |
 | Old Google OAuth secret or assistant refresh token still on the Worker | Revoke in Google (Cloud Console / account Security -> third-party access), then `wrangler secret delete` it; nothing reads them | Dan |
 | Session stolen / end all | `DELETE FROM sessions` on the remote D1 (`npx wrangler d1 execute homebrain --remote --command ...`). Lock out one person: remove them from `PARENTS` | Dan |

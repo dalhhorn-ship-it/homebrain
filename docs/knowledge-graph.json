@@ -1,11 +1,11 @@
 {"generated_by": "scripts/docs_index.py", "code_graph": "codegraph (docs/CODEMAP.md)",
  "nodes": [
   {"id": "CLAUDE.md", "title": "CLAUDE.md", "lines": 42, "summary": "Always-loaded instructions. Keep short and stable (it is paid every turn). Details live\u2026"},
-  {"id": "docs/BACKLOG.md", "title": "Backlog", "lines": 82, "summary": "Milestones and work items; the dashboard reads this file. Seeded by `choose-path`,\u2026"},
+  {"id": "docs/BACKLOG.md", "title": "Backlog", "lines": 83, "summary": "Milestones and work items; the dashboard reads this file. Seeded by `choose-path`,\u2026"},
   {"id": "docs/DEPLOY-CHECKLIST.md", "title": "Deploy checklist and rollback plan", "lines": 102, "summary": "For Dan, every deploy. Names only, never values. Deploy only via git -> Cloudflare\u2026"},
   {"id": "docs/GOAL.md", "title": "Goal", "lines": 63, "summary": "Parent OS (`parent-os`, formerly Home Copilot): a quiet family assistant that keeps\u2026"},
   {"id": "docs/OPERATING-MODEL.md", "title": "Operating model", "lines": 71, "summary": "How this project is built: chosen path(s), rigor, agents, practices, gates, budgets.\u2026"},
-  {"id": "docs/TECH-DEBT.md", "title": "Tech debt register", "lines": 64, "summary": "Known shortcuts and their cost; the dashboard reads this file plus automated signals\u2026"},
+  {"id": "docs/TECH-DEBT.md", "title": "Tech debt register", "lines": 65, "summary": "Known shortcuts and their cost; the dashboard reads this file plus automated signals\u2026"},
   {"id": "docs/TEMPLATE-GUIDE.md", "title": "danfactory", "lines": 134, "summary": "A template for starting Claude Code projects. It gives you a guided start (brainstorm \u2192\u2026"},
   {"id": "docs/decisions/0000-template.md", "title": "NNNN \u2014 Title", "lines": 15, "summary": "Status: proposed \\| accepted \\| superseded by NNNN \u00b7 Date: YYYY-MM-DD (add ` \u00b7 Supersedes:\u2026"},
   {"id": "docs/decisions/0001-use-danfactory-template.md", "title": "0001 \u2014 Start from the danfactory template", "lines": 12, "summary": "Status: accepted \u00b7 Date: 2026-11-06"},
@@ -20,6 +20,7 @@
   {"id": "docs/decisions/0015-top-tabs-and-event-notes.md", "title": "0015 \u2014 Top tabs from the registry, event notes, School seeds, Things to do cards", "lines": 30, "summary": "Status: accepted \u00b7 Date: 2026-11-30"},
   {"id": "docs/decisions/0016-wall-my-week-write-and-weekmail.md", "title": "0016 \u2014 Wall \"Mijn week\": tick-only write surface, shared week model, print and Saturday week mail", "lines": 41, "summary": "Status: accepted \u00b7 Date: 2026-11-30 \u00b7 Amends: 0003 (B4, T8), 0005 (`weekmail`) \u00b7 PRD:\u2026"},
   {"id": "docs/decisions/0017-settings-channel-matrix.md", "title": "0017 \u2014 Settings channel matrix: what goes where", "lines": 44, "summary": "Status: accepted \u00b7 Date: 2026-11-30 \u00b7 Extends HC-23\u2026"},
+  {"id": "docs/decisions/0018-wall-allebei-and-app-my-week.md", "title": "0018 \u2014 \"Allebei\" on the wall, Meer \"Mijn week\" in the app, one-page print for both kids", "lines": 30, "summary": "Status: accepted \u00b7 Date: 2026-11-30 \u00b7 Amends: 0016 (wall read, print) \u00b7 PRD:\u2026"},
   {"id": "docs/missions/_TEMPLATE.md", "title": "Mission: <title>", "lines": 23, "summary": "Copy to docs/missions/<slug>.md with `python3 scripts/mission.py start`. Policy:\u2026"},
   {"id": "docs/missions/hc-connectors-report.md", "title": "Mission report: hc-connectors", "lines": 56, "summary": "Mission report: hc-connectors"},
   {"id": "docs/missions/hc-connectors.md", "title": "Mission: Real delivery via Claude connectors (HC-20)", "lines": 30, "summary": "Mission: Real delivery via Claude connectors (HC-20)"},
@@ -121,7 +122,7 @@
   {"id": "docs/specs/toets-three-practice.md", "title": "PRD: Elke toets standaard 3x oefenen", "lines": 53, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Akkoord go\"; open questions settled\u2026"},
   {"id": "docs/specs/top-tabs-schema-nieuws-things.md", "title": "PRD: Schema, Schoolnieuws and Things to do as top tabs", "lines": 90, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"akkoord\"; phone = hamburger menu,\u2026"},
   {"id": "docs/specs/uitjes-ideas.md", "title": "PRD: Uitjes (weekend brief in the app)", "lines": 51, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Ok\", source = Drive Key\u2026"},
-  {"id": "docs/specs/wallboard-both-kids.md", "title": "PRD: Wallboard \"Allebei\" (both kids on one wall view)", "lines": 57, "summary": "Status: draft \u00b7 Owner: product-manager \u00b7 Backlog: M6 / follow-up to HC-37 (id to assign)"},
+  {"id": "docs/specs/wallboard-both-kids.md", "title": "PRD: Wallboard \"Allebei\" + Meer \"Mijn week\" (one wall view for tablet and parent app)", "lines": 85, "summary": "Status: approved 2026-11-30 by Dan (revision 2) \u00b7 Owner: product-manager \u00b7 Backlog: HC-40"},
   {"id": "docs/specs/wallboard-my-week.md", "title": "PRD: Wallboard \"Mijn week\" with tickable week tasks", "lines": 111, "summary": "Status: approved \u00b7 2026-11-30 \u00b7 by user in chat (\"Akkoord go\"; open questions settled\u2026"}
  ],
  "edges": [
@@ -175,6 +176,7 @@
   {"from": "docs/BACKLOG.md", "to": "docs/specs/toets-three-practice.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/top-tabs-schema-nieuws-things.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/uitjes-ideas.md"},
+  {"from": "docs/BACKLOG.md", "to": "docs/specs/wallboard-both-kids.md"},
   {"from": "docs/BACKLOG.md", "to": "docs/specs/wallboard-my-week.md"},
   {"from": "docs/DEPLOY-CHECKLIST.md", "to": "automation/delivery/PROMPT.md"},
   {"from": "docs/DEPLOY-CHECKLIST.md", "to": "automation/delivery/RUNBOOK.md"},
@@ -223,6 +225,7 @@
   {"from": "docs/decisions/0016-wall-my-week-write-and-weekmail.md", "to": "docs/specs/wallboard-my-week.md"},
   {"from": "docs/decisions/0017-settings-channel-matrix.md", "to": "docs/specs/calendar-kind-settings.md"},
   {"from": "docs/decisions/0017-settings-channel-matrix.md", "to": "docs/specs/settings-channel-toggles.md"},
+  {"from": "docs/decisions/0018-wall-allebei-and-app-my-week.md", "to": "docs/specs/wallboard-both-kids.md"},
   {"from": "docs/missions/_TEMPLATE.md", "to": "docs/policies/mission.md"},
   {"from": "docs/missions/hc-connectors-report.md", "to": "docs/DEPLOY-CHECKLIST.md"},
   {"from": "docs/missions/hc-connectors-report.md", "to": "docs/GOAL.md"},
@@ -430,6 +433,7 @@
   {"from": "docs/specs/uitjes-ideas.md", "to": "docs/GOAL.md"},
   {"from": "docs/specs/uitjes-ideas.md", "to": "docs/reference/uitjes/2026-12.md"},
   {"from": "docs/specs/wallboard-both-kids.md", "to": "docs/specs/wallboard-my-week.md"},
+  {"from": "docs/specs/wallboard-both-kids.md", "to": "tests/acceptance/wallboard-both-kids/SUPERSEDED.md"},
   {"from": "docs/specs/wallboard-my-week.md", "to": "docs/specs/hc-phase1b-loui.md"}
  ]
 }

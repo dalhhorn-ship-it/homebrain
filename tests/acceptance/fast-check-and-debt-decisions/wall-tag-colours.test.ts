@@ -1,4 +1,4 @@
-// HC-42 (PRD fast-check-and-debt-decisions c11): Verjaardag, Deadline and Overig wall tags each have their own colour rule in public/wall.css,
+// HC-43 (PRD fast-check-and-debt-decisions c11): Verjaardag, Deadline and Overig wall tags each have their own colour rule in public/wall.css,
 // distinct from the default border, with text contrast >= 4.5:1. Existing tags are styled as `.block.t-<Tag>` (wall.js emits class "block t-<tag>").
 import fs from "node:fs";
 import path from "node:path";
@@ -55,8 +55,10 @@ describe("HC-42 wall tag colours", () => {
 
   it("c11: the text of each tag has contrast >= 4.5:1 against its background", () => {
     const t = tokens();
-    const base = rules(css("wall.css")).find((r) => r.sel === ".block .tag")!;
-    const blockBg = resolve(rules(css("wall.css")).find((r) => r.sel === ".block")!.decl.background ?? "var(--surface-raised)", t);
+    // base block/tag rules live in board.css (`.board .block`), the wall page loads wall.css + board.css
+    const all = [...rules(css("board.css")), ...rules(css("wall.css"))];
+    const base = all.find((r) => /^(\.board )?\.block \.tag$/.test(r.sel))!;
+    const blockBg = resolve(all.find((r) => /^(\.board )?\.block$/.test(r.sel))!.decl.background ?? "var(--surface-raised)", t);
     for (const tag of TAGS) {
       const rs = forTag(tag);
       expect(rs.length, `a wall.css rule for ${tag}`).toBeGreaterThan(0);

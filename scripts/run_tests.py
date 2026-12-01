@@ -5,7 +5,7 @@ Same tests as `python3 -m unittest discover -s .factory/tests`, same exit code; 
 task fails. Each task is one test class (or one known-slow test on its own) run in its own process, so
 tests never share interpreter state. `--serial` runs the plain unittest discover. `--summary FILE`
 appends a per-task timing table (markdown) for the CI step summary. `-j N` sets workers (default: CPUs).
-`--reuse` (check.sh, HC-40): after a green full run store a hash of the inputs (template files, the tests, python
+`--reuse` (check.sh, HC-41): after a green full run store a hash of the inputs (template files, the tests, python
 version, CHECK_VERSION) in a git-ignored file; a later run with the same hash skips the tests. `--full`, env CI, a
 red run, a missing/corrupt store or any error in this logic: the tests run. Test overrides: RUN_TESTS_TESTS_DIR,
 RUN_TESTS_LIST, RUN_TESTS_STORE.
@@ -63,7 +63,7 @@ HASH_SKIP = ("metrics/", ".factory/cache/", "node_modules/", ".claude/worktrees/
 
 def input_paths():
     """Every tracked and untracked (not ignored) file in the repo. Some self-tests check the project itself (file and doc
-    sizes, CLAUDE.md, factory.json, docs commands; review HC-40), so a template-only list could give a false green."""
+    sizes, CLAUDE.md, factory.json, docs commands; review HC-41), so a template-only list could give a false green."""
     p = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=ROOT, capture_output=True)
     if p.returncode != 0:
         raise RuntimeError("git ls-files failed")  # caller falls back to a full run
