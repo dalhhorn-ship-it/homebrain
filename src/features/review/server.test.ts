@@ -246,7 +246,7 @@ describe("review entries carry context (HC-32 slice 4)", () => {
   });
 });
 
-describe("review accept of Goedgekeurd? (HC-51)", () => {
+describe("review accept of Goedgekeurd? (HC-53)", () => {
   it("approves the Date", async () => {
     const { t, c, s } = await setup();
     const d = (await s.createDate({ title: "Extra BSO-opvang", start: "2026-12-21", allDay: true, kind: "event", status: "proposed" })).date;

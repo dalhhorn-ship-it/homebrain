@@ -1,10 +1,10 @@
-# Handoff — 2026-12-01 — HC-51 BSO approval in agenda: done on branch, waiting for Dan's push yes
+# Handoff — 2026-12-01 — HC-53 BSO approval in agenda: done on branch, waiting for Dan's push yes
 
 ## Task
 Dan: when a BSO request is approved by mail, the agenda must clearly say "Goedgekeurd".
 
 ## State
-- HC-51 done and ticked on claude/friendly-lamport-9s90ns (pushed): PRD docs/specs/bso-approval-in-agenda.md approved; build 102d930, review fixes 8968cb4, reviewer `Review: ship`; 12/12 acceptance admitted (second reading); `check.sh` ok (659 passed); unit tests green.
+- HC-53 done and ticked on claude/friendly-lamport-9s90ns (pushed): PRD docs/specs/bso-approval-in-agenda.md approved; build 102d930, review fixes 8968cb4, reviewer `Review: ship`; 12/12 acceptance admitted (second reading); `check.sh` ok (659 passed); unit tests green.
 - Not on main. Push to main needs Dan's yes (squash, `Review: ship`, gate.py first). Migration 0029 (dates.approved_at) must be applied live BEFORE that deploy.
 - Older branch claude/beautiful-babbage-m13cia (HC-40..42, migration 0027) also still waits for Dan's yes; this branch is from main, check which migrations main already has before applying.
 

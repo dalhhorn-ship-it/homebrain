@@ -332,7 +332,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
   return res;
 }
 
-/** HC-51: the Date an approval mail is about. Exact normalised title + start date (+kid) first; else the only non-rejected
+/** HC-53: the Date an approval mail is about. Exact normalised title + start date (+kid) first; else the only non-rejected
  * Date on that start date (+kid or kid-less) whose title names "bso" or "opvang". More than one candidate = no match. */
 function matchApproval(dates: DateRow[], title: string, date: string | null, kidId: string | null): DateRow | null {
   const key = normaliseTitle(title);

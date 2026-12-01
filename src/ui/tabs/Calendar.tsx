@@ -18,7 +18,7 @@ export function markerKinds(dates: DateView[]): MarkerKind[] {
 }
 /** Break days (holiday, study day) carry this glyph next to the tint; distinct from the per-kind glyphs. aria-hidden: the day's aria-label names the break. */
 export const BREAK_GLYPH = "☰";
-/** HC-51: an approved Date shows ✓ on its day instead of its kind marker. */
+/** HC-53: an approved Date shows ✓ on its day instead of its kind marker. */
 export const APPROVED_GLYPH = "✓";
 export const markerGlyphs = (dates: DateView[]): { key: string; kind?: MarkerKind; glyph: string }[] => [
   ...(dates.some((d) => d.approvedAt) ? [{ key: "approved", glyph: APPROVED_GLYPH }] : []),
@@ -46,7 +46,7 @@ export interface CalendarData { today: string; kids: Kid[]; dates: DateView[] }
 
 export interface CalendarProps {
   data: CalendarData;
-  /** HC-51: approve / un-approve a Date (the route call plus a reload). */
+  /** HC-53: approve / un-approve a Date (the route call plus a reload). */
   onApproval?: (id: string, approve: boolean) => void;
   onPlanDay?: (day: string, e?: Event) => void;
   /** Controlled by the top-bar switcher; falls back to local state (tests, standalone use). */

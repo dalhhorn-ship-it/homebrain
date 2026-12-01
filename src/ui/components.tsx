@@ -54,7 +54,7 @@ const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00
 
 /** Agenda card (HC-26): date block, kind icon, title (2-line clamp), kid, time, status, attend and today/tomorrow markers. */
 export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; today?: string; /** Tap on "Voorstel": open that proposal in Controleren. */ onOpenProposal?: (dateId: string) => void;
-  /** HC-51: when given, shows "Markeer als goedgekeurd" / "Goedkeuring weghalen". */ onApproval?: (dateId: string, approve: boolean) => void }) => {
+  /** HC-53: when given, shows "Markeer als goedgekeurd" / "Goedkeuring weghalen". */ onApproval?: (dateId: string, approve: boolean) => void }) => {
   const { date: d } = p;
   const [wd = "", dn = "", mo = ""] = formatDay(d.day).split(" ");
   const isToday = p.today !== undefined && d.day === p.today;

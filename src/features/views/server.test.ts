@@ -163,7 +163,7 @@ describe("views API", () => {
   });
 });
 
-describe("date approval routes (HC-51)", () => {
+describe("date approval routes (HC-53)", () => {
   const post = (t: T, cookie: string | null, path: string) =>
     t.request(`/api/app/dates/${path}`, { method: "POST", body: "{}", headers: { ...(cookie ? { Cookie: cookie } : {}), "Content-Type": "application/json", Origin: "http://localhost" } });
   it("approves, is idempotent, unapproves keeping confirmed, 404 unknown, 401 without session", async () => {

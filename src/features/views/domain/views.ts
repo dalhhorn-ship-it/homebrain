@@ -13,7 +13,7 @@ export const COLUMN_LABELS: Record<Column, string> = { inbox: "Nieuw", todo: "Te
 export interface DateView {
   id: string; title: string; day: string; endDay: string | null; time: string | null; allDay: boolean;
   kind: DateKind; kidId: string | null; layer: Visibility; status: DateRow["status"]; attend: boolean;
-  /** HC-51: ISO instant the BSO/school approved this Date, or null. */
+  /** HC-53: ISO instant the BSO/school approved this Date, or null. */
   approvedAt: string | null;
   mail: MailLink | null;
   /** First safe http/https link in the Date's notes (HC-35), shown as "Bron"; absent when there is none. */

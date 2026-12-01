@@ -1,6 +1,7 @@
 # PRD: BSO-goedkeuring zichtbaar in de agenda
 
-> Status: approved · 2026-12-01 · by user in chat · Owner: product-manager · Backlog: HC-51 (S)
+> Status: approved · 2026-12-01 · by user in chat · Owner: product-manager · Backlog: HC-53 (S)
+> Renumbered HC-51 -> HC-53 on 2026-12-01 (HC-51 was taken on main by settings-kanban-channel). The locked acceptance test names still say "HC-51".
 
 ## Problem
 Dan vraagt extra BSO-opvang aan per mail. Als de BSO terugmailt dat het goedgekeurd is, blijft de Date (bv. "Extra BSO-opvang Edial", 21 dec) in de Kalender op "Voorstel" (○) staan. Alleen "Bevestigd" zetten door Dan zelf leest hetzelfde als een echte goedkeuring, dus de agenda zegt niet dat de BSO akkoord is.

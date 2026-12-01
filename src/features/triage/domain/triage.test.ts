@@ -429,7 +429,7 @@ describe("HC-32 sender hardening", () => {
   });
 });
 
-describe("approved change (HC-51)", () => {
+describe("approved change (HC-53)", () => {
   const approved = (title: string, over: Record<string, unknown> = {}) =>
     ({ type: "change", title, when: { day: 21, month: 12 }, group: undefined, confidence: 0.9, change: { action: "approved" }, ...over });
   const seed = async (store: ReturnType<typeof createStore>, title = "Extra BSO-opvang Edial", extra: Record<string, unknown> = {}) =>

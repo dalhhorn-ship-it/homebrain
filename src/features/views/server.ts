@@ -112,7 +112,7 @@ app.post("/views/cards/:id/tick", async (c) => {
   return c.json({ card: await cardView(store(c), (await store(c).getCard(id))!) });
 });
 
-/** HC-51: mark a Date approved by the BSO/school (confirmed + approved_at), or take the approval away (status stays). Both idempotent. */
+/** HC-53: mark a Date approved by the BSO/school (confirmed + approved_at), or take the approval away (status stays). Both idempotent. */
 for (const [verb, on] of [["approve", true], ["unapprove", false]] as const) {
   app.post(`/dates/:id/${verb}`, async (c) => {
     const s = store(c);

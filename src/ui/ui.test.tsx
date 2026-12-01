@@ -386,7 +386,7 @@ describe("test subtitle (HC-34)", () => {
   });
 });
 
-describe("approved Dates (HC-51)", () => {
+describe("approved Dates (HC-53)", () => {
   const approved = toDateView(dateRow({ id: "a", status: "confirmed", approved_at: "2026-12-01T10:00:00.000Z" }));
   it("shows the Goedgekeurd pill instead of Bevestigd or Voorstel, and Bevestigd without approval", () => {
     expect(squash(text(<DateItem date={approved} kids={kids} />))).toMatch(/✓ Goedgekeurd/);

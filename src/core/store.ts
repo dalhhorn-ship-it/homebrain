@@ -107,11 +107,11 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       await db.prepare(
         `UPDATE dates SET title = ?, start = ?, "end" = ?, kid_id = ?, visibility = ?, status = ?, dedup_key = ? WHERE id = ?`,
       ).bind(v.title, v.start, v.end ?? null, v.kidId ?? null, v.visibility, v.status, key, id).run();
-      // HC-51: an approval belongs to the start it was given for.
+      // HC-53: an approval belongs to the start it was given for.
       if (v.start !== cur.start) await db.prepare("UPDATE dates SET approved_at = NULL WHERE id = ?").bind(id).run();
       return toDate((await one<Raw>("SELECT * FROM dates WHERE id = ?", id))!);
     },
-    /** HC-51: marks a Date approved (confirmed + approved_at = now) or clears the approval (status untouched). Returns "not_found" for an unknown id and "rejected" when asked to approve a rejected Date (no change). Idempotent: an approved Date keeps its first moment. */
+    /** HC-53: marks a Date approved (confirmed + approved_at = now) or clears the approval (status untouched). Returns "not_found" for an unknown id and "rejected" when asked to approve a rejected Date (no change). Idempotent: an approved Date keeps its first moment. */
     async setDateApproved(id: string, approved: boolean): Promise<"ok" | "not_found" | "rejected"> {
       const cur = await one<Raw>("SELECT approved_at, status FROM dates WHERE id = ?", id);
       if (!cur) return "not_found";
