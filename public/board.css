@@ -74,14 +74,15 @@
 /* Stacked card: time, full title, badge. No nowrap, no ellipsis. */
 .board.app .block, .board.app .cell .block { display: block; white-space: normal; overflow: visible; padding: 4px 6px 4px 8px; border-left-width: 3px; font-size: 13px; line-height: 17px; }
 .board.app .block .time, .board.app .cell .block .time { display: block; font-size: 12px; line-height: 16px; }
-.board.app .block .title, .board.app .cell .block .title { display: block; overflow: visible; text-overflow: clip; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.board.app .block .title, .board.app .cell .block .title { display: block; overflow: visible; text-overflow: clip; font-weight: 600; color: var(--ink); overflow-wrap: break-word; }
+.board.app .cell .block .title { font-size: 13px; line-height: 17px; }
 .board.app .days .block .title { font-size: 14px; line-height: 18px; }
 .board.app .block .tag, .board.app .cell .block .tag { display: inline-block; margin: 2px 0 0; padding: 0 5px; border: 1px solid var(--line-strong); border-radius: var(--radius-xs, 4px); font-size: 10px; line-height: 14px; letter-spacing: .04em; color: var(--ink-muted); }
 [data-theme="day"] .board.app .block .tag { color: var(--ink); border-color: var(--line); }
 [data-theme="day"] .board.app .block.t-School .tag { background: var(--tag-school-soft); }
 [data-theme="day"] .board.app .block.t-BSO .tag { background: var(--tag-bso-soft); }
 [data-theme="day"] .board.app .block.t-Sport .tag { background: var(--tag-sport-soft); }
-.board.app .cell { gap: 4px; }
+.board.app .cell { gap: 4px; overflow: visible; }
 .board.app .blocks { gap: 4px; }
 /* Kid borders also in the single-kid view: first kid solid, second dashed. */
 .board.app .day.kid-a, .board.app .tasks.kid-a { border: 2px solid var(--ink-muted); }
@@ -97,12 +98,9 @@
 .board.app .panel .tiles, .board.app .tasks .tiles { max-height: 98px; }
 /* Fit 1024x768 / 1180x820: board fills the viewport under the app nav and the header row; cells scroll inside. */
 @media (min-width: 62.5em) { /* 1000px */
-  .board-scroll { height: calc(100dvh - 48px - 52px - 16px); }
-  .board.app { height: 100%; display: flex; flex-direction: column; min-width: 0; }
-  .board.app .both { flex: 1; }
-  .board.app .grid { flex: 1; }
-  .board.app .row:not(.head-row) { flex: 1; max-height: 230px; }
-  .board.app .days { flex: 1; min-height: 0; }
+  .board-scroll { height: auto; }
+  .board.app { display: flex; flex-direction: column; min-width: 0; }
+  .board.app .both, .board.app .grid, .board.app .days { flex: none; }
   .board.app .tasks, .board.app .panels { flex: none; }
 }
 /* Kid filter chips in the Mijn week header act as the legend: Edial solid, Loui dashed. */
