@@ -35,7 +35,7 @@ async function openReviewEdit(vp: VP): Promise<Form> {
 async function openWeek(vp: VP): Promise<Form> {
   installEnv(vp); loadAll();
   const m = await mountApp(vp);
-  await gotoMeer(m, /^Mijn week/);
+  await gotoTab(m, "Mijn week");
   return { name: "Mijn week", m, root: mainOf(m) };
 }
 async function openAutomatisering(vp: VP): Promise<Form> {

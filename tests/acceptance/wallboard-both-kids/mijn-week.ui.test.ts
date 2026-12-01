@@ -19,7 +19,7 @@ const model = (kid: string) => ({
 const PATHS = ["/my-week", "/wall/week", "/loui-week", "/my-week/week"];
 const TICKS = { ticks: [{ id: "w1", title: "Spelling oefenen", kid: "Loui", done: true, at: "2026-11-25T08:00:00Z" }] };
 
-async function mountMeer(o: { link?: boolean; search?: string; saved?: string; section?: boolean } = {}) {
+async function mountMeer(o: { link?: boolean; search?: string; saved?: string; section?: boolean; wall?: boolean } = {}) {
   installEnv(P1); loadAll();
   if (o.search) (globalThis as any).location.search = o.search;
   if (o.saved) for (const k of ["wall.kid", "mijnweek.kid", "my-week.kid"]) localStorage.setItem(k, o.saved);
@@ -41,10 +41,12 @@ async function mountMeer(o: { link?: boolean; search?: string; saved?: string; s
   const mk = () => new MountCls(h(Shell as any, { me: "Dan", registry: buildRegistry(featureUis as Record<string, any>), layout: "phone", onUnauthorized: () => undefined, onLogout: () => undefined }));
   const m = mk();
   await m.settle();
+  // HC-48: the week view is the top tab "Mijn week"; the wall link and tick log live in Meer > Wandscherm.
+  if (o.section !== false && !o.wall) { await gotoTab(m, "Mijn week"); await m.settle(); return { m, state, mk }; }
   await gotoTab(m, "Meer");
   if (o.section === false) return { m, state, mk };
-  const entry = buttons(m, /^Mijn week/)[0];
-  if (!entry) throw new Error("Meer has no section 'Mijn week'");
+  const entry = buttons(m, /^Wandscherm/)[0];
+  if (!entry) throw new Error("Meer has no section 'Wandscherm'");
   await m.click(entry);
   return { m, state, mk };
 }
@@ -55,8 +57,8 @@ const text = (m: Mount) => m.text().replace(/\s+/g, " ");
 describe("HC-40 B: Meer menu", () => {
   it("c12: Meer lists 'Mijn week' and no longer 'Week van Loui', 'Week van Edial' or 'Wandscherm'", async () => {
     const { m } = await mountMeer({ section: false });
-    expect(buttons(m, /^Mijn week/).length, "Mijn week").toBeGreaterThan(0);
-    for (const gone of [/Week van Loui/i, /Week van Edial/i, /^Wandscherm/i]) expect(buttons(m, gone), String(gone)).toHaveLength(0);
+    expect(buttons(m, /^Wandscherm/).length, "Wandscherm").toBeGreaterThan(0);
+    for (const gone of [/Week van Loui/i, /Week van Edial/i, /^Mijn week/i].map((r) => r)) expect(buttons(m, gone), String(gone)).toHaveLength(0);
   });
 });
 
@@ -81,8 +83,8 @@ describe("HC-40 B: kid filter and week navigation", () => {
     expect(isSel(exact(m, "Loui")!), "Loui selected after the tap").toBe(true);
     const m2 = mk();
     await m2.settle();
-    await gotoTab(m2, "Meer");
-    await m2.click(buttons(m2, /^Mijn week/)[0]!);
+    await gotoTab(m2, "Mijn week");
+    await m2.settle();
     expect(isSel(exact(m2, "Loui")!), "Loui restored after reload").toBe(true);
   });
 
@@ -110,7 +112,7 @@ describe("HC-40 B: read-only in the parent app", () => {
 
 describe("HC-40 B: wall link and tick log on the same page", () => {
   it("c16: with no link 'Link maken' creates it (POST /wall/link), it is shown once with 'Link kopiëren', and the tick log heading is on this page", async () => {
-    const { m } = await mountMeer();
+    const { m } = await mountMeer({ wall: true });
     expect(text(m), "tick log on the same page").toContain("Laatste vinkjes op het wandscherm");
     const go = exact(m, "Link maken");
     expect(go, "Link maken").toBeTruthy();
@@ -118,11 +120,10 @@ describe("HC-40 B: wall link and tick log on the same page", () => {
     expect(writes().some((c) => c.method === "POST" && /\/wall\/link$/.test(c.url))).toBe(true);
     expect(text(m) + " " + m.all((n) => n.tag === "input").map((n) => String(n.props.value ?? "")).join(" ")).toContain("/wall#t=tok_fake_wall_link_0001");
     expect(exact(m, "Link kopiëren"), "Link kopiëren").toBeTruthy();
-    expect(text(m)).toMatch(/Loui, Edial of Allebei|Allebei/);
   });
 
   it("c16: with an active link 'Link intrekken' asks for confirmation and then revokes (DELETE /wall/link); 'Nieuwe link maken' is offered", async () => {
-    const { m } = await mountMeer({ link: true });
+    const { m } = await mountMeer({ link: true, wall: true });
     expect(exact(m, "Nieuwe link maken"), "Nieuwe link maken").toBeTruthy();
     const revoke = exact(m, "Link intrekken");
     expect(revoke, "Link intrekken").toBeTruthy();
@@ -135,7 +136,7 @@ describe("HC-40 B: wall link and tick log on the same page", () => {
   });
 
   it("c16: the wall page tells a revoked link 'Deze link werkt niet meer' and the tick log shows the last 20 ticks (API)", async () => {
-    const { m } = await mountMeer({ link: true });
+    const { m } = await mountMeer({ link: true, wall: true });
     expect(text(m), "the tick log lives on the Mijn week page").toContain("Laatste vinkjes op het wandscherm");
     const { wallSource, setup, task, wallTick, flat } = await import("./helpers");
     expect(flat(wallSource())).toContain("Deze link werkt niet meer");

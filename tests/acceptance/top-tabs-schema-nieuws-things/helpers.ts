@@ -9,7 +9,7 @@
 import { h } from "preact";
 import { Mount, type N } from "../ipad-kanban-layout/harness";
 
-export const TAB_ORDER = ["Overzicht", "Kalender", "Schema", "Toetsen", "Taken", "Schoolnieuws", "Things to do", "Meer"] as const;
+export const TAB_ORDER = ["Overzicht", "Mijn week", "Kalender", "Schema", "Toetsen", "Taken", "Schoolnieuws", "Things to do", "Meer"] as const;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const escAttr = (s: string) => esc(s).replace(/"/g, "&quot;");

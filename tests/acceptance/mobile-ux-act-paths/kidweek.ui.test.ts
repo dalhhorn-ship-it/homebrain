@@ -155,8 +155,8 @@ async function mountMeer(wall: { active: boolean } = { active: false }) {
   const m = new MountCls(h(Shell as any, { me: "Dan", registry: buildRegistry(featureUis as Feat), layout: "phone", onUnauthorized: () => undefined, onLogout: () => undefined }));
   await m.settle();
   await gotoTab(m, "Meer");
-  const entry = m.button(/^Mijn week/);
-  if (!entry) throw new Error("Meer has no Mijn week section");
+  const entry = m.button(/^Wandscherm/);
+  if (!entry) throw new Error("Meer has no Wandscherm section");
   await m.click(entry);
   return { m, state };
 }

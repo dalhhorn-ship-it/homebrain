@@ -5,6 +5,7 @@ import { api, forgetSession, Forbidden, Unauthorized } from "./api";
 import { createRetry, type Retry } from "./retry";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor, type CalMode } from "./range";
 import { PhoneMenu, RangeSwitcher, SearchDialog, TabNav } from "./chrome";
+import { onThemeChange, readTheme, watchTheme, type ThemeChoice } from "./theme";
 import { Empty, NoConnection, ScreenTitle, TabFrame } from "./components";
 import { CAL_MODE_KEY, readPref, TASKS_VIEW_KEY, writePref } from "./prefs";
 import { clearHash } from "./history";
@@ -68,9 +69,12 @@ export function PlanSheet({ registry, onClose, date, opener, onNotice, prefill }
 }
 
 export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: string; registry: UiRegistry; onUnauthorized: () => void; onLogout: () => void; layout: Layout }) {
-  // "/#meer" (the back link of the printable week) opens on the Meer menu
-  const [tab, setTab] = useState<TabId>(() => (typeof location !== "undefined" && location.hash === "#meer" ? "meer" : "overzicht"));
-  useEffect(() => { if (tab === "meer") clearHash(); }, []); // handled: a reload opens on the start screen again
+  // "/#meer" and "/#mijn-week" (the back link of the printable week) open on that tab
+  const [tab, setTab] = useState<TabId>(() => (typeof location !== "undefined" && location.hash === "#meer" ? "meer" : typeof location !== "undefined" && location.hash === "#mijn-week" ? "mijn-week" : "overzicht"));
+  useEffect(() => { if (tab !== "overzicht") clearHash(); }, []); // handled: a reload opens on the start screen again
+  const [theme, setThemeChoice] = useState<ThemeChoice>(readTheme);
+  useEffect(() => onThemeChange(setThemeChoice), []);
+  useEffect(() => watchTheme(theme), [theme]); // HC-50: the stored choice applies on mount and on every change
   const [planOpen, setPlanOpen] = useState(false);
   const [planDate, setPlanDate] = useState<string | undefined>(undefined);
   const [planOpener, setPlanOpener] = useState<HTMLElement | null>(null);

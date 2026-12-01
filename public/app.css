@@ -99,7 +99,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .dot.kid-1 { background: var(--kid-1); } .dot.kid-2 { background: var(--kid-2); } .dot.kid-3 { background: var(--kid-3); } .dot.kid-4 { background: var(--kid-4); } .dot.kid-5 { background: var(--kid-5); }
 .btn { min-height: var(--control-touch); padding: 0 var(--space-3); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); cursor: pointer; }
 .btn:hover { background: var(--surface-hover); }
-.btn[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--beacon-soft); border-color: var(--beacon); color: var(--beacon-strong); }
+.btn[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--beacon-soft); border-color: var(--beacon); color: var(--beacon-strong); font-weight: 600; }
+[aria-label="Thema"] .chip[aria-pressed="true"]::before { content: "\2713" / ""; margin-right: var(--space-1); } /* check mark: a non-colour cue, empty alt text keeps the accessible name stable */
 .chip { min-height: var(--control-touch); padding: 0 var(--space-3); background: none; border: 1px solid var(--line-strong); border-radius: var(--radius-full); cursor: pointer; }
 .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
 .check { width: var(--control-touch); height: var(--control-touch); flex: none; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; }
@@ -362,6 +363,10 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   .topbar > :not(.nav) { min-height: 32px; }
   .topbar .nav { order: 10; flex: 1 0 100%; height: var(--control-touch); margin-top: var(--space-1); }
   .nav button { min-height: var(--control-touch); padding: 0 var(--space-2); font-size: 14px; }
+  /* "Meer" (last tab) stays pinned at the right edge while the other tabs scroll under it; DOM and tab order are unchanged (review: nine tabs hid Meer at 744px). */
+  .nav button:last-child { position: sticky; right: 0; z-index: 1; background: var(--bg); box-shadow: -8px 0 8px -4px var(--bg), -1px 0 0 var(--line); }
+  .nav[data-fade-end="true"] { -webkit-mask-image: none; mask-image: none; }
+  .nav[data-fade-start="true"][data-fade-end="true"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade)); mask-image: linear-gradient(to right, transparent, #000 var(--fade)); }
 }
 @media (max-width: 800px) { .nav button { padding: 0 var(--space-2); } }
 /* every control has a 44px tap area on a phone */

@@ -8,6 +8,9 @@ export const PRINT_SCRIPT = "window.addEventListener('load',function(){window.pr
 export const PRINT_SCRIPT_HASH = "sha256-k8m007UhMIXqxYiEYBKPEv0H2JSzPwY7QayKqpmdxCc=";
 export const PRINT_CSP = `default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src '${PRINT_SCRIPT_HASH}'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`;
 
+/** Screen-only note on the bar: a print dialog set to "Margins: none" overrides @page, the page cannot force it (HC-49). */
+export const PRINT_HINT = "Staat het afdrukvoorbeeld randloos? Kies bij Marges: Standaard en bij Schaal: 100%.";
+
 export const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
 
 const WD = ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"];
@@ -58,7 +61,7 @@ export function renderBothPage(weeks: [MyWeek, MyWeek] | MyWeek[]): string {
 
 const STYLE = `@page{size:A4 landscape;margin:10mm}
 *{box-sizing:border-box}body{margin:0;font:9pt/1.25 Arial,Helvetica,sans-serif;color:#000;background:#fff}
-.kid{height:188mm;display:flex;flex-direction:column;overflow:hidden}
+.kid{height:189mm;display:flex;flex-direction:column;overflow:hidden}
 header{display:flex;align-items:baseline;gap:8mm;border-bottom:1.5px solid #000;margin-bottom:2mm}h1{font-size:16pt;margin:0}header p{margin:0;font-size:12pt}
 .grid{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:1.5mm;min-height:0}
 .day{border:1px solid #000;padding:1mm 1.5mm;overflow:hidden}h3{font-size:9.5pt;margin:0 0 1mm;border-bottom:1px solid #000}
@@ -67,21 +70,22 @@ header{display:flex;align-items:baseline;gap:8mm;border-bottom:1.5px solid #000;
 .wt{margin-top:2mm;border-top:1.5px solid #000}h2{font-size:11pt;margin:1mm 0}.pg{font-weight:normal;font-size:9pt}
 .tasks{list-style:none;margin:0;padding:0;columns:2;column-gap:8mm}.tasks li{break-inside:avoid;margin:0 0 1.5mm;font-size:10pt}
 .box{display:inline-block;width:4.5mm;height:4.5mm;border:1.5px solid #000;vertical-align:middle;text-align:center;line-height:4mm;font-weight:bold}.dn{text-decoration:line-through}.more{margin:1mm 0 0;font-weight:bold}
-.sheet{height:188mm;overflow:hidden;display:flex;flex-direction:column;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet header{flex:none;height:9mm;margin-bottom:1mm}.sheet h1{font-size:14pt}.sheet header p{font-size:11pt}
-.bgrid{flex:none;display:grid;grid-template-columns:18mm repeat(7,minmax(0,1fr));grid-template-rows:5mm 55mm 55mm;gap:1mm}
-.dh{font-weight:bold;font-size:8.5pt;text-align:center;border-bottom:1px solid #000}.kn{font-weight:bold;font-size:10pt;padding:1mm;overflow-wrap:anywhere}
-.cl{overflow:hidden;padding:.8mm 1mm;font-size:7.5pt;line-height:1.2}.k0{border:1.5px solid #000}.k1{border:1.5px dashed #000;background-image:repeating-linear-gradient(135deg,#fff 0 1.2mm,#ddd 1.2mm 1.5mm)}.cl .free{font-size:7.5pt}
-.b{margin:0 0 .9mm;padding-left:.8mm;border-left:1.5px solid #000;background:#fff}.b .tm{font-weight:bold}.b .tg{font-size:6pt;padding:0 .6mm}.b .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cl .more{font-weight:bold;margin:0}
-.bt{flex:none;height:58mm;margin-top:1.5mm;display:grid;grid-template-columns:1fr 1fr;gap:3mm}.pn{overflow:hidden;padding:1mm 2mm;background:#fff}.pn h2{font-size:10.5pt;margin:0 0 1mm}.pn .tasks li{font-size:9pt;margin:0 0 1mm}.pn .box{width:3.8mm;height:3.8mm;line-height:3.2mm}
+.sheet{height:189mm;overflow:hidden;display:flex;flex-direction:column;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet header{flex:none;height:9mm;margin-bottom:1mm}.sheet h1{font-size:14pt}.sheet header p{font-size:11pt}
+.bgrid{flex:1;min-height:0;display:grid;grid-template-columns:18mm repeat(7,minmax(0,1fr));grid-template-rows:5mm minmax(0,1fr) minmax(0,1fr);gap:1mm}
+.dh{font-weight:bold;font-size:10pt;text-align:center;border-bottom:1px solid #000}.kn{font-weight:bold;font-size:12pt;padding:1mm;overflow-wrap:anywhere}
+.cl{overflow:hidden;padding:.8mm 1mm;font-size:10pt;line-height:1.2}.k0{border:1.5px solid #000}.k1{border:1.5px dashed #000;background-image:repeating-linear-gradient(135deg,#fff 0 1.2mm,#ddd 1.2mm 1.5mm)}.cl .free{font-size:10pt}
+.b{margin:0 0 .9mm;padding-left:.8mm;border-left:1.5px solid #000;background:#fff}.b .tm{font-weight:bold}.b .tg{font-size:8pt;padding:0 .6mm}.b .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.cl .more{font-weight:bold;margin:0}
+.bt{flex:none;height:58mm;margin-top:1.5mm;display:grid;grid-template-columns:1fr 1fr;gap:3mm}.pn{overflow:hidden;padding:1mm 2mm;background:#fff}.pn h2{font-size:10.5pt;margin:0 0 1mm}.pn .tasks li{font-size:11pt;margin:0 0 1mm}.pn .box{width:3.8mm;height:3.8mm;line-height:3.2mm}
 .bar{display:none}
 @media screen{body{background:#f5f6f8;color:#15161a;padding:12px 16px;font-size:12pt}.kid{height:auto;background:#fff;border:1px solid #e3e5ea;padding:8px;margin:0 0 12px}
-.bar{display:flex;gap:8px;align-items:center;margin-bottom:12px}.bar a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #83888f;border-radius:6px;background:#fff;color:#15161a;font:inherit;text-decoration:none;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.bar a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #83888f;border-radius:6px;background:#fff;color:#15161a;font:inherit;text-decoration:none;cursor:pointer}
 .grid{grid-template-columns:repeat(7,minmax(110px,1fr));overflow-x:auto}}
-@media print{.bar{display:none}}`;
+@media print{.bar{display:none}}
+.hint{margin:0;font-size:10pt;color:#15161a}`;
 
 /** The A4 page(s): two week models = ONE page for both kids; otherwise one page per week model. `title` names the page in the browser tab. */
 export function renderPrint(weeks: MyWeek[], title = "Mijn week"): string {
   const pages = weeks.length === 2 ? renderBothPage(weeks) : weeks.map(renderKidPage).join("");
   return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${STYLE}</style></head>`
-    + `<body><div class="bar"><a href="/#meer">&lsaquo; Meer</a></div>${pages}<script>${PRINT_SCRIPT}</script></body></html>`;
+    + `<body><div class="bar"><a href="/#mijn-week">&lsaquo; Mijn week</a><p class="hint">${PRINT_HINT}</p></div>${pages}<script>${PRINT_SCRIPT}</script></body></html>`;
 }

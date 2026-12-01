@@ -1,0 +1,12 @@
+{
+ "mijn-week-tab-print-margins-theme": [
+  "c6/c7 (static half) and c15 and the palette half of c13 already hold today (@page A4 landscape margin:10mm; .kid/.sheet 188mm of the printable 190mm; print has no theme hooks; tokens.css palettes pass 4.5:1 and 3:1), so a locked test would pass before the build and is dropped (passes-without-behaviour). They stay as regression checks in the existing suites only; the PRD does not say what in the print output must change.",
+  "c7: 'exactly one page' and 'content ends within 10 mm of the bottom margin line' for 0, 7 and 12 blocks per day and 0 and 7 tasks: manual in Chrome and Safari/iPad print preview (needs a real renderer).",
+  "c8: white margin >= 10 mm visible on four sides and no text cut off: manual (Safari/Chrome print preview). Open conflict: the 'Allebei' page caps cells at BOTH_CAP and shows '+N meer' (HC-40), and cells use overflow:hidden; 'no text is cut off' does not say whether '+N meer' counts as cut off. Not tested.",
+  "c13: contrast of focus rings, status colours and components on Overzicht, Mijn week, Meer and a modal in both themes: manual in a browser. The token palette half already passes.",
+  "c12: the head-script contract (synchronous classic script before the first stylesheet, reads localStorage 'theme', sets data-theme on <html>) is chosen in CONTRACT.md because the PRD names no mechanism; a CSP forbidding inline scripts is the architect's call (an external classic script under public/ is accepted).",
+  "c10/c11/c14: the PRD names no storage key, data-theme values or control shape; CONTRACT.md fixes localStorage 'theme' = system|light|dark, html[data-theme] = day|night, theme-color #0b0c0e / #f5f6f8, and that the Shell applies the choice when it mounts. Confirm or change it before the build.",
+  "c1/c5: the existing HC-35 suite (top-tabs-schema-nieuws-things) and others lock the eight-tab order; adding Mijn week will break those tests, which belong to another PRD and are not edited here.",
+  "Open PRD question 4 (margin 'Margins: none' and the on-page hint 'Kies Marges: Standaard') is not tested: the PRD marks the hint as conditional on an unreproduced root cause."
+ ]
+}

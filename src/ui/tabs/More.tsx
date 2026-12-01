@@ -5,14 +5,22 @@ import { useBackLayer } from "../history";
 import { ChannelMatrix } from "../channel-matrix";
 import { ParentsSettings } from "../parents-settings";
 import { Empty, ScreenTitle, TabFrame } from "../components";
+import { setTheme, readTheme, THEME_CHOICES, type ThemeChoice } from "../theme";
 import type { MeerSection, SectionProps } from "../registry";
 
 export function SettingsSection({ me, onLogout, onUnauthorized, onNotice }: { me: string; onLogout: () => void; onUnauthorized?: () => void; onNotice?: SectionProps["onNotice"] }) {
   const [agenda, setAgenda] = useState(false);
+  const [theme, setThemeState] = useState<ThemeChoice>(readTheme);
   if (agenda) return <div><button type="button" class="btn slim" onClick={() => setAgenda(false)}>{"‹"} Instellingen</button><ParentsSettings onUnauthorized={onUnauthorized} onNotice={onNotice} /><ChannelMatrix onUnauthorized={onUnauthorized} onNotice={onNotice} /></div>;
   return (
     <div class="card">
       <button type="button" class="btn" onClick={() => setAgenda(true)}>Wat gaat waarheen</button>
+      <div class="form-card" role="group" aria-label="Thema" style={{ margin: "var(--space-3) 0" }}>
+        <p><strong>Thema</strong></p>
+        <div class="filters">
+          {THEME_CHOICES.map((t) => <button type="button" key={t.id} class="chip" aria-pressed={theme === t.id} onClick={() => { setThemeState(t.id); setTheme(t.id); }}>{t.label}</button>)}
+        </div>
+      </div>
       <p>Ingelogd als <strong>{me === "Partner" ? "Partner" : me}</strong>.</p>
       <p class="muted" style={{ margin: "var(--space-2) 0 var(--space-3)" }}>De app is alleen voor jullie twee. Meer instellingen volgen.</p>
       <button type="button" class="btn" onClick={onLogout}>Uitloggen</button>
