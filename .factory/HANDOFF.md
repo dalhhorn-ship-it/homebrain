@@ -1,4 +1,4 @@
-# Handoff — 2026-12-01 (evening) — HC-48..50 built, automations live except delivery
+# Handoff — 2026-12-01 (evening) — HC-48..50 on main (a82a835); automations live
 
 ## State
 - main = 657ffb7 (HC-46 parents in Settings, HC-47 "Alle kinderen"; 0028 live, d1_migrations id 22). Work branch `claude/beautiful-babbage-m13cia`. Push to main only after Dan's yes (squash, `Review: ship`, gate.py; keep main's HANDOFF.md).
@@ -12,3 +12,4 @@
 - PRD gate; exemptions dated (.factory/prd-exemption). Never edit tests/acceptance/** yourself; never hand-write admitted entries. Builder builds from PRD + CONTRACT.md without reading tests (second reading).
 - Other sessions push to main: fetch before ids/squash. DEPLOY-CHECKLIST sits near the 3000-token doc budget; this note counts toward the 2500 always-loaded budget: keep it short.
 - Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.
+- main = a82a835 (HC-48..50). parents table live = only Dan active (HC-46 live). Delivery trigger RE-ENABLED 2026-12-01 evening.
