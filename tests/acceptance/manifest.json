@@ -7543,7 +7543,11 @@
       "c8: 'narrow day cell' width cannot be measured; locked: full title in one text node, card text order time, title, badge, each on its own line (ownLine from the renderer) and no text-overflow:ellipsis / line-clamp on the card parts (shipped board.css included).",
       "c14: 'both themes' not tested (the renderer has no [data-theme] selector matching); locked in the single-kid view only: Edial solid and no dashed, Loui dashed, on the grid block and the task tile. The Allebei board layout is not locked.",
       "c1: icons-only below 1100 px not tested; toggle found by name Systeem/Licht/Donker (text or aria-label) inside a group aria-label 'Thema' (as HC-50 Instellingen).",
-      "c7 wall/print/weekmail: wall tested via GET /api/wall/week, print via renderPrint, weekmail via buildWeekmail; order only, formatting untouched."
+      "c7 wall/print/weekmail: wall tested via GET /api/wall/week, print via renderPrint, weekmail via buildWeekmail; order only, formatting untouched.",
+      "Not locked (rejected at admission, removed): c1 header-row/44px viewport variants (1280, 820) - no layout engine to measure geometry reliably; check in a real browser.",
+      "Not locked (rejected, removed): c8 'title has a line of its own' - the ownLine heuristic fails on the reference; real browser confirmed time/title/badge each on own line.",
+      "Not locked (removed): c13 done-tile struck through/different background already holds before the build (passes-without-behaviour).",
+      "Not locked (removed): c14 kid border style - fixture kid order [Loui, Edial] differs from the real loader (src/features/my-week/load.ts sorts by name, Edial first), so the test was unrealistic; needs a fixture in loader order."
     ],
     "mobile-ux-act-paths": [
       "c1: where the Controleren list opens (Meer tab, a section, or an overlay) is not stated. Assumption: tests only require that the proposals are listed and the Meer menu entries (Schoolnieuws, Automatisering) are NOT shown.",
