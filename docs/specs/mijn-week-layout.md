@@ -1,6 +1,6 @@
 # PRD: Mijn week layout: compact header, chronological blocks, theme toggle, task progress
 
-> Status: draft · Owner: product-manager · Backlog: HC-51
+> Status: approved · 2026-12-01 · by user in chat · Owner: product-manager · Backlog: HC-51
 
 ## Problem
 Dan (2026-12-01, file weekly_view_ui_improvements_prompt.md) finds Mijn week hard to read on the iPad and wants it to match a white wireframe (not attached, see open questions):
@@ -23,8 +23,8 @@ Parent-usability: read the week at a glance on an iPad and print it cleanly. Mea
 ## Scope
 Screen (Mijn week tab, both "Allebei" and single kid) plus shared block ordering. Slices, in order: (a) ordering + card layout (S), (b) single header row + fit (S/M), (c) theme toggle (S), (d) task progress and done state (S).
 
-1. **Theme toggle** in the header row, next to Afdrukken (A4). Control: one compact button or 3-way segmented (Systeem/Licht/Donker) that reads and writes the same stored setting as Instellingen (`localStorage["theme"]`, src/ui/theme.ts). No second setting.
-2. **Order rule (decided):** within a day, blocks with a start time sort by start time ascending; all blocks without a start time (BSO day part, all-day items such as Toets) come after all timed blocks, in alphabetical order by title. Reason: simple, predictable, fixes the reported bug, no guessing of an afternoon time. Show `start–end` (en dash) when end is known, else `start`; untimed shows no time line. The rule lives in the shared domain sort, so wall, print and weekmail follow it (one rule everywhere); see open question 2.
+1. **Theme toggle** in the header row, next to Afdrukken (A4). Control: 3-way segmented (Systeem | Licht | Donker), icons only below 1100 px width, that reads and writes the same stored setting as Instellingen (`localStorage["theme"]`, src/ui/theme.ts). No second setting.
+2. **Order rule (decided):** within a day, blocks with a start time sort by start time ascending; all blocks without a start time come after all timed blocks, ordered by day part (ochtend, middag, avond, then items without a day part such as all-day Toets), and alphabetically by title within the same day part. Reason: fixes the reported bug, close to real life, no guessing of a clock time. Show `start–end` (en dash) when end is known, else `start`; untimed shows no time line. The rule lives in the shared domain sort, so wall, print and weekmail follow it (one rule everywhere); see open question 2.
 3. **Card:** stacked: line 1 time, line 2 full title wrapping to as many lines as needed, line 3 compact category badge (School/BSO/Sport/...). No ellipsis.
 4. **Header row:** child filter, week nav (`< Vandaag >` + "Week 49 · 30 november t/m 6 december"), theme toggle, Afdrukken (A4) in a single row. The print hint text (PRINT_HINT) moves to the print button's `title`/tooltip (and `aria-label` stays "Afdrukken (A4)"); it is no longer in the canvas.
 5. **Tasks:** segmented progress (one segment per task, filled when done) next to "x / n klaar"; done tasks get strikethrough text and a muted background; Edial = solid border, Loui = dashed border kept in grid and task tiles.
@@ -38,12 +38,12 @@ Screen (Mijn week tab, both "Allebei" and single kid) plus shared block ordering
 - Not solving task overflow cues: that stays HC-45 (docs/specs/wall-more-cue.md).
 
 ## Acceptance criteria
-1. Given Mijn week, when the header row is viewed, then the theme toggle sits in the same row as Afdrukken (A4), and it offers Systeem, Licht, Donker (or cycles through them) with 44 px targets.
+1. Given Mijn week, when the header row is viewed, then the theme toggle sits in the same row as Afdrukken (A4), and it offers Systeem, Licht, Donker as a 3-way segmented control with 44 px targets.
 2. Given a theme chosen in the header toggle, when Meer > Instellingen is opened (or the page reloaded), then Thema shows the same choice, and vice versa; only `localStorage["theme"]` is used.
 3. Given Licht or Donker, when Afdrukken (A4) is opened, then the print page is unchanged (light, black on white).
 4. Given Licht, when Mijn week is viewed, then background is white or near white, text is dark, borders light grey, badges soft-tinted, with text contrast at least 4.5:1 and UI contrast at least 3:1.
 5. Given a day with `School 08:30-14:30`, `BSO` (no start, day part middag), `Voetbal 16:00-17:00` and `Bsoep 07:00-07:30`, when the day is shown, then the order is Bsoep, School, Voetbal, BSO.
-6. Given a day with two untimed blocks `BSO Hockey` and `BSO Computer`, when shown, then both are after every timed block, ordered alphabetically (BSO Computer, BSO Hockey).
+6. Given a day with two untimed blocks `BSO Hockey` and `BSO Computer`, when shown, then both are after every timed block, ordered alphabetically (BSO Computer, BSO Hockey). Given untimed blocks with day parts avond, ochtend and none, then the order is ochtend, avond, none.
 7. Given a block with start and end, when shown, then the time line reads `08:30–14:30`; with start only `08:30`; untimed has no time line. Given print, wall and weekmail, then the same order applies.
 8. Given any card with a title of 40 characters in a narrow day cell, when shown, then the full title is visible (wrapped), the card order of lines is time, title, badge, and no `text-overflow: ellipsis` is applied to titles.
 9. Given 1024x768 landscape and 1180x820, one kid with 5 blocks per day on 5 days and 7 tasks (a "normal week"), when Mijn week is opened, then header, grid and tasks are visible without page scroll; the same for "Allebei" with the existing board layout.
@@ -75,3 +75,11 @@ M overall (4 small slices, one view, one shared sort rule). Value lane. Order: o
 3. Untimed rule: untimed after all timed (chosen), or BSO "middag" blocks placed by day part (after School, before late sports)? The first is simpler; the second is closer to real life.
 4. Theme toggle: compact cycle button (recommended, saves width) or 3-way segmented control?
 5. Should all-day items (Toets, Studiedag) stay at the top of the day as a banner instead of going last?
+
+## Decisions (2026-12-01, Dan: "bouw akkoord" on the recommendations)
+1. No wireframe; the text and docs/design/mijn-week-layout/design.md decide layout, spacing and badge colours.
+2. The new order applies everywhere: Mijn week, wall, print and weekmail.
+3. Untimed blocks come after all timed blocks, by day part (ochtend, middag, avond, none), then alphabetical.
+4. Theme toggle is a 3-way segmented control (Systeem | Licht | Donker); icons only when narrow.
+5. Print hint: in the print button's `title` and kept on the printed page; not on the screen canvas. All-day items follow rule 3 (assumption, no banner).
+6. HC-45 ("+N meer") is built right after HC-51 to cover weeks with more tasks.
