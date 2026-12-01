@@ -3,7 +3,7 @@ import type { Kid, Visibility } from "../../core/model";
 import { datesOnDay, filterDates, LAYERS, monthGrid, weekDays, type DateView } from "../../features/views/domain/views";
 import { DateItem, Empty, ErrorNote, KIND_ICONS, Loading, Section, TabFrame } from "../components";
 import { dayNumber, formatDay, formatLongDay, formatMonth, KIND_LABELS, LAYER_LABELS, WEEKDAY_HEADS } from "../format";
-import { usePoll } from "../api";
+import { api, usePoll } from "../api";
 import type { CalMode } from "../range";
 import type { SectionProps } from "../registry";
 
@@ -18,6 +18,12 @@ export function markerKinds(dates: DateView[]): MarkerKind[] {
 }
 /** Break days (holiday, study day) carry this glyph next to the tint; distinct from the per-kind glyphs. aria-hidden: the day's aria-label names the break. */
 export const BREAK_GLYPH = "☰";
+/** HC-51: an approved Date shows ✓ on its day instead of its kind marker. */
+export const APPROVED_GLYPH = "✓";
+export const markerGlyphs = (dates: DateView[]): { key: string; kind?: MarkerKind; glyph: string }[] => [
+  ...(dates.some((d) => d.approvedAt) ? [{ key: "approved", glyph: APPROVED_GLYPH }] : []),
+  ...markerKinds(dates.filter((d) => !d.approvedAt)).map((k) => ({ key: k, kind: k, glyph: KIND_ICONS[k] ?? "○" })),
+];
 /** The day button's accessible name: date, the break name when the day is in a holiday / study day, and the count. */
 export const dayLabel = (day: string, count: number, breakName?: string | null): string => `${formatLongDay(day)}${breakName ? `, ${breakName}` : ""}, ${count} afspraken`;
 /** A day outside the shown month that has not passed yet stays at normal strength (the end of a month shows the next days). */
@@ -40,6 +46,8 @@ export interface CalendarData { today: string; kids: Kid[]; dates: DateView[] }
 
 export interface CalendarProps {
   data: CalendarData;
+  /** HC-51: approve / un-approve a Date (the route call plus a reload). */
+  onApproval?: (id: string, approve: boolean) => void;
   onPlanDay?: (day: string, e?: Event) => void;
   /** Controlled by the top-bar switcher; falls back to local state (tests, standalone use). */
   anchor?: string;
@@ -49,7 +57,7 @@ export interface CalendarProps {
   focusDay?: string | null;
 }
 
-export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modeProp, onMode, focusDay }: CalendarProps) {
+export function CalendarView({ data, onApproval, onPlanDay, anchor: anchorProp, mode: modeProp, onMode, focusDay }: CalendarProps) {
   const [localMode, setLocalMode] = useState<CalMode>("maand");
   const [selected, setSelected] = useState<string>(data.today);
   const [kidId, setKidId] = useState<string | null>(null);
@@ -95,7 +103,7 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
             return (
               <button type="button" key={day} class={`day${Number(day.slice(5, 7)) !== month ? (isUpcomingOut(day, month, data.today) ? " out soon" : " out") : ""}${day === data.today ? " today" : ""}${brk ? (brk.kind === "holiday" ? " holiday" : " study") : ""}`} aria-pressed={day === selected} aria-label={dayLabel(day, all.length, brk?.title)} onClick={() => setSelected(day)}>
                 <span class="num mono">{dayNumber(day)}</span>
-                {on.length || brk ? <span class="marks">{brk ? <span class="mk brk" aria-hidden="true">{BREAK_GLYPH}</span> : null}{markerKinds(on).map((k) => <span key={k} class="mk" data-kind={k} aria-hidden="true">{KIND_ICONS[k]}</span>)}</span> : null}
+                {on.length || brk ? <span class="marks">{brk ? <span class="mk brk" aria-hidden="true">{BREAK_GLYPH}</span> : null}{markerGlyphs(on).map((m) => <span key={m.key} class={`mk${m.kind ? "" : " approved"}`} data-kind={m.kind ?? "approved"} aria-hidden="true">{m.glyph}</span>)}</span> : null}
                 {name ? <span class="ev hol-name">{name}</span> : null}
                 {on.slice(0, 3).map((d) => <span key={d.id} class="ev">{d.title}</span>)}
                 {on.length > 3 ? <span class="ev muted">+{on.length - 3}</span> : null}
@@ -109,7 +117,7 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
             const on = datesOnDay(dates, day);
             return (
               <Section key={day} title={formatDay(day)} tint={on.some(isBreak) ? (on.find(isBreak)!.kind === "holiday" ? "holiday" : "study") : undefined}>
-                {on.length ? <ul class="rows card">{on.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} today={data.today} />)}</ul> : <p class="muted">Niets gepland.</p>}
+                {on.length ? <ul class="rows card">{on.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} today={data.today} onApproval={onApproval} />)}</ul> : <p class="muted">Niets gepland.</p>}
               </Section>
             );
           })}
@@ -118,7 +126,7 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
 
       {mode === "maand" ? (
         <Section title={formatLongDay(selected)}>
-          {shown.length ? <ul class="rows card">{shown.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} today={data.today} />)}</ul> : <Empty>Geen afspraken op deze dag.</Empty>}
+          {shown.length ? <ul class="rows card">{shown.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} today={data.today} onApproval={onApproval} />)}</ul> : <Empty>Geen afspraken op deze dag.</Empty>}
           <button type="button" class="btn plan-day" onClick={(e) => onPlanDay?.(selected, e)}>+ Plan op deze dag</button>
         </Section>
       ) : null}
@@ -128,5 +136,6 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
 
 export function CalendarTab(p: SectionProps & Omit<CalendarProps, "data">) {
   const { data, error, reload } = usePoll<CalendarData>("/views/calendar", p.onUnauthorized);
-  return <div class="tab"><ErrorNote message={data ? error : null} />{data ? <CalendarView data={data} onPlanDay={p.onPlanDay} anchor={p.anchor} mode={p.mode} onMode={p.onMode} focusDay={p.focusDay} /> : <Loading error={error} onRetry={reload} />}</div>;
+  const onApproval = (id: string, approve: boolean) => { void api(`/dates/${encodeURIComponent(id)}/${approve ? "approve" : "unapprove"}`, { method: "POST", body: {} }).then(reload, () => undefined); };
+  return <div class="tab"><ErrorNote message={data ? error : null} />{data ? <CalendarView data={data} onApproval={onApproval} onPlanDay={p.onPlanDay} anchor={p.anchor} mode={p.mode} onMode={p.onMode} focusDay={p.focusDay} /> : <Loading error={error} onRetry={reload} />}</div>;
 }

@@ -428,3 +428,70 @@ describe("HC-32 sender hardening", () => {
     }
   });
 });
+
+describe("approved change (HC-51)", () => {
+  const approved = (title: string, over: Record<string, unknown> = {}) =>
+    ({ type: "change", title, when: { day: 21, month: 12 }, group: undefined, confidence: 0.9, change: { action: "approved" }, ...over });
+  const seed = async (store: ReturnType<typeof createStore>, title = "Extra BSO-opvang Edial", extra: Record<string, unknown> = {}) =>
+    (await store.createDate({ title, start: "2026-12-21", allDay: true, kind: "event", kidId: "edial", status: "proposed", ...extra } as never)).date;
+  const withKids = async (s: Awaited<ReturnType<typeof run>>) => {
+    await s.db.prepare("INSERT OR IGNORE INTO kids (id, name) VALUES ('edial', 'Edial')").run();
+    return s;
+  };
+  const post = (s: Awaited<ReturnType<typeof run>>, id: string, items: unknown[]) =>
+    submitMail(s.deps, s.runId, mail(id, { rfcMessageId: `<${id}@x.test>` }, items));
+
+  it("confidence >= 0.7 confirms and approves the Date, links the mail, and is idempotent", async () => {
+    const s = await withKids(await run());
+    const d = await seed(s.store);
+    await post(s, "m1", [approved("extra bso-opvang edial")]);
+    const got = await s.store.getDate(d.id);
+    expect(got).toMatchObject({ status: "confirmed", approved_at: "2026-11-29T10:00:00.000Z" });
+    expect((await s.store.sourceLinks("date", d.id)).map((l) => l.ref)).toEqual(["m1"]);
+    expect(await s.store.listReviewItems("open")).toHaveLength(0);
+    await post(s, "m1", [approved("extra bso-opvang edial")]);
+    expect((await s.store.sourceLinks("date", d.id))).toHaveLength(1);
+    expect(await s.store.listDates()).toHaveLength(1);
+  });
+  it("below 0.7 keeps the Date proposed and raises one Goedgekeurd? review item", async () => {
+    const s = await withKids(await run());
+    const d = await seed(s.store);
+    await post(s, "m1", [approved("Extra BSO-opvang Edial", { confidence: 0.5 })]);
+    expect(await s.store.getDate(d.id)).toMatchObject({ status: "proposed", approved_at: null });
+    const rv = await s.store.listReviewItems("open");
+    expect(rv).toHaveLength(1);
+    expect(rv[0]).toMatchObject({ target_type: "date", target_id: d.id, reason: "Goedgekeurd?" });
+    expect(await s.store.sourceLinks("date", d.id)).toHaveLength(1);
+  });
+  it("matches on date + kid + bso/opvang when the title differs; two candidates match nothing", async () => {
+    const s = await withKids(await run());
+    const d = await seed(s.store);
+    await post(s, "m1", [approved("Aanvraag extra opvang", { group: undefined })]);
+    expect(await s.store.getDate(d.id)).toMatchObject({ status: "confirmed" });
+    expect((await s.store.getDate(d.id))!.approved_at).toBeTruthy();
+    const s2 = await withKids(await run());
+    const a = await seed(s2.store);
+    const b = await seed(s2.store, "BSO ruildag Edial");
+    await post(s2, "m2", [approved("Aanvraag extra opvang")]);
+    expect(await s2.store.getDate(a.id)).toMatchObject({ status: "proposed", approved_at: null });
+    expect(await s2.store.getDate(b.id)).toMatchObject({ status: "proposed", approved_at: null });
+    const rv = await s2.store.listReviewItems("open");
+    expect(rv).toHaveLength(1);
+    expect(rv[0]).toMatchObject({ target_type: "summary", reason: "Goedgekeurd (geen Date gevonden): Aanvraag extra opvang" });
+  });
+  it("no matching Date: one summary review item, no new Date", async () => {
+    const s = await run();
+    await post(s, "m1", [approved("Extra BSO-opvang")]);
+    expect(await s.store.listDates()).toHaveLength(0);
+    const rv = await s.store.listReviewItems("open");
+    expect(rv.map((x) => x.reason)).toEqual(["Goedgekeurd (geen Date gevonden): Extra BSO-opvang"]);
+  });
+  it("never overwrites a rejected Date: review item instead", async () => {
+    const s = await withKids(await run());
+    const d = await seed(s.store, "Extra BSO-opvang Edial", { status: "rejected" });
+    await post(s, "m1", [approved("Extra BSO-opvang Edial")]);
+    await post(s, "m1", [approved("Extra BSO-opvang Edial")]);
+    expect(await s.store.getDate(d.id)).toMatchObject({ status: "rejected", approved_at: null });
+    expect((await s.store.listReviewItems("open")).map((x) => x.reason)).toEqual(["Goedgekeurd?"]);
+  });
+});

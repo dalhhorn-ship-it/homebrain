@@ -10,7 +10,7 @@ import type { AppEnv, Feature } from "../../platform/feature";
 import { currentParent } from "../auth/server";
 import { listEntries } from "../schedule/server";
 import { devLogin } from "./demo";
-import { buildCalendar, buildOverview, buildTasks, buildTests, columnOf, COLUMNS, statusFor, testDays, toCardView, toSummaryView, type Me } from "./domain/views";
+import { buildCalendar, buildOverview, buildTasks, buildTests, columnOf, COLUMNS, statusFor, testDays, toCardView, toDateView, toSummaryView, type Me } from "./domain/views";
 
 const app = new Hono<AppEnv>();
 const store = (c: Context<AppEnv>) => createStore(c.get("db"), c.get("clock"));
@@ -111,6 +111,16 @@ app.post("/views/cards/:id/tick", async (c) => {
   await store(c).setCardDone(id, v.data.done);
   return c.json({ card: await cardView(store(c), (await store(c).getCard(id))!) });
 });
+
+/** HC-51: mark a Date approved by the BSO/school (confirmed + approved_at), or take the approval away (status stays). Both idempotent. */
+for (const [verb, on] of [["approve", true], ["unapprove", false]] as const) {
+  app.post(`/dates/:id/${verb}`, async (c) => {
+    const s = store(c);
+    const id = c.req.param("id");
+    if (!(await s.setDateApproved(id, on))) return c.json({ error: "not_found" }, 404);
+    return c.json({ date: toDateView((await s.getDate(id))!) });
+  });
+}
 
 // Local demo only: seeds invented data and arms the stand-in sign-in. Answers 404 anywhere else.
 const pub = new Hono<AppEnv>();
