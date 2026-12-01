@@ -12,7 +12,7 @@ except ImportError:  # python < 3.11
 
 SRC_EXT = (".py", ".ts", ".tsx", ".js", ".mjs")
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
-ID_RE = re.compile(r"^([A-Z][A-Z0-9]{1,5}-\d+)\b")
+ID_RE = re.compile(r"^([A-Z][A-Z0-9]{1,5}-\d+[a-z]?)\b")
 TEST_RE = re.compile(r"(^|/)(tests?/|test_[^/]*\.py$|[^/]*_test\.py$|[^/]*\.(test|spec)\.(ts|tsx|js|mjs)$)")
 
 

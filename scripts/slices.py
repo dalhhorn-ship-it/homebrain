@@ -26,7 +26,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-GENERATED = ("docs/INDEX.md", "docs/knowledge-graph.json")
+GENERATED = ("docs/INDEX.md", "docs/INDEX-SPECS.md", "docs/knowledge-graph.json")
 HARD_CAP = 4
 DEFAULT_PARALLEL = 3
 TICKS = re.compile(r"`([^`]+)`")

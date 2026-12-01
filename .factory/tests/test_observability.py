@@ -67,6 +67,7 @@ class Units(unittest.TestCase):
         self.assertEqual((a["title"], a["status"]), ("Use A", "accepted"))
         self.assertEqual(sources.ID_RE.match("OBS-12 Title").group(1), "OBS-12")
         self.assertIsNone(sources.ID_RE.match("Slice 1"))
+        self.assertEqual(sources.ID_RE.match("HC-20a Title").group(1), "HC-20a")
         self.assertEqual(trace.ref_keys("feat\n\nRefs: OBS-1, slug-x\nCo-Authored-By: x"), {"OBS-1", "slug-x"})
         self.assertTrue(sources.is_test("src/a.test.ts") and sources.is_test("tests/x.py") and not sources.is_test("src/a.ts"))
 

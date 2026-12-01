@@ -6,6 +6,7 @@ import { serve } from "@hono/node-server";
 import { features } from "../generated/features.server";
 import { createApp, applySecurityHeaders } from "../platform/app";
 import { systemClock } from "../platform/clock";
+import { createLogger } from "../platform/logger";
 import { applyMigrations } from "../platform/migrate";
 import { NodeSqliteDb } from "../platform/node-sqlite";
 import type { Env } from "../env";
@@ -15,7 +16,6 @@ applyMigrations(db);
 const env: Env = {
   DB: db,
   ENVIRONMENT: "development",
-  ADAPTERS: "standin",
   AUTH_PROVIDER: "standin",
   PARENTS: JSON.stringify([{ email: "parent-a@example.test", owner: "Dan" }, { email: "parent-b@example.test", owner: "Partner" }]),
   AUTOMATION_TOKEN: process.env.AUTOMATION_TOKEN ?? "dev-automation-token",
@@ -39,11 +39,22 @@ function staticResponse(path: string): Response {
   return res;
 }
 
+async function runDevJob(method: string, name: string): Promise<Response> {
+  if (method !== "POST") return new Response("POST only", { status: 405 });
+  const job = Object.values(features).flatMap((f) => f.jobs ?? []).find((j) => j.name === name);
+  if (!job) return new Response("unknown job", { status: 404 });
+  await job.run({ env, db, clock: systemClock, log: createLogger() });
+  return new Response(`ran ${name}\n`);
+}
+
 const port = Number(process.env.PORT ?? 8787);
 serve({
   port,
   fetch: (req) => {
     const p = new URL(req.url).pathname;
+    // Dev only (this file never ships): POST /dev/jobs/<name> runs a scheduled job once, e.g. /dev/jobs/holiday-import (TD-022).
+    const m = /^\/dev\/jobs\/([\w-]+)$/.exec(p);
+    if (m) return runDevJob(req.method, m[1]!);
     if (p === "/health" || p.startsWith("/api/") || p.startsWith("/auth/")) return app.fetch(req, env);
     return staticResponse(p);
   },

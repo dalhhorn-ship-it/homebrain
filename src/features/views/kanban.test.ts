@@ -107,6 +107,47 @@ describe("kanban card API (HC-25)", () => {
     expect(ids(await tasks(t, c), "todo").slice(0, 2)).toEqual([b, d]);
   });
 
+  it("a tick that changes column puts the card on top there (ADR 0013); a repeat tick keeps its place", async () => {
+    const { t, c } = await setup();
+    const [a, b] = ids(await tasks(t, c), "todo") as [string, string];
+    await send(t, c, "POST", `cards/${a}/tick`, { done: true });
+    await send(t, c, "POST", `cards/${b}/tick`, { done: true });
+    expect(ids(await tasks(t, c), "done").slice(0, 2)).toEqual([b, a]);
+    await send(t, c, "POST", `cards/${a}/tick`, { done: true });
+    expect(ids(await tasks(t, c), "done").slice(0, 2)).toEqual([b, a]);
+    await send(t, c, "POST", `cards/${a}/tick`, { done: false });
+    expect(ids(await tasks(t, c), "todo")[0]).toBe(a);
+  });
+
+  it("unticking returns the card to the column it had when ticked, on top (HC-43, ADR 0013); none remembered -> todo", async () => {
+    const { t, c } = await setup();
+    const made = (await (await send(t, c, "POST", "cards", { title: "Onderweg", column: "doing", owner: "Dan" })).json() as { card: CardJson }).card;
+    await send(t, c, "POST", `cards/${made.id}/tick`, { done: true });
+    await send(t, c, "POST", `cards/${made.id}/tick`, { done: true }); // repeat tick keeps the remembered column
+    await send(t, c, "POST", `cards/${made.id}/tick`, { done: false });
+    expect(ids(await tasks(t, c), "doing")[0]).toBe(made.id);
+    // via PATCH: drag to done remembers, drag out goes where asked and forgets
+    await send(t, c, "PATCH", `cards/${made.id}`, { column: "done", placeAfter: null });
+    await send(t, c, "POST", `cards/${made.id}/tick`, { done: false });
+    expect(ids(await tasks(t, c), "doing")[0]).toBe(made.id);
+    await send(t, c, "PATCH", `cards/${made.id}`, { column: "done", placeAfter: null });
+    await send(t, c, "PATCH", `cards/${made.id}`, { column: "inbox", placeAfter: null });
+    await send(t, c, "POST", `cards/${made.id}/tick`, { done: true });
+    expect(((await t.db.prepare("SELECT prev_column FROM cards WHERE id = ?").bind(made.id).first()) as { prev_column: string }).prev_column).toBe("inbox");
+    // a card ticked before this change (nothing remembered) goes to todo
+    await t.db.prepare("UPDATE cards SET prev_column = NULL WHERE id = ?").bind(made.id).run();
+    await send(t, c, "POST", `cards/${made.id}/tick`, { done: false });
+    expect(ids(await tasks(t, c), "todo")[0]).toBe(made.id);
+  });
+
+  it("a PATCH with a bad placeAfter changes nothing, not even the other fields", async () => {
+    const { t, c } = await setup();
+    const [a] = ids(await tasks(t, c), "todo") as [string];
+    const before = (await tasks(t, c)).find((x) => x.id === a)!;
+    expect((await send(t, c, "PATCH", `cards/${a}`, { title: "Nieuw", column: "done", placeAfter: "missing" })).status).toBe(400);
+    expect((await tasks(t, c)).find((x) => x.id === a)).toEqual(before);
+  });
+
   it("renumbers a column when the gap between two cards gets too small", async () => {
     const { t, c } = await setup();
     const [a, b, d] = ids(await tasks(t, c), "todo") as [string, string, string];

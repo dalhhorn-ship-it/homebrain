@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Hono } from "hono";
-import { applySecurityHeaders, PRINT_PAGE_HEADER, safeEqual, VERSION } from "./app";
+import { applySecurityHeaders, createApp, PRINT_PAGE_HEADER, safeEqual, VERSION } from "./app";
 import type { AppEnv, Feature } from "./feature";
 import { TEST_AUTOMATION_TOKEN, createTestApp } from "./testing";
 
@@ -12,6 +12,7 @@ describe("health", () => {
     expect(await res.json()).toEqual({ status: "ok", version: VERSION });
     expect(res.headers.get("content-security-policy")).toContain("default-src 'self'");
     expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(res.headers.get("strict-transport-security")).toBe("max-age=31536000; includeSubDomains");
   });
   it("unknown routes are JSON 404", async () => {
     const res = await createTestApp().request("/nope");
@@ -43,6 +44,13 @@ describe("zone guards", () => {
     expect((await unset.request("/api/automation/v1/ping", h("Bearer "))).status).toBe(401);
     expect((await unset.request("/api/automation/v1/ping", h("Bearer undefined"))).status).toBe(401);
   });
+  it("a short automation token still works but is logged once (TD-013)", async () => {
+    const base = createTestApp();
+    const events: string[] = [];
+    const app = createApp({ env: { ...base.env, AUTOMATION_TOKEN: "short" }, db: base.db, clock: base.clock, features: { x: feat }, log: { info: (e) => { events.push(e); }, error() {} } });
+    for (let i = 0; i < 2; i++) expect((await app.request("/api/automation/v1/ping", { headers: { Authorization: "Bearer short" } })).status).toBe(200);
+    expect(events).toEqual(["automation_token_weak"]);
+  });
   it("public routes mount under /auth and need no guard", async () => {
     expect((await t().request("/auth/ping")).status).toBe(200);
   });
@@ -58,7 +66,7 @@ describe("production safety (ADR 0003 T15)", () => {
     expect((await t.request("/health")).status).toBe(503);
   });
   it("serves in production with real adapters", async () => {
-    const t = createTestApp({ env: { ENVIRONMENT: "production", ADAPTERS: "google", AUTH_PROVIDER: "google" } });
+    const t = createTestApp({ env: { ENVIRONMENT: "production", AUTH_PROVIDER: "google" } });
     expect((await t.request("/health")).status).toBe(200);
   });
 });

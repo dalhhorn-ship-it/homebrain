@@ -296,6 +296,29 @@ describe("rules", () => {
     await expect(submitMail(boom, runId, mail("crash", {}, []))).rejects.toThrow("boom");
     expect(await deps.processed.isProcessed("crash")).toBe(false);
   });
+  it("the 30-mail cap holds under concurrent submits; a crash gives its slot back", async () => {
+    const { deps, store, runId } = await run();
+    const rs = await Promise.all(Array.from({ length: 33 }, (_, i) => submitMail(deps, runId, mail(`c${i}`, {}, []))));
+    expect(rs.filter((r) => r.kind === "limit")).toHaveLength(3);
+    expect((await store.getRunReport(runId))!.counts.mails).toBe(30);
+    const r2 = await startRun(store, "triage");
+    const boom = { ...deps, store: { ...store, createSummary: async () => { throw new Error("boom"); } } as unknown as typeof store };
+    await expect(submitMail(boom, r2.runId, mail("x1", {}, []))).rejects.toThrow("boom");
+    expect((await store.getRunReport(r2.runId))!.counts.mails).toBe(0);
+  });
+  it("a retry after a partial write adds no second summary or review item", async () => {
+    const { db, store, deps, runId } = await run();
+    const m = mail("partial", {}, [{ type: "test", title: "Toets", when: {}, confidence: 0.9 }]);
+    let fail = true;
+    const flaky = { ...deps, store: { ...store, createReviewItem: async (i: Parameters<typeof store.createReviewItem>[0]) => {
+      if (fail && i.targetType === "summary") { fail = false; throw new Error("boom"); }
+      return store.createReviewItem(i);
+    } } as unknown as typeof store };
+    await expect(submitMail(flaky, runId, m)).rejects.toThrow("boom");
+    expect(await submitMail(flaky, runId, m)).toMatchObject({ kind: "ok", body: { outcome: "processed" } });
+    expect(await summaries(db)).toHaveLength(1);
+    expect(await store.listReviewItems("open")).toHaveLength(1);
+  });
   it("rejects malformed input and unknown or finished runs", async () => {
     const { store, deps, runId } = await run();
     const bad = async (m: unknown) => (await submitMail(deps, runId, m)).kind;

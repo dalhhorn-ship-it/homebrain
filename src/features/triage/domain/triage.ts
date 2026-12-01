@@ -5,7 +5,7 @@ import { z } from "zod";
 import { normaliseTitle, practiceMoments, practiceTitle, startDateOf, type DateKind, type Store } from "../../../core";
 import type { Db } from "../../../platform/db";
 import { addDays, todayLocal, type Clock } from "../../../platform/clock";
-import { bumpCounts, type ProcessedStore } from "../store";
+import { bumpCounts, claimMailSlot, releaseMailSlot, summaryIdForSource, type ProcessedStore } from "../store";
 import { amsterdamToUtc, resolveWhen, whenSchema } from "./when";
 
 export const MAX_MAILS_PER_RUN = 30;
@@ -22,11 +22,18 @@ const str = (max: number) => z.string().trim().min(1).max(max);
 /** ADR 0003 T2 (HC-16 audit): mail-derived text reaches calendar invites and the digest, where clients turn links into
  * clickable ones. Remove URLs, email addresses and bare web domains so injected mail cannot plant phishing links. */
 export const LINK_REMOVED = "[link verwijderd]";
+// Mail text is hostile: "info (at) evil (dot) nl" and "info[at]evil.nl" are addresses too.
+const OBFUSCATED_EMAIL = /[^\s<>"'(),;:]+\s*[[(]\s*at\s*[\])]\s*[a-z0-9-]+(?:\s*(?:\.|[[(]\s*dot\s*[\])])\s*[a-z0-9-]+)+/gi;
+// Any label.tld[/path], TLD matched case-insensitively (2-24 letters): mail and calendar clients linkify "Evil.Com" and
+// "bank.Nl/login" too (review 2026-11-30). Side effect, accepted as the safe side for a phishing filter: words glued to a
+// full stop without a space ("mee.dan", "Weekend.Me", "St.Maarten") are removed as well; "blz.12" and "i.v.m." stay.
+const BARE_DOMAIN = /\b(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,24}(?![A-Za-z0-9])(?:\/\S*)?/g;
 const LINKS = [
   /\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, // any scheme://...
+  OBFUSCATED_EMAIL,
   /\bwww\.\S+/gi,
   /[^\s<>"'(),;:]+@[^\s<>"'(),;:]+\.[a-z]{2,}/gi, // email addresses
-  /\b(?:[a-z0-9-]+\.)+(?:nl|com|org|net|eu|be|de|info|io|app|link|ly|me|co|uk|biz|xyz|site|online|shop|top|click)\b(?:\/\S*)?/gi, // bare domains
+  BARE_DOMAIN,
 ];
 // Must run after the length cap (str(max) before transform): the regexes can backtrack quadratically on long input.
 export function scrubLinks(s: string): string {
@@ -34,7 +41,8 @@ export function scrubLinks(s: string): string {
   for (const re of LINKS) out = out.replace(re, LINK_REMOVED);
   return out.replace(/\s{2,}/g, " ").trim();
 }
-const text = (max: number) => str(max).transform(scrubLinks);
+// The marker is longer than a short link ("a.nl"), so the result is cut back to the field's cap.
+const text = (max: number) => str(max).transform((s) => scrubLinks(s).slice(0, max).trimEnd());
 
 const itemSchema = z.object({
   type: z.enum(["date", "test", "card", "bring", "change"]),
@@ -182,15 +190,21 @@ export async function submitMail(deps: TriageDeps, runId: string, input: unknown
   if (!(await processed.mark(mail.messageId, runId, "processed", clock.now().toISOString(), parseSender(mail.from)))) {
     return { kind: "ok", body: zero("already_processed") };
   }
+  // The cap is enforced by one conditional UPDATE (the read above is only the cheap early exit).
+  if (!(await claimMailSlot(deps.db, runId, MAX_MAILS_PER_RUN))) {
+    await processed.unmark(mail.messageId);
+    return { kind: "limit" };
+  }
   let res: MailResult;
   try {
     res = await processProposal(deps, mail);
   } catch (e) {
+    await releaseMailSlot(deps.db, runId);
     await processed.unmark(mail.messageId); // retried next run
     throw e;
   }
   await bumpCounts(deps.db, runId, {
-    mails: 1, dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped, droppedPast: res.dropped, droppedBoilerplate: 0, duplicates: res.duplicates,
+    dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped, droppedPast: res.dropped, droppedBoilerplate: 0, duplicates: res.duplicates,
   });
   return { kind: "ok", body: res };
 }
@@ -299,13 +313,20 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
   }
 
   // Summary: bullets plus the "what we did" line, linked to everything it produced.
-  for (const f of reviews) { await store.createReviewItem({ targetType: f.type, targetId: f.id, reason: f.reason, confidence: f.confidence }); res.review++; }
+  // Idempotent per target and reason: a retry after a partial write adds no second item.
+  const ensureReview = async (r: { targetType: "date" | "card" | "summary"; targetId: string; reason: string; confidence: number | null }) => {
+    const dup = (await store.listReviewItems("open")).some((x) => x.target_id === r.targetId && x.reason === r.reason);
+    if (!dup) await store.createReviewItem(r);
+  };
+  for (const f of reviews) { await ensureReview({ targetType: f.type, targetId: f.id, reason: f.reason, confidence: f.confidence }); res.review++; }
   const summaryKid = mail.proposal.group ? await store.resolveGroup(mail.proposal.group) : null;
   const bullets = mail.proposal.summary.length ? mail.proposal.summary.map((b) => `- ${b}`).join("\n") : "Niets voor ons.";
   const text = `${bullets}\n${whatWeDid({ dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped })}`;
-  const summary = await store.createSummary({ text, kidId: summaryKid?.id ?? null, groupName: mail.proposal.group ?? null, source, links });
+  const earlier = await summaryIdForSource(deps.db, mail.messageId);
+  const summary = (earlier ? await store.getSummary(earlier) : null)
+    ?? await store.createSummary({ text, kidId: summaryKid?.id ?? null, groupName: mail.proposal.group ?? null, source, links });
   if (drive && links.length === 0 && pendingReview.length === 0) { pendingReview.push({ reason: "drive_source", confidence: null }); res.review++; }
-  for (const p of pendingReview) await store.createReviewItem({ targetType: "summary", targetId: summary.id, reason: p.reason, confidence: p.confidence });
+  for (const p of pendingReview) await ensureReview({ targetType: "summary", targetId: summary.id, reason: p.reason, confidence: p.confidence });
   res.summary = summary.text;
   return res;
 }

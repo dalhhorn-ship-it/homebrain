@@ -43,7 +43,7 @@ class Sections(unittest.TestCase):
     def test_real_docs_over_the_threshold_get_their_sections(self):  # copies of the template have fewer docs
         parsed = [docs_index.parse(p) for p in docs_index.collect()]
         long_docs = [d for d in parsed if d["tokens"] > docs_index.sections_threshold() and d["headings"]]
-        out = docs_index.render(long_docs, "x")
+        out = docs_index.render(long_docs, "x") + docs_index.render_specs(long_docs)  # specs/ADRs render in the second file
         self.assertEqual(out.count("sections:"), len([d for d in long_docs if any(h[1] == 2 for h in d["headings"])]))
 
 

@@ -2,6 +2,7 @@
 # Fast structural checks for the template itself (runs in CI and before commits).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+FULL=""; [ "${1:-}" = "--full" ] && FULL="--full"  # HC-41: force the self-tests even when their inputs are unchanged
 python3 -m json.tool factory.json >/dev/null
 python3 -m json.tool .claude/settings.json >/dev/null
 python3 scripts/docs_index.py --check
@@ -21,9 +22,9 @@ check_gitcfg() {
 }
 trap check_gitcfg EXIT
 # Same tests as `unittest discover -s .factory/tests`, run in parallel worker processes (FAST-1).
-# TEST_SUMMARY=<file> appends a per-set timing table (CI step summary). Nothing is skipped locally or in CI.
+# TEST_SUMMARY=<file> appends a per-set timing table (CI step summary). Self-tests are reused locally when inputs are identical (HC-41); CI always runs in full.
 if [ -f scripts/run_tests.py ]; then
-  python3 scripts/run_tests.py ${TEST_SUMMARY:+--summary "$TEST_SUMMARY"}
+  python3 scripts/run_tests.py --reuse $FULL ${TEST_SUMMARY:+--summary "$TEST_SUMMARY"}
 else
   python3 -W ignore::ResourceWarning -m unittest discover -s .factory/tests -q
 fi

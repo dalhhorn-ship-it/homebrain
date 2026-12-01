@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "passing": [
     "calendar-recurring-maillinks/defaults.ui.test::HC-28 small UI defaults > c23: a fresh Taken tab has scope Alles selected and shows cards of every owner",
     "calendar-recurring-maillinks/defaults.ui.test::HC-28 small UI defaults > c24: Toetsen are grouped under a heading per kid, in date order; a test without a kid sits under 'Onbekend kind' with a prompt to pick one",
@@ -42,6 +42,16 @@
     "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c5: header, preheader and all six sections are present, in order",
     "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c6: 48 news items -> 8 listed plus '+40 meer in de app', in html and text",
     "digest-email-design/digest-email.test::HC-30 digest email design: rendered html > c6: exactly 8 news items show no overflow line; 9 show '+1 meer in de app'",
+    "fast-check-and-debt-decisions/matrix-na.ui.test::HC-42 matrix not-applicable cells (1280px) > c12: every not-applicable cell is role=switch, aria-checked=false, aria-disabled=true and named 'niet van toepassing'",
+    "fast-check-and-debt-decisions/matrix-na.ui.test::HC-42 matrix not-applicable cells (390px) > c12: every not-applicable cell is role=switch, aria-checked=false, aria-disabled=true and named 'niet van toepassing'",
+    "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c10: a card ticked before the change (done, no remembered column) goes to 'todo' when unticked (store), while a 'doing' card returns to 'doing'",
+    "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c10: a card ticked before the change (done, no remembered column) goes to 'todo' when unticked (wall), while a 'doing' card returns to 'doing'",
+    "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c9: a card in 'doing' that is ticked and unticked on the wall is back in 'doing', on top",
+    "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c9: a card in 'inbox' that is ticked and unticked on the wall is back in 'inbox', on top",
+    "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c9: the same holds through store.setCardDone (the parent tick)",
+    "fast-check-and-debt-decisions/untick.test::HC-42 untick returns to the previous column > c9: ticking twice in a row does not lose the remembered column",
+    "fast-check-and-debt-decisions/wall-tag-colours.test::HC-42 wall tag colours > c11: each of Verjaardag, Deadline and Overig has its own rule in wall.css with a border colour distinct from the default and from each other",
+    "fast-check-and-debt-decisions/wall-tag-colours.test::HC-42 wall tag colours > c11: the text of each tag has contrast >= 4.5:1 against its background",
     "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c1: a valid Access token for each allowlisted parent signs that parent in",
     "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c2: a missing, expired, wrong-audience, wrong-issuer or badly signed token gets 401 and no data",
     "hc-connectors-access/access.test::HC-20b Cloudflare Access sign-in (fake issuer, test keys) > c3: a validly signed token for an email that is not on the two-parent allowlist gets 403",
@@ -646,5 +656,5 @@
     "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: the very first tick of the 07:xx hour queues it (no wait until 08:00, no jitter): a single run at 07:00 is enough",
     "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: when the first tick of the hour is later (07:30, 07:59) the mail is queued then, still before 08:00"
   ],
-  "sha": "a3c7ecf"
+  "sha": "dc68d81"
 }

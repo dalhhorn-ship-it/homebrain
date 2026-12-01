@@ -21,7 +21,6 @@ Plain vars in wrangler.jsonc (check, don't change):
 | Var | Production value | Why |
 |---|---|---|
 | `ENVIRONMENT` | `production` | Anything but `development`/`test` is production (fail closed, TD-003) |
-| `ADAPTERS` | `google` | `standin` makes every request 503 (T15) |
 | `AUTH_PROVIDER` | `access` | Cloudflare Access sign-in. `standin` only in development/test |
 | `OFFICE_HOURS` | `08:30-17:30` | Work-calendar busy check |
 | `DRIVE_DROP_OWNER` | optional, default `Dan` | Owner of the Social Schools klassenbrief card (HC-32) |
@@ -38,16 +37,14 @@ Secrets: `npx wrangler secret put <NAME>` (or dashboard). Never in wrangler.json
 | `WORK_EMAIL_DAN` | work invites | Dan's work address, the only extra invite recipient (T9, T10) |
 | `APP_URL` | yes | `https://<host>`, no trailing slash. Used for OAuth, Origin check, digest and invite links |
 | `PAUSED` | no (unset) | Kill switch, section 6. Keep unset normally |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_ASSISTANT_REFRESH_TOKEN` | no | Retired (HC-20b, ADR 0007). Do not set |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_ASSISTANT_REFRESH_TOKEN` | no | Retired (HC-20b, ADR 0007). Do not set. Unused; delete with `wrangler secret delete <NAME>`, same for `ADAPTERS` |
 
 No session secret: ids are random 256-bit values, only their SHA-256 is stored (section 7 ends sessions).
 
 ## 3. Database
 - [ ] Apply migrations **before** the code needing them: `npx wrangler d1 migrations apply homebrain --remote` (the Git build does not). Forward-only and additive. Check: `npx wrangler d1 migrations list homebrain --remote` shows nothing pending.
-- [ ] **0023_school_seed.sql (HC-35, data: School hours for Loui and Edial):** apply to the live database only with Dan's explicit yes.
-- [ ] **0024_date_notes.sql (HC-35, column):** apply with Dan's explicit yes, before the code that writes notes is deployed. Without it only saving an item with notes fails.
-- [ ] **0025_wall_ticks.sql (HC-37, audit table):** apply with Dan's explicit yes, before the code that ticks is deployed. Until applied a wall tick fails and Meer > Mijn week cannot list ticks. Check: `npx wrangler d1 execute homebrain --remote --command "SELECT count(*) FROM wall_ticks"`.
-- [ ] **0026_settings_audit.sql (HC-38, audit table):** apply with Dan's explicit yes, before the settings code. Until applied only saving a switch fails (503); the matrix still loads. Check: `... --command "SELECT count(*) FROM settings_audit"`.
+- [x] **0023-0026** (HC-35 School seed + date notes, HC-37 wall_ticks, HC-38 settings_audit): applied to live D1 2026-11-30.
+- [x] **0027_card_prev_column.sql (HC-43, column):** applied to live D1 2026-12-01 (Dan: "push en ja"). Without it ticking and unticking a card fail until applied (the UPDATE names the column), so apply before the deploy. Check: `npx wrangler d1 execute homebrain --remote --command "SELECT count(prev_column) FROM cards"`.
 
 ## 4. Go / no-go (all must be yes)
 - [ ] **Google sign-in implemented:** `googleProvider.complete` (src/features/auth/provider.ts) does token exchange and ID-token checks, with tests. **Today a parked stub: NO-GO.**
@@ -94,8 +91,7 @@ Example: `wrangler secret put PAUSED` with `invites,ingest`. Resume: `wrangler s
 | Ingest misbehaves (bad items, prompt injection) | `PAUSED=ingest` or pause the triage run; clean up in the review queue | Dan |
 | Wall link leaked | Meer -> Mijn week -> Link intrekken (`DELETE /api/app/wall/link`); create a new one for the tablet. `PAUSED=wall` stops the wall | Dan or partner |
 | Automation token leaked | `wrangler secret put AUTOMATION_TOKEN` with a new value; update the scheduled run's secret. Old token stops immediately | Dan |
-| OAuth client secret leaked | Reset in Google Cloud Console, then `wrangler secret put GOOGLE_CLIENT_SECRET` | Dan |
-| Assistant refresh token leaked | Revoke the app in the assistant account (Security -> third-party access), consent again, `wrangler secret put GOOGLE_ASSISTANT_REFRESH_TOKEN` | Dan |
+| Old Google OAuth secret or assistant refresh token still on the Worker | Revoke in Google (Cloud Console / account Security -> third-party access), then `wrangler secret delete` it; nothing reads them | Dan |
 | Session stolen / end all | `DELETE FROM sessions` on the remote D1 (`npx wrangler d1 execute homebrain --remote --command ...`). Lock out one person: remove them from `PARENTS` | Dan |
 
 Claude prepares commands and PRs for these; it never deploys, pushes to `main` or sets secrets.

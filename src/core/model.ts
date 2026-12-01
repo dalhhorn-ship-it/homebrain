@@ -31,7 +31,7 @@ export interface DateRow {
 export interface CardRow {
   id: string; system_key: string | null; title: string; notes: string; due: string | null; owner: Owner;
   status: "open" | "done"; column: string; type: CardType; test_date_id: string | null; kid_id: string | null;
-  created_at: string; position: number;
+  created_at: string; position: number; prev_column?: string | null;
 }
 export interface SummaryRow { id: string; text: string; kid_id: string | null; group_name: string | null; created_at: string }
 export interface ReviewItemRow {

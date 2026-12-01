@@ -1,0 +1,9 @@
+{
+ "questions": {
+  "fast-check-and-debt-decisions": [
+   "c9/c10 (HC-42): 'ticked' is exercised through POST /api/wall/cards/:id/done and store.setCardDone; no parent PATCH route is tested. A card in 'todo' that is ticked and unticked is not locked as its own test (passes today, so it cannot be admitted); c10 is locked together with the c9 'doing' round trip. 'No remembered column' is simulated by writing column=done,status=done directly in the cards table.",
+   "c11: the PRD names neither the selector nor the background nor the theme. Locked: a rule whose selector mentions the tag (`.block.t-Verjaardag` style, as for School/BSO/Toets), with a border colour distinct from var(--line-strong) and from the other two tags; text colour (rule's color, else the .block .tag colour) against the rule's background, else the .block background, using the night theme tokens (wall.html data-theme=night), as hex or var() only. Day theme is not checked.",
+   "c12: the PRD gives the label 'niet van toepassing' but not where it lives (aria-label on the switch assumed, or labelledby/enclosing label). Locked: exactly as many role=switch elements named with it as there are not-applicable cells (4), each aria-checked=false and aria-disabled=true, at 1280 and 390 px. The scope in this suite is HC-42 (criteria 9-12); criteria 1-8 (HC-40) and 13 (HC-41) are not covered here and acceptance.py map reports 1-8 unmapped (it does not parse the 'HC-42' section heading)."
+  ]
+ }
+}

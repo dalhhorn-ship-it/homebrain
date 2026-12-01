@@ -14,6 +14,8 @@ scope_in: All of BACKLOG M1 (HC-1..HC-16 + HC-8b): skeleton, threat model, data 
 scope_out: push/merge to main or production deploy; sending real invites or email; changing or labelling Gmail; creating or editing Google calendars; committing real emails or child data; push notifications and partner work calendar (M2); creating accounts or cloud resources (Cloudflare, Google OAuth): build against stand-ins and park with a note
 <!-- mission:end -->
 
+Report: [hc-phase1-report.md](hc-phase1-report.md).
+
 ## Brief
 Request: build Phase 1 of Home Copilot (M1: HC-1..HC-16 + HC-8b) autonomously from docs/GOAL.md and docs/OPERATING-MODEL.md; morning report for Dan.
 Plan of attack: (1) product-manager groups M1 into <=10 feature PRDs, approved by mission, assumptions recorded; copilothome is inspiration only. (2) software-architect: threat model + design ADRs, stack confirm (Workers + D1 default), slice table. (3) test-writer: locked acceptance tests on Klassenbrief 4, anonymised batch set and an injection fixture. (4) up to 3 developers in parallel worktrees, landed one at a time on the mission branch after gate + reviewer. (5) task-completion-validator every item; ui-comprehensive-tester at phone/tablet/laptop. (6) HC-16 audit + checklist, karen + jenny, morning report.

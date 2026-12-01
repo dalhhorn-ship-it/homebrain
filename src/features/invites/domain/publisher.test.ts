@@ -220,6 +220,18 @@ describe("noise budget (monitor)", () => {
 });
 
 describe("guards and config", () => {
+  it("TD-027: a cancel drops recipients no longer in PARENTS", async () => {
+    const s = setup();
+    const { date } = await s.store.createDate(fam("Ouderavond"));
+    await s.go();
+    const C = "parent-c@example.test";
+    const t2 = { ...s.t.env, PARENTS: JSON.stringify([{ email: A, owner: "Dan" }, { email: C, owner: "Partner" }]) };
+    await s.store.updateDate(date.id, { status: "rejected" });
+    await runPublisher({ env: t2, db: s.t.db, clock: s.t.clock, targets: [familyTarget] }, s.store);
+    const row = await s.t.db.prepare("SELECT payload FROM deliveries WHERE op = 'event.cancel'").first<{ payload: string }>();
+    expect((JSON.parse(row!.payload) as { attendees: string[] }).attendees).toEqual([A]);
+  });
+
   it("c11: missing or broken PARENTS refuses to run with a clear error", async () => {
     for (const PARENTS of ["", "nope", JSON.stringify([{ email: A, owner: "Dan" }])]) {
       const s = setup({ PARENTS });

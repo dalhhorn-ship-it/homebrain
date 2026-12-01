@@ -25,6 +25,7 @@ describe("wall page", () => {
     expect(css).toMatch(/html, body \{[^}]*overflow: hidden/);
     expect(css).toMatch(/\.blocks \{[^}]*overflow-y: auto/); // a busy column scrolls, not the page
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,6}\b/); // design-system tokens only
+    for (const t of ["Verjaardag", "Deadline", "Overig"]) expect(css).toMatch(new RegExp(`\\.block\\.t-${t} \\.tag \\{[^}]*color: var\\(--`)); // HC-43: own colour per tag
   });
   it("shows the fixed Dutch strings of the design", () => {
     for (const s of ["Mijn week", "Weektaken", "Vandaag"]) expect(html + js).toContain(s);

@@ -49,7 +49,8 @@ export type AccessFail = "no_config" | "no_token" | "bad_format" | "bad_alg" | "
 
 /** The verified email claim, or null for any failure (missing config, fetch error, empty keys, bad token). */
 export async function verifyAccessEmail(env: Env, token: string | undefined, nowMs: number, onFail: (why: AccessFail) => void = () => {}): Promise<string | null> {
-  const no = (why: AccessFail) => { onFail(why); return null; };
+  let reported = false; // a throwing onFail must not be called twice (the catch below)
+  const no = (why: AccessFail) => { if (!reported) { reported = true; onFail(why); } return null; };
   const team = env.ACCESS_TEAM_DOMAIN?.trim();
   const aud = env.ACCESS_AUD?.trim();
   if (!team || !aud) return no("no_config");

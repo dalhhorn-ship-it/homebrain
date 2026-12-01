@@ -8,7 +8,7 @@ from . import sources as S
 
 GRAPH = "docs/knowledge-graph.json"
 ENTRY = ("CLAUDE.md", "docs/INDEX.md")  # entry points: never orphans
-GENERATED = ("docs/INDEX.md",)
+GENERATED = ("docs/INDEX.md", "docs/INDEX-SPECS.md")
 CAP = 15
 PATH_RE = re.compile(r"[\w.-]+(?:/[\w.-]+)+")
 EMPTY = "No docs graph yet: run `python3 scripts/docs_index.py` to generate docs/knowledge-graph.json."

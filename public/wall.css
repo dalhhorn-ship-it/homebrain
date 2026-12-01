@@ -22,3 +22,10 @@ h1, h2, p { margin: 0; }
 .btn:active, .seg button:active { background: var(--surface-hover); }
 @media (max-width: 800px) { .wall .days { grid-template-columns: repeat(7, minmax(130px, 1fr)); overflow-x: auto; } }
 [hidden] { display: none !important; }
+/* HC-43 / TD-050: own colour per wall tag (border and tag text) from the theme tokens; each is >= 4.5:1 on the wall background in night and day. */
+.board .block.t-Verjaardag { border-left-color: var(--kid-3); }
+.board .block.t-Verjaardag .tag { color: var(--kid-3); border-color: var(--kid-3); }
+.board .block.t-Deadline { border-left-color: var(--warning); }
+.board .block.t-Deadline .tag { color: var(--warning); border-color: var(--warning); }
+.board .block.t-Overig { border-left-color: var(--ink-muted); }
+.board .block.t-Overig .tag { color: var(--ink-muted); border-color: var(--ink-muted); }

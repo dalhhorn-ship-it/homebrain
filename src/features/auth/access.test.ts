@@ -96,6 +96,17 @@ describe("verifyAccessEmail fails closed", () => {
     expect(await why(env(), tok("k1", {}, "HS256"))).toBe("bad_alg");
     expect(await why(env(), tok("nope"))).toBe("no_key");
   });
+  it("reports bad_format, bad_sig, nbf and no_email, and calls a throwing onFail once (TD-031)", async () => {
+    stub(keys("k1"));
+    const why = async (t: string) => { let r = ""; await verifyAccessEmail(env(), t, NOW, (x) => { r = x; }); return r; };
+    expect(await why("a.b")).toBe("bad_format");
+    expect(await why(tok().split(".").slice(0, 2).join(".") + "." + b64("x".repeat(256)))).toBe("bad_sig");
+    expect(await why(tok("k1", { nbf: sec + 3600 }))).toBe("nbf");
+    expect(await why(tok("k1", { email: "" }))).toBe("no_email");
+    let calls = 0;
+    expect(await verifyAccessEmail(env(), "a.b", NOW, () => { calls++; throw new Error("boom"); })).toBeNull();
+    expect(calls).toBe(1);
+  });
   it("allows 60s of clock skew on nbf (exp stays strict), not more", async () => {
     stub(keys("k1"));
     expect(await verifyAccessEmail(env(), tok("k1", { exp: sec - 10 }), NOW)).toBeNull();
