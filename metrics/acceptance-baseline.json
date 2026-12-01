@@ -255,7 +255,6 @@
     "mobile-ux-act-paths/connection.ui.test::HC-32 slice 7: no connection is not logged out > c47: with a valid session but no connection, opening the app shows 'Geen verbinding' with 'Opnieuw proberen'; the login screen only follows a real 'not signed in' answer",
     "mobile-ux-act-paths/connection.ui.test::HC-32 slice 7: no connection is not logged out > c48: with the connection gone, switching tab replaces 'Laden...' with 'geen verbinding' and a retry within 5 seconds",
     "mobile-ux-act-paths/connection.ui.test::HC-32 slice 7: tabs remembered in the session, instant ticks > c49: switching back to a tab loaded earlier shows its previous content at once and refreshes in the background",
-    "mobile-ux-act-paths/connection.ui.test::HC-32 slice 7: tabs remembered in the session, instant ticks > c50: ticking a practise moment on Toetsen shows the new state within 100 ms; a failed save reverts with a message",
     "mobile-ux-act-paths/connection.ui.test::HC-32 slice 7: tabs remembered in the session, instant ticks > c50: ticking a task shows the new state within 100 ms; when saving fails it reverts and a message says so",
     "mobile-ux-act-paths/controleren.ui.test::HC-32 slice 4: Weggooien with undo > c29: Weggooien removes the item at once and offers Ongedaan maken for at least 5 seconds; tapping it restores the item unchanged",
     "mobile-ux-act-paths/controleren.ui.test::HC-32 slice 4: Weggooien with undo > c29: without undo the discard goes through (after the undo window the item stays gone)",
