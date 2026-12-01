@@ -1,0 +1,14 @@
+{
+ "questions": {
+  "settings-kanban-channel": [
+   "Routes, ids and shapes are not in the PRD; the suite follows ADR 0017 plus channel id `kanban` (GET/PUT /api/app/settings/channels {row, channel:'kanban', enabled}, POST .../restore, cells keyed by channel id, audit[{at,by,action,row,channel,old,new}]). Adapters live in helpers.ts. Please name the contract in the PRD or an ADR 0017 addendum.",
+   "c2: the PRD says the run result counts skipped items as 'overgeslagen door instelling' but names no field. Locked weakly: the finish body, mail post bodies or GET /api/app/runs, as JSON text, contains 'overgeslagen door instelling' within 40 non-digit characters of the number 3 (the test has 3 practice moments); with all switches on it must not show a non-zero count. The exact field/shape is not locked.",
+   "c4: 'existing cards stay on the Taken board, in the wall and the mails' is locked at store level only (cards unchanged after the switches go off); the board, wall and mail renderings are not asserted (no markup or route named for the board).",
+   "c5: the practice-topup route (POST /api/automation/v1/practice-topup {apply:true}) is used as the public entry; the response shape and how many cards it creates with Oefenen on are not locked (only >0 with on, none with off).",
+   "c6: 'a card created by hand' is exercised through store.createCard, not an HTTP route (none named in the PRD). Taken, Oefenen and Meenemen are all off while checking + Plan, rollover and Drive-drop; 'any switch off' for each single switch is not enumerated.",
+   "c8: a non-boolean `enabled` for kanban is not tested (the PRD only says boolean gives 200). Whether an unknown row for kanban answers 400 is covered only for the date rows and Schema.",
+   "c11/c1 UI: the PRD names no markup for the helper line; locked as visible text containing 'geldt voor nieuwe kaarten uit mail' and 'bestaande kaarten blijven staan'. The laptop grid layout (fourth column position) and 44 px tap area for the Kanban switch are not re-tested (HC-38 matrix UI tests cover the 44 px rule; they need the 33->44 cell update the PRD mentions). Kanban 'dash' cells for non-card rows are asserted in the API (applicable:false) but the DOM dash is not asserted in this suite.",
+   "c12: 'stored data unchanged' is locked as: calendar_settings rows with calendar != 'kanban' are identical after Kanban flips and restore. Open PRD question 1 (+ Plan pre-tick/hide of oefenen when off) and 3 (hide open cards) are not tested; the PRD recommends 'no' but leaves them open."
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 # PRD: Triage catches near-duplicate tests and events
 
-> Status: approved · 2026-12-01 · by user in chat ("ok ik volg je antwoorden", incl. recommended answers) · Owner: product-manager · Backlog: HC-51 (proposed; next after HC-50, re-checked in docs/BACKLOG.md)
+> Status: approved · 2026-12-01 · by user in chat ("ok ik volg je antwoorden", incl. recommended answers) · Owner: product-manager · Backlog: HC-55 (proposed; next after HC-53, re-checked in docs/BACKLOG.md)
 
 ## Problem
 A class letter forwarded twice (incident 2026-12-01) created duplicate tests ("Topografie 'Groningen'" 7 Dec, "Engels song 5" 16 Dec). Copy 1 had kid Loui; copy 2 had no kid (unknown group "groep 6" vs known "Groep 6B"). The exact dedup key (`kind|title|start|kidId`) differs by kid, so both were created, each with its own practice cards. Same gap for: the same event with a time vs without, and slightly different wording ("Kerstviering" vs "Kerstvoorstelling groep 6"). Parents then see double items and double reminders.

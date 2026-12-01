@@ -109,13 +109,13 @@ describe("kids and groups", () => {
     expect((await store.kids()).map((k) => k.name)).toEqual(["Edial", "Loui"]);
     expect(await store.groups()).toHaveLength(2);
   });
-  it("prefixGroup returns the one known group that starts with the tag (HC-52)", () => {
+  it("prefixGroup returns the one known group that starts with the tag (HC-54)", () => {
     expect(prefixGroup("groep 6", ["Groep 6B", "Groep 1/2B"])).toBe("Groep 6B");
     expect(prefixGroup("6", ["Groep 6B", "Groep 6A"])).toBeNull();
     expect(prefixGroup("7", ["Groep 6B"])).toBeNull();
     expect(prefixGroup("  ", ["Groep 6B"])).toBeNull();
   });
-  it("an unknown 'groep 6' resolves to the single known 6x group, not to two (HC-52)", async () => {
+  it("an unknown 'groep 6' resolves to the single known 6x group, not to two (HC-54)", async () => {
     expect((await store.resolveGroup("groep 6"))?.id).toBe("loui");
     await db.prepare("INSERT INTO groups (name, kid_id) VALUES ('Groep 6A', 'edial')").run();
     expect(await store.resolveGroup("groep 6")).toBeNull();
@@ -218,7 +218,7 @@ describe("dates before migration 0024 (notes column)", () => {
   });
 });
 
-describe("nearMatch (HC-51)", () => {
+describe("nearMatch (HC-55)", () => {
   const t = (title: string, over: Record<string, unknown> = {}) => ({ kind: "test" as const, title, start: "2026-12-07", kidId: null as string | null, ...over });
   it("tokens drop accents, stopwords and group words", () => {
     expect(titleTokens("Topografie 'Groningen' groep 6B")).toEqual(["topografie", "groningen"]);

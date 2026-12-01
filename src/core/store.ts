@@ -42,7 +42,7 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
     if (!input.reason.trim() || input.reason.length > 200) throw new ValidationError("reason required (max 200)");
     if (input.targetId.length > 100) throw new ValidationError("target id too long");
     const id = newId();
-    // `payload` is named only when given, so a database without migration 0029 still accepts every other review item.
+    // `payload` is named only when given, so a database without migration 0030 still accepts every other review item.
     const cols = ["id", "target_type", "target_id", "reason", "confidence", "state", "created_at"];
     const vals: unknown[] = [id, input.targetType, input.targetId, input.reason, input.confidence ?? null, "open", nowIso()];
     if (input.payload !== undefined) { cols.push("payload"); vals.push(JSON.stringify(input.payload)); }
@@ -71,7 +71,7 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       for (const g of known) {
         if (normaliseGroup(g.name) === key) return one<Kid>("SELECT id, name FROM kids WHERE id = ?", g.kid_id);
       }
-      const near = prefixGroup(tag, known.map((g) => g.name)); // HC-52: "groep 6" -> the single "Groep 6B"
+      const near = prefixGroup(tag, known.map((g) => g.name)); // HC-54: "groep 6" -> the single "Groep 6B"
       const hit = near && known.find((g) => g.name === near);
       if (hit) return one<Kid>("SELECT id, name FROM kids WHERE id = ?", hit.kid_id);
       if (target) await createReviewItem({ targetType: target.type, targetId: target.id, reason: "unknown_group" });
@@ -83,7 +83,7 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
     async createDate(input: DateInput, opts: { keySuffix?: string } = {}): Promise<{ date: DateRow; created: boolean }> {
       const v = parse(dateInput, input);
       await assertKid(v.kidId);
-      // A suffix (HC-51 "Apart houden") makes the key distinct so the Date is not swallowed by the one it was kept apart from.
+      // A suffix (HC-55 "Apart houden") makes the key distinct so the Date is not swallowed by the one it was kept apart from.
       const plain = dedupKey({ kind: v.kind, title: v.title, start: v.start, kidId: v.kidId });
       const key = opts.keySuffix ? plain.replace("|", `~${opts.keySuffix}|`) : plain;
       // `notes` is named only when there is text, so a database without migration 0024 still accepts every other date.
@@ -117,7 +117,18 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
         `UPDATE dates SET title = ?, start = ?, "end" = ?, all_day = ?, kid_id = ?, visibility = ?, status = ?, dedup_key = ? WHERE id = ?`,
       ).bind(v.title, v.start, v.end ?? null, v.allDay, v.kidId ?? null, v.visibility, v.status, key, id).run();
       if (patch.notes !== undefined) await db.prepare("UPDATE dates SET notes = ? WHERE id = ?").bind(v.notes, id).run();
+      // HC-53: an approval belongs to the start it was given for.
+      if (v.start !== cur.start) await db.prepare("UPDATE dates SET approved_at = NULL WHERE id = ?").bind(id).run();
       return toDate((await one<Raw>("SELECT * FROM dates WHERE id = ?", id))!);
+    },
+    /** HC-53: marks a Date approved (confirmed + approved_at = now) or clears the approval (status untouched). Returns "not_found" for an unknown id and "rejected" when asked to approve a rejected Date (no change). Idempotent: an approved Date keeps its first moment. */
+    async setDateApproved(id: string, approved: boolean): Promise<"ok" | "not_found" | "rejected"> {
+      const cur = await one<Raw>("SELECT approved_at, status FROM dates WHERE id = ?", id);
+      if (!cur) return "not_found";
+      if (approved && cur.status === "rejected") return "rejected";
+      if (approved) await db.prepare("UPDATE dates SET status = 'confirmed', approved_at = COALESCE(approved_at, ?) WHERE id = ?").bind(nowIso(), id).run();
+      else await db.prepare("UPDATE dates SET approved_at = NULL WHERE id = ?").bind(id).run();
+      return "ok";
     },
     async getDate(id: string): Promise<DateRow | null> {
       const r = await one<Raw>("SELECT * FROM dates WHERE id = ?", id);
@@ -264,7 +275,7 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       many<{ item_type: "date" | "card"; item_id: string }>("SELECT item_type, item_id FROM summary_links WHERE summary_id = ? ORDER BY item_type, item_id", id),
 
     // Review items
-    /** The review item (any state) holding the proposal for this pair of existing Date and proposed item, or null (HC-51). */
+    /** The review item (any state) holding the proposal for this pair of existing Date and proposed item, or null (HC-55). */
     findPossibleDuplicate: (pairKey: string) =>
       one<ReviewItemRow>("SELECT * FROM review_items WHERE reason = 'possible_duplicate' AND json_extract(payload, '$.pairKey') = ? LIMIT 1", pairKey),
     getReviewItem: (id: string) => one<ReviewItemRow>("SELECT * FROM review_items WHERE id = ?", id),

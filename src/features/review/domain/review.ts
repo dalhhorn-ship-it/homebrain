@@ -9,10 +9,12 @@ import { createPracticeCards, createProposedDate, duplicatePayload, mergeFill, p
 import { dedupKey } from "../../../core/dedup";
 import { localParts } from "../../../platform/clock";
 import { movePracticeCards } from "./practice-move";
+import { channelAllows, loadChannelSettings } from "../../../core/channels";
 import type { Db } from "../../../platform/db";
 
 export const MOVED = "Verplaatst?";
 export const CANCELLED = "Geannuleerd?";
+export const APPROVED = "Goedgekeurd?";
 
 export type Needs = "newStart" | "kid" | "date" | null;
 export interface ReviewEntry {
@@ -23,7 +25,7 @@ export interface ReviewEntry {
   mail: MailLink | null;
   /** First line of the mail summary behind the proposal (the mail subject is not stored), or null. */
   summary: string | null;
-  /** HC-51: only for reason possible_duplicate. `existing` is null when that Date is gone. */
+  /** HC-55: only for reason possible_duplicate. `existing` is null when that Date is gone. */
   duplicate?: DuplicateView;
 }
 export interface DuplicateView {
@@ -69,10 +71,11 @@ export function reasonLabel(reason: string): string {
   if (reason === POSSIBLE_DUPLICATE) return "Mogelijke dubbeling";
   if (reason.startsWith(MOVED)) return "Verplaatst?";
   if (reason.startsWith(CANCELLED)) return "Geannuleerd?";
+  if (reason.startsWith(APPROVED)) return "Goedgekeurd?";
   if (reason.startsWith("unresolved_date")) return "Datum niet te bepalen";
   return reason.slice(0, 80);
 }
-const isChange = (r: string) => r.startsWith(MOVED) || r.startsWith(CANCELLED);
+const isChange = (r: string) => r.startsWith(MOVED) || r.startsWith(CANCELLED) || r.startsWith(APPROVED);
 const stripReason = (r: string) => r.slice(r.indexOf(": ") + 2);
 
 export function createReviewService(store: Store, db: Db, now: () => string) {
@@ -184,6 +187,7 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
       if (it.reason === "unknown_group" && kidId === undefined && !t.date.kid_id) throw new ValidationError("kid required");
       const end = e.end !== undefined || !e.start ? e.end : shiftEnd(t.date, e.start);
       await store.updateDate(t.date.id, clean({ title: e.title, start: e.start, end, kidId, visibility: e.visibility, status: "confirmed" }));
+      if (it.reason === APPROVED) await store.setDateApproved(t.date.id, true); // HC-53: accepting "Goedgekeurd?" approves the Date
       if (it.reason.startsWith(MOVED) && t.date.kind === "test" && e.start) {
         // The accept already succeeded: a failure moving practice cards must not reopen the item or lose it.
         try { await movePracticeCards(store, db, t.date.id, t.date.start, e.start, now()); } catch { console.error("practice cards not moved after accepted test move"); }
@@ -200,7 +204,7 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
     }
   }
 
-  /** HC-51 "Samenvoegen": the existing Date keeps its values, only empty fields are filled (see mergeFill); no second Date. */
+  /** HC-55 "Samenvoegen": the existing Date keeps its values, only empty fields are filled (see mergeFill); no second Date. */
   async function applyMerge(it: ReviewItemRow, p: DuplicatePayload): Promise<void> {
     const ex = (await target(it))?.date;
     if (!ex) throw new ValidationError("target gone");
@@ -219,18 +223,18 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
       throw err;
     }
     await store.addSourceLink("date", ex.id, pr.source);
-    if (fill.includes("oefenkaarten")) {
+    if (fill.includes("oefenkaarten") && channelAllows(await loadChannelSettings(db), "kanban", "oefenen")) {
       const merged = (await store.getDate(ex.id))!;
       await createPracticeCards(store, merged, merged.kid_id, today());
     }
   }
 
-  /** HC-51 "Apart houden": the proposed Date and its practice cards are created, with the usual flags. */
+  /** HC-55 "Apart houden": the proposed Date and its practice cards are created, with the usual flags. */
   async function applyApart(p: DuplicatePayload): Promise<void> {
     const pr = p.proposed;
     // Same dedup key as the existing Date (all-day vs timed): keep it apart under its own key, or it would be swallowed.
     const clash = (await store.listDates()).some((d) => d.dedup_key === dedupKey(pr));
-    const { date, created } = await createProposedDate(store, pr, today(), true, clash ? pairSuffix(p.pairKey) : undefined);
+    const { date, created } = await createProposedDate(store, pr, today(), channelAllows(await loadChannelSettings(db), "kanban", "oefenen"), clash ? pairSuffix(p.pairKey) : undefined);
     if (!created) return;
     const flag = (reason: string) => store.createReviewItem({ targetType: "date", targetId: date.id, reason, confidence: pr.confidence });
     if ((pr.confidence ?? 1) < 0.7) await flag("low_confidence");

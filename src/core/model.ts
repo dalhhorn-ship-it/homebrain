@@ -27,6 +27,7 @@ export interface DateRow {
   id: string; title: string; start: string; end: string | null; all_day: boolean; kind: DateKind;
   kid_id: string | null; visibility: Visibility; dedup_key: string; confidence: number | null;
   status: DateStatus; attend: boolean; created_at: string; /** Free plain-text notes (HC-35); "" when none. Optional in the type only so locked test fixtures that predate it still compile; the database always has it. */ notes?: string;
+  /** HC-53: when the BSO/school approved this Date (ISO instant), or null. Optional in the type for old fixtures. */ approved_at?: string | null;
 }
 export interface CardRow {
   id: string; system_key: string | null; title: string; notes: string; due: string | null; owner: Owner;
@@ -37,7 +38,7 @@ export interface SummaryRow { id: string; text: string; kid_id: string | null; g
 export interface ReviewItemRow {
   id: string; target_type: ItemType; target_id: string; reason: string; confidence: number | null;
   state: ReviewState; created_at: string;
-  /** JSON text; only reason 'possible_duplicate' sets it (migration 0029, ADR 0020). */
+  /** JSON text; only reason 'possible_duplicate' sets it (migration 0030, ADR 0020). */
   payload?: string | null;
 }
 export interface RunReportRow {

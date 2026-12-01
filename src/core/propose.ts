@@ -1,4 +1,4 @@
-// HC-51 (ADR 0020): a Date held back as a possible duplicate. The proposal is stored on its review item; this module holds
+// HC-55 (ADR 0020): a Date held back as a possible duplicate. The proposal is stored on its review item; this module holds
 // the payload contract, the fill rule shared by list and merge, and the one path that turns a proposal into a Date plus
 // practice cards (triage creates through it, and so does "Apart houden").
 import { z } from "zod";

@@ -13,6 +13,8 @@ export const COLUMN_LABELS: Record<Column, string> = { inbox: "Nieuw", todo: "Te
 export interface DateView {
   id: string; title: string; day: string; endDay: string | null; time: string | null; allDay: boolean;
   kind: DateKind; kidId: string | null; layer: Visibility; status: DateRow["status"]; attend: boolean;
+  /** HC-53: ISO instant the BSO/school approved this Date, or null. */
+  approvedAt: string | null;
   mail: MailLink | null;
   /** First safe http/https link in the Date's notes (HC-35), shown as "Bron"; absent when there is none. */
   source?: string;
@@ -41,7 +43,7 @@ export function toDateView(r: DateRow, mail?: MailSources): DateView {
   return {
     ...(source ? { source } : {}),
     id: r.id, title: r.title, day: dayOf(r.start, r.all_day), endDay: r.end ? dayOf(r.end, r.all_day) : null,
-    time: p ? p.time : null, allDay: r.all_day, kind: r.kind, kidId: r.kid_id, layer: r.visibility, status: r.status, attend: r.attend,
+    time: p ? p.time : null, allDay: r.all_day, kind: r.kind, kidId: r.kid_id, layer: r.visibility, status: r.status, attend: r.attend, approvedAt: r.approved_at ?? null,
     mail: mailLinkOf(mail instanceof Map ? mail.get(`date:${r.id}`) : null) // instanceof: callers may pass toDateView straight to Array.map,
   };
 }
@@ -87,7 +89,7 @@ export function scheduleViews(entries: ScheduleEntry[], from: string, to: string
   const byId = new Map(entries.map((e) => [e.id, e]));
   return occurrences(entries, from, to, spans).filter((o) => !(HIDE_SCHOOL_IN_AGENDA && isSchoolTitle(o.title))).map((o) => ({
     id: `schedule:${o.entryId}:${o.date}`, title: o.dayPart ? `${o.title} - ${whenLabel(byId.get(o.entryId)!)}` : o.title, day: o.date, endDay: null,
-    time: o.start, allDay: o.start === null, kind: "event" as const, kidId: o.kidId, layer: "family" as const, status: "confirmed" as const, attend: false, mail: null,
+    time: o.start, allDay: o.start === null, kind: "event" as const, kidId: o.kidId, layer: "family" as const, status: "confirmed" as const, attend: false, approvedAt: null, mail: null,
   }));
 }
 

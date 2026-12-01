@@ -16,7 +16,7 @@ export interface Actions {
   /** `false` = the request failed (undefined counts as success). */
   accept(id: string, edit?: Record<string, unknown>): Promise<boolean | void>;
   discard(id: string): Promise<boolean | void>;
-  /** HC-51: decide a possible_duplicate item; `existingTitle` names the Date in the notice. */
+  /** HC-55: decide a possible_duplicate item; `existingTitle` names the Date in the notice. */
   decide(id: string, decision: "merge" | "apart", existingTitle?: string): Promise<boolean | void>;
 }
 
@@ -35,7 +35,7 @@ const dayOf = (v: string | null | undefined) => {
 const timeOf = (v: string | null | undefined, hasTime: boolean) => (v && hasTime && v.length > 10 ? localParts(new Date(v)).time : "");
 const sourceWord = (ref: string | null) => (ref ? "Schoolmail" : "");
 
-/** HC-51: side-by-side card for a held-back near-duplicate. Samenvoegen / Apart houden are the only actions. */
+/** HC-55: side-by-side card for a held-back near-duplicate. Samenvoegen / Apart houden are the only actions. */
 function DuplicateCard({ item, kids, act, focused }: { item: ReviewEntry; kids: Kid[]; act: Actions; focused?: boolean }) {
   const d = item.duplicate ?? { existing: null, proposed: { title: item.title, start: "", hasTime: false, kidId: null, source: null, notes: "" }, fill: [] };
   const ex = d.existing;

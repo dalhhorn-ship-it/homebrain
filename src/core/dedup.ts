@@ -21,7 +21,7 @@ export function dedupKey(d: { kind: DateKind; title: string; start: string; kidI
   return [d.kind, t, startDateOf(d.start), d.kidId ?? ""].join("|");
 }
 
-// HC-51 near-duplicate matching: simple and explainable (no ML). Titles compare by normalised token overlap.
+// HC-55 near-duplicate matching: simple and explainable (no ML). Titles compare by normalised token overlap.
 export const NEAR_THRESHOLD = 0.6;
 /** Words that carry no identity: articles, filler and school group words ("groep 6", "klas"). Tuned on the 2026-12-01 fixture. */
 const STOPWORDS = new Set(["de", "het", "een", "en", "van", "voor", "op", "in", "met", "aan", "bij", "om", "te", "is", "groep", "klas", "les", "dag"]);

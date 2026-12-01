@@ -1,4 +1,4 @@
-// HC-51: near-duplicate proposals end to end through the public APIs: triage holds, Controleren decides.
+// HC-55: near-duplicate proposals end to end through the public APIs: triage holds, Controleren decides.
 import { beforeEach, describe, expect, it } from "vitest";
 import { createStore } from "../../core/store";
 import { createTestApp, TEST_AUTOMATION_TOKEN } from "../../platform/testing";
@@ -35,7 +35,7 @@ async function setup() {
 }
 const TOPO = { title: "Topografie 'Groningen'" };
 
-describe("possible duplicates (HC-51)", () => {
+describe("possible duplicates (HC-55)", () => {
   it("holds a near-match without Date or Cards, once, and counts it apart from duplicates", async () => {
     const s = await setup();
     await s.mail(TOPO, "Groep 6B");

@@ -32,7 +32,7 @@ export function RunRow({ run }: { run: RunView }) {
         <dt>Gemaakt</dt>
         <dd>{run.made.dates} data, {run.made.cards} taken, {run.made.review} te controleren{run.made.created ? `, ${run.made.created} nieuw` : ""}{run.made.possibleDuplicates ? `, ${run.made.possibleDuplicates === 1 ? "1 mogelijke dubbeling" : `${run.made.possibleDuplicates} mogelijke dubbelingen`}` : ""}
           <ul>{run.items.map((i, k) => <li key={k}>{plain(i.title)}{tech && i.source ? <span class="mono muted"> mail {i.source}</span> : null}</li>)}</ul></dd>
-        <dt>Weggelaten</dt><dd>{run.dropSplit.past} verleden, {run.dropSplit.boilerplate} standaardtekst</dd>
+        <dt>Weggelaten</dt><dd>{run.dropSplit.past} verleden, {run.dropSplit.boilerplate} standaardtekst{run.skippedBySetting ? `, ${run.skippedBySetting} overgeslagen door instelling` : ""}</dd>
         <dt>Doorgestuurd</dt><dd>{run.sentOn} uitnodigingen; tegengehouden door budget: {run.heldBackActive ? run.heldBack : "nog niet actief"}</dd>
         <dt>Kosten</dt><dd>{run.tokensIn} in, {run.tokensOut} uit (tokens){run.durationSeconds !== null ? `, ${run.durationSeconds} s` : ""}</dd>
         <dt>Fouten</dt><dd>{run.errorReasons.length ? run.errorReasons.map(plainError).join(" ") : "geen"}{tech && run.errors.length ? <span class="mono muted"> {run.errors.join(", ")}</span> : null}</dd>

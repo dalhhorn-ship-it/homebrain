@@ -1,4 +1,4 @@
-// HC-51: the possible_duplicate card in Controleren (exact Dutch labels from the design) and its undo window.
+// HC-55: the possible_duplicate card in Controleren (exact Dutch labels from the design) and its undo window.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { goMeer as gotoMeer } from "../../../ui/phone-nav.testkit";
 import { P1, fixtures, installEnv, loadAll, mountApp, textOf, visibleName, wait, writes, type Mount, type N } from "../../../../tests/acceptance/mobile-ux-act-paths/helpers";

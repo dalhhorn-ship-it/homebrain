@@ -1,4 +1,4 @@
-# Design: possible_duplicate review item (HC-51)
+# Design: possible_duplicate review item (HC-55)
 
 Scope: one new card variant in Controleren (`src/features/review/ui/index.tsx`, `Row`) plus one line in the run report (`RunRow` in `src/features/runs/ui/index.tsx`). No new tokens, no new pages. Reuses `review-row`, `review-facts`, `btn`, `btn primary`, `form-actions`, `muted`, `Pill`, `Sheet`, the `onNotice` undo pattern.
 

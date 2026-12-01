@@ -21,7 +21,7 @@ import { PhoneMenuPanel, SearchResults } from "./chrome";
 import { searchItems } from "./search";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor } from "./range";
 import { CardItem, DateItem, Empty, KIND_ICONS, isLate, KidTag, reassignOf, SummaryCard, TaskRow } from "./components";
-import { BREAK_GLYPH, CalendarView, Legend } from "./tabs/Calendar";
+import { BREAK_GLYPH, CalendarView, Legend, markerGlyphs } from "./tabs/Calendar";
 import { MoreView } from "./tabs/More";
 import { OverviewView } from "./tabs/Overview";
 import { TasksView } from "./tabs/Tasks";
@@ -85,7 +85,7 @@ describe("components", () => {
     expect(squash(text(<OverviewView data={overview()} />))).toContain("Geen afspraken in deze periode");
     expect(squash(text(<OverviewView data={overview()} />))).toContain("Je hebt niets open staan");
     expect(squash(text(<CalendarView data={{ today: "2026-09-21", kids, dates: [] }} />))).toContain("Geen afspraken op deze dag");
-    expect(squash(text(<TestsView data={{ kids, tests: [] }} onTick={() => undefined} />))).toContain("Geen toetsen in zicht");
+    expect(squash(text(<TestsView data={{ kids, tests: [] }} />))).toContain("Geen toetsen in zicht");
     expect(squash(text(<TasksView data={{ me: "Dan", kids, cards: [] }} actions={{ patch() {}, create() {} }} />))).toContain("Nog geen taken");
     expect(squash(text(<NewsArchiveView data={{ kids, news: [] }} />))).toContain("Nog geen Schoolnieuws");
     expect(squash(text(<MoreView sections={[]} me="Dan" onLogout={() => undefined} />))).toContain("Instellingen");
@@ -120,13 +120,14 @@ describe("components", () => {
     for (const c of ["Nieuw", "Te doen", "Bezig", "Klaar", "Mijn taken 1", "Bord", "Lijst", "Klaar tonen", "Klus"]) expect(s).toContain(c);
   });
 
-  it("renders tests with tickable practise moments", () => {
-    const test = toDateView(dateRow({ id: "t", title: "Toets breuken", kind: "test", kid_id: "loui" }));
+  it("renders tests as a deadline list without practise moments (HC-52)", () => {
+    const test = toDateView(dateRow({ id: "t", title: "Toets breuken", kind: "test", kid_id: "loui", start: "2026-12-07" }));
+    const bare = toDateView(dateRow({ id: "u", title: "Engels song 6", kind: "test", kid_id: "loui", start: "2027-01-22" }));
     const moments = [cardRow({ id: "m1", title: "Blad 1", status: "done", column: "done" }), cardRow({ id: "m2", title: "Blad 2" })].map((r) => toCardView(r));
-    const s = squash(text(<TestsView data={{ kids, tests: [{ test, moments, doneCount: 1 }] }} onTick={() => undefined} />));
-    expect(s).toContain("Toets breuken");
-    expect(s).toContain("1/2 geoefend");
-    expect(s).toContain("✓");
+    const s = squash(text(<TestsView data={{ kids, tests: [{ test, moments, doneCount: 1 }, { test: bare, moments: [], doneCount: 0 }] }} />));
+    expect(s).toMatch(/Loui.*Toets breuken.*Engels song 6/);
+    for (const gone of ["geoefend", "Blad 1", "Blad 2", "✓", "Nog geen oefenmomenten"]) expect(s).not.toContain(gone);
+    expect(squash(text(<TestsView data={{ kids, tests: [] }} />))).not.toContain("oefenmomenten");
   });
 
   it("tapping a day only selects it; the '+ Plan op deze dag' button asks to plan on the selected date", () => {
@@ -382,5 +383,23 @@ describe("test subtitle (HC-34)", () => {
     expect(squash(text(<TaskRow card={toCardView(cardRow({ owner: "Dan" }))} kids={kids} me="Dan" />))).not.toContain("Toets");
     const t = squash(text(<TaskRow card={withDay({ due: "2026-11-20" })} kids={kids} me="Dan" today="2026-11-25" />));
     expect(t).toMatch(/Toets: di 8 dec.*20 nov.*te laat/);
+  });
+});
+
+describe("approved Dates (HC-53)", () => {
+  const approved = toDateView(dateRow({ id: "a", status: "confirmed", approved_at: "2026-12-01T10:00:00.000Z" }));
+  it("shows the Goedgekeurd pill instead of Bevestigd or Voorstel, and Bevestigd without approval", () => {
+    expect(squash(text(<DateItem date={approved} kids={kids} />))).toMatch(/✓ Goedgekeurd/);
+    expect(squash(text(<DateItem date={approved} kids={kids} />))).not.toMatch(/Bevestigd|Voorstel/);
+    expect(squash(text(<DateItem date={toDateView(dateRow({ status: "confirmed" }))} kids={kids} />))).toMatch(/Bevestigd/);
+  });
+  it("offers the manual action only when a handler is given, labelled by state", () => {
+    expect(squash(text(<DateItem date={approved} kids={kids} />))).not.toMatch(/Goedkeuring weghalen/);
+    expect(squash(text(<DateItem date={approved} kids={kids} onApproval={() => undefined} />))).toMatch(/Goedkeuring weghalen/);
+    expect(squash(text(<DateItem date={toDateView(dateRow({ status: "proposed" }))} kids={kids} onApproval={() => undefined} />))).toMatch(/Markeer als goedgekeurd/);
+  });
+  it("month-grid markers show ✓ in place of the kind marker for an approved Date", () => {
+    expect(markerGlyphs([approved]).map((m) => m.glyph)).toEqual(["✓"]);
+    expect(markerGlyphs([approved, toDateView(dateRow({ id: "b", kind: "test" }))]).map((m) => m.glyph)).toEqual(["✓", KIND_ICONS.test]);
   });
 });

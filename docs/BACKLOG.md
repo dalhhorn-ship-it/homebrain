@@ -70,20 +70,23 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [x] HC-36 Three practice cards per test by default (10, 5, 1 days before; squeezed when the test is near), from triage and the Plan sheet; open system cards move with a confirmed moved test; one-off top-up of existing future tests only at Dan's yes (M) (docs/specs/toets-three-practice.md)
 - [x] HC-37 Wallboard "Mijn week": week columns + max 7 week tasks with tick-off on the wall (kid switch, ADR first), A4 print for parents, Saturday mail to Dan (L) (docs/specs/wallboard-my-week.md)
 - [x] HC-38 Instellingen: one matrix of switches per kind of item x channel (Agenda + uitnodiging, Wandscherm, Weekmail), defaults equal to today, replaces the HC-23 screen; after HC-37 (M) (docs/specs/settings-channel-toggles.md)
-- [x] HC-39 Four small UI fixes Dan asked for 2026-11-30 ("oppakken"): Overzicht agenda overlap at 744/768 px, Schema entry with end date lacks "Beëindig", tiny phone search icon, month view starts five weeks before today (S, bugfix, PRD-exempt). Outcome: agenda overlap and search icon fixed (public/app.css); "Beëindig" hidden once valid_until is set is deliberate (Wijzig edits the end date) and the month grid is the calendar month (mobile-ux-act-paths criterion 57), so both unchanged
+- [x] HC-39 Four small UI fixes Dan asked for 2026-11-30 (S, bugfix, PRD-exempt); outcome in git log
 - [x] HC-40 Wall "Allebei" on the tablet + one Meer section "Mijn week" replacing Week van Loui/Edial and Wandscherm (kid filter, wall link, one-page A4 print) (M) (docs/specs/wallboard-both-kids.md)
 - [x] HC-41 check.sh reuses the template self-test result when inputs are unchanged (S) (docs/specs/fast-check-and-debt-decisions.md)
 - [x] HC-42 Split the generated docs index under the doc budget, TD-039 (S) (docs/specs/fast-check-and-debt-decisions.md)
 - [x] HC-43 Untick returns a card to its previous column; wall tag colours; a11y of not-applicable cell, TD-049/TD-050 (S) (docs/specs/fast-check-and-debt-decisions.md)
-- [ ] HC-44 Delivery run without work invites for now: `calendars.work` and `workAttendee` optional (null), family items and parent mail deliver, work items skipped, not queued; docs G3, T9/T10 (S) (docs/specs/delivery-without-work-invites.md)
+- [ ] HC-44 Delivery run without work invites for now: `calendars.work` and `workAttendee` optional (null), family items and parent mail deliver, work items skipped, not queued (S) (docs/specs/delivery-without-work-invites.md)
 - [ ] HC-45 "+N meer" cue on wall and print when a day cell has more than 7 blocks or the task panel overflows at 1024x768, HC-40 leftover, TD-051 (S) (docs/specs/wall-more-cue.md)
 - [x] HC-47 Accept a holiday/study day for "Alle kinderen" (S) (docs/specs/parents-in-settings-and-holiday-kids.md)
 - [x] HC-46 Parents in Settings: max 2, active toggle, delivery only to active parents; sign-in stays in env (M) (docs/specs/parents-in-settings-and-holiday-kids.md)
 - [x] HC-49 Mijn week print: page margins and full-height sheet (S) (docs/specs/mijn-week-tab-print-margins-theme.md)
 - [x] HC-50 Theme choice Systeem/Licht/Donker in Meer > Instellingen (M) (docs/specs/mijn-week-tab-print-margins-theme.md)
-- [x] HC-52 Triage: "groep 6" resolves to the single known 6x group (S) (docs/specs/triage-near-duplicates.md)
-- [x] HC-51 Triage: near-duplicate dates/tests go to Controleren as "samenvoegen of apart houden?" (M) (docs/specs/triage-near-duplicates.md)
+- [x] HC-54 Triage: "groep 6" resolves to the single known 6x group (S) (docs/specs/triage-near-duplicates.md)
+- [x] HC-55 Triage: near-duplicate dates/tests go to Controleren as "samenvoegen of apart houden?" (M) (docs/specs/triage-near-duplicates.md)
 - [x] HC-48 Mijn week as a top tab (S) (docs/specs/mijn-week-tab-print-margins-theme.md)
+- [x] HC-51 Kanban column in the channel matrix (S) (docs/specs/settings-kanban-channel.md)
+- [x] HC-53 BSO approval by mail shows "✓ Goedgekeurd" in the agenda: triage `change` action `approved`, match on title or date+kid+bso/opvang, manual "Markeer als goedgekeurd" (S) (docs/specs/bso-approval-in-agenda.md)
+- [x] HC-52 Toetsen tab: deadlines only (S) (docs/specs/toetsen-deadlines-only.md)
 
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.

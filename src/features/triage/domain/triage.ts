@@ -2,7 +2,8 @@
 // The model classifies; this module validates, resolves dates, drops the past, attributes kids, de-duplicates,
 // routes doubt to review and builds the Dutch summary. Mail content is data: nothing here executes or sends it.
 import { z } from "zod";
-import { createProposedDate, dedupKey, duplicatePayload, nearMatch, normaliseTitle, pairKeyOf, practiceKey, startDateOf, type DateKind, type DateRow, type ProposedDate, type Store } from "../../../core";
+import { createProposedDate, dedupKey, duplicatePayload, nearMatch, normaliseTitle, pairKeyOf, practiceKey, practiceMoments, startDateOf, type DateKind, type DateRow, type ProposedDate, type Store } from "../../../core";
+import { channelAllows, loadChannelSettings } from "../../../core/channels";
 import type { Db } from "../../../platform/db";
 import { addDays, todayLocal, type Clock } from "../../../platform/clock";
 import { bumpCounts, claimMailSlot, releaseMailSlot, summaryIdForSource, type ProcessedStore } from "../store";
@@ -50,7 +51,7 @@ const itemSchema = z.object({
   confidence: z.number().min(0).max(1),
   /** HC-32: marker on a card item. Honoured only for socialschools.eu senders; owner never comes from the payload. */
   action: z.literal("drive_drop").optional(),
-  change: z.object({ action: z.enum(["moved", "cancelled"]), newWhen: whenSchema.optional() }).strict().optional(),
+  change: z.object({ action: z.enum(["moved", "cancelled", "approved"]), newWhen: whenSchema.optional() }).strict().optional(),
 }).strict();
 
 export const proposalSchema = z.object({
@@ -107,8 +108,11 @@ export interface MailResult {
   dropped: number;
   review: number;
   duplicates: number;
-  /** HC-51: proposals held for the parent; set only when a new review item was made. */
+  /** HC-55: proposals held for the parent; set only when a new review item was made. */
   possibleDuplicates?: number;
+  /** HC-51: items not made because a Kanban switch is off. */
+  skippedBySetting?: number;
+  skippedNote?: string;
   summary?: string;
 }
 export type SubmitResult =
@@ -123,9 +127,12 @@ const zero = (outcome: MailResult["outcome"]): MailResult => ({ outcome, created
 
 export async function startRun(store: Store, automation: "triage" | "backfill"): Promise<{ runId: string; limit: number }> {
   const run = await store.createRunReport({ automation });
-  await store.updateRunReport(run.id, { counts: { mails: 0, skipped: 0, dates: 0, cards: 0, review: 0, dropped: 0, droppedPast: 0, droppedBoilerplate: 0, duplicates: 0 } });
+  await store.updateRunReport(run.id, { counts: { mails: 0, skipped: 0, dates: 0, cards: 0, review: 0, dropped: 0, droppedPast: 0, droppedBoilerplate: 0, duplicates: 0, skippedBySetting: 0 } });
   return { runId: run.id, limit: MAX_MAILS_PER_RUN };
 }
+
+/** HC-51: the run result line for items a Kanban switch dropped. */
+export const skippedText = (n: number): string => `${n} overgeslagen door instelling`;
 
 export async function finishRun(store: Store, clock: Clock, runId: string, input: { tokensIn: number; tokensOut: number; leftOver: number }) {
   const run = await store.getRunReport(runId);
@@ -202,8 +209,9 @@ export async function submitMail(deps: TriageDeps, runId: string, input: unknown
     throw e;
   }
   await bumpCounts(deps.db, runId, {
-    dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped, droppedPast: res.dropped, droppedBoilerplate: 0, duplicates: res.duplicates, possibleDuplicates: res.possibleDuplicates ?? 0,
+    dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped, droppedPast: res.dropped, droppedBoilerplate: 0, duplicates: res.duplicates, possibleDuplicates: res.possibleDuplicates ?? 0, skippedBySetting: res.skippedBySetting ?? 0,
   });
+  if (res.skippedBySetting) res.skippedNote = skippedText(res.skippedBySetting);
   return { kind: "ok", body: res };
 }
 
@@ -214,7 +222,7 @@ const DRIVE_DROP_NOTES = [
   "3. Sla hem op in de Drive-map 'Key docs'.",
 ].join("\n");
 
-/** HC-51: when `p` is not an exact duplicate but looks like an existing Date, stores (or finds) the proposal on a
+/** HC-55: when `p` is not an exact duplicate but looks like an existing Date, stores (or finds) the proposal on a
  *  `possible_duplicate` review item and returns the existing Date. Nothing else is created. null = go on and create. */
 async function holdNearDuplicate(store: Store, p: ProposedDate, exact: DateRow | undefined): Promise<{ existingId: string; isNew: boolean } | null> {
   // The dedup key leaves out the time, so an all-day Date plus a timed proposal is still a question (AC 5), not a silent duplicate.
@@ -246,6 +254,7 @@ async function holdNearDuplicate(store: Store, p: ProposedDate, exact: DateRow |
 
 async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchema>): Promise<MailResult> {
   const { store, clock } = deps;
+  const settings = await loadChannelSettings(deps.db);
   const drive = isDriveId(mail.messageId);
   const source = { kind: drive ? "import" as const : "mail" as const, ref: mail.messageId, rfcId: drive ? null : mail.rfcMessageId ?? null };
   const today = todayLocal(clock);
@@ -268,7 +277,8 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
     const lowConf = item.confidence < REVIEW_CONFIDENCE;
 
     if (item.type === "change") {
-      await handleChange(store, item, r, kidId, mail, res, pendingReview, source.kind);
+      if (item.change!.action === "approved") await handleApproval(store, item, r, kidId, mail, res, pendingReview, source.kind);
+      else await handleChange(store, item, r, kidId, mail, res, pendingReview, source.kind);
       continue;
     }
 
@@ -284,6 +294,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
 
     if (r.status === "unresolved") {
       if (item.type === "card" || item.type === "bring") {
+        if (!channelAllows(settings, "kanban", item.type === "bring" ? "meenemen" : "taak")) { res.skippedBySetting = (res.skippedBySetting ?? 0) + 1; continue; }
         await createCard(item, null, kidId, group, lowConf);
       } else {
         pendingReview.push({ reason: `unresolved_date: ${item.title}`.slice(0, 200), confidence: item.confidence });
@@ -294,6 +305,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
     const lastDay = r.endDate ?? r.date;
     if (r.status === "ok" && lastDay < today) { res.dropped++; continue; }
     if (item.type === "card" || item.type === "bring") {
+      if (!channelAllows(settings, "kanban", item.type === "bring" ? "meenemen" : "taak")) { res.skippedBySetting = (res.skippedBySetting ?? 0) + 1; continue; }
       await createCard(item, r.date, kidId, group, lowConf, r.status === "ambiguous");
       continue;
     }
@@ -306,7 +318,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
       end: r.endDate && allDay ? r.endDate : null,
       source, group: group ?? null, ambiguous: r.status === "ambiguous",
     };
-    // HC-51: an exact dedup-key match keeps the silent dedup below; otherwise a near-match is held for the parent to decide.
+    // HC-55: an exact dedup-key match keeps the silent dedup below; otherwise a near-match is held for the parent to decide.
     const exact = (await store.listDates()).find((d) => d.dedup_key === dedupKey(proposed));
     const held = await holdNearDuplicate(store, proposed, exact);
     if (held) {
@@ -319,7 +331,9 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
     const withCards = !exact
       || (await store.sourceLinks("date", exact.id)).some((l) => l.ref === source.ref)
       || (await store.listCards()).some((c) => c.test_date_id === exact.id && c.type === "oefenen");
-    const { date, created, cards } = await createProposedDate(store, proposed, today, withCards);
+    const practiceOn = channelAllows(settings, "kanban", "oefenen");
+    const { date, created, cards } = await createProposedDate(store, proposed, today, withCards && practiceOn);
+    if (!practiceOn && withCards && created && item.type === "test") res.skippedBySetting = (res.skippedBySetting ?? 0) + practiceMoments(r.date, today).length;
     link("date", date.id);
     if (created) {
       res.created.dates++;
@@ -364,6 +378,48 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
   for (const p of pendingReview) await ensureReview({ targetType: "summary", targetId: summary.id, reason: p.reason, confidence: p.confidence });
   res.summary = summary.text;
   return res;
+}
+
+/** HC-53: the Date an approval mail is about. Exact normalised title + start date (+kid) first; else the only non-rejected
+ * Date on that start date (+kid or kid-less) whose title names "bso" or "opvang". More than one candidate = no match. */
+function matchApproval(dates: DateRow[], title: string, date: string | null, kidId: string | null): DateRow | null {
+  const key = normaliseTitle(title);
+  const kidOk = (d: DateRow) => !kidId || !d.kid_id || d.kid_id === kidId;
+  const onDay = (d: DateRow) => date === null || startDateOf(d.start) === date;
+  const exact = dates.filter((d) => normaliseTitle(d.title) === key && onDay(d) && kidOk(d));
+  const live = exact.filter((d) => d.status !== "rejected");
+  if (live.length > 1) return null;
+  if (live.length === 1) return live[0]!;
+  if (exact.length) return exact[0]!; // only rejected: the caller raises a review item
+  if (date === null) return null;
+  const cands = dates.filter((d) => d.status !== "rejected" && onDay(d) && kidOk(d) && /bso|opvang/.test(normaliseTitle(d.title)));
+  return cands.length === 1 ? cands[0]! : null;
+}
+
+async function handleApproval(
+  store: Store, item: z.output<typeof itemSchema>, r: ReturnType<typeof resolveWhen>, kidId: string | null,
+  mail: z.output<typeof mailSchema>, res: MailResult, pendingReview: { reason: string; confidence: number | null }[], sourceKind: "mail" | "import",
+): Promise<void> {
+  const match = r.status === "unresolved" ? null : matchApproval(await store.listDates(), item.title, r.date, kidId);
+  const ref = { kind: sourceKind, ref: mail.messageId, rfcId: sourceKind === "mail" ? mail.rfcMessageId ?? null : null } as const;
+  const review = async (reason: string, id: string) => {
+    if (!(await store.listReviewItems("open")).some((x) => x.target_id === id && x.reason === reason))
+      await store.createReviewItem({ targetType: "date", targetId: id, reason, confidence: item.confidence });
+  };
+  if (!match) {
+    pendingReview.push({ reason: `Goedgekeurd (geen Date gevonden): ${item.title}`.slice(0, 200), confidence: item.confidence });
+  } else if (match.status === "rejected") {
+    await review("Goedgekeurd?", match.id); // never overwrite a rejected Date
+    await store.addSourceLink("date", match.id, ref);
+  } else if (item.confidence >= REVIEW_CONFIDENCE) {
+    await store.setDateApproved(match.id, true);
+    await store.addSourceLink("date", match.id, ref);
+    return;
+  } else {
+    await review("Goedgekeurd?", match.id);
+    await store.addSourceLink("date", match.id, ref);
+  }
+  res.review++;
 }
 
 async function handleChange(

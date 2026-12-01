@@ -1,0 +1,5 @@
+{
+ "toetsen_tab_has_no_practice_moments_or_tick_boxes": [
+  "mobile-ux-act-paths/connection.ui.test.ts :: c50: ticking a practise moment on Toetsen shows the new state within 100 ms; a failed save reverts with a message (RETIRED: test removed, HC-52 deletes the tick boxes; the c50 task-tick test stays)"
+ ]
+}
