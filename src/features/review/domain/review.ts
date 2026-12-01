@@ -5,7 +5,11 @@ import { summaryLine } from "../../../core/summary-text";
 import { mailLinkOf, type MailLink } from "../../../core/mail-link";
 import { DATE_KINDS, VISIBILITIES, ValidationError, isRealCivil, type CardRow, type DateRow, type ReviewItemRow, type SourceLink } from "../../../core/model";
 import type { Store } from "../../../core/store";
+import { createPracticeCards, createProposedDate, duplicatePayload, mergeFill, pairSuffix, practiceMissing, type DuplicatePayload, type FillField } from "../../../core/propose";
+import { dedupKey } from "../../../core/dedup";
+import { localParts } from "../../../platform/clock";
 import { movePracticeCards } from "./practice-move";
+import { channelAllows, loadChannelSettings } from "../../../core/channels";
 import type { Db } from "../../../platform/db";
 
 export const MOVED = "Verplaatst?";
@@ -21,7 +25,17 @@ export interface ReviewEntry {
   mail: MailLink | null;
   /** First line of the mail summary behind the proposal (the mail subject is not stored), or null. */
   summary: string | null;
+  /** HC-55: only for reason possible_duplicate. `existing` is null when that Date is gone. */
+  duplicate?: DuplicateView;
 }
+export interface DuplicateView {
+  existing: { id: string; title: string; start: string; hasTime: boolean; kidId: string | null; source: string | null; notes: string; hasPracticeCards: boolean } | null;
+  proposed: { title: string; start: string; hasTime: boolean; kidId: string | null; source: string | null; notes: string };
+  fill: FillField[];
+}
+export class MergeClash extends Error {}
+export const MERGE_CLASH_MESSAGE = "Samenvoegen kan niet: er bestaat al een gelijk item. Kies Apart houden.";
+export const POSSIBLE_DUPLICATE = "possible_duplicate";
 
 const edit = z.object({
   title: z.string().trim().min(1).max(500).optional(),
@@ -35,7 +49,7 @@ const edit = z.object({
   allDay: z.boolean().optional(),
   kind: z.enum(DATE_KINDS).optional(),
 }).strict();
-export const acceptBody = z.object({ edit: edit.optional() }).strict();
+export const acceptBody = z.object({ edit: edit.optional(), decision: z.enum(["merge", "apart"]).optional() }).strict();
 export type Edit = z.infer<typeof edit>;
 
 const asMs = (s: string) => new Date(/^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s}T00:00:00Z` : s).getTime();
@@ -54,6 +68,7 @@ export function reasonLabel(reason: string): string {
   if (reason === "low_confidence") return "Onzeker, graag controleren";
   if (reason === "ambiguous_date") return "Datum of jaar onduidelijk";
   if (reason === "unknown_group") return "Onbekende groep: kies een kind";
+  if (reason === POSSIBLE_DUPLICATE) return "Mogelijke dubbeling";
   if (reason.startsWith(MOVED)) return "Verplaatst?";
   if (reason.startsWith(CANCELLED)) return "Geannuleerd?";
   if (reason.startsWith(APPROVED)) return "Goedgekeurd?";
@@ -75,7 +90,40 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
   const linkedSummary = async (type: string, id: string): Promise<string | null> =>
     (await db.prepare("SELECT s.text AS text FROM summary_links l JOIN summaries s ON s.id = l.summary_id WHERE l.item_type = ? AND l.item_id = ? ORDER BY s.created_at DESC LIMIT 1").bind(type, id).first<{ text: string }>())?.text ?? null;
 
+  const parsePayload = (it: ReviewItemRow): DuplicatePayload | null => {
+    try { const p = duplicatePayload.safeParse(JSON.parse(it.payload ?? "null")); return p.success ? p.data : null; } catch { return null; }
+  };
+  const today = (): string => localParts(new Date(now())).date;
+  const hasPracticeCards = async (dateId: string): Promise<boolean> =>
+    (await store.listCards()).some((c) => c.test_date_id === dateId && c.type === "oefenen");
+
+  /** The card data of a possible_duplicate item; `fill` comes from the same function the merge applies. */
+  async function duplicateView(it: ReviewItemRow, existing: DateRow | undefined): Promise<DuplicateView | undefined> {
+    const p = parsePayload(it);
+    if (!p) return undefined;
+    const pr = p.proposed;
+    const proposed = { title: pr.title, start: pr.start, hasTime: !pr.allDay, kidId: pr.kidId, source: pr.source.ref, notes: pr.notes };
+    if (!existing) return { existing: null, proposed, fill: [] };
+    const cards = await hasPracticeCards(existing.id);
+    const mail = await store.mailSource("date", existing.id);
+    const fill = mergeFill(
+      { kidId: existing.kid_id, allDay: existing.all_day, end: existing.end, notes: existing.notes ?? "", hasMailSource: !!mail, missingCards: practiceMissing(existing, cards, today()) },
+      { kidId: pr.kidId, allDay: pr.allDay, notes: pr.notes },
+    );
+    return {
+      existing: { id: existing.id, title: existing.title, start: existing.start, hasTime: !existing.all_day, kidId: existing.kid_id, source: mail?.ref ?? null, notes: existing.notes ?? "", hasPracticeCards: cards },
+      proposed, fill,
+    };
+  }
+
   async function entry(it: ReviewItemRow): Promise<ReviewEntry> {
+    const e = await baseEntry(it);
+    if (it.reason !== POSSIBLE_DUPLICATE) return e;
+    const duplicate = await duplicateView(it, (await target(it))?.date);
+    return duplicate ? { ...e, duplicate, title: duplicate.proposed.title } : e;
+  }
+
+  async function baseEntry(it: ReviewItemRow): Promise<ReviewEntry> {
     const t = await target(it);
     const base = { id: it.id, reason: it.reason, reasonLabel: reasonLabel(it.reason), confidence: it.confidence, createdAt: it.created_at, targetType: it.target_type, targetId: it.target_id, targetMissing: !t, mail: null as MailLink | null, summary: null as string | null };
     const sources = t ? await store.sourceLinks(it.target_type, it.target_id) : [];
@@ -101,7 +149,7 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
   async function deleteDate(id: string) {
     await db.prepare("UPDATE cards SET test_date_id = NULL WHERE test_date_id = ?").bind(id).run();
     await db.prepare("DELETE FROM source_links WHERE item_type = 'date' AND item_id = ?").bind(id).run();
-    await db.prepare("UPDATE review_items SET state = 'rejected' WHERE target_type = 'date' AND target_id = ? AND state = 'open'").bind(id).run();
+    await db.prepare("UPDATE review_items SET state = 'rejected' WHERE target_type = 'date' AND target_id = ? AND state = 'open' AND reason != 'possible_duplicate'").bind(id).run();
     await db.prepare("DELETE FROM dates WHERE id = ?").bind(id).run();
   }
 
@@ -156,19 +204,68 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
     }
   }
 
+  /** HC-55 "Samenvoegen": the existing Date keeps its values, only empty fields are filled (see mergeFill); no second Date. */
+  async function applyMerge(it: ReviewItemRow, p: DuplicatePayload): Promise<void> {
+    const ex = (await target(it))?.date;
+    if (!ex) throw new ValidationError("target gone");
+    const pr = p.proposed;
+    const cards = await hasPracticeCards(ex.id);
+    const fill = mergeFill(
+      { kidId: ex.kid_id, allDay: ex.all_day, end: ex.end, notes: ex.notes ?? "", hasMailSource: !!(await store.mailSource("date", ex.id)), missingCards: practiceMissing(ex, cards, today()) },
+      { kidId: pr.kidId, allDay: pr.allDay, notes: pr.notes },
+    );
+    const patch: Parameters<Store["updateDate"]>[1] = {};
+    if (fill.includes("kind")) patch.kidId = pr.kidId;
+    if (fill.includes("tijd")) { patch.start = pr.start; patch.allDay = false; }
+    if (fill.includes("notitie")) patch.notes = pr.notes;
+    try { if (Object.keys(patch).length) await store.updateDate(ex.id, patch); } catch (err) {
+      if (err instanceof ValidationError && err.message === "dedup clash") throw new MergeClash();
+      throw err;
+    }
+    await store.addSourceLink("date", ex.id, pr.source);
+    if (fill.includes("oefenkaarten") && channelAllows(await loadChannelSettings(db), "kanban", "oefenen")) {
+      const merged = (await store.getDate(ex.id))!;
+      await createPracticeCards(store, merged, merged.kid_id, today());
+    }
+  }
+
+  /** HC-55 "Apart houden": the proposed Date and its practice cards are created, with the usual flags. */
+  async function applyApart(p: DuplicatePayload): Promise<void> {
+    const pr = p.proposed;
+    // Same dedup key as the existing Date (all-day vs timed): keep it apart under its own key, or it would be swallowed.
+    const clash = (await store.listDates()).some((d) => d.dedup_key === dedupKey(pr));
+    const { date, created } = await createProposedDate(store, pr, today(), channelAllows(await loadChannelSettings(db), "kanban", "oefenen"), clash ? pairSuffix(p.pairKey) : undefined);
+    if (!created) return;
+    const flag = (reason: string) => store.createReviewItem({ targetType: "date", targetId: date.id, reason, confidence: pr.confidence });
+    if ((pr.confidence ?? 1) < 0.7) await flag("low_confidence");
+    if (pr.source.kind === "import") await flag("drive_source");
+    if (pr.ambiguous) await flag("ambiguous_date");
+    if (pr.group && !pr.kidId) await flag("unknown_group");
+  }
+
+  async function decide(it: ReviewItemRow, decision: "merge" | "apart"): Promise<void> {
+    const p = parsePayload(it);
+    if (!p) throw new ValidationError("proposal unreadable");
+    if (decision === "merge") await applyMerge(it, p); else await applyApart(p);
+    await db.prepare("UPDATE review_items SET payload = json_set(payload, '$.decision', ?) WHERE id = ?").bind(decision, it.id).run();
+  }
+
   return {
     async list(): Promise<ReviewEntry[]> {
       return Promise.all((await store.listReviewItems("open")).map(entry));
     },
     async count(): Promise<number> { return (await store.listReviewItems("open")).length; },
 
-    async accept(id: string, e: Edit): Promise<"ok" | "not_found" | "invalid"> {
+    async accept(id: string, e: Edit, decision?: "merge" | "apart"): Promise<"ok" | "not_found" | "invalid" | "conflict"> {
       const it = await store.getReviewItem(id);
       if (!it || it.state !== "open") return "not_found";
       const edited = Object.keys(e).length > 0;
+      // A possible duplicate is decided, never accepted or edited; every other reason takes no decision.
+      if ((it.reason === POSSIBLE_DUPLICATE) !== (decision !== undefined) || (decision && edited)) return "invalid";
       if (!(await claim(id, edited ? "edited" : "approved"))) return "not_found";
-      try { await applyAccept(it, e); } catch (err) {
+      try { if (decision) await decide(it, decision); else await applyAccept(it, e); } catch (err) {
         await reopen(id);
+        if (err instanceof MergeClash) return "conflict";
         if (err instanceof ValidationError) return "invalid";
         throw err;
       }
@@ -176,9 +273,10 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
     },
 
     /** Records title + reason only. Moved/cancelled: the Date stays. Other proposed Dates are marked rejected. */
-    async discard(id: string): Promise<"ok" | "not_found"> {
+    async discard(id: string): Promise<"ok" | "not_found" | "invalid"> {
       const it = await store.getReviewItem(id);
       if (!it || it.state !== "open") return "not_found";
+      if (it.reason === POSSIBLE_DUPLICATE) return "invalid"; // ignoring never decides, and rejecting would hit the existing Date
       if (!(await claim(id, "rejected"))) return "not_found";
       const en = await entry(it);
       await db.prepare("INSERT OR IGNORE INTO review_discards (review_id, title, reason, discarded_at) VALUES (?, ?, ?, ?)")

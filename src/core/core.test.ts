@@ -6,7 +6,7 @@ import { fixedClock } from "../platform/clock";
 import { applyMigrations } from "../platform/migrate";
 import { NodeSqliteDb } from "../platform/node-sqlite";
 import {
-  canReachFamilyCalendar, canReachWorkCalendar, createStore, dedupKey, normaliseGroup, normaliseTitle,
+  canReachFamilyCalendar, canReachWorkCalendar, createStore, dedupKey, normaliseGroup, nearMatch, normaliseTitle, prefixGroup, titleTokens,
   startDateOf, ValidationError, type Store,
 } from "./index";
 
@@ -109,6 +109,18 @@ describe("kids and groups", () => {
     expect((await store.kids()).map((k) => k.name)).toEqual(["Edial", "Loui"]);
     expect(await store.groups()).toHaveLength(2);
   });
+  it("prefixGroup returns the one known group that starts with the tag (HC-54)", () => {
+    expect(prefixGroup("groep 6", ["Groep 6B", "Groep 1/2B"])).toBe("Groep 6B");
+    expect(prefixGroup("6", ["Groep 6B", "Groep 6A"])).toBeNull();
+    expect(prefixGroup("7", ["Groep 6B"])).toBeNull();
+    expect(prefixGroup("  ", ["Groep 6B"])).toBeNull();
+  });
+  it("an unknown 'groep 6' resolves to the single known 6x group, not to two (HC-54)", async () => {
+    expect((await store.resolveGroup("groep 6"))?.id).toBe("loui");
+    await db.prepare("INSERT INTO groups (name, kid_id) VALUES ('Groep 6A', 'edial')").run();
+    expect(await store.resolveGroup("groep 6")).toBeNull();
+    expect((await store.resolveGroup("groep 6a"))?.id).toBe("edial");
+  });
   it("unknown group resolves to null and raises a review item", async () => {
     expect(await store.resolveGroup("7C")).toBeNull();
     expect(await store.listReviewItems()).toHaveLength(0);
@@ -203,5 +215,31 @@ describe("dates before migration 0024 (notes column)", () => {
     expect((await s.updateDate(date.id, { title: "Schoolfeest groep 5" })).title).toBe("Schoolfeest groep 5");
     expect(await s.listDates()).toHaveLength(1);
     await expect(s.createDate({ title: "Met notitie", start: "2026-12-09", allDay: true, kind: "event", notes: "x" })).rejects.toThrow();
+  });
+});
+
+describe("nearMatch (HC-55)", () => {
+  const t = (title: string, over: Record<string, unknown> = {}) => ({ kind: "test" as const, title, start: "2026-12-07", kidId: null as string | null, ...over });
+  it("tokens drop accents, stopwords and group words", () => {
+    expect(titleTokens("Topografie 'Groningen' groep 6B")).toEqual(["topografie", "groningen"]);
+    expect(titleTokens("De Café-toets van Groep 6")).toEqual(["cafe", "toets"]);
+  });
+  it.each([
+    ["same title, kid on one side only", t("Topografie 'Groningen'", { kidId: "loui" }), t("Topografie Groningen"), true],
+    ["wording with a group word", t("Topografie Groningen"), t("Toets topografie Groningen groep 6"), true],
+    ["containment", t("Kerstviering"), t("Kerstviering groep 6"), true],
+    ["all-day vs timed, same day", t("Engels song 5"), t("Engels song 5", { start: "2026-12-07T08:30:00Z" }), true],
+    ["test vs event", t("Schoolreis"), t("Schoolreis", { kind: "event" }), true],
+    ["different known kids", t("Topografie Groningen", { kidId: "loui" }), t("Topografie Groningen", { kidId: "edial" }), false],
+    ["different day", t("Topografie Groningen"), t("Topografie Groningen", { start: "2026-12-08" }), false],
+    ["overlap below 0.6", t("Topografie Groningen en Drenthe"), t("Engels Groningen"), false],
+    ["test vs deadline", t("Inleveren werkstuk"), t("Inleveren werkstuk", { kind: "deadline" }), false],
+    ["short containment ignored", t("Les"), t("Engelse les"), false],
+  ])("%s", (_n, a, b, want) => {
+    expect(nearMatch(a, b) !== null).toBe(want);
+    expect(nearMatch(b, a) !== null).toBe(want);
+  });
+  it("trailing numbers are group-like tokens and ignored, so a human decides (documented limit)", () => {
+    expect(nearMatch(t("Engels song 5"), t("Engels song 6"))).not.toBeNull();
   });
 });

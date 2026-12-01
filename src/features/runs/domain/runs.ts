@@ -28,7 +28,7 @@ export interface RunExtras { items: MadeItem[]; senders: SenderCount[] }
 export interface RunView {
   id: string; automation: string; label: string; startedAt: string; finishedAt: string | null;
   durationSeconds: number | null; status: string; statusLabel: string;
-  read: number; skipped: number; made: { dates: number; cards: number; review: number; created: number };
+  read: number; skipped: number; made: { dates: number; cards: number; review: number; created: number; possibleDuplicates: number };
   skippedBySetting: number; dropped: number; dropSplit: { past: number; boilerplate: number }; sentOn: number; heldBack: number; heldBackActive: boolean;
   items: MadeItem[]; senders: SenderCount[]; expandedByDefault: boolean; errorReasons: string[]; counts: Record<string, number>;
   tokensIn: number; tokensOut: number; errors: string[];
@@ -49,7 +49,7 @@ export function toRunView(r: RunReportRow, extras: RunExtras = { items: [], send
     id: r.id, automation: r.automation, label: labelOf(r.automation), startedAt: r.started_at, finishedAt: r.finished_at,
     durationSeconds: dur, status: r.status, statusLabel: STATUS_LABELS[r.status] ?? r.status,
     read: n(c.mails) + n(c.read), skipped: n(c.skipped),
-    made: { dates: n(c.dates), cards: n(c.cards), review: n(c.review), created: n(c.created) },
+    made: { dates: n(c.dates), cards: n(c.cards), review: n(c.review), created: n(c.created), possibleDuplicates: n(c.possibleDuplicates) },
     skippedBySetting: n(c.skippedBySetting), dropped: n(c.dropped), dropSplit: { boilerplate: n(c.droppedBoilerplate), past: n(c.droppedPast) || Math.max(0, n(c.dropped) - n(c.droppedBoilerplate)) },
     sentOn: n(c.sent), heldBack: n(c.heldBack), heldBackActive: "heldBack" in c,
     items: extras.items, senders: extras.senders, expandedByDefault: r.status === "error" || r.status === "partial",
@@ -61,7 +61,8 @@ export function toRunView(r: RunReportRow, extras: RunExtras = { items: [], send
 
 /** Newest first, capped. */
 export function buildRunList(rows: RunReportRow[], extras: Record<string, RunExtras> = {}): RunView[] {
-  return [...rows].sort((a, b) => b.started_at.localeCompare(a.started_at) || b.id.localeCompare(a.id)).slice(0, LIST_LIMIT).map((r) => toRunView(r, extras[r.id]));
+  // Rows arrive oldest first; reversing before a stable sort puts the newer of two equal timestamps first (ids are random).
+  return [...rows].reverse().sort((a, b) => b.started_at.localeCompare(a.started_at)).slice(0, LIST_LIMIT).map((r) => toRunView(r, extras[r.id]));
 }
 
 export interface Watch { warning: "missed" | "failed" | null; message: string | null; lastFinishedAt: string | null; hoursSince: number | null }

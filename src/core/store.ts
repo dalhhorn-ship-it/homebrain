@@ -2,7 +2,7 @@
 import type { Clock } from "../platform/clock";
 import type { Db, DbStatement } from "../platform/db";
 import { dedupKey } from "./dedup";
-import { normaliseGroup } from "./groups";
+import { normaliseGroup, prefixGroup } from "./groups";
 import {
   cardInput, cardPatch, dateInput, parse, ValidationError,
   type CardInput, type CardPatch, type CardRow, type DateInput, type DateRow, type ItemType, type Kid,
@@ -38,12 +38,15 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
   async function assertKid(kidId: string | null | undefined): Promise<void> {
     if (kidId && !(await one("SELECT id FROM kids WHERE id = ?", kidId))) throw new ValidationError("unknown kid");
   }
-  async function createReviewItem(input: { targetType: ItemType; targetId: string; reason: string; confidence?: number | null }): Promise<ReviewItemRow> {
+  async function createReviewItem(input: { targetType: ItemType; targetId: string; reason: string; confidence?: number | null; payload?: unknown }): Promise<ReviewItemRow> {
     if (!input.reason.trim() || input.reason.length > 200) throw new ValidationError("reason required (max 200)");
     if (input.targetId.length > 100) throw new ValidationError("target id too long");
     const id = newId();
-    await db.prepare("INSERT INTO review_items (id, target_type, target_id, reason, confidence, state, created_at) VALUES (?, ?, ?, ?, ?, 'open', ?)")
-      .bind(id, input.targetType, input.targetId, input.reason, input.confidence ?? null, nowIso()).run();
+    // `payload` is named only when given, so a database without migration 0030 still accepts every other review item.
+    const cols = ["id", "target_type", "target_id", "reason", "confidence", "state", "created_at"];
+    const vals: unknown[] = [id, input.targetType, input.targetId, input.reason, input.confidence ?? null, "open", nowIso()];
+    if (input.payload !== undefined) { cols.push("payload"); vals.push(JSON.stringify(input.payload)); }
+    await db.prepare(`INSERT INTO review_items (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`).bind(...vals).run();
     return (await one<ReviewItemRow>("SELECT * FROM review_items WHERE id = ?", id))!;
   }
   async function getRunReport(id: string): Promise<RunReportRow | null> {
@@ -64,19 +67,25 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
     /** Maps a group tag to a kid; an unknown group resolves to null and, when `target` is given, raises a review item. */
     async resolveGroup(tag: string, target?: { type: ItemType; id: string }): Promise<Kid | null> {
       const key = normaliseGroup(tag);
-      for (const g of await many<{ name: string; kid_id: string }>("SELECT name, kid_id FROM groups")) {
+      const known = await many<{ name: string; kid_id: string }>("SELECT name, kid_id FROM groups");
+      for (const g of known) {
         if (normaliseGroup(g.name) === key) return one<Kid>("SELECT id, name FROM kids WHERE id = ?", g.kid_id);
       }
+      const near = prefixGroup(tag, known.map((g) => g.name)); // HC-54: "groep 6" -> the single "Groep 6B"
+      const hit = near && known.find((g) => g.name === near);
+      if (hit) return one<Kid>("SELECT id, name FROM kids WHERE id = ?", hit.kid_id);
       if (target) await createReviewItem({ targetType: target.type, targetId: target.id, reason: "unknown_group" });
       return null;
     },
 
     // Dates
     /** Creates a Date, or merges the source link into the existing row with the same de-dup key. */
-    async createDate(input: DateInput): Promise<{ date: DateRow; created: boolean }> {
+    async createDate(input: DateInput, opts: { keySuffix?: string } = {}): Promise<{ date: DateRow; created: boolean }> {
       const v = parse(dateInput, input);
       await assertKid(v.kidId);
-      const key = dedupKey({ kind: v.kind, title: v.title, start: v.start, kidId: v.kidId });
+      // A suffix (HC-55 "Apart houden") makes the key distinct so the Date is not swallowed by the one it was kept apart from.
+      const plain = dedupKey({ kind: v.kind, title: v.title, start: v.start, kidId: v.kidId });
+      const key = opts.keySuffix ? plain.replace("|", `~${opts.keySuffix}|`) : plain;
       // `notes` is named only when there is text, so a database without migration 0024 still accepts every other date.
       const cols = ["id", "title", "start", '"end"', "all_day", "kind", "kid_id", "visibility", "dedup_key", "confidence", "status", "attend", "created_at"];
       const vals: unknown[] = [newId(), v.title, v.start, v.end ?? null, v.allDay, v.kind, v.kidId ?? null, v.visibility, key, v.confidence ?? null, v.status, v.attend, nowIso()];
@@ -92,21 +101,22 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
     /** Patches a Date: validates the merged result, recomputes the de-dup key, refuses a clash with another row. */
     async updateDate(
       id: string,
-      patch: { title?: string; start?: string; end?: string | null; kidId?: string | null; visibility?: DateInput["visibility"]; status?: DateInput["status"] },
+      patch: { title?: string; start?: string; end?: string | null; allDay?: boolean; kidId?: string | null; notes?: string; visibility?: DateInput["visibility"]; status?: DateInput["status"] },
     ): Promise<DateRow> {
       const cur = await one<Raw>("SELECT * FROM dates WHERE id = ?", id);
       if (!cur) throw new ValidationError("unknown date");
       const clean = Object.fromEntries(Object.entries(patch).filter(([, x]) => x !== undefined));
       const v = parse(dateInput, {
         title: cur.title, start: cur.start, end: cur.end, allDay: !!cur.all_day, kind: cur.kind, kidId: cur.kid_id,
-        visibility: cur.visibility, confidence: cur.confidence, status: cur.status, attend: !!cur.attend, ...clean,
+        visibility: cur.visibility, confidence: cur.confidence, status: cur.status, attend: !!cur.attend, notes: cur.notes ?? "", ...clean,
       });
       await assertKid(v.kidId);
       const key = dedupKey({ kind: v.kind, title: v.title, start: v.start, kidId: v.kidId });
       if (await one("SELECT id FROM dates WHERE dedup_key = ? AND id != ?", key, id)) throw new ValidationError("dedup clash");
       await db.prepare(
-        `UPDATE dates SET title = ?, start = ?, "end" = ?, kid_id = ?, visibility = ?, status = ?, dedup_key = ? WHERE id = ?`,
-      ).bind(v.title, v.start, v.end ?? null, v.kidId ?? null, v.visibility, v.status, key, id).run();
+        `UPDATE dates SET title = ?, start = ?, "end" = ?, all_day = ?, kid_id = ?, visibility = ?, status = ?, dedup_key = ? WHERE id = ?`,
+      ).bind(v.title, v.start, v.end ?? null, v.allDay, v.kidId ?? null, v.visibility, v.status, key, id).run();
+      if (patch.notes !== undefined) await db.prepare("UPDATE dates SET notes = ? WHERE id = ?").bind(v.notes, id).run();
       // HC-53: an approval belongs to the start it was given for.
       if (v.start !== cur.start) await db.prepare("UPDATE dates SET approved_at = NULL WHERE id = ?").bind(id).run();
       return toDate((await one<Raw>("SELECT * FROM dates WHERE id = ?", id))!);
@@ -265,6 +275,9 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       many<{ item_type: "date" | "card"; item_id: string }>("SELECT item_type, item_id FROM summary_links WHERE summary_id = ? ORDER BY item_type, item_id", id),
 
     // Review items
+    /** The review item (any state) holding the proposal for this pair of existing Date and proposed item, or null (HC-55). */
+    findPossibleDuplicate: (pairKey: string) =>
+      one<ReviewItemRow>("SELECT * FROM review_items WHERE reason = 'possible_duplicate' AND json_extract(payload, '$.pairKey') = ? LIMIT 1", pairKey),
     getReviewItem: (id: string) => one<ReviewItemRow>("SELECT * FROM review_items WHERE id = ?", id),
     listReviewItems: (state?: ReviewState) =>
       state
@@ -291,7 +304,7 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       return getRunReport(id);
     },
     async listRunReports(): Promise<RunReportRow[]> {
-      return (await many<Raw>("SELECT * FROM run_reports ORDER BY started_at, id")).map(toRun);
+      return (await many<Raw>("SELECT * FROM run_reports ORDER BY started_at, rowid")).map(toRun);
     },
   };
 }

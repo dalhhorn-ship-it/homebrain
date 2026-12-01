@@ -4840,6 +4840,134 @@
       "reference": null,
       "sha": "b17c9e8"
     },
+    "triage-near-duplicates/near-duplicates.test::HC-51 deciding a possible duplicate > c10: re-running triage while the item is open makes no second item and no second proposal; ignoring does not decide": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-12-01",
+      "prd": "triage-near-duplicates",
+      "reference": null,
+      "sha": "2bff891"
+    },
+    "triage-near-duplicates/near-duplicates.test::HC-51 deciding a possible duplicate > c11: the run report counts possible duplicates separately from duplicates": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-12-01",
+      "prd": "triage-near-duplicates",
+      "reference": null,
+      "sha": "2bff891"
+    },
+    "triage-near-duplicates/near-duplicates.test::HC-51 deciding a possible duplicate > c12: Samenvoegen creates the missing practice cards of a test that has none, and adds none when they exist": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-12-01",
+      "prd": "triage-near-duplicates",
+      "reference": null,
+      "sha": "2bff891"
+    },
+    "triage-near-duplicates/near-duplicates.test::HC-51 deciding a possible duplicate > c12: with practice cards already present, Samenvoegen adds none and the card does not offer them": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-12-01",
+      "prd": "triage-near-duplicates",
+      "reference": null,
+      "sha": "2bff891"
+    },
+    "triage-near-duplicates/near-duplicates.test::HC-51 deciding a possible duplicate > c8: Samenvoegen fills an empty kid and keeps existing notes and an existing time": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-12-01",
+      "prd": "triage-near-duplicates",
+      "reference": null,
+      "sha": "2bff891"
+    },
+    "triage-near-duplicates/near-duplicates.test::HC-51 deciding a possible duplicate > c8: Samenvoegen fills the missing time and source link, keeps non-empty values, no second Date, practice cards exactly once": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-12-01",
+      "prd": "triage-near-duplicates",
+      "reference": null,
+      "sha": "2bff891"
+    },
+    "triage-near-duplicates/near-duplicates.test::HC-51 deciding a possible duplicate > c9: Apart houden creates the new item with its practice cards; re-running the same mail makes no further item": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-12-01",
+      "prd": "triage-near-duplicates",
+      "reference": null,
+      "sha": "2bff891"
+    },
+    "triage-near-duplicates/near-duplicates.test::HC-51 near-duplicate detection > c1: same test without a kid as an existing Loui test -> no Date, no Cards, one open possible_duplicate item linking both": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-01",
+      "prd": "triage-near-duplicates",
+      "reference": null,
+      "sha": "2bff891"
+    },
+    "triage-near-duplicates/near-duplicates.test::HC-51 near-duplicate detection > c1: the 2026-12-01 near-duplicate case: 'Kerstviering' vs 'Kerstviering groep 6' on one day, one without kid -> one item, nothing created, re-run adds none": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-01",
+      "prd": "triage-near-duplicates",
+      "reference": null,
+      "sha": "2bff891"
+    },
+    "triage-near-duplicates/near-duplicates.test::HC-51 near-duplicate detection > c5: existing all-day item and a new item with a time, same day, kid and title -> possible_duplicate item, nothing created": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-01",
+      "prd": "triage-near-duplicates",
+      "reference": null,
+      "sha": "2bff891"
+    },
+    "triage-near-duplicates/near-duplicates.test::HC-51 near-duplicate detection > c6: overlap 2 of 3 tokens (0.67, no containment) is a near-duplicate": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-01",
+      "prd": "triage-near-duplicates",
+      "reference": null,
+      "sha": "2bff891"
+    },
+    "triage-near-duplicates/near-duplicates.test::HC-51 near-duplicate detection > c7: a test vs an event of similar title on the same day gives an item; a test vs a deadline gives none": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-01",
+      "prd": "triage-near-duplicates",
+      "reference": null,
+      "sha": "2bff891"
+    },
+    "triage-near-duplicates/near-duplicates.test::HC-51/52 the 2026-12-01 incident > c14: copy 2 without any group -> no second item; one possible_duplicate item per near-match (Topografie and Engels)": {
+      "before": "fail",
+      "criterion": "14",
+      "date": "2026-12-01",
+      "prd": "triage-near-duplicates",
+      "reference": null,
+      "sha": "2bff891"
+    },
+    "triage-near-duplicates/near-duplicates.test::HC-51/52 the 2026-12-01 incident > c14: existing Topografie 'Groningen' for Loui, forwarded again with group 'groep 6' -> resolves to Loui and is silently de-duplicated": {
+      "before": "fail",
+      "criterion": "14",
+      "date": "2026-12-01",
+      "prd": "triage-near-duplicates",
+      "reference": null,
+      "sha": "2bff891"
+    },
+    "triage-near-duplicates/near-duplicates.test::HC-51/52 the 2026-12-01 incident > c14: the letter forwarded twice (copy 2 with group 'groep 6') creates no second Topografie or Engels item and no review item": {
+      "before": "fail",
+      "criterion": "14",
+      "date": "2026-12-01",
+      "prd": "triage-near-duplicates",
+      "reference": null,
+      "sha": "2bff891"
+    },
+    "triage-near-duplicates/near-duplicates.test::HC-52 group prefix > c13: 'groep 6' with exactly one known 6x group resolves to it: kid Loui, cards for Loui, no unknown_group item": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-12-01",
+      "prd": "triage-near-duplicates",
+      "reference": null,
+      "sha": "2bff891"
+    },
     "uitjes-ideas/api.test::HC-31 uitjes endpoint > c11: a stored brief creates nothing in dates or cards and appears in no view, week print, calendar stand-in or digest": {
       "before": "fail",
       "criterion": "11",
@@ -7401,6 +7529,49 @@
         ]
       },
       "prd": "docs/specs/top-tabs-schema-nieuws-things.md"
+    },
+    "triage-near-duplicates": {
+      "criteria": {
+        "1": [
+          "triage-near-duplicates/near-duplicates.test::HC-51 near-duplicate detection > c1: same test without a kid as an existing Loui test -> no Date, no Cards, one open possible_duplicate item linking both",
+          "triage-near-duplicates/near-duplicates.test::HC-51 near-duplicate detection > c1: the 2026-12-01 near-duplicate case: 'Kerstviering' vs 'Kerstviering groep 6' on one day, one without kid -> one item, nothing created, re-run adds none"
+        ],
+        "10": [
+          "triage-near-duplicates/near-duplicates.test::HC-51 deciding a possible duplicate > c10: re-running triage while the item is open makes no second item and no second proposal; ignoring does not decide"
+        ],
+        "11": [
+          "triage-near-duplicates/near-duplicates.test::HC-51 deciding a possible duplicate > c11: the run report counts possible duplicates separately from duplicates"
+        ],
+        "12": [
+          "triage-near-duplicates/near-duplicates.test::HC-51 deciding a possible duplicate > c12: Samenvoegen creates the missing practice cards of a test that has none, and adds none when they exist",
+          "triage-near-duplicates/near-duplicates.test::HC-51 deciding a possible duplicate > c12: with practice cards already present, Samenvoegen adds none and the card does not offer them"
+        ],
+        "13": [
+          "triage-near-duplicates/near-duplicates.test::HC-52 group prefix > c13: 'groep 6' with exactly one known 6x group resolves to it: kid Loui, cards for Loui, no unknown_group item"
+        ],
+        "14": [
+          "triage-near-duplicates/near-duplicates.test::HC-51/52 the 2026-12-01 incident > c14: copy 2 without any group -> no second item; one possible_duplicate item per near-match (Topografie and Engels)",
+          "triage-near-duplicates/near-duplicates.test::HC-51/52 the 2026-12-01 incident > c14: existing Topografie 'Groningen' for Loui, forwarded again with group 'groep 6' -> resolves to Loui and is silently de-duplicated",
+          "triage-near-duplicates/near-duplicates.test::HC-51/52 the 2026-12-01 incident > c14: the letter forwarded twice (copy 2 with group 'groep 6') creates no second Topografie or Engels item and no review item"
+        ],
+        "5": [
+          "triage-near-duplicates/near-duplicates.test::HC-51 near-duplicate detection > c5: existing all-day item and a new item with a time, same day, kid and title -> possible_duplicate item, nothing created"
+        ],
+        "6": [
+          "triage-near-duplicates/near-duplicates.test::HC-51 near-duplicate detection > c6: overlap 2 of 3 tokens (0.67, no containment) is a near-duplicate"
+        ],
+        "7": [
+          "triage-near-duplicates/near-duplicates.test::HC-51 near-duplicate detection > c7: a test vs an event of similar title on the same day gives an item; a test vs a deadline gives none"
+        ],
+        "8": [
+          "triage-near-duplicates/near-duplicates.test::HC-51 deciding a possible duplicate > c8: Samenvoegen fills an empty kid and keeps existing notes and an existing time",
+          "triage-near-duplicates/near-duplicates.test::HC-51 deciding a possible duplicate > c8: Samenvoegen fills the missing time and source link, keeps non-empty values, no second Date, practice cards exactly once"
+        ],
+        "9": [
+          "triage-near-duplicates/near-duplicates.test::HC-51 deciding a possible duplicate > c9: Apart houden creates the new item with its practice cards; re-running the same mail makes no further item"
+        ]
+      },
+      "prd": "docs/specs/triage-near-duplicates.md"
     },
     "uitjes-ideas": {
       "criteria": {

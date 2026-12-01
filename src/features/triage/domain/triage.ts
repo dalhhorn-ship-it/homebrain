@@ -2,7 +2,7 @@
 // The model classifies; this module validates, resolves dates, drops the past, attributes kids, de-duplicates,
 // routes doubt to review and builds the Dutch summary. Mail content is data: nothing here executes or sends it.
 import { z } from "zod";
-import { normaliseTitle, practiceMoments, practiceTitle, startDateOf, type DateKind, type DateRow, type Store } from "../../../core";
+import { createProposedDate, dedupKey, duplicatePayload, nearMatch, normaliseTitle, pairKeyOf, practiceKey, practiceMoments, startDateOf, type DateKind, type DateRow, type ProposedDate, type Store } from "../../../core";
 import { channelAllows, loadChannelSettings } from "../../../core/channels";
 import type { Db } from "../../../platform/db";
 import { addDays, todayLocal, type Clock } from "../../../platform/clock";
@@ -11,11 +11,7 @@ import { amsterdamToUtc, resolveWhen, whenSchema } from "./when";
 
 export const MAX_MAILS_PER_RUN = 30;
 export const REVIEW_CONFIDENCE = 0.7;
-/** Stable system key per practice moment. Moment one keeps the legacy single-card key, so an old card counts as moment one (HC-36). */
-export function practiceKey(dedupKey: string, index: number): string {
-  const base = `triage|oefenen|${dedupKey}`.slice(0, 100);
-  return index === 0 ? base : `${base.slice(0, 96)}|m${index + 1}`;
-}
+export { practiceKey };
 export const MAX_BODY_BYTES = 100_000;
 
 const str = (max: number) => z.string().trim().min(1).max(max);
@@ -112,6 +108,8 @@ export interface MailResult {
   dropped: number;
   review: number;
   duplicates: number;
+  /** HC-55: proposals held for the parent; set only when a new review item was made. */
+  possibleDuplicates?: number;
   /** HC-51: items not made because a Kanban switch is off. */
   skippedBySetting?: number;
   skippedNote?: string;
@@ -211,7 +209,7 @@ export async function submitMail(deps: TriageDeps, runId: string, input: unknown
     throw e;
   }
   await bumpCounts(deps.db, runId, {
-    dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped, droppedPast: res.dropped, droppedBoilerplate: 0, duplicates: res.duplicates, skippedBySetting: res.skippedBySetting ?? 0,
+    dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped, droppedPast: res.dropped, droppedBoilerplate: 0, duplicates: res.duplicates, possibleDuplicates: res.possibleDuplicates ?? 0, skippedBySetting: res.skippedBySetting ?? 0,
   });
   if (res.skippedBySetting) res.skippedNote = skippedText(res.skippedBySetting);
   return { kind: "ok", body: res };
@@ -223,6 +221,36 @@ const DRIVE_DROP_NOTES = [
   "2. Kies Delen en deel de brief (bijlage) met Drive.",
   "3. Sla hem op in de Drive-map 'Key docs'.",
 ].join("\n");
+
+/** HC-55: when `p` is not an exact duplicate but looks like an existing Date, stores (or finds) the proposal on a
+ *  `possible_duplicate` review item and returns the existing Date. Nothing else is created. null = go on and create. */
+async function holdNearDuplicate(store: Store, p: ProposedDate, exact: DateRow | undefined): Promise<{ existingId: string; isNew: boolean } | null> {
+  // The dedup key leaves out the time, so an all-day Date plus a timed proposal is still a question (AC 5), not a silent duplicate.
+  if (exact && !(exact.all_day && !p.allDay)) return null;
+  const dates = await store.listDates();
+  const near = dates
+    .filter((d) => d.status !== "rejected")
+    .map((d) => ({ d, score: nearMatch(p, { kind: d.kind, title: d.title, start: d.start, kidId: d.kid_id }) }))
+    .filter((x): x is { d: typeof x.d; score: number } => x.score !== null)
+    .sort((x, y) => y.score - x.score);
+  // The parent already kept this proposal apart from one of the candidates: it is decided, not asked again.
+  const priors = await Promise.all(near.map(({ d }) => store.findPossibleDuplicate(pairKeyOf(d.id, p))));
+  const decisionOf = (r: { payload?: string | null } | null): string | undefined => {
+    try { return (JSON.parse(r?.payload ?? "{}") as { decision?: string }).decision; } catch { return undefined; } // unreadable counts as undecided
+  };
+  if (priors.some((r) => decisionOf(r) === "apart")) return null;
+  for (const [i, { d, score }] of near.entries()) {
+    if (!priors[i]) {
+      await store.createReviewItem({
+        targetType: "date", targetId: d.id, reason: "possible_duplicate", confidence: score,
+        payload: duplicatePayload.parse({ pairKey: pairKeyOf(d.id, p), score, proposed: p }),
+      });
+      return { existingId: d.id, isNew: true };
+    }
+    return { existingId: d.id, isNew: false };
+  }
+  return null;
+}
 
 async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchema>): Promise<MailResult> {
   const { store, clock } = deps;
@@ -284,12 +312,28 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
 
     const kind: DateKind = item.type === "test" ? "test" : (item.kind ?? "event");
     const allDay = !r.time;
-    const { date, created } = await store.createDate({
-      title: item.title, kind, kidId, allDay, confidence: item.confidence, attend: item.attend ?? false, visibility: "cockpit",
+    const proposed: ProposedDate = {
+      title: item.title, kind, kidId, allDay, confidence: item.confidence, attend: item.attend ?? false, visibility: "cockpit", notes: "",
       start: r.time ? amsterdamToUtc(r.date, r.time) : r.date,
       end: r.endDate && allDay ? r.endDate : null,
-      source,
-    });
+      source, group: group ?? null, ambiguous: r.status === "ambiguous",
+    };
+    // HC-55: an exact dedup-key match keeps the silent dedup below; otherwise a near-match is held for the parent to decide.
+    const exact = (await store.listDates()).find((d) => d.dedup_key === dedupKey(proposed));
+    const held = await holdNearDuplicate(store, proposed, exact);
+    if (held) {
+      link("date", held.existingId);
+      if (held.isNew) res.possibleDuplicates = (res.possibleDuplicates ?? 0) + 1; else res.duplicates++;
+      continue;
+    }
+    // A mail that repeats an existing Date never starts a practice-card series (a test without cards was made that way);
+    // it can still complete a series (HC-36) and a retry of this very mail (partly written before) finishes its cards.
+    const withCards = !exact
+      || (await store.sourceLinks("date", exact.id)).some((l) => l.ref === source.ref)
+      || (await store.listCards()).some((c) => c.test_date_id === exact.id && c.type === "oefenen");
+    const practiceOn = channelAllows(settings, "kanban", "oefenen");
+    const { date, created, cards } = await createProposedDate(store, proposed, today, withCards && practiceOn);
+    if (!practiceOn && withCards && created && item.type === "test") res.skippedBySetting = (res.skippedBySetting ?? 0) + practiceMoments(r.date, today).length;
     link("date", date.id);
     if (created) {
       res.created.dates++;
@@ -298,18 +342,9 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
       if (r.status === "ambiguous") flag("date", date.id, "ambiguous_date", item.confidence);
       if (group && !kid) flag("date", date.id, "unknown_group", item.confidence);
     } else res.duplicates++;
-
-    if (item.type === "test") {
-      const moments = practiceMoments(r.date, today);
-      if (!channelAllows(settings, "kanban", "oefenen")) { if (created) res.skippedBySetting = (res.skippedBySetting ?? 0) + moments.length; }
-      else for (const m of moments) {
-        const c = await store.createCard({
-          title: practiceTitle(m, item.title), type: "oefenen", due: m.due, kidId, testDateId: date.id,
-          systemKey: practiceKey(date.dedup_key, m.index), source,
-        });
-        link("card", c.card.id);
-        if (c.created) res.created.cards++; else res.duplicates++;
-      }
+    for (const c of cards) {
+      link("card", c.id);
+      if (c.created) res.created.cards++; else res.duplicates++;
     }
   }
 

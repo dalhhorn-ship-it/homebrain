@@ -1,0 +1,7 @@
+{"questions": {"triage-near-duplicates": [
+ "Proposed notes: no test fills `notes` from the proposed item (the PRD names no proposal field for notes); only 'existing notes are kept' is tested.",
+ "A proposal without kid and without group: whether it also raises unknown_group is not tested; tests only look at possible_duplicate items.",
+ "Wall/print/delivery exclusion of pending proposals and the Dutch card copy are UI/design details, not tested here.",
+ "Tests assume re-run idempotency counts nothing in made.possibleDuplicates (c11); the PRD only says no second item.",
+ "Apart houden of a no-kid proposal: created kid is expected null (as proposed); the PRD does not forbid later group resolution."
+]}}

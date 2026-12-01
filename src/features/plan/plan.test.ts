@@ -141,6 +141,14 @@ describe("undo of a + Plan save (HC-32)", () => {
     expect(await s.getCard(other.cardIds[0]!)).not.toBeNull();
     expect((await post("/undo", { dateId: mine.dateId })).status).toBe(404); // already gone
   });
+  it("keeps an open possible_duplicate review item that points at the undone Date (HC-55)", async () => {
+    const { post, s } = await setup();
+    const mine = (await (await post("", body)).json()) as { dateId: string };
+    await s.createReviewItem({ targetType: "date", targetId: mine.dateId, reason: "possible_duplicate" });
+    await s.createReviewItem({ targetType: "date", targetId: mine.dateId, reason: "low_confidence" });
+    expect((await post("/undo", { dateId: mine.dateId })).status).toBe(200);
+    expect((await s.listReviewItems("open")).map((r) => r.reason)).toEqual(["possible_duplicate"]);
+  });
   it("a toets prefilled with three cards: template route squeezes, undo removes all three (HC-36)", async () => {
     const { get, post, s } = await setup();
     const tpl = (await (await get("/template?type=toets&date=2026-12-20&title=Rekenen")).json()) as { cards: { title: string; due: string; type: string; owner: string }[] };

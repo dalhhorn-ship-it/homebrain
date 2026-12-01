@@ -264,6 +264,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .form .btn.slim { min-height: var(--control-touch); font-size: 15px; }
 .form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 [data-layout="phone"] .form-actions .btn { flex: 1; }
+[data-layout="phone"] .review-row .form-actions { flex-direction: column; align-items: stretch; }
+[data-layout="phone"] .review-row .form-actions .btn { width: 100%; min-height: 44px; flex: none; }
 .plan-concept { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--line); }
 a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: inherit; }
 .btn.primary { background: var(--beacon); border-color: var(--beacon); color: var(--on-beacon); font-weight: 600; }
@@ -273,6 +275,11 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .review-row .form-actions { justify-content: flex-start; margin-top: var(--space-2); }
 .review-row { display: flex; flex-direction: column; gap: 2px; }
 .review-facts { font-size: 14px; color: var(--ink); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.dup-compare { width: 100%; border-collapse: collapse; font-size: 14px; margin: var(--space-2) 0; }
+.dup-compare th, .dup-compare td { text-align: left; vertical-align: top; padding: 4px 6px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.dup-compare .dup-new { font-weight: 700; }
+.dup-compare th[scope="row"] { font-weight: 600; width: 28%; }
 .review-source { font-size: 13px; color: var(--ink-muted); overflow-wrap: anywhere; }
 .review-row.highlight { background: var(--beacon-soft); box-shadow: inset 3px 0 0 var(--beacon); padding-left: var(--space-3); padding-right: var(--space-3); margin: 0 calc(var(--space-3) * -1); border-radius: var(--radius-sm); }
 .pill-btn { position: relative; border: 0; cursor: pointer; font: inherit; font-size: 12px; }

@@ -43,8 +43,9 @@ No session secret: ids are random 256-bit values, only their SHA-256 is stored (
 
 ## 3. Database
 - [ ] Apply migrations **before** the code needing them: `npx wrangler d1 migrations apply homebrain --remote` (the Git build does not). Forward-only and additive. Check: `npx wrangler d1 migrations list homebrain --remote` shows nothing pending.
-- [x] **0023-0026** (HC-35 School seed + date notes, HC-37 wall_ticks, HC-38 settings_audit): applied to live D1 2026-11-30.
-- [x] **0027_card_prev_column.sql (HC-43, column):** applied to live D1 2026-12-01 (Dan: "push en ja"). Without it ticking and unticking a card fail until applied (the UPDATE names the column), so apply before the deploy. Check: `npx wrangler d1 execute homebrain --remote --command "SELECT count(prev_column) FROM cards"`.
+- [x] **0023-0026** (HC-35, HC-37, HC-38): applied to live D1 2026-11-30.
+- [x] **0027_card_prev_column.sql (HC-43):** applied to live D1 2026-12-01. Apply before the deploy (ticking cards names the column). Check: `... --command "SELECT count(prev_column) FROM cards"`.
+- [x] **0030_review_payload.sql (HC-55, ADR 0020):** `review_items.payload`; applied live 2026-12-01.
 
 ## 4. Go / no-go (all must be yes)
 - [ ] **Google sign-in implemented:** `googleProvider.complete` (src/features/auth/provider.ts) does token exchange and ID-token checks, with tests. **Today a parked stub: NO-GO.**

@@ -44,6 +44,15 @@ class Split(unittest.TestCase):
         self.assertEqual(self.run_idx().returncode, 0)
         self.assertEqual(self.run_idx("--check").returncode, 0)
 
+    def test_widths_shrink_to_fit_budget(self):
+        for i in range(100):
+            self.w("docs/specs/spec-%03d.md" % i, "# Spec %d\n\n> %s\n\n%s\n" % (i, "long summary words " * 8, "filler " * 2000))
+        self.assertEqual(self.run_idx().returncode, 0)
+        self.assertEqual(self.run_idx("--check").returncode, 0)
+        specs = self.read("docs/INDEX-SPECS.md")
+        self.assertIn("docs/specs/spec-000.md", specs)
+        self.assertLess(len(specs) // 4, 2000)
+
     def test_repo_indexes_current_and_under_budget(self):
         self.assertEqual(subprocess.run([sys.executable, "-B", os.path.join(ROOT, "scripts", "docs_index.py"), "--check"]).returncode, 0)
         for f in ("INDEX.md", "INDEX-SPECS.md"):

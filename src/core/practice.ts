@@ -21,6 +21,12 @@ export function practiceMoments(testDay: string, today: string): PracticeMoment[
   return dues.map((due, index) => ({ index, due, label: dues.length > 1 && index === dues.length - 1 ? "Herhalen" : "Oefenen" }));
 }
 
+/** Stable system key per practice moment. Moment one keeps the legacy single-card key, so an old card counts as moment one (HC-36). */
+export function practiceKey(dedupKey: string, index: number): string {
+  const base = `triage|oefenen|${dedupKey}`.slice(0, 100);
+  return index === 0 ? base : `${base.slice(0, 96)}|m${index + 1}`;
+}
+
 export const practiceTitle = (m: PracticeMoment, title: string): string => `${m.label}: ${title}`;
 
 /** Fingerprint of what a + Plan save wrote on a card; undo compares it to see whether anyone touched the card since. */
