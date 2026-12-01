@@ -1,0 +1,16 @@
+{
+ "questions": {
+  "parents-in-settings-and-holiday-kids": [
+   "Interface: the PRD names no route or shape for the Ouders settings; the suite follows CONTRACT.md (GET/PUT /api/app/settings/parents {owner,email?,active?}, audit array in the GET, D1 table `parents` for the fail-closed test). The architect should confirm or replace it in the ADR for the parents source of truth; only helpers.ts adapters change.",
+   "Numbering: the PRD lists criteria as A1..A10 and B1..B4, but scripts/acceptance.py reads only numeric `N.` criteria. Tests are named c1..c10 (A) and c11..c14 (B), so `map --strict` reports 0 criteria and cannot enforce coverage. Renumber the PRD list 1..14 (or teach the tool letters) to make the gate effective.",
+   "c12 (B2) server half and c14 (B4): accepting with edit.kidId null already saves kid_id null, resolves the item and shows the Date for every kid on the wall, in Mijn week and in the calendar view; a re-import of the same holiday already keeps one Date. These tests passed before the build (passes-without-behaviour) and were removed, not admitted. Only the UI half (the dialog sends kidId null) is locked (c11-c13). If the PRD meant behaviour not yet present, name it.",
+   "c12 (B2) 'Schema': read as the calendar view; no per-kid Schema route is tested.",
+   "c6 (A6): 'marked cancelled in the outbox' is not observable through a public surface; locked as: claim does not return a mail.send to a disabled parent and drops the address from event payloads (event item kept). Whether the outbox row is stored as cancelled is not tested.",
+   "c8 (A8): 'missing or unreadable' is locked only as unreadable (the `parents` table dropped after seeding). Env PARENTS missing with no rows is not tested: it already errors today.",
+   "c10 (A10): the refusing runner is an LLM scheduled task; locked through the fake delivery run (allowedTo = recipients) plus the PROMPT.md rule and a non-empty config.json recipients list. The app-side echo check against settings is not separately tested.",
+   "c3 (A3) / open question 1: weekmail goes to the active parent with owner Dan; not locked for the case Dan is off and the partner on (PRD open question 1 and 'last active parent' rules leave it open).",
+   "UX notes (toggle labels, disabled toggle of the last active parent with hint, sign-in note, empty state 'Geen actieve ouder: er wordt niets verstuurd.') are not acceptance criteria and have no markup named: not tested.",
+   "A5: the audit list for parents is read from the `audit` array of GET settings/parents; whether parent changes also appear in the HC-38 channels audit list is left open."
+  ]
+ }
+}
