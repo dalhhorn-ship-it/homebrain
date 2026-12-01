@@ -62,6 +62,22 @@ describe("holiday data file", () => {
       expect(after.filter((d) => d.title === name && d.start === old[id]!.start)).toHaveLength(0);
     }
   });
+  it("re-import over existing rows (NULL end/kid/notes) binds no undefined, like D1", async () => {
+    const { store, db } = setup();
+    await runImport(store, db, data, calendarFile);
+    await db.prepare("UPDATE dates SET status = 'proposed'").run(); // force the update path on every row
+    const r = await runImport(store, db, data, calendarFile);
+    expect(r.errors).toEqual([]);
+    expect(r).toMatchObject({ created: 0, updated: r.read });
+  });
+  it("KNOWN: import flips a rejected Date back to confirmed (status is in the update)", async () => {
+    const { store, db } = setup();
+    await importHolidays(store, db, file);
+    const d = (await store.listDates())[0]!;
+    await store.updateDate(d.id, { status: "rejected" });
+    await importHolidays(store, db, file);
+    expect((await store.getDate(d.id))!.status).toBe("confirmed");
+  });
   it("detects bad ranges, overlaps and wrong counts", () => {
     const bad = { ...file, schoolHolidays: [
       { id: "a", schoolYear: "2026-27", name: "A", start: "2026-10-20", end: "2026-10-10" },
