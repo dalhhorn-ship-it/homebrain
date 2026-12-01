@@ -1,6 +1,6 @@
 # PRD: Toetsen overview shows deadlines only
 
-> Status: draft · Owner: product-manager · Backlog: M6 / HC-52
+> Status: approved · 2026-12-01 · by Dan ("ok") · Owner: product-manager · Backlog: M6 / HC-52
 
 ## Problem
 Dan: "In toetsenoverzicht niet de oefenmomenten tonen alleen deadlines." The Toetsen tab shows a big card per test with a counter, tick boxes and a list of practice moments. That buries the one thing the overview is for: which test is when. Practice moments already appear elsewhere (Taken, Mijn week, wall).
