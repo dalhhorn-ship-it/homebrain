@@ -13,3 +13,9 @@
 - Other sessions push to main too: fetch before numbering backlog/TD ids and before building a squash.
 - Agent worktrees: `git reset --hard claude/beautiful-babbage-m13cia`, symlink node_modules. One agent at a time for acceptance.py map/admit.
 - Keep this note short. Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.
+
+## Automations progress 2026-12-01 09:22
+- Tokens: both live in env `homebrain` (path prefixes /api/automation/v1/ and /api/delivery/v1); env `homebrain-delivery` unused (no secret). Node clients now re-exec with NODE_USE_ENV_PROXY=1 (6dd587a) - without it cloud runs got 401.
+- Delivery DRY-RUN OK (connectors = dan.assistant.ai@gmail.com; event create/find/delete OK, draft OK, finish ok). Config: family cal id, recipients [dalhhorn@gmail.com] only, work off.
+- Manual triage OK end-to-end: 12 Dates, 24 review items, uitjes.md stored; 2 class letters forwarded from Dan's address skipped (not in SENDER_ALLOWLIST, Worker var). Asked Dan whether to add his address.
+- Next: Dan's yes to push config + proxy fix to main (scheduled runs clone main), then create_trigger: triage daily ~06:2x Europe/Amsterdam (connectors Gmail, Drive), delivery daily 07:15 (Calendar, Gmail), env homebrain, create_new_session_on_fire.
