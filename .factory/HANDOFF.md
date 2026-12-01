@@ -19,3 +19,8 @@
 - Delivery DRY-RUN OK (connectors = dan.assistant.ai@gmail.com; event create/find/delete OK, draft OK, finish ok). Config: family cal id, recipients [dalhhorn@gmail.com] only, work off.
 - Manual triage OK end-to-end: 12 Dates, 24 review items, uitjes.md stored; 2 class letters forwarded from Dan's address skipped (not in SENDER_ALLOWLIST, Worker var). Asked Dan whether to add his address.
 - Next: Dan's yes to push config + proxy fix to main (scheduled runs clone main), then create_trigger: triage daily ~06:2x Europe/Amsterdam (connectors Gmail, Drive), delivery daily 07:15 (Calendar, Gmail), env homebrain, create_new_session_on_fire.
+
+## Scheduled tasks 2026-12-01 10:28 (Dan: "aan")
+- main = 1335f26 (automation config + proxy fix + PROMPT empty-means-off; Review: ship, gate PASS).
+- Created: trig_01CohGDBbWkK8WjisRqX61Ks "homebrain triage (daily)" 06:24 Europe/Amsterdam; trig_01C3VLqdpRbPHJEko4ZGoAUM "homebrain delivery (daily)" 07:15. Fresh session per fire, env homebrain.
+- WARNING: they store NO connectors (this session could not pass any; per-trigger connector choice not offered via tool). Dan must open each in the claude.ai routines UI and add connectors (triage: Gmail + Google Drive; delivery: Google Calendar + Gmail) and check repo homebrain + env homebrain. Until then runs have no Gmail/Calendar tools. First runs 2026-12-02.
