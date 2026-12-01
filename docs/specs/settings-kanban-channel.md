@@ -64,3 +64,10 @@ S to M. One slice: core/channels (+kanban, applicable only for card rows), setti
 1. Should + Plan pre-tick or hide oefenen cards when Oefenen is off (recommended: no, it is Dan's explicit choice)?
 2. Keep Taken and Meenemen switches (recommended: yes, same column) or only Oefenen?
 3. Should switching Oefenen off also hide the open practice cards already on the board (recommended: no)?
+
+## Technical contract (locked by the acceptance tests; technical defaults, not product changes)
+- Routes: ADR 0017 extended with channel id `kanban`: GET/PUT `/api/app/settings/channels` (`{row, channel: "kanban", enabled}`), POST `/api/app/settings/channels/restore`. Cells are keyed by channel id; the change log is the `audit` array (`{at, by, action, row, channel, old, new}`). `kanban` is the fourth channel after `weekmail`.
+- Cells for the date rows and Schema in `kanban` are `applicable: false` (PUT answers 400); storage is `calendar_settings` with `calendar = 'kanban'`.
+- Skip count: the triage run result (finish body, mail post bodies or GET `/api/app/runs`) carries the text "overgeslagen door instelling" together with the number of skipped items (3 for one test with Oefenen off).
+- Practice top-up entry: POST `/api/automation/v1/practice-topup` with `{apply: true}`.
+- "Card created by hand" is exercised through `store.createCard` (no HTTP route is named).
