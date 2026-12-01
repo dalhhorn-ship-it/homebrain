@@ -173,8 +173,8 @@ describe("HC-32 slice 4: a Voorstel in the agenda leads to its proposal", () => 
       const pill = m.all((n) => /^Voorstel$/.test(visibleName(n)), [row!])[0];
       const handler = [pill, ...tap].find((n) => n && typeof n.props.onClick === "function")!;
       await m.click(handler);
-      // HC-35 c6/c7/c14: Schoolnieuws is a top tab now (visible on tablet); the Meer menu is recognised by "Mijn week" instead
-      expect(m.button(/^Mijn week/), "not the Meer menu").toBeUndefined();
+      // HC-35 c6/c7/c14: Schoolnieuws is a top tab now (visible on tablet); the Meer menu is recognised by "Wandscherm" instead (HC-48: Mijn week is a top tab)
+      expect(m.button(/^Wandscherm/), "not the Meer menu").toBeUndefined();
       const target = rowOf(m, "Uitnodiging ouderavond");
       expect(target, "the proposal is visible in Controleren").toBeTruthy();
       const mark = (n: N) => /highlight|active|selected|focus|current|target/i.test(cls(n).join(" ")) || ["aria-current", "data-highlight", "data-highlighted", "data-selected", "data-active"].some((a) => n.props[a] !== undefined && n.props[a] !== false && n.props[a] !== "false");
@@ -183,7 +183,7 @@ describe("HC-32 slice 4: a Voorstel in the agenda leads to its proposal", () => 
       if (other) expect(mark(other), "other proposals are not highlighted").toBe(false);
       // the marker is only meaningful if the Meer menu itself carries it (HC-40: Meer lists "Mijn week")
       await gotoTab(m, "Meer");
-      expect(m.button(/^Mijn week/), "the Meer menu lists Mijn week").toBeTruthy();
+      expect(m.button(/^Wandscherm/), "the Meer menu lists Wandscherm").toBeTruthy();
     });
   }
 });

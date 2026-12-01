@@ -340,17 +340,17 @@ const SCREENS: { name: string; go: (m: Mount) => Promise<void>; h1: RegExp }[] =
   { name: "Meer > Controleren", go: (m) => gotoMeer(m, /^Controleren/), h1: /Controleren/i },
   { name: "Schoolnieuws (HC-35 c7: top tab, no longer in Meer)", go: (m) => gotoTab(m, "Schoolnieuws"), h1: /Schoolnieuws/i },
   { name: "Meer > Automatisering", go: (m) => gotoMeer(m, "Automatisering"), h1: /Automatisering/i },
-  { name: "Meer > Mijn week", go: (m) => gotoMeer(m, /^Mijn week/), h1: /Mijn week/i },
+  { name: "Meer > Mijn week", go: (m) => gotoTab(m, "Mijn week"), h1: /Mijn week/i },
 ];
 describe("HC-32 slice 8: navigation and structure", () => {
   it("c64: inside a Meer section, tapping the active Meer tab again shows the Meer menu", async () => {
     installEnv(P1); loadCal();
     const m = await mountApp(P1);
     await gotoMeer(m, "Automatisering");
-    // HC-35 c6/c7/c14: Schoolnieuws is a top tab now; the Meer menu is recognised by "Mijn week" instead
-    expect(m.button(/^Mijn week/), "inside a section: no menu").toBeUndefined();
+    // HC-35 c6/c7/c14: Schoolnieuws is a top tab now; the Meer menu is recognised by "Wandscherm" instead (HC-48: Mijn week is a top tab)
+    expect(m.button(/^Wandscherm/), "inside a section: no menu").toBeUndefined();
     await gotoTab(m, "Meer");
-    expect(m.button(/^Mijn week/), "the Meer menu").toBeTruthy();
+    expect(m.button(/^Wandscherm/), "the Meer menu").toBeTruthy();
     expect(m.button("Automatisering"), "the Meer menu").toBeTruthy();
   });
 
