@@ -1,6 +1,6 @@
 # PRD: Parents in Settings (on/off) and "all kids" for holidays
 
-> Status: draft · Owner: product-manager · Backlog: HC-46 (parents in Settings), HC-47 (holiday for all kids) — proposed ids; other sessions also add ids, re-check before committing.
+> Status: approved · 2026-12-01 · by user in chat ("ok", incl. the recommended answers to the open questions) · Owner: product-manager · Backlog: HC-46 (parents in Settings), HC-47 (holiday for all kids)
 
 ## Problem
 A. Delivery-facing parents come from the Worker env var `PARENTS` (JSON list of {email, owner}). It drives sign-in (Access + appGuard, src/features/auth), digest and weekmail recipients, and the attendees of Family calendar invites (src/features/invites/domain/targets.ts). Changing it needs a secret edit and redeploy. Incident 2026-12-01: `PARENTS` still held a placeholder partner address on a real foreign domain, so the first delivery run put that address on Family events as attendee. The publisher also hard-requires two parents (publisher.ts:30), so running on one parent is not possible. `automation/delivery/config.json` `recipients` is a second, mail-only allowlist.
