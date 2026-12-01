@@ -1,6 +1,7 @@
 // Top tab "Mijn week" (HC-48; was Meer > Mijn week, HC-40, ADR 0018; registered by loui-week/ui/index.tsx, see there): the wall's week view for the parent, read-only. Filter Loui | Edial | Allebei (saved on this device,
 // ?kid= preselects), "<" "Vandaag" ">" within -4/+8 weeks, "Afdrukken (A4)". The wall link card and tick log are the Meer row "Wandscherm".
 import { useEffect, useState } from "preact/hooks";
+import { PRINT_HINT } from "../print-hint";
 import { usePoll } from "../../../ui/api";
 import { ErrorNote, Loading } from "../../../ui/components";
 import type { SectionProps } from "../../../ui/registry";
@@ -46,6 +47,7 @@ export function MyWeekSection(p: SectionProps) {
         {first ? <span class="grow muted">Week {first.week.isoWeek} · {first.week.label}</span> : <span class="grow" />}
         {first ? <a class="btn" href={`/api/app/my-week/print?kid=${encodeURIComponent(printKid)}&week=${first.week.monday}`} target="_blank" rel="noopener">Afdrukken (A4)</a> : null}
       </div>
+      {first ? <p class="muted">{PRINT_HINT}</p> : null}
       {first ? <div class="board-scroll"><Board data={data!} /></div> : <Loading error={error} onRetry={reload} />}
     </div>
   );

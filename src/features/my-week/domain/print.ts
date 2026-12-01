@@ -1,5 +1,6 @@
 // "Mijn week" on paper (HC-37 slice A, ADR 0016; HC-40, ADR 0018): server-rendered A4 landscape from the same MyWeek model as the wall, so screen and
 // paper cannot differ. One page per kid, or both kids on one page (renderBothPage); black on white; no buttons at all, the bar with the back link is screen only.
+import { PRINT_HINT } from "../print-hint";
 import type { MyWeek } from "./my-week";
 
 /** The only script on the page: opens the browser's print dialog once the page has loaded (the app's Print links open this page; no button on the paper). The route allows exactly this script by hash, so the app's `script-src 'self'` stays strict. */
@@ -8,8 +9,7 @@ export const PRINT_SCRIPT = "window.addEventListener('load',function(){window.pr
 export const PRINT_SCRIPT_HASH = "sha256-k8m007UhMIXqxYiEYBKPEv0H2JSzPwY7QayKqpmdxCc=";
 export const PRINT_CSP = `default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src '${PRINT_SCRIPT_HASH}'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`;
 
-/** Screen-only note on the bar: a print dialog set to "Margins: none" overrides @page, the page cannot force it (HC-49). */
-export const PRINT_HINT = "Staat het afdrukvoorbeeld randloos? Kies bij Marges: Standaard en bij Schaal: 100%.";
+export { PRINT_HINT };
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
 
@@ -81,11 +81,11 @@ header{display:flex;align-items:baseline;gap:8mm;border-bottom:1.5px solid #000;
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.bar a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #83888f;border-radius:6px;background:#fff;color:#15161a;font:inherit;text-decoration:none;cursor:pointer}
 .grid{grid-template-columns:repeat(7,minmax(110px,1fr));overflow-x:auto}}
 @media print{.bar{display:none}}
-.hint{margin:0;font-size:10pt;color:#15161a}`;
+.hint{margin:0;font-size:12pt;color:#15161a;background:#ddf2f6;border-left:4px solid #0b6f82;padding:6px 10px;border-radius:4px}.hint strong{margin-right:6px}`;
 
 /** The A4 page(s): two week models = ONE page for both kids; otherwise one page per week model. `title` names the page in the browser tab. */
 export function renderPrint(weeks: MyWeek[], title = "Mijn week"): string {
   const pages = weeks.length === 2 ? renderBothPage(weeks) : weeks.map(renderKidPage).join("");
   return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${STYLE}</style></head>`
-    + `<body><div class="bar"><a href="/#mijn-week">&lsaquo; Mijn week</a><p class="hint">${PRINT_HINT}</p></div>${pages}<script>${PRINT_SCRIPT}</script></body></html>`;
+    + `<body><div class="bar"><a href="/#mijn-week">&lsaquo; Mijn week</a><p class="hint"><strong>Tip</strong>${PRINT_HINT}</p></div>${pages}<script>${PRINT_SCRIPT}</script></body></html>`;
 }

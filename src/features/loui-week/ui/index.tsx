@@ -7,5 +7,5 @@ import { WallSection } from "../../wall/ui";
 
 export const ui: UiContribution = {
   topTabs: [{ id: "mijn-week", label: "Mijn week", order: 15, component: MyWeekSection }],
-  meerSections: [{ id: "wandscherm", title: "Wandscherm", order: 30, component: WallSection }],
+  meerSections: [{ id: "wandscherm", title: "Wandscherm", order: 40, component: WallSection }],
 };

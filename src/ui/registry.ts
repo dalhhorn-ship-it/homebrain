@@ -2,7 +2,7 @@
 // Contract (FeatureUi in platform/feature.ts types the fields loosely; this file is the source of truth):
 //   tabsSections: extra sections rendered at the bottom of a tab, keyed by tab id
 //   topTabs:      extra top tabs (Schema, Schoolnieuws, Things to do; ADR 0015), merged with the core tabs by `order`
-//   meerSections: entries of the "Meer" tab (review queue, Schoolnieuws archive, Automatisering, ...)
+//   meerSections: entries of the "Meer" tab (review queue, Schoolnieuws archive, Automatisering, ...); order: Controleren 10, Automatisering 30, Wandscherm 40 (keep orders unique)
 //   pages:        reserved for full-page entries
 //   plan:         the "+ Plan" sheet content (HC-10); until a feature supplies it a placeholder shows
 import type { ComponentType } from "preact";
