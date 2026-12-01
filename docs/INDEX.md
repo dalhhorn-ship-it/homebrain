@@ -26,6 +26,7 @@
 | docs/TECH-DEBT.md | 69 | Known shortcuts and their… — sections: Open:7, Resolved:39 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting… — sections: Start a new…:5, Adopt an…:18, The flow:38, What's inside:69, Guard rails,…:84, Autonomy pack:91, Commands:111, Maintaining…:128, License:132 |
 | docs/design/mijn-week-tab-print-margins-theme/ux-review.md | 24 | UX review: HC-48 Mijn week… — sections: Checked and fine:21 |
+| docs/design/triage-near-duplicates/design.md | 67 | Design: possible_duplicate… — sections: Brief…:5, Card (Row…:8, Behaviour and…:21, Layout:24, States:29, Run report…:38, Accessible names:41, Labels (exact,…:48, For the…:60 |
 | docs/operating-model/AGENT-ROUTING.md | 100 | Which agent gets involved… — sections: Principles:5, By moment:12, Verification…:46, Tie-breakers…:57, Path rosters…:70, Parallel build:86, Changelog:94 |
 | docs/operating-model/DECISION-TREE.md | 78 | Picks the operating model… |
 | docs/operating-model/LEARNINGS.md | 35 | Append-only log written by… |
