@@ -1,6 +1,6 @@
 # PRD: BSO-goedkeuring zichtbaar in de agenda
 
-> Status: draft · Owner: product-manager · Backlog: HC-51 (S)
+> Status: approved · 2026-12-01 · by user in chat · Owner: product-manager · Backlog: HC-51 (S)
 
 ## Problem
 Dan vraagt extra BSO-opvang aan per mail. Als de BSO terugmailt dat het goedgekeurd is, blijft de Date (bv. "Extra BSO-opvang Edial", 21 dec) in de Kalender op "Voorstel" (○) staan. Alleen "Bevestigd" zetten door Dan zelf leest hetzelfde als een echte goedkeuring, dus de agenda zegt niet dat de BSO akkoord is.
@@ -14,9 +14,10 @@ Een Date die per mail door de BSO/school is goedgekeurd, toont overal duidelijk 
 
 ## Scope
 1. Nieuwe `change`-actie `approved` in het triage-voorstelcontract en in automation/triage/PROMPT.md: triage stuurt die als een mail zegt goedgekeurd/akkoord/bevestigd voor een eerdere aanvraag (met titel en datum van de aanvraag).
-2. Matchen zoals bij `moved`/`cancelled` (genormaliseerde titel + startdatum, + kind). Bij match met zekerheid >= 0,7: Date wordt `confirmed`, krijgt een vastgelegd "goedgekeurd per mail"-moment (nieuw optioneel veld, bv. `approved_at`) en de goedkeuringsmail wordt bronlink. Lagere zekerheid: reviewitem "Goedgekeurd?"; bevestigen doet hetzelfde.
+2. Matchen (besluit 2026-12-01): eerst exacte genormaliseerde titel + startdatum (+ kind) zoals bij `moved`/`cancelled`; anders de enige niet-afgewezen Date op die startdatum (+ kind) waarvan de titel "bso" of "opvang" bevat. Meer dan één kandidaat = geen zekere match: reviewitem "Goedgekeurd?" op de eerste kandidaat is niet toegestaan, dus samenvattend reviewitem zoals bij geen match. Bij match met zekerheid >= 0,7: Date wordt `confirmed`, krijgt een vastgelegd "goedgekeurd per mail"-moment (nieuw optioneel veld, bv. `approved_at`) en de goedkeuringsmail wordt bronlink. Lagere zekerheid: reviewitem "Goedgekeurd?"; bevestigen doet hetzelfde.
 3. Geen match: samenvattend reviewitem "Goedgekeurd (geen Date gevonden): <titel>"; er wordt geen Date aangemaakt.
 4. UI: pill "Goedgekeurd" (groen, met ✓) in plaats van "Bevestigd" in Kalender (dagenlijst), Overzicht, Mijn week en wandscherm; maandraster toont ✓ in plaats van ◆/○. "Open mail" verwijst naar de laatste (goedkeurings)mail.
+5. Handmatige actie "Markeer als goedgekeurd" op een Date (vangnet en voor al verwerkte mails, bv. Edial 21 dec): zet confirmed + goedgekeurd-moment, zonder bronlink. Ongedaan maken: "Goedkeuring weghalen" wist alleen het goedgekeurd-moment (status blijft confirmed).
 
 ## Non-goals
 - Terugmailen naar de BSO of aanpassen hoe aanvragen verstuurd worden.
@@ -31,6 +32,8 @@ Een Date die per mail door de BSO/school is goedgekeurd, toont overal duidelijk 
 5. Given een handmatig bevestigde Date zonder mailgoedkeuring, then die toont nog steeds "Bevestigd".
 6. Given hetzelfde `approved`-voorstel twee keer gepost, then de uitkomst is gelijk aan één keer (idempotent, geen dubbele bronlink of reviewitem).
 7. Given een Date die al `rejected` of verwijderd is, when `approved` binnenkomt, then de status wordt niet stilzwijgend overschreven; er komt een reviewitem.
+8. Given een Date "Extra BSO-opvang Edial" (proposed, 21 dec, Edial) en een `approved`-voorstel met titel "Aanvraag extra opvang" op 21 dec voor Edial, zekerheid 0,9, then die Date wordt goedgekeurd (match via datum + kind + bso/opvang). Met twee zulke Dates op die dag wordt geen van beide goedgekeurd en er komt één samenvattend reviewitem.
+9. Given een Date met status proposed of confirmed, when Dan "Markeer als goedgekeurd" kiest, then de views tonen die Date als confirmed met goedgekeurd-moment en "Goedgekeurd"; "Goedkeuring weghalen" brengt de pill terug naar "Bevestigd".
 
 ## UX / behaviour notes
 - "Goedgekeurd" wint van "Bevestigd" in de weergave zodra het goedgekeurd-moment gevuld is.
@@ -44,7 +47,8 @@ Een Date die per mail door de BSO/school is goedgekeurd, toont overal duidelijk 
 ## Effort and sequencing
 S (contract + prompt, match-logica, één migratie, label/icoon in 4 views). Geen afhankelijkheden. Waardelane.
 
-## Open questions
-1. Al verwerkte goedkeuringsmails (bv. Edial 21 dec): backfill, of een handmatige knop "Markeer als goedgekeurd" op de Date? Voorstel: handmatige knop, want dat is ook de vangnet bij een gemiste match.
-2. Afwijzingen: nu buiten scope; een volgende slice "Afgewezen" met dezelfde opzet?
-3. Mag goedkeuring zonder review bij zekerheid >= 0,7, of wil Dan altijd eerst bevestigen?
+## Decisions (2026-12-01, Dan: "ok" on the presented PRD; open questions settled on the presented recommendations)
+1. Al verwerkte goedkeuringsmails: handmatige knop "Markeer als goedgekeurd" (scope 5), geen backfill.
+2. Afwijzingen: later, eigen slice.
+3. Zekerheid >= 0,7 keurt direct goed, daaronder review.
+4. Matchen ook op datum + kind + bso/opvang in de titel (scope 2).
