@@ -13,3 +13,4 @@
 - Other sessions push to main: fetch before ids/squash. DEPLOY-CHECKLIST sits near the 3000-token doc budget; this note counts toward the 2500 always-loaded budget: keep it short.
 - Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.
 - main = a82a835 (HC-48..50). parents table live = only Dan active (HC-46 live). Delivery trigger RE-ENABLED 2026-12-01 evening.
+- main = 4a7315e (minor UX fixes). SENDER_ALLOWLIST now includes Dan's address; manual triage 19:29 processed Klassenbrief 9+10: 11 Dates, 22 cards, 12 review, 7 tests (Dec-Mar). Possible duplicate: Topografie Groningen 7 Dec existed before.
