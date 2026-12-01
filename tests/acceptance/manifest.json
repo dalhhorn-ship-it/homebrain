@@ -1872,6 +1872,118 @@
       "reference": null,
       "sha": "3fc2849"
     },
+    "mijn-week-layout/order.test::HC-51: block order (domain) > c5: Bsoep 07:00, School 08:30, Voetbal 16:00, then the untimed BSO": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-01",
+      "prd": "mijn-week-layout",
+      "reference": "second-reading",
+      "sha": "3b965bc"
+    },
+    "mijn-week-layout/order.test::HC-51: block order (domain) > c6: an all-day Toets sorts after the timed lessons and the untimed day-part blocks": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-01",
+      "prd": "mijn-week-layout",
+      "reference": "second-reading",
+      "sha": "3b965bc"
+    },
+    "mijn-week-layout/order.test::HC-51: block order (domain) > c6: two untimed blocks of the same day part come after every timed block, alphabetical": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-01",
+      "prd": "mijn-week-layout",
+      "reference": "second-reading",
+      "sha": "3b965bc"
+    },
+    "mijn-week-layout/order.test::HC-51: block order (domain) > c6: untimed blocks go by day part (ochtend, middag, avond, then none), not by title": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-01",
+      "prd": "mijn-week-layout",
+      "reference": "second-reading",
+      "sha": "3b965bc"
+    },
+    "mijn-week-layout/order.test::HC-51: the same order in print and weekmail (c7) > c7: the A4 print page lists Bsoep, School, Voetbal and then the untimed BSO Opvang": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-01",
+      "prd": "mijn-week-layout",
+      "reference": "second-reading",
+      "sha": "3b965bc"
+    },
+    "mijn-week-layout/order.test::HC-51: the same order in print and weekmail (c7) > c7: the Saturday mail (text and html) lists Bsoep, School, Voetbal and then the untimed BSO Opvang": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-01",
+      "prd": "mijn-week-layout",
+      "reference": "second-reading",
+      "sha": "3b965bc"
+    },
+    "mijn-week-layout/order.test::HC-51: the same order on the wall (c7) > c7: GET /api/wall/week puts an all-day Toets after the timed Schema entries of the same day": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-01",
+      "prd": "mijn-week-layout",
+      "reference": "second-reading",
+      "sha": "3b965bc"
+    },
+    "mijn-week-layout/ui.test::HC-51: one theme setting (c2) > c2: a choice in the header toggle shows in Instellingen and after a reload, and only the theme key is written": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-01",
+      "prd": "mijn-week-layout",
+      "reference": "second-reading",
+      "sha": "3b965bc"
+    },
+    "mijn-week-layout/ui.test::HC-51: one theme setting (c2) > c2: and vice versa: Donker chosen in Instellingen is selected in the Mijn week header toggle": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-01",
+      "prd": "mijn-week-layout",
+      "reference": "second-reading",
+      "sha": "3b965bc"
+    },
+    "mijn-week-layout/ui.test::HC-51: task progress (c12) > c12: 5 tasks of which 2 are done (and 0 tasks) read '2 / 5 klaar' next to a progress bar for 2 of 5; with 0 tasks neither shows": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-12-01",
+      "prd": "mijn-week-layout",
+      "reference": "second-reading",
+      "sha": "3b965bc"
+    },
+    "mijn-week-layout/ui.test::HC-51: task progress (c12) > c12: with more than 7 tasks the bar covers all of them": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-12-01",
+      "prd": "mijn-week-layout",
+      "reference": "second-reading",
+      "sha": "3b965bc"
+    },
+    "mijn-week-layout/ui.test::HC-51: the print hint is a tooltip (c11) > c11: 'Randloze afdruk' is not in the page, the print button has the hint as title and keeps aria-label 'Afdrukken (A4)'": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-12-01",
+      "prd": "mijn-week-layout",
+      "reference": "second-reading",
+      "sha": "3b965bc"
+    },
+    "mijn-week-layout/ui.test::HC-51: the time line (c7) > c7: start and end read 08:30\u201314:30 with an en dash, a start alone reads 08:30, an untimed block has no time line": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-01",
+      "prd": "mijn-week-layout",
+      "reference": "second-reading",
+      "sha": "3b965bc"
+    },
+    "mijn-week-layout/ui.test::HC-51: theme toggle in the header row (c1) > c1: the three choices form one group named Thema; Systeem is selected on a fresh device": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-01",
+      "prd": "mijn-week-layout",
+      "reference": "second-reading",
+      "sha": "3b965bc"
+    },
     "mijn-week-tab-print-margins-theme/tab.ui.test::HC-48: Mijn week top tab > c1: the top tabs read Overzicht, Mijn week, Kalender, Schema, Toetsen, Taken, Schoolnieuws, Things to do, Meer in that order (1280px)": {
       "before": "fail",
       "criterion": "1",
