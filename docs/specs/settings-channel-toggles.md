@@ -23,10 +23,10 @@ Dan (2026-11-30): "schrijf een prd voor het instellingen menu, ik wil daar met s
 - **Mails:** the Sunday digest (src/features/digest, hc-phase1-digest.md) and the new Saturday "komende week" mail (wallboard PRD slice B). Both are sent to parents only; no setting yet.
 - **Kinds:** date kinds study_day, holiday, birthday, event, deadline, test, other (`DATE_KINDS`); schedule entries (school, BSO, sport); cards taak, oefenen, meenemen.
 
-## Goal and success measure
+## Goal
 Parents control from one screen what child data goes to which channel (GOAL: calm, parent-controlled planning; privacy by default). Success: Dan switches "Toetsen" on for Agenda and off for Wandscherm without a code change, and sees it take effect in the next delivery and render.
 
-## Users and user stories
+## Users
 - As a parent, I want one overview of kinds against channels so that I know where each thing ends up.
 - As a parent, I want to switch a kind on or off per channel so that the wall and mails are as calm as I want.
 - As a parent, I want nothing to change until I flip a switch, and a way back to standard.
@@ -78,15 +78,15 @@ Per-kid or per-item overrides; new channels (push, WhatsApp); changing who recei
 16. (rev 1, new) Given Wandscherm is switched on for Verjaardagen, Deadlines or Overig, then they show for the own kid and for items without a kid, tagged Verjaardag, Deadline, Overig; items of other kids never show; with the switch off (default) nothing shows.
 17. (rev 1, new) Given the storage, then the settings table is unchanged and one new table holds the change log (migration 0026); the migration is applied live only after Dan's explicit yes at ship time.
 
-## UX / behaviour notes
+## UX
 Dutch labels: Agenda + uitnodiging, Wandscherm, Weekmail. Helper text under the Agenda column: "Geldt voor nieuwe en gewijzigde data. Bestaande uitnodigingen blijven staan." Short note under Agenda and Weekmail: "Hiermee bepaal je welke gegevens van de kinderen de app verlaten." Toetsen on Agenda may raise the monthly invite noise budget (unchanged).
 
-## Risks and assumptions
+## Risks
 - Riskiest: "no visible change at install" needs each channel's current filter extracted into a named default; the wall and digest filters are not yet settings-shaped. Test with fixtures first.
 - Settings must be read by wall (HC-37, in progress) and mail code owned by other work; conflicts if done in parallel.
 - (rev 1) Assumption: Saturday mail shows a kind only if Wandscherm and Weekmail are both on (see Q1). Weekmail "on" for Verjaardagen, Deadlines, Overig therefore reaches only the digest until the wall is switched on.
 
-## Effort and sequencing
+## Effort
 M overall. Depends on HC-23 (done) and HC-37 (wallboard must land first). Order (rev 1): (1) settings store, API, change log and Agenda column ported (migration 0026, needs Dan's yes live); (2) the matrix and phone UI, replacing the HC-23 screen; (3) Wandscherm wired into wall and print; (4) Weekmail wired into digest and Saturday mail.
 
 ## Open questions

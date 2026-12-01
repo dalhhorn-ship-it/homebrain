@@ -10,10 +10,10 @@ Dan (2026-12-01, file weekly_view_ui_improvements_prompt.md) finds Mijn week har
 4. The theme can only be changed in Meer > Instellingen (HC-50), not where Dan reads the week.
 5. Tasks show "x / n klaar" only; done state and the Edial solid / Loui dashed distinction are weak.
 
-## Goal and success measure
+## Goal
 Parent-usability: read the week at a glance on an iPad and print it cleanly. Measure: at 1024x768 landscape a normal week (see AC 8) shows header, grid and tasks without page scroll; no truncated title; blocks in time order. Traces to GOAL.md parent-usability outcomes (confirm exact line at approval).
 
-## Users and user stories
+## Users
 - As a parent, I want blocks in time order so that the day reads morning to evening.
 - As a parent, I want full titles on each card so that I can tell BSO Hockey from BSO Computer.
 - As a parent, I want one compact control row so that the whole week fits on the iPad.
@@ -53,20 +53,20 @@ Screen (Mijn week tab, both "Allebei" and single kid) plus shared block ordering
 13. Given a done task, when shown, then its text is struck through and its background muted, and the tile stays in place (existing no-reorder rule); un-ticking restores it. State is also conveyed without colour alone (strikethrough).
 14. Given Edial and Loui blocks and tasks, when shown in grid and tasks in both themes, then Edial borders are solid and Loui borders dashed in both places.
 
-## UX / behaviour notes
+## UX
 - Done state must keep contrast of at least 4.5:1 for muted text.
 - Unit test must change: "tags Schema entries and sorts them by start, untimed first" (my-week.test.ts:32) becomes "untimed last".
 - Toggle choice: Decision 4 (3-way segmented control, which fits the HC-50 pattern but costs width); the compact single cycle button ("Thema: Licht") was the alternative, and the design applies AC 1 and 10.
 - Shared sort means a Toets (all-day) now appears after timed lessons on the wall; see Decision 2.
 
-## Risks and assumptions
+## Risks
 - Riskiest: fitting everything on 1024x768 without scroll while cards get taller (stacked, wrapping). Test early with the real board at 5 and 7 blocks per day; if it does not fit, the fallback is smaller type or capping and handing the overflow to HC-45's "+N meer".
 - Assumption: "normal week" = at most 5 blocks per day and 7 tasks; heavier weeks may still scroll inside the board.
 - Assumption: the wireframe adds nothing beyond the text of the request (not attached).
 - Order rule hides when an untimed all-day item matters (Studiedag, Toets): accepted, they sit under the timed blocks.
 - Overlaps HC-45 (same 1024x768 fit and task panels); build HC-51 first or together to avoid reworking the same CSS.
 
-## Effort and sequencing
+## Effort
 M overall (4 small slices, one view, one shared sort rule). Value lane. Order: ordering + card (a), header row + fit (b, riskiest, tests the fit assumption), theme toggle (c, reuses HC-50), tasks (d). Depends on HC-48/50 (done); coordinate with HC-45. Needs no new ADR.
 
 ## Decisions (2026-12-01, Dan: "bouw akkoord" on the recommendations)

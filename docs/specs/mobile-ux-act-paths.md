@@ -7,10 +7,10 @@
 ## Problem
 The independent UX review (2026-11-30, Playwright at 360x640, 390x844, 820x1180, throttled and offline) found no blockers but eight Majors. Reading on a phone is good (Overzicht, Toetsen, search). Acting is not: Taken opens on an empty column, the Kind/Eigenaar/Deadline filters do not open at any width, forms are unstyled, the Overzicht banner lands on the wrong screen, proposals lack context, reassigning/ticking/discarding is silent and cannot be undone, a dropped connection looks like being logged out. This directly threatens GOAL criteria 5 (every card has an owner, reassigning shows on the other phone), 6 (under 10% of auto-created items discarded or edited: parents can only judge what they understand) and 7 (Loui can tell what is coming), and the partner's trust before the 19 Dec target.
 
-## Goal and success measure
+## Goal
 One calm, trustworthy overview that works with a thumb (GOAL). Success: the partner can, on an iPhone, open Taken, find and finish a task, hand one over, plan an appointment, and accept or reject a proposal without help and without a mistaken tap being permanent. Measured by the acceptance criteria below (Playwright at the three viewports) and by Dan/partner using it for two weeks without asking "where did it go".
 
-## Users and user stories
+## Users
 - As a parent on a phone, I want Taken to open on my tasks so I do not swipe past an empty column.
 - As a parent, I want forms with labels above fields and big buttons so + Plan is usable one-handed.
 - As a parent, I want to filter tasks by child/owner/deadline so I see only what matters.
@@ -163,13 +163,13 @@ Criteria count per slice: 1 = 5, 2 = 7, 3 = 12, 4 = 6, 5 = 8, 6 = 8, 7 = 6, 8 = 
 
 GOAL ties: criterion 5 → AC 19, 20; criterion 6 → AC 25-29; criterion 7 → AC 31-38 (with HC-28); the 19 Dec target → slices 1-3 first (review: minimum for a trustworthy phone experience), then 4 and 5.
 
-## UX / behaviour notes
+## UX
 - UI is Dutch. Messages are short, plain, and name the result. Undo messages sit above the tab bar, do not cover the primary action, and are readable by screen readers.
 - Empty and error states: "geen verbinding" with retry (slice 7), field-level errors (slice 4), "link werkt niet meer" (slice 5).
 - Colour is never the only signal (late marker, markers per kind).
 - Keep the tablet/laptop board, split view and agenda cards untouched; the phone changes are width-gated.
 
-## Risks and assumptions
+## Risks
 - Riskiest: slice 4 needs source subject, kind and child per proposal from the review API; if missing, the card falls back to what exists and the gap is raised to the architect. Test cheaply by checking the API payload first.
 - Slice 7 conflicts with a service-worker/installed-app setup if one exists; the architect must confirm nothing already caches family data.
 - Slice 5 wall content depends on the open GOAL question about the tablet; the default (Q4) keeps the wall unchanged for the family link.
@@ -177,7 +177,7 @@ GOAL ties: criterion 5 → AC 19, 20; criterion 6 → AC 25-29; criterion 7 → 
 - Not testable here: iOS input zoom, on-screen keyboard overlap, safe areas, home-screen install, Back gesture in the installed app, real two-phone sync, production login. These need a manual pass on Dan's and the partner's phones.
 - Assumption: the HC-28 default scope "Alles" stays (see above).
 
-## Effort and sequencing
+## Effort
 Overall L. Value lane. Order = build order; each slice shippable alone.
 1. Quick fixes: S (criteria 1-5).
 2. Phone forms: M (6-12).

@@ -13,10 +13,10 @@ Dan's ask: "Verander de wallboard naar dit, ze moeten ook taken kunnen aftikken.
 - Threat model (ADR 0003): T8 and B4 define the wall token as "read-only, narrow", GET only. **Ticking makes it a write surface; this PRD changes that trust boundary.**
 - Existing material to reuse: `src/features/loui-week` already builds a kid's week (Schema entries via `occurrences()` per ADR 0014, dated tests/events, practise/bring cards) for any kid via `?kid=`, in the parent zone.
 
-## Goal and success measure
+## Goal
 Traces to GOAL outcome "For Loui" (and Edial, criterion 7): a child can read his week and mark his tasks without a parent or a login. Success: after 4 weeks both kids tick tasks on the wall themselves on most school days (parent report), and no wrong-kid or lost tick is reported.
 
-## Users and user stories
+## Users
 - As a kid, I want to see my whole week with today highlighted so that I know what comes.
 - As a kid, I want to tap a task to tick it, and tap again to undo, so that I can check things off myself.
 - As a parent, I want the wall to be able to change nothing except ticks, and to revoke it, so that a shared link stays safe.
@@ -87,13 +87,13 @@ Adding or editing tasks or Schema from the wall; parents' cards or parent view; 
 23. (B) Given the mail, then the HTML has only email-safe tables and inline styles, a text part, a link to the print page only when `APP_URL` is https, and text from titles is escaped; the mail holds no token and no notes.
 24. (B, manual) Given the delivered mail in Gmail, then the print preview shows one A4 landscape page per kid without cut-off columns.
 
-## UX / behaviour notes
+## UX
 Empty week: "Geen taken deze week". Offline: last data stays with "Offline, laatste gegevens getoond". Wake lock stays. Loui and Edial may differ in icons today (print page); wall uses tags with words, no emoji.
 
-## Risks and assumptions
+## Risks
 Riskiest: a token that can write is a bigger leak. Test: ADR plus tests in criteria 9-10, tick log. Assumption: Schema and kid-assigned cards are populated for both kids; a kid with no kid-assigned cards sees an empty task area (check data before build). Assumption: block data matches what `loui-week` already computes. Print and mail: mail clients and printer margins vary, so test in Gmail print preview (criterion 24) and keep a safe margin; mail goes only to Dan's configured address; a printed sheet with children's first names and times is the family's own responsibility; a mail is not recallable, hence the kill switch.
 
-## Effort and sequencing
+## Effort
 M-L. Slice 1: ADR plus architect check (S, blocks all). Slice 2: week read model for the wall plus the new page, read-only (M). Slice 3: tick/untick endpoint, undo, log (S-M). Slice 4: idle return, polish (S). Slice A: print stylesheet, button, both-kids print (S-M, after slice 2). Slice B: weekmail job, email layout, kill switch, jitter (M, after A; reuses outbox and digest patterns). Total now L. Depends on HC-15, HC-14/28, Schema (ADR 0014), ADR 0007 outbox.
 
 ## Open questions (Dan)
