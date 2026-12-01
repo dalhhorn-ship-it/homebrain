@@ -10,7 +10,7 @@
     "Bash(node automation/delivery/outbox-client.mjs:*)"
   ],
   "calendars": {
-    "family": "REPLACE_WITH_FAMILY_CALENDAR_ID",
+    "family": "a816aaa3e21d359fda3e457726caf42239bfb390ee9dcb961ff990bb3ade311d@group.calendar.google.com",
     "work": "REPLACE_WITH_WORK_INVITES_CALENDAR_ID"
   },
   "recipients": [
