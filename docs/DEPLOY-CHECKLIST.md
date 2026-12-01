@@ -29,7 +29,7 @@ Secrets: `npx wrangler secret put <NAME>` (or dashboard). Never in wrangler.json
 
 | Secret | Required | What |
 |---|---|---|
-| `PARENTS` | yes | JSON list of `{"email", "owner"}` for both parents. Empty or malformed: nobody signs in |
+| `PARENTS` | yes | JSON list of `{"email", "owner"}` for both parents. Governs sign-in and the one-time seed of Instellingen > Ouders (ADR 0019); mail and invite recipients then come from Settings. Empty or malformed: nobody signs in |
 | `SENDER_ALLOWLIST` | yes | Comma list of school senders or `@domain`. Empty: every mail skipped |
 | `DELIVERY_TOKEN` | yes | `openssl rand -base64 32`, 32+ chars, not equal to `AUTOMATION_TOKEN`. Same value in the delivery run's secret store |
 | `AUTOMATION_TOKEN` | yes | `openssl rand -base64 32`. Same value in the triage run's secret store. Missing: automation API 401s everything |
@@ -100,3 +100,6 @@ Claude prepares commands and PRs for these; it never deploys, pushes to `main` o
 Each step needs Dan's explicit yes; never automatic. How-to and response: automation/triage/RUNBOOK.md.
 - [ ] Dry run first (counts only, changes nothing).
 - [ ] Apply (Dan's yes after the dry run).
+
+## One-off: parents in Settings (HC-46, ADR 0019)
+- [x] Done 2026-12-01 (0028 live, d1_migrations id 22). Order for a new setup: fix env `PARENTS` (every entry is seeded active), apply 0028, deploy, check Meer > Instellingen > Ouders. `config.json` `recipients` must list every active parent.

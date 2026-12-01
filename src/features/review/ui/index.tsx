@@ -30,6 +30,7 @@ const dayOf = (v: string | null | undefined) => {
   return Number.isNaN(t.getTime()) ? v.slice(0, 10) : localParts(t).date;
 };
 
+const ALL_KIDS = "__all__";
 function Row({ item, kids, act, focused }: { item: ReviewEntry; kids: Kid[]; act: Actions; focused?: boolean }) {
   const [editing, setEditing] = useState(false);
   const [opener, setOpener] = useState<HTMLElement | null>(null);
@@ -47,6 +48,7 @@ function Row({ item, kids, act, focused }: { item: ReviewEntry; kids: Kid[]; act
   const li = useRef<HTMLLIElement | null>(null);
   useEffect(() => { if (focused) li.current?.scrollIntoView?.({ block: "center" }); }, [focused]);
   const needsDate = item.needs === "date";
+  const allKidsOk = item.proposed?.kind === "holiday" || item.proposed?.kind === "study_day";
   const buildEdit = () => {
     const { title, start, kidId } = cur.current;
     const e: Record<string, unknown> = {};
@@ -54,7 +56,8 @@ function Row({ item, kids, act, focused }: { item: ReviewEntry; kids: Kid[]; act
     // a timed proposal keeps its local time of day when only the day is picked
     const was = item.proposed?.start ?? "";
     if (start && start !== dayOf(was)) e.start = was.length > 10 && !item.proposed?.allDay ? moveToLocalDay(was, start) : start;
-    if (kidId && kidId !== (item.proposed?.kidId ?? "")) e.kidId = kidId;
+    if (kidId === ALL_KIDS) e.kidId = null;
+    else if (kidId && kidId !== (item.proposed?.kidId ?? "")) e.kidId = kidId;
     return e;
   };
   const edit = (e: Event) => { setOpener(openerOf(e)); setSaveError(null); setFieldError(null); setEditing(true); };
@@ -107,6 +110,7 @@ function Row({ item, kids, act, focused }: { item: ReviewEntry; kids: Kid[]; act
               ) : null}
               <label>Kind <select value={kidId} onChange={(e) => setKidId((e.target as HTMLSelectElement).value)}>
                 <option value="">-</option>
+                {allKidsOk ? <option value={ALL_KIDS}>Alle kinderen</option> : null}
                 {kids.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
               </select></label>
               {fieldError ? <p class="error" role="alert">{fieldError}</p> : null}

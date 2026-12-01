@@ -3,12 +3,13 @@ import { useRef, useState } from "preact/hooks";
 import { usePoll } from "../api";
 import { useBackLayer } from "../history";
 import { ChannelMatrix } from "../channel-matrix";
+import { ParentsSettings } from "../parents-settings";
 import { Empty, ScreenTitle, TabFrame } from "../components";
 import type { MeerSection, SectionProps } from "../registry";
 
 export function SettingsSection({ me, onLogout, onUnauthorized, onNotice }: { me: string; onLogout: () => void; onUnauthorized?: () => void; onNotice?: SectionProps["onNotice"] }) {
   const [agenda, setAgenda] = useState(false);
-  if (agenda) return <div><button type="button" class="btn slim" onClick={() => setAgenda(false)}>{"‹"} Instellingen</button><ChannelMatrix onUnauthorized={onUnauthorized} onNotice={onNotice} /></div>;
+  if (agenda) return <div><button type="button" class="btn slim" onClick={() => setAgenda(false)}>{"‹"} Instellingen</button><ParentsSettings onUnauthorized={onUnauthorized} onNotice={onNotice} /><ChannelMatrix onUnauthorized={onUnauthorized} onNotice={onNotice} /></div>;
   return (
     <div class="card">
       <button type="button" class="btn" onClick={() => setAgenda(true)}>Wat gaat waarheen</button>

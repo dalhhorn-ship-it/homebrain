@@ -126,6 +126,13 @@ export function createOutbox(db: Db, clock: Clock) {
       return final ? toItem({ ...r, code }, "failed") : null;
     },
 
+    /** HC-46: claim-time re-check. Drops the item for good (state superseded, code kept) because its recipient was switched off. */
+    async cancel(id: string, code: string): Promise<void> { await set(id, { state: "superseded", code }); },
+    /** HC-46: claim-time re-check. Stores the payload that is actually served, so the ack echo is compared with it. */
+    async rewritePayload(id: string, payload: unknown): Promise<void> {
+      await db.prepare("UPDATE deliveries SET payload = ?, updated_at = ? WHERE id = ?").bind(JSON.stringify(payload), now(), id).run();
+    },
+
     async recordCode(id: string, code: string): Promise<void> {
       await db.prepare("UPDATE deliveries SET code = ?, updated_at = ? WHERE id = ?").bind(code, now(), id).run();
     },

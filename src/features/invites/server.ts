@@ -19,7 +19,7 @@ async function registeredTargets(): Promise<CalendarTarget[]> {
   return all;
 }
 
-export interface RunOptions { env: Env; db: Db; clock: Clock; targets?: CalendarTarget[] }
+export interface RunOptions { env: Env; db: Db; clock: Clock; targets?: CalendarTarget[]; log?: JobContext["log"] }
 
 /** One publisher run: plans the calendars into the outbox (ADR 0007). Writes a run report (automation "invites") only when something happened. */
 export async function runPublisher(o: RunOptions, store: Store = createStore(o.db, o.clock)): Promise<{ reported: boolean }> {
@@ -35,6 +35,7 @@ export async function runPublisher(o: RunOptions, store: Store = createStore(o.d
     const why = e instanceof ConfigError ? e.code : "publisher_failed";
     const r = await store.createRunReport({ automation: "invites", startedAt });
     await store.updateRunReport(r.id, { finishedAt: startedAt, status: "error", counts: {}, errors: [`run:${why}`] });
+    o.log?.error("invites_run_failed", { code: why });
     if (!config) throw e;
     return { reported: true };
   }

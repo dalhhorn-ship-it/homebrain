@@ -2832,6 +2832,190 @@
       "reference": null,
       "sha": "d94e455"
     },
+    "parents-in-settings-and-holiday-kids/holiday-kids.test::HC-47 Alle kinderen > c12: B2 accepting for one kid still stores that kid (control: only null means all kids)": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/holiday-kids.ui.test::HC-47 B2 as far as the UI reaches > c12: B2 accepting a holiday item with Alle kinderen sends kidId null (the Date then saves with kid_id null; the server half already holds and is not locked, see questions)": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/holiday-kids.ui.test::HC-47 B2 as far as the UI reaches > c12: B2 accepting a study_day item with Alle kinderen sends kidId null (the Date then saves with kid_id null; the server half already holds and is not locked, see questions)": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/holiday-kids.ui.test::HC-47 choosing Alle kinderen > c13: B3 a holiday needing a kid: with Alle kinderen chosen there is no 'kind is verplicht' error and the accept sends kidId null": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/holiday-kids.ui.test::HC-47 choosing Alle kinderen > c13: B3 with nothing chosen the 'kind is verplicht' error still appears and nothing is accepted": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/holiday-kids.ui.test::HC-47 the kid picker > c11: B1 a holiday item offers \"Alle kinderen\" plus each kid": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/holiday-kids.ui.test::HC-47 the kid picker > c11: B1 a study_day item offers \"Alle kinderen\" plus each kid": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/holiday-kids.ui.test::HC-47 the kid picker > c11: B1 other kinds (event, test, deadline, birthday) keep the single-kid picker without \"Alle kinderen\" (control: a holiday offers it)": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/parents.test::HC-46 audit > c5: A5 a toggle and an address change each log time, parent, old and new value, by whom, and appear in the audit list": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/parents.test::HC-46 config.json recipients stays a second allowlist > c10: A10 a mail to an active parent whose address is not in config.json recipients is refused by the run; the other parent's mail goes out": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/parents.test::HC-46 fail closed > c8: A8 when the settings list is unreadable, digest, weekmail and invites send nothing and report an error": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/parents.test::HC-46 invites read the active parents > c1: A1 with Dan active and the partner off, a planned Family event has exactly Dan's address as attendee": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/parents.test::HC-46 invites read the active parents > c2: A2 with both active both are attendees; switching off the last active parent is rejected and changes nothing": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/parents.test::HC-46 mail reads the active parents > c3: A3 with only Dan active the Sunday digest and the Saturday weekmail queue nothing for the partner and do not error": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/parents.test::HC-46 mail reads the active parents > c3: with both active the digest goes to both parents (control for the switch)": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/parents.test::HC-46 queued outbox items are re-checked at claim > c6: A6 a mail queued to the partner is not sent after the partner is switched off (claim does not return it)": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/parents.test::HC-46 queued outbox items are re-checked at claim > c6: A6 an invite queued with the partner as attendee no longer has the partner once the partner is switched off before claim; the event is kept": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/parents.test::HC-46 seed from env PARENTS > c7: A7 the first read seeds both parents from PARENTS once; later PARENTS edits do not change them": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/parents.test::HC-46 sign-in is not touched > c9: A9 a person not on the sign-in allowlist, switched on in Settings, still cannot sign in": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/parents.test::HC-46 validation > c4: A4 a third parent cannot be added": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/parents.test::HC-46 validation > c4: A4 an invalid email (no @, spaces, empty) is rejected with a Dutch message and nothing changes": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/parents.test::HC-46 validation > c4: A4 two equal addresses (case-insensitive) are rejected": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
+    "parents-in-settings-and-holiday-kids/parents.test::HC-46 validation > c4: the Ouders settings need a signed-in parent (401 otherwise, nothing stored)": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-12-01",
+      "prd": "parents-in-settings-and-holiday-kids",
+      "reference": null,
+      "sha": "fd48792"
+    },
     "quick-plan-modal/modal.test::HC-29 quick plan modal: inline validation > c4: empty Titel + Opslaan -> Titel aria-invalid, aria-describedby helper with text, no generic banner, no request": {
       "before": "fail",
       "criterion": "4",
@@ -6256,6 +6440,59 @@
         ]
       },
       "prd": "docs/specs/morning-schedule.md"
+    },
+    "parents-in-settings-and-holiday-kids": {
+      "criteria": {
+        "1": [
+          "parents-in-settings-and-holiday-kids/parents.test::HC-46 invites read the active parents > c1: A1 with Dan active and the partner off, a planned Family event has exactly Dan's address as attendee"
+        ],
+        "10": [
+          "parents-in-settings-and-holiday-kids/parents.test::HC-46 config.json recipients stays a second allowlist > c10: A10 a mail to an active parent whose address is not in config.json recipients is refused by the run; the other parent's mail goes out"
+        ],
+        "11": [
+          "parents-in-settings-and-holiday-kids/holiday-kids.ui.test::HC-47 the kid picker > c11: B1 a holiday item offers \"Alle kinderen\" plus each kid",
+          "parents-in-settings-and-holiday-kids/holiday-kids.ui.test::HC-47 the kid picker > c11: B1 a study_day item offers \"Alle kinderen\" plus each kid",
+          "parents-in-settings-and-holiday-kids/holiday-kids.ui.test::HC-47 the kid picker > c11: B1 other kinds (event, test, deadline, birthday) keep the single-kid picker without \"Alle kinderen\" (control: a holiday offers it)"
+        ],
+        "12": [
+          "parents-in-settings-and-holiday-kids/holiday-kids.ui.test::HC-47 B2 as far as the UI reaches > c12: B2 accepting a holiday item with Alle kinderen sends kidId null (the Date then saves with kid_id null; the server half already holds and is not locked, see questions)",
+          "parents-in-settings-and-holiday-kids/holiday-kids.ui.test::HC-47 B2 as far as the UI reaches > c12: B2 accepting a study_day item with Alle kinderen sends kidId null (the Date then saves with kid_id null; the server half already holds and is not locked, see questions)"
+        ],
+        "13": [
+          "parents-in-settings-and-holiday-kids/holiday-kids.ui.test::HC-47 choosing Alle kinderen > c13: B3 a holiday needing a kid: with Alle kinderen chosen there is no 'kind is verplicht' error and the accept sends kidId null",
+          "parents-in-settings-and-holiday-kids/holiday-kids.ui.test::HC-47 choosing Alle kinderen > c13: B3 with nothing chosen the 'kind is verplicht' error still appears and nothing is accepted"
+        ],
+        "2": [
+          "parents-in-settings-and-holiday-kids/parents.test::HC-46 invites read the active parents > c2: A2 with both active both are attendees; switching off the last active parent is rejected and changes nothing"
+        ],
+        "3": [
+          "parents-in-settings-and-holiday-kids/parents.test::HC-46 mail reads the active parents > c3: A3 with only Dan active the Sunday digest and the Saturday weekmail queue nothing for the partner and do not error",
+          "parents-in-settings-and-holiday-kids/parents.test::HC-46 mail reads the active parents > c3: with both active the digest goes to both parents (control for the switch)"
+        ],
+        "4": [
+          "parents-in-settings-and-holiday-kids/parents.test::HC-46 validation > c4: A4 a third parent cannot be added",
+          "parents-in-settings-and-holiday-kids/parents.test::HC-46 validation > c4: A4 an invalid email (no @, spaces, empty) is rejected with a Dutch message and nothing changes",
+          "parents-in-settings-and-holiday-kids/parents.test::HC-46 validation > c4: A4 two equal addresses (case-insensitive) are rejected",
+          "parents-in-settings-and-holiday-kids/parents.test::HC-46 validation > c4: the Ouders settings need a signed-in parent (401 otherwise, nothing stored)"
+        ],
+        "5": [
+          "parents-in-settings-and-holiday-kids/parents.test::HC-46 audit > c5: A5 a toggle and an address change each log time, parent, old and new value, by whom, and appear in the audit list"
+        ],
+        "6": [
+          "parents-in-settings-and-holiday-kids/parents.test::HC-46 queued outbox items are re-checked at claim > c6: A6 a mail queued to the partner is not sent after the partner is switched off (claim does not return it)",
+          "parents-in-settings-and-holiday-kids/parents.test::HC-46 queued outbox items are re-checked at claim > c6: A6 an invite queued with the partner as attendee no longer has the partner once the partner is switched off before claim; the event is kept"
+        ],
+        "7": [
+          "parents-in-settings-and-holiday-kids/parents.test::HC-46 seed from env PARENTS > c7: A7 the first read seeds both parents from PARENTS once; later PARENTS edits do not change them"
+        ],
+        "8": [
+          "parents-in-settings-and-holiday-kids/parents.test::HC-46 fail closed > c8: A8 when the settings list is unreadable, digest, weekmail and invites send nothing and report an error"
+        ],
+        "9": [
+          "parents-in-settings-and-holiday-kids/parents.test::HC-46 sign-in is not touched > c9: A9 a person not on the sign-in allowlist, switched on in Settings, still cannot sign in"
+        ]
+      },
+      "prd": "docs/specs/parents-in-settings-and-holiday-kids.md"
     },
     "quick-plan-modal": {
       "criteria": {

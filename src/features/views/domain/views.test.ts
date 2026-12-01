@@ -46,6 +46,10 @@ describe("date views", () => {
     const o = buildOverview({ me: "Dan", today: "2026-09-21", dates: rows, cards: [], summaries: [], reviewOpen: 0 });
     expect(o.dates.map((d) => d.id)).toEqual(["a"]);
   });
+  it("a holiday or study day without a kid shows for every kid; other null-kid dates do not", () => {
+    const v = [toDateView(date({ id: "h", kind: "holiday", kid_id: null, visibility: "family" })), toDateView(date({ id: "s", kind: "study_day", kid_id: null, visibility: "family" })), toDateView(date({ id: "e", kind: "event", kid_id: null, visibility: "family" }))];
+    expect(filterDates(v, { kidId: "loui", layers: ["family"] }).map((d) => d.id)).toEqual(["h", "s"]);
+  });
   it("finds multi-day dates on each day and filters by child and layer", () => {
     const v = [toDateView(date({ id: "a", start: "2026-09-21", end: "2026-09-23", kid_id: "loui", visibility: "family" })), toDateView(date({ id: "b" }))];
     expect(datesOnDay(v, "2026-09-22").map((d) => d.id)).toEqual(["a"]);

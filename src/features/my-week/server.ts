@@ -10,7 +10,7 @@ import { addDays, localParts, type Clock } from "../../platform/clock";
 import type { Db } from "../../platform/db";
 import { PRINT_PAGE_HEADER } from "../../platform/app";
 import type { AppEnv, Feature, Job } from "../../platform/feature";
-import { parseParents } from "../auth/allowlist";
+import { requireParents } from "../../core/parents";
 import { safeAppUrl } from "../digest/server";
 import { createOutbox, PayloadError } from "../delivery/domain/outbox";
 import { sweepAndNotify } from "../delivery/hooks";
@@ -42,16 +42,22 @@ app.get("/my-week/week", async (c) => {
   return c.json(r.body, r.status);
 });
 
+const isWeekmailSlot = (now: Date): boolean => { const p = localParts(now); return p.weekday === 6 && p.hour === WEEKMAIL_HOUR; };
+
 /** Returns the number of mails queued (0 or 1). Throws a clear error when the recipient config is unusable inside the Saturday slot. */
 export async function runWeekmail(ctx: { env: Env; db: Db; clock: Clock }): Promise<number> {
   if (paused(ctx.env, "weekmail")) return 0; // kill switch (PAUSED=weekmail); PAUSED=digest does not touch this job
   const now = ctx.clock.now();
-  const dan = parseParents(ctx.env.PARENTS).find((p) => p.owner === "Dan");
-  if (!dan) {
-    const p = localParts(now);
-    if (p.weekday === 6 && p.hour === WEEKMAIL_HOUR) throw new Error("weekmail: no parent with owner Dan in PARENTS, refusing to send");
+  let dan: { owner: string; email: string; active: boolean } | undefined;
+  try { dan = (await requireParents(ctx.db, ctx.env)).find((p) => p.owner === "Dan"); } catch (e) {
+    if (isWeekmailSlot(now)) throw new Error(`weekmail: ${e instanceof Error ? e.message : "parents unreadable"}`);
     return 0;
   }
+  if (!dan) {
+    if (isWeekmailSlot(now)) throw new Error("weekmail: no parent with owner Dan in parents settings, refusing to send");
+    return 0;
+  }
+  if (!dan.active) return 0; // Dan switched off in Instellingen: no weekmail (HC-46)
   const saturday = weekmailSlot(now);
   if (!saturday) return 0;
   const monday = addDays(saturday, 2);

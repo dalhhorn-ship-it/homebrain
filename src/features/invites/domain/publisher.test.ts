@@ -4,7 +4,7 @@ import { createTestApp } from "../../../platform/testing";
 import { feature, runPublisher } from "../server";
 import { newStandinCalendar } from "./adapter";
 import { fakeDelivery } from "./fake-delivery";
-import { BUDGET_REASON, inviteStates, monthToDate, parseParents } from "./publisher";
+import { BUDGET_REASON, inviteStates, monthToDate } from "./publisher";
 import { familyTarget, type CalendarTarget } from "./targets";
 
 const A = "parent-a@example.test";
@@ -220,27 +220,26 @@ describe("noise budget (monitor)", () => {
 });
 
 describe("guards and config", () => {
-  it("TD-027: a cancel drops recipients no longer in PARENTS", async () => {
+  it("TD-027: a cancel drops recipients no longer active in the parent settings", async () => {
     const s = setup();
     const { date } = await s.store.createDate(fam("Ouderavond"));
     await s.go();
-    const C = "parent-c@example.test";
-    const t2 = { ...s.t.env, PARENTS: JSON.stringify([{ email: A, owner: "Dan" }, { email: C, owner: "Partner" }]) };
+    await s.t.db.prepare("UPDATE parents SET active = 0 WHERE owner = 'Partner'").run(); // HC-46: settings, not env, decide
+    const t2 = s.t.env;
     await s.store.updateDate(date.id, { status: "rejected" });
     await runPublisher({ env: t2, db: s.t.db, clock: s.t.clock, targets: [familyTarget] }, s.store);
     const row = await s.t.db.prepare("SELECT payload FROM deliveries WHERE op = 'event.cancel'").first<{ payload: string }>();
     expect((JSON.parse(row!.payload) as { attendees: string[] }).attendees).toEqual([A]);
   });
 
-  it("c11: missing or broken PARENTS refuses to run with a clear error", async () => {
-    for (const PARENTS of ["", "nope", JSON.stringify([{ email: A, owner: "Dan" }])]) {
+  it("c11: missing or broken PARENTS (and no settings rows) refuses to run with a clear error", async () => {
+    for (const PARENTS of ["", "nope"]) {
       const s = setup({ PARENTS });
       await s.store.createDate(fam("X"));
       await s.go();
       expect(s.cal.events).toHaveLength(0);
       expect((await s.store.listRunReports()).at(-1)).toMatchObject({ status: "error", errors: ["run:config_missing"] });
     }
-    expect(() => parseParents({ PARENTS: "[]" } as never)).toThrow(/PARENTS/);
   });
 
   it("c12: a recipient or calendar outside the configuration never reaches the outbox", async () => {
