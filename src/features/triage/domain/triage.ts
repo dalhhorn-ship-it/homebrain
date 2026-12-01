@@ -338,8 +338,11 @@ function matchApproval(dates: DateRow[], title: string, date: string | null, kid
   const key = normaliseTitle(title);
   const kidOk = (d: DateRow) => !kidId || !d.kid_id || d.kid_id === kidId;
   const onDay = (d: DateRow) => date === null || startDateOf(d.start) === date;
-  const exact = dates.find((d) => normaliseTitle(d.title) === key && onDay(d) && kidOk(d));
-  if (exact) return exact;
+  const exact = dates.filter((d) => normaliseTitle(d.title) === key && onDay(d) && kidOk(d));
+  const live = exact.filter((d) => d.status !== "rejected");
+  if (live.length > 1) return null;
+  if (live.length === 1) return live[0]!;
+  if (exact.length) return exact[0]!; // only rejected: the caller raises a review item
   if (date === null) return null;
   const cands = dates.filter((d) => d.status !== "rejected" && onDay(d) && kidOk(d) && /bso|opvang/.test(normaliseTitle(d.title)));
   return cands.length === 1 ? cands[0]! : null;
@@ -349,7 +352,7 @@ async function handleApproval(
   store: Store, item: z.output<typeof itemSchema>, r: ReturnType<typeof resolveWhen>, kidId: string | null,
   mail: z.output<typeof mailSchema>, res: MailResult, pendingReview: { reason: string; confidence: number | null }[], sourceKind: "mail" | "import",
 ): Promise<void> {
-  const match = matchApproval(await store.listDates(), item.title, r.status === "unresolved" ? null : r.date, kidId);
+  const match = r.status === "unresolved" ? null : matchApproval(await store.listDates(), item.title, r.date, kidId);
   const ref = { kind: sourceKind, ref: mail.messageId, rfcId: sourceKind === "mail" ? mail.rfcMessageId ?? null : null } as const;
   const review = async (reason: string, id: string) => {
     if (!(await store.listReviewItems("open")).some((x) => x.target_id === id && x.reason === reason))

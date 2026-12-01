@@ -187,4 +187,13 @@ describe("date approval routes (HC-51)", () => {
     expect(await store.getDate(d.id)).toMatchObject({ status: "confirmed", approved_at: null });
     expect((await post(t, c, `${d.id}/unapprove`)).status).toBe(200);
   });
+  it("refuses to approve a rejected Date (409, no change) but still unapproves", async () => {
+    const t = createTestApp();
+    const store = createStore(t.db, t.clock);
+    const d = (await store.createDate({ title: "Extra BSO-opvang", start: "2026-12-21", allDay: true, kind: "event", status: "rejected" })).date;
+    const c = await signIn(t, "parent-a@example.test");
+    expect((await post(t, c, `${d.id}/approve`)).status).toBe(409);
+    expect(await store.getDate(d.id)).toMatchObject({ status: "rejected", approved_at: null });
+    expect((await post(t, c, `${d.id}/unapprove`)).status).toBe(200);
+  });
 });
