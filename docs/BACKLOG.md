@@ -75,14 +75,14 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [x] HC-41 check.sh reuses the template self-test result when inputs are unchanged (S) (docs/specs/fast-check-and-debt-decisions.md)
 - [x] HC-42 Split the generated docs index under the doc budget, TD-039 (S) (docs/specs/fast-check-and-debt-decisions.md)
 - [x] HC-43 Untick returns a card to its previous column; wall tag colours; a11y of not-applicable cell, TD-049/TD-050 (S) (docs/specs/fast-check-and-debt-decisions.md)
-- [ ] HC-44 Delivery run without work invites for now: `calendars.work` and `workAttendee` optional (null), family items and parent mail deliver, work items skipped, not queued; docs G3, T9/T10 (S) (docs/specs/delivery-without-work-invites.md)
+- [ ] HC-44 Delivery run without work invites for now: `calendars.work` and `workAttendee` optional (null), family items and parent mail deliver, work items skipped, not queued (S) (docs/specs/delivery-without-work-invites.md)
 - [ ] HC-45 "+N meer" cue on wall and print when a day cell has more than 7 blocks or the task panel overflows at 1024x768, HC-40 leftover, TD-051 (S) (docs/specs/wall-more-cue.md)
 - [x] HC-47 Accept a holiday/study day for "Alle kinderen" (S) (docs/specs/parents-in-settings-and-holiday-kids.md)
 - [x] HC-46 Parents in Settings: max 2, active toggle, delivery only to active parents; sign-in stays in env (M) (docs/specs/parents-in-settings-and-holiday-kids.md)
 - [x] HC-49 Mijn week print: page margins and full-height sheet (S) (docs/specs/mijn-week-tab-print-margins-theme.md)
 - [x] HC-50 Theme choice Systeem/Licht/Donker in Meer > Instellingen (M) (docs/specs/mijn-week-tab-print-margins-theme.md)
 - [x] HC-48 Mijn week as a top tab (S) (docs/specs/mijn-week-tab-print-margins-theme.md)
-- [x] HC-51 Kanban column in "Wat gaat waarheen": switches for Taken, Oefenen, Meenemen; off stops mail triage and top-up from creating that card type (S) (docs/specs/settings-kanban-channel.md)
+- [x] HC-51 Kanban column in the channel matrix (S) (docs/specs/settings-kanban-channel.md)
 
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.

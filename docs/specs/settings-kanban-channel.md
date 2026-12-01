@@ -18,7 +18,7 @@ Dates (Toetsen, Deadlines, Afspraken, ...) never create cards. The test or deadl
 ## Goal and success measure
 GOAL: a calm overview, parent-controlled. Success: Dan switches "Oefenen" off in the Kanban column, the next test mail adds the test to the calendar but no practice cards, and nothing else changes.
 
-## User stories
+**User stories**
 - As a parent, I want to stop practice cards from filling the board while keeping the test date.
 - As a parent, I want nothing to change until I flip a switch, and one way back to standard.
 
@@ -57,15 +57,15 @@ Per-kid or per-test overrides; hiding or archiving existing cards; filters on th
 - Assumption: "toetsdeadlines" means the test date and deadlines, which create no cards, so no row-splitting is needed beyond Oefenen.
 - `CHANNELS` grows to four: the 33-cell predicate test and the matrix fixtures become 44 cells.
 
-## Effort
+**Effort**
 S to M. One slice: core/channels (+kanban, applicable only for card rows), settings restore, gating in triage and top-up, UI column. No live migration.
 
-## Open questions
+## Decided (Dan agreed all recommendations, 2026-12-01)
 1. Should + Plan pre-tick or hide oefenen cards when Oefenen is off (recommended: no, it is Dan's explicit choice)?
 2. Keep Taken and Meenemen switches (recommended: yes, same column) or only Oefenen?
 3. Should switching Oefenen off also hide the open practice cards already on the board (recommended: no)?
 
-## Technical contract (locked by the acceptance tests; technical defaults, not product changes)
+## Technical contract
 - Routes: ADR 0017 extended with channel id `kanban`: GET/PUT `/api/app/settings/channels` (`{row, channel: "kanban", enabled}`), POST `/api/app/settings/channels/restore`. Cells are keyed by channel id; the change log is the `audit` array (`{at, by, action, row, channel, old, new}`). `kanban` is the fourth channel after `weekmail`.
 - Cells for the date rows and Schema in `kanban` are `applicable: false` (PUT answers 400); storage is `calendar_settings` with `calendar = 'kanban'`.
 - Skip count: the triage run result (finish body, mail post bodies or GET `/api/app/runs`) carries the text "overgeslagen door instelling" together with the number of skipped items (3 for one test with Oefenen off).
