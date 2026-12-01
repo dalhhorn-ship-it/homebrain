@@ -1,25 +1,23 @@
-# Handoff — 2026-12-01 — HC-51 BSO approval shown in agenda (tests being written)
+# Handoff — 2026-12-01 — HC-51 BSO approval in agenda: done on branch, waiting for Dan's push yes
 
 ## Task
-Dan: "zorg als een BSO aanvraag in de email goedgekeurd is dat je ook in de agenda duidelijk benoemt dat hij goedgekeurd is!" (screenshot: "Extra BSO-opvang Edial" 21 dec stays "Voorstel").
+Dan: when a BSO request is approved by mail, the agenda must clearly say "Goedgekeurd".
 
 ## State
-- PRD docs/specs/bso-approval-in-agenda.md approved 2026-12-01 (Dan "ok"), backlog HC-51 [~]. Commits 14ce398, c9776ba on claude/friendly-lamport-9s90ns (pushed).
-- In progress: test-writer writing tests/acceptance/bso-approval-in-agenda/ (not admitted, not committed). Interface names it picks (approvedAt, approve/unapprove routes) must be followed by the builder.
-- Older branch claude/beautiful-babbage-m13cia (HC-40..42, migration 0027) still waits for Dan's push yes; see git log there. This branch is from main.
+- HC-51 done and ticked on claude/friendly-lamport-9s90ns (pushed): PRD docs/specs/bso-approval-in-agenda.md approved; build 102d930, review fixes 8968cb4, reviewer `Review: ship`; 12/12 acceptance admitted (second reading); `check.sh` ok (659 passed); unit tests green.
+- Not on main. Push to main needs Dan's yes (squash, `Review: ship`, gate.py first). Migration 0029 (dates.approved_at) must be applied live BEFORE that deploy.
+- Older branch claude/beautiful-babbage-m13cia (HC-40..42, migration 0027) also still waits for Dan's yes; this branch is from main, check which migrations main already has before applying.
 
-## Decisions (and why)
-- Triage `change` action `approved`; conf >= 0.7 auto-approves, below -> review "Goedgekeurd?". No match -> summary review, no new Date.
-- Match: exact normalised title + date (+kid), else the only non-rejected Date that day (+kid) whose title has "bso"/"opvang"; >1 candidate = no match. (approval mails rarely repeat the title)
-- Manual "Markeer als goedgekeurd" / "Goedkeuring weghalen" (for already-processed Edial mail). Rejections: later slice.
-- UI pill "✓ Goedgekeurd" beats "Bevestigd"; month grid ✓.
+## Decisions
+- Triage change action `approved`; conf >= 0.7 auto-approves; below -> review "Goedgekeurd?"; unresolved date or >1 live match -> summary review; rejected Date never overwritten (route 409).
+- Manual POST /api/app/dates/:id/approve|unapprove, buttons on Kalender rows only (TD-057). Moving a Date's start clears approved_at.
+- Admit with a migration: migrations load from cwd, so admit from a pre-build worktree with the new migration copied in (see commit messages b4c6d32 and the guard-test admit).
 
 ## Next steps
-1. Review test-writer output; second reading (fresh developer from PRD only, in worktree) then `python3 scripts/acceptance.py admit bso-approval-in-agenda --reference-dir DIR`.
-2. developer builds: proposal schema + handleChange (src/features/triage/domain/triage.ts:331), migration (next free number in migrations/), date view field, routes, UI src/ui/components.tsx:84 + month grid, automation/triage/PROMPT.md:36.
-3. Tests `python3 scripts/metrics.py test`, `bash scripts/check.sh`, reviewer, tick HC-51, docs-sync.
-4. Live: new migration must be applied before deploy; push to main only with Dan's yes.
+1. Dan: yes to push? Then apply 0029 live, push, deploy-watcher in background.
+2. After live: Dan taps "Markeer als goedgekeurd" on Extra BSO-opvang Edial (21 dec).
+3. TD-057 (Mijn week / wall show no status pill; Overzicht no buttons) if Dan wants it.
 
 ## Watch out
-- Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.
-- Never edit tests/acceptance/** after admit; never hand-write admitted entries.
+- Dan: plain Dutch, one recommendation, commands with `cd <folder> &&` (his local clone path still unknown: ask once).
+- Never edit admitted tests/acceptance/**; never hand-write admitted entries.
