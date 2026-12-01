@@ -77,6 +77,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [x] HC-43 Untick returns a card to its previous column; wall tag colours; a11y of not-applicable cell, TD-049/TD-050 (S) (docs/specs/fast-check-and-debt-decisions.md)
 - [ ] HC-44 Delivery run without work invites for now: `calendars.work` and `workAttendee` optional (null), family items and parent mail deliver, work items skipped, not queued; docs G3, T9/T10 (S) (docs/specs/delivery-without-work-invites.md)
 - [ ] HC-45 "+N meer" cue on wall and print when a day cell has more than 7 blocks or the task panel overflows at 1024x768, HC-40 leftover, TD-051 (S) (docs/specs/wall-more-cue.md)
+- [ ] HC-46 Swipe left on an Overzicht agenda row (phone) to discard noise: red "Weggooien", confirm, undo toast; "Weggooien" in the detail sheet; sets the Date to rejected, cancels sent invites, mail does not re-create it; Schema occurrences excluded (M) (docs/specs/swipe-discard-agenda.md)
 
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.

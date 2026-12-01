@@ -1,15 +1,24 @@
-# Handoff — 2026-11-30 (night) — tech-debt sweep + HC-40..42 done on branch; waiting for Dan (push, 0027)
+# Handoff — 2026-12-01 — HC-33 live; PRDs HC-44/45/46 waiting; triage gap found
+
+## Task
+Dan: "do it all except linking work calendars" (PM advice: finish HC-33, delivery config, top-up, HC-40 polish). Since then he has also asked for swipe-to-discard (HC-46), and wants to know why a forwarded mail with more toetsen was not processed.
 
 ## State
-- main = origin/main = dfb4540 (HC-34..39 live; migrations 0023-0026 applied live). Work branch `claude/beautiful-babbage-m13cia` pushed. Nothing on main from this session; a push to main needs Dan's yes (squash with `Review: ship`, gate.py first).
-- Tech-debt sweep (exemptions in .factory/prd-exemption 2026-11-30): resolved TD-005, 006, 009, 011, 013 (warn only), 014, 015, 016, 017, 018, 020, 023, 027, 028, 031, 036; partly TD-022 (dev route POST /dev/jobs/<name>), TD-035. Reviewer: fix-first (mixed-case TLD bypass, chunked body cap) -> fixed in 357ec33 -> `Review: ship`. Unit 10 s green, acceptance 621/621.
-- Also: dashboard ID_RE accepts HC-20a (c220fe9); docs audit fixes (4f0952e).
-- HC-40 (check.sh reuses self-test result when no repo file changed; 0.4 s vs ~2.5 min; any change -> full run, TD-051 to split project-health tests), HC-41 (INDEX.md + INDEX-SPECS.md), HC-42 (untick to previous column via migration 0027 cards.prev_column; wall tag colours; a11y n/a cell) built, ticked, `Review: ship` after fixes (d8a28cf). Acceptance 631/631, check green. HC-42 tests admitted 7b77c1f; second reading = HC-42 developer built from PRD without seeing the tests, 631/631 pass in its tree (not recorded via admit --reference-dir).
-- Before any push to main: Dan's yes; migration 0027 must be applied live BEFORE that deploy (ticking fails without it). TD-013 waits for Dan to confirm live token >= 32 chars.
-- Open for Dan: GOAL 19 Dec vs M1 18 Dec; HC-33 tick (built, reviewed?); LP-1/LP-2 [~] state; wallboard-both-kids Q2 + approval; earlier items (HC-33 slices branch, REPLACE_WITH_ ids, 'Uitnodigingen FOUT').
-- Live hygiene after a push: AUTOMATION_TOKEN < 32 chars now logs `automation_token_weak`; GOOGLE_* and ADAPTERS secrets can be deleted from the Worker.
+- origin/main = 891056a (HC-33 follow-ups squash, `Review: ship`, gate PASS, pushed at Dan's "push"). The deploy-watcher was launched in the background; its result has not been reported yet. No migrations.
+- Work branch `ccr-bb1a4974-krxz26` = main + docs (PRD drafts HC-44, HC-45, HC-46 in docs/specs/; backlog lines under M6, unticked).
+- HC-33 ticked. Amendment A1 is superseded by HC-37 rev 2/HC-40 (note in docs/specs/mobile-ux-act-paths.md:206). Leftovers are logged as TD-054..TD-056.
+- setSeen has moved to a useEffect (src/features/my-week/ui/section.tsx), reviewed: ship.
 
-## How to work here
-- PRD gate; exemptions are dated and lapse overnight. Never edit tests/acceptance/**; NEVER hand-write admitted entries. Second reading now works with `acceptance.py admit <slug> --reference-dir <full tree with node_modules>` (TD-028).
-- Agent worktrees: `git reset --hard claude/beautiful-babbage-m13cia`, symlink node_modules. One agent at a time for acceptance.py map/admit.
-- Keep this note short. Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.
+## Waiting on Dan
+1. Approve HC-44 (delivery without work invites; default `null`), HC-45 (+N meer; 7 everywhere, Allebei print keeps 8), HC-46 (swipe discard; defaults in the spec). No code before he says yes.
+2. Practice top-up dry run: he runs the curl from automation/triage/RUNBOOK.md:20 and sends us the counts.
+3. How he started yesterday's triage run (Cowork or by hand), so the daily 06:30 triage task gets created in the same place.
+4. Familie calendar id + both parent addresses (after HC-44).
+
+## Findings (prod D1 794a49a7…, read-only via Cloudflare MCP)
+- Triage: there is no scheduled triage task in this account's list_triggers. The last run was fa472fee on 2026-11-30 06:28Z, 1 mail (Klassenbrief 4 → Groningen 7 dec, Engels song 5 16 dec, both `proposed`, cockpit). Klassenbrief 9 (gmail id 1a22b5a7cdf1f24f; 5 more tests Jan–Mar) and Klassenbrief 10 (1a22b58aa204324b) arrived at 07:25Z, after that run: they are unprocessed.
+- BUG to fix (PRD-exempt bugfix): holiday-import fails every row with `D1_TYPE_ERROR: Type 'undefined' not supported` (run_reports 30 Nov). Probably an undefined bind in src/features/holidays/domain/import.ts upsert/createDate (e.g. notes/end). Write a failing test first.
+
+## Watch out
+- Dan: plain Dutch, one recommendation, commands with `cd <folder> &&` (memory note). Don't link work calendars (late game).
+- Ship: squash onto origin/main, gate.py --no-record PASS, trailers, push only on Dan's "push".
