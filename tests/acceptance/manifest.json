@@ -5522,6 +5522,41 @@
     }
   },
   "prds": {
+    "bso-approval-in-agenda": {
+      "criteria": {
+        "1": [
+          "bso-approval-in-agenda/approval.test::HC-51 approval by mail (automation API, views, review) > c1: a change/approved proposal with confidence 0.9 confirms the proposed Date, sets approvedAt and links the approval mail"
+        ],
+        "2": [
+          "bso-approval-in-agenda/approval.test::HC-51 approval by mail (automation API, views, review) > c2: confidence 0.5 leaves the Date proposed and queues a 'Goedgekeurd?' review item; accepting it equals c1"
+        ],
+        "3": [
+          "bso-approval-in-agenda/approval.test::HC-51 approval by mail (automation API, views, review) > c3: no fitting Date gives one 'Goedgekeurd (geen Date gevonden): <titel>' review item and creates no Date"
+        ],
+        "4": [
+          "bso-approval-in-agenda/ui.test::HC-51 pills > c4: an approved Date shows Goedgekeurd with a check mark (not Bevestigd or Voorstel) in the Kalender day list, and the month grid shows a check mark on that day"
+        ],
+        "5": [
+          "bso-approval-in-agenda/ui.test::HC-51 pills > c5: a manually confirmed Date without a mail approval still shows Bevestigd"
+        ],
+        "6": [
+          "bso-approval-in-agenda/approval.test::HC-51 approval by mail (automation API, views, review) > c6: posting the same approval twice equals once: one source link, one review item, same state"
+        ],
+        "7": [
+          "bso-approval-in-agenda/approval.test::HC-51 approval by mail (automation API, views, review) > c7: a rejected Date is not silently overwritten; a review item appears"
+        ],
+        "8": [
+          "bso-approval-in-agenda/approval.test::HC-51 approval by mail (automation API, views, review) > c8: match by date + kid + 'bso'/'opvang' in the title when the title differs; two candidates approve neither and give one summary review item"
+        ],
+        "9": [
+          "bso-approval-in-agenda/approval.test::HC-51 manual approval > c9: 'Markeer als goedgekeurd' on a confirmed Date confirms it with approvedAt and no source link; 'Goedkeuring weghalen' clears only approvedAt",
+          "bso-approval-in-agenda/approval.test::HC-51 manual approval > c9: 'Markeer als goedgekeurd' on a proposed Date confirms it with approvedAt and no source link; 'Goedkeuring weghalen' clears only approvedAt",
+          "bso-approval-in-agenda/approval.test::HC-51 manual approval > c9: the approve routes need a parent session and return 404 for an unknown Date",
+          "bso-approval-in-agenda/ui.test::HC-51 pills > c9: after 'Markeer als goedgekeurd' the pill reads Goedgekeurd; after 'Goedkeuring weghalen' it is back to Bevestigd"
+        ]
+      },
+      "prd": "docs/specs/bso-approval-in-agenda.md"
+    },
     "calendar-kind-settings": {
       "criteria": {},
       "prd": "docs/specs/calendar-kind-settings.md"
@@ -7218,6 +7253,16 @@
     }
   },
   "questions": {
+    "bso-approval-in-agenda": [
+      "c1/c9: JSON field name of the approval moment is not named; tests assume `approvedAt: string|null` on the date view (GET /api/app/views/calendar). Manual routes assumed POST /api/app/dates/:id/approve and /unapprove (404 unknown id, session required).",
+      "c1: 'kind' in 'startdatum (+ kind)' is ambiguous (DateKind vs the child, Dutch 'kind'); tests use the same kind (event) and the same child (group 1/2B = Edial) on item and Date, so both readings pass.",
+      "c1: 'de goedkeuringsmail staat in de bronlinks' is checked via store.sourceLinks('date', id) containing the mail's messageId; the exact ref format is not named.",
+      "c2/c3/c7/c8: only the review reason texts 'Goedgekeurd?' and 'Goedgekeurd (geen Date gevonden): <titel>' are named. For c7 and the two-candidate case of c8 no wording or target is specified; tests only require >=1 (c7) / exactly one (c8) open review item whose reason contains 'Goedgekeurd' (c8) and no state change. c7 'verwijderd' (deleted) has no delete route or soft-delete state in the PRD: only status rejected is tested.",
+      "c6: 'geen dubbele bronlink' - idempotence is tested by re-posting the same messageId and by a second mail with the same approval; whether the second mail's link should be added is not specified, so only the first mail's link count is compared.",
+      "c2: accepting the review item with an empty edit body ({}) is assumed to approve; the PRD does not name accept's payload.",
+      "c4: Mijn week, Overzicht and wandscherm pills (scope 4) are not locked (no criterion); the Kalender day-list card is found as the data-kind element holding the title, and the month grid cell as the day button (aria-label '<d> dec ...') containing the check mark.",
+      "c9: whether approving an already approved Date changes approvedAt is not specified; tests only require it to stay approved and confirmed."
+    ],
     "calendar-recurring-maillinks": [
       "c6/c27: the JSON field names and casing of /api/app/schedule are not named (kid as id or name; start/end time, day part, valid_from/valid_until, skip_school_holidays). Tests try snake_case and camelCase, kid id and kid name, and keep the first body accepted. Also open: how an exception period is sent and returned (c27 is tested only through the seeded BSO exceptions in Loui's week) and what DELETE does (tests use PUT with valid_until to end an entry). Recommend the PRD names the body.",
       "c7: the Schema screen is a feature UI (Meer -> Schema) that the test Shell registry does not mount and whose poll path is not named; add/edit/end form, grouping per kid, 'doorlopend' and 't/m <date>' are manual. Recommend naming the fetch path or aria-labels.",
