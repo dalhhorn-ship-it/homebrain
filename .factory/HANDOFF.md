@@ -4,9 +4,10 @@
 Dan: "verbeter mijn weekscherm, verwerk eerst met designer en bouw" (source: uploaded weekly_view_ui_improvements_prompt.md, 5 points: theme toggle, chronological blocks, stacked cards, one header row, task progress). Then "bouw akkoord" on my recommendations.
 
 ## State
-- Done: PRD docs/specs/mijn-week-layout.md (approved 2026-12-01, Decisions section at end), design docs/design/mijn-week-layout/design.md, BACKLOG HC-51 `[~]`. Commits 19d37ff, 280b9d1 on `claude/gracious-pasteur-y7oplm` (pushed).
-- In progress (background agents): test-writer writes tests/acceptance/mijn-week-layout/ in the main tree (no admit, no commit); developer builds HC-51 in a separate worktree from PRD+design only (second reading), commits there, no push.
-- Branch: claude/gracious-pasteur-y7oplm; uncommitted: this note.
+- Built + pushed: 5a54f85 feat, 9884a5f fix (fit 1024x768, title wrap; browser-verified, screenshots in docs/design/mijn-week-layout/). 14 HC-51 tests admitted (a5857d4). metrics test green.
+- Open for done: check.sh red on (a) INDEX-SPECS.md 2035 tokens (<2000 needed; doc-keeper checking archive convention, no budget change), (b) gate test-not-admitted for 5 rejected HC-51 ui.test cases (test-writer removing them per policy). 48ac3af (doc-keeper) not yet pushed when written.
+- After green: tick HC-51 [x] in BACKLOG, reviewer, push, report to Dan. HC-47 c12 "(missing)" is pre-existing on main.
+- Branch: claude/gracious-pasteur-y7oplm.
 
 ## Decisions (and why)
 - Untimed blocks after all timed, by day part ochtend<middag<avond<none, then title — fixes BSO-above-School bug (byStart in my-week.ts:62-63 sorted missing start first).
