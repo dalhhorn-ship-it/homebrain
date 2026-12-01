@@ -145,3 +145,5 @@
 {"ts": "2026-12-01T18:31:10+00:00", "kind": "test", "scope": "full", "sha": "66a2c35", "command": "bash tools/with-deps.sh npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 11.44, "passed": 718, "coverage_pct": 85.92}
 {"ts": "2026-12-01T18:35:50+00:00", "kind": "test", "scope": "full", "sha": "657ffb7", "command": "bash tools/with-deps.sh npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 9.42, "passed": 718, "coverage_pct": 85.92}
 {"ts": "2026-12-01T19:10:19+00:00", "kind": "test", "scope": "full", "sha": "6c23dd0", "command": "bash tools/with-deps.sh npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 10.19, "passed": 726, "coverage_pct": 85.96}
+{"ts": "2026-12-01T19:13:43+00:00", "kind": "test", "scope": "full", "sha": "a82a835", "command": "bash tools/with-deps.sh npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 10.07, "passed": 726, "coverage_pct": 85.96}
+{"ts": "2026-12-01T19:22:01+00:00", "kind": "test", "scope": "full", "sha": "88d5703", "command": "bash tools/with-deps.sh npx vitest run --coverage --reporter=dot", "ok": true, "seconds": 9.65, "passed": 726, "coverage_pct": 85.96}

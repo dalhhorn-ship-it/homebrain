@@ -20,6 +20,7 @@ export function SettingsSection({ me, onLogout, onUnauthorized, onNotice }: { me
         <div class="filters">
           {THEME_CHOICES.map((t) => <button type="button" key={t.id} class="chip" aria-pressed={theme === t.id} onClick={() => { setThemeState(t.id); setTheme(t.id); }}>{t.label}</button>)}
         </div>
+        <p class="muted">Per apparaat opgeslagen.</p>
       </div>
       <p>Ingelogd als <strong>{me === "Partner" ? "Partner" : me}</strong>.</p>
       <p class="muted" style={{ margin: "var(--space-2) 0 var(--space-3)" }}>De app is alleen voor jullie twee. Meer instellingen volgen.</p>
