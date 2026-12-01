@@ -30,11 +30,23 @@ describe("settings channels API (HC-38)", () => {
     expect((await t.request("/api/app/settings/channels")).status).toBe(401);
     const m = await get(t, await login(t, "parent-a@example.test"));
     expect(m.rows).toHaveLength(11);
-    expect(m.channels.map((c: any) => c.id)).toEqual(["agenda", "wandscherm", "weekmail"]);
+    expect(m.channels.map((c: any) => c.id)).toEqual(["agenda", "wandscherm", "weekmail", "kanban"]);
+    expect(cell(m, "oefenen", "kanban")).toEqual({ applicable: true, value: true, default: true });
+    expect(cell(m, "test", "kanban")).toMatchObject({ applicable: false });
     expect(cell(m, "test", "agenda")).toEqual({ applicable: true, value: false, default: false });
     expect(cell(m, "birthday", "wandscherm").value).toBe(false);
     expect(cell(m, "taak", "agenda")).toMatchObject({ applicable: false });
     expect(m.audit).toEqual([]);
+  });
+  it("HC-51: kanban accepts card rows only; restore clears the kanban rows", async () => {
+    const t = createTestApp();
+    const a = await login(t, "parent-a@example.test");
+    expect((await put(t, a, { row: "test", channel: "kanban", enabled: false })).status).toBe(400);
+    expect((await put(t, a, { row: "schedule", channel: "kanban", enabled: false })).status).toBe(400);
+    expect((await put(t, a, { row: "oefenen", channel: "kanban", enabled: false })).status).toBe(200);
+    expect(cell(await get(t, a), "oefenen", "kanban").value).toBe(false);
+    await t.request("/api/app/settings/channels/restore", { method: "POST", headers: hdr(a) });
+    expect(cell(await get(t, a), "oefenen", "kanban").value).toBe(true);
   });
   it("PUT: either parent edits, switch and audit entry are written together", async () => {
     const t = createTestApp();

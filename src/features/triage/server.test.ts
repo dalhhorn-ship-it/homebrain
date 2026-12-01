@@ -104,4 +104,24 @@ describe("practice top-up (HC-36)", () => {
     expect(dues).toEqual(["2026-12-10", "2026-12-15", "2026-12-19"]); // a UTC-day read would take 2026-12-19 as the test day and end on 12-18
     expect(await (await t.post("/practice-topup", {})).json()).toMatchObject({ toppedUp: 0, cardsCreated: 0 });
   });
+
+  it("HC-51: Kanban switches off skip practice cards, taken and meenemen; the test date stays; top-up creates none", async () => {
+    const { post, db, store } = setup();
+    for (const k of ["oefenen", "taak", "meenemen"]) await db.prepare("INSERT INTO calendar_settings (calendar, kind, enabled, updated_at) VALUES ('kanban', ?, 0, 'x')").bind(k).run();
+    const { runId } = await (await post("/runs", { automation: "triage" })).json() as { runId: string };
+    const mail = { ...fx("klassenbrief-4.proposal.json"), messageId: "hc51", proposal: { group: "Groep 6B", summary: ["a", "b", "c"], items: [
+      { type: "test", title: "Rekenen", when: { day: 20, month: 12 }, confidence: 0.95 },
+      { type: "card", title: "Formulier inleveren", when: { day: 10, month: 12 }, confidence: 0.9 },
+      { type: "bring", title: "Gymspullen", when: { day: 11, month: 12 }, confidence: 0.9 },
+    ] } };
+    const body = await (await post(`/runs/${runId}/mails`, mail)).json() as any;
+    expect(body, JSON.stringify(body)).toMatchObject({ skippedBySetting: 5 });
+    expect(body.skippedNote).toBe("5 overgeslagen door instelling");
+    expect((await store.listDates()).some((d) => d.title === "Rekenen" && d.kind === "test")).toBe(true);
+    expect(await store.listCards()).toHaveLength(0);
+    const fin = await (await post(`/runs/${runId}/finish`, { tokensIn: 1, tokensOut: 1, leftOver: 0 })).json() as any;
+    expect(fin.skippedNote).toBe("5 overgeslagen door instelling");
+    expect(await (await post("/practice-topup", { apply: true })).json()).toMatchObject({ cardsCreated: 0 });
+    expect(await store.listCards()).toHaveLength(0);
+  });
 });

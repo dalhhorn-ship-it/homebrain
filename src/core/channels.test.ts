@@ -3,13 +3,17 @@ import { applicable, CHANNELS, channelAllows, DEFAULTS, loadChannelSettings, ROW
 import { createTestApp } from "../platform/testing";
 
 describe("channel predicate (HC-38)", () => {
-  it("has 11 rows x 3 channels = 33 cells", () => { expect(ROWS.length * CHANNELS.length).toBe(33); });
+  it("has 11 rows x 4 channels = 44 cells", () => { expect(ROWS.length * CHANNELS.length).toBe(44); });
   it("Agenda applies to date kinds only; the other channels apply to every row", () => {
     for (const r of ROWS) {
       expect(applicable("wandscherm", r)).toBe(true);
       expect(applicable("weekmail", r)).toBe(true);
       expect(applicable("agenda", r)).toBe(["study_day", "holiday", "birthday", "event", "deadline", "test", "other"].includes(r));
     }
+  });
+  it("Kanban applies to card rows only (HC-51) and defaults on", () => {
+    for (const r of ROWS) expect(applicable("kanban", r)).toBe(["taak", "oefenen", "meenemen"].includes(r));
+    expect(ROWS.filter((r) => channelAllows(DEFAULTS, "kanban", r))).toEqual(["taak", "oefenen", "meenemen"]);
   });
   it("defaults are today's behaviour (PRD rev 1)", () => {
     const on = (ch: "agenda" | "wandscherm" | "weekmail") => ROWS.filter((r) => channelAllows(DEFAULTS, ch, r));

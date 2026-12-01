@@ -9,7 +9,7 @@
 | docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound delivery… — sections: Context:5, Options:8, Decision:17, Threat-model…:60, Spikes and…:72, Test strategy:81, Build order:89, Consequences:99 |
 | docs/decisions/0015-top-tabs-and-event-notes.md | 30 | 0015 — Top tabs from the… — sections: Context:5, Options:8, Decision:14, Consequences:24 |
 | docs/decisions/0016-wall-my-week-write-and-weekmail.md | 41 | 0016 — Wall "Mijn week":… — sections: Context:5, Options:8, Decision:15, Consequences:38 |
-| docs/decisions/0017-settings-channel-matrix.md | 44 | 0017 — Settings channel… — sections: Context:5, Options:8, Decision:13, Consequences:43 |
+| docs/decisions/0017-settings-channel-matrix.md | 47 | 0017 — Settings channel… — sections: Context:5, Options:8, Decision:13, Consequences:43, Addendum…:46 |
 | docs/decisions/0018-wall-allebei-and-app-my-week.md | 30 | 0018 — "Allebei" on the… — sections: Context:5, Options:8, Decision:13, Consequences:26 |
 | docs/missions/hc-connectors.md | 30 | Mission: Real delivery via… — sections: Brief:17, Decision log:20 |
 | docs/missions/ipad-kanban-report.md | 70 | Mission report: ipad-kanban — sections: Shipped:9, Verification…:18, Live data…:26, For Dan:30, Assumptions:36, Parked:52, Cost:56, Time:62, Gate verdicts:68 |
@@ -31,7 +31,7 @@
 | docs/specs/parents-in-settings-and-holiday-kids.md | 68 | PRD: Parents in Settings… — sections: Problem:5, Goal and…:9, Users and user…:12, Scope:17, Non-goals:28, Acceptance…:34, UX / behaviour…:50, Risks and…:53, Effort and…:60, Open questions:63 |
 | docs/specs/quick-plan-modal.md | 55 | PRD: Quick plan modal (grid,… — sections: Problem:5, Goal and…:8, Users and user…:11, Scope:16, Non-goals:24, Acceptance…:29, UX / behaviour…:43, Risks and…:46, Effort and…:49, Open questions:52 |
 | docs/specs/settings-channel-toggles.md | 95 | PRD: Instellingen — what… — sections: Revision 1…:5, Problem:14, What exists…:17, Goal and…:26, Users and user…:29, Scope:34, Non-goals:59, Acceptance…:62, UX / behaviour…:81, Risks and…:84, Effort and…:89, Open questions:92 |
-| docs/specs/settings-kanban-channel.md | 66 | PRD: Instellingen — "Kanban"… — sections: Problem:5, What exists…:8, Goal and…:18, User stories:21, Scope…:25, Non-goals:38, Acceptance…:41, Risks and…:55, Effort:60, Open questions:63 |
+| docs/specs/settings-kanban-channel.md | 73 | PRD: Instellingen — "Kanban"… — sections: Problem:5, What exists…:8, Goal and…:18, User stories:21, Scope…:25, Non-goals:38, Acceptance…:41, Risks and…:55, Effort:60, Open questions:63, Technical…:68 |
 | docs/specs/top-tabs-schema-nieuws-things.md | 90 | PRD: Schema, Schoolnieuws… — sections: Problem:5, Goal and…:12, Users and user…:15, Scope:21, Non-goals:34, Acceptance…:40, UX / behaviour…:68, Risks and…:71, Effort and…:78, Answered:81, Open questions:86, Revision 1…:89 |
 | docs/specs/wallboard-both-kids.md | 85 | PRD: Wallboard "Allebei" +… — sections: Problem:6, Goal and…:10, User stories:13, Scope:18, Non-goals:40, Acceptance…:43, UX / behaviour…:68, Risks and…:71, Effort and…:77, Answered…:80 |
 | docs/specs/wallboard-my-week.md | 111 | PRD: Wallboard "Mijn week"… — sections: Problem:5, What the wall…:8, Goal and…:16, Users and user…:19, Scope:24, Security: what…:38, Non-goals:46, Slice A: print…:49, Slice B:…:54, Acceptance…:63, UX / behaviour…:90, Risks and…:93, Effort and…:96, Open questions…:99, Revision 2…:104, Revision 3…:109 |
