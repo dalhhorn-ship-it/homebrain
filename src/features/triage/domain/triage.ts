@@ -300,7 +300,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
 
     if (item.type === "test") {
       const moments = practiceMoments(r.date, today);
-      if (!channelAllows(settings, "kanban", "oefenen")) res.skippedBySetting = (res.skippedBySetting ?? 0) + moments.length;
+      if (!channelAllows(settings, "kanban", "oefenen")) { if (created) res.skippedBySetting = (res.skippedBySetting ?? 0) + moments.length; }
       else for (const m of moments) {
         const c = await store.createCard({
           title: practiceTitle(m, item.title), type: "oefenen", due: m.due, kidId, testDateId: date.id,
