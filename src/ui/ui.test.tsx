@@ -85,7 +85,7 @@ describe("components", () => {
     expect(squash(text(<OverviewView data={overview()} />))).toContain("Geen afspraken in deze periode");
     expect(squash(text(<OverviewView data={overview()} />))).toContain("Je hebt niets open staan");
     expect(squash(text(<CalendarView data={{ today: "2026-09-21", kids, dates: [] }} />))).toContain("Geen afspraken op deze dag");
-    expect(squash(text(<TestsView data={{ kids, tests: [] }} onTick={() => undefined} />))).toContain("Geen toetsen in zicht");
+    expect(squash(text(<TestsView data={{ kids, tests: [] }} />))).toContain("Geen toetsen in zicht");
     expect(squash(text(<TasksView data={{ me: "Dan", kids, cards: [] }} actions={{ patch() {}, create() {} }} />))).toContain("Nog geen taken");
     expect(squash(text(<NewsArchiveView data={{ kids, news: [] }} />))).toContain("Nog geen Schoolnieuws");
     expect(squash(text(<MoreView sections={[]} me="Dan" onLogout={() => undefined} />))).toContain("Instellingen");
@@ -120,13 +120,14 @@ describe("components", () => {
     for (const c of ["Nieuw", "Te doen", "Bezig", "Klaar", "Mijn taken 1", "Bord", "Lijst", "Klaar tonen", "Klus"]) expect(s).toContain(c);
   });
 
-  it("renders tests with tickable practise moments", () => {
-    const test = toDateView(dateRow({ id: "t", title: "Toets breuken", kind: "test", kid_id: "loui" }));
+  it("renders tests as a deadline list without practise moments (HC-52)", () => {
+    const test = toDateView(dateRow({ id: "t", title: "Toets breuken", kind: "test", kid_id: "loui", start: "2026-12-07" }));
+    const bare = toDateView(dateRow({ id: "u", title: "Engels song 6", kind: "test", kid_id: "loui", start: "2027-01-22" }));
     const moments = [cardRow({ id: "m1", title: "Blad 1", status: "done", column: "done" }), cardRow({ id: "m2", title: "Blad 2" })].map((r) => toCardView(r));
-    const s = squash(text(<TestsView data={{ kids, tests: [{ test, moments, doneCount: 1 }] }} onTick={() => undefined} />));
-    expect(s).toContain("Toets breuken");
-    expect(s).toContain("1/2 geoefend");
-    expect(s).toContain("✓");
+    const s = squash(text(<TestsView data={{ kids, tests: [{ test, moments, doneCount: 1 }, { test: bare, moments: [], doneCount: 0 }] }} />));
+    expect(s).toMatch(/Loui.*Toets breuken.*Engels song 6/);
+    for (const gone of ["geoefend", "Blad 1", "Blad 2", "✓", "Nog geen oefenmomenten"]) expect(s).not.toContain(gone);
+    expect(squash(text(<TestsView data={{ kids, tests: [] }} />))).not.toContain("oefenmomenten");
   });
 
   it("tapping a day only selects it; the '+ Plan op deze dag' button asks to plan on the selected date", () => {
