@@ -81,8 +81,8 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [x] HC-46 Parents in Settings: max 2, active toggle, delivery only to active parents; sign-in stays in env (M) (docs/specs/parents-in-settings-and-holiday-kids.md)
 - [x] HC-49 Mijn week print: page margins and full-height sheet (S) (docs/specs/mijn-week-tab-print-margins-theme.md)
 - [x] HC-50 Theme choice Systeem/Licht/Donker in Meer > Instellingen (M) (docs/specs/mijn-week-tab-print-margins-theme.md)
-- [~] HC-52 Triage: "groep 6" resolves to the single known 6x group (S) (docs/specs/triage-near-duplicates.md)
-- [~] HC-51 Triage: near-duplicate dates/tests go to Controleren as "samenvoegen of apart houden?" (M) (docs/specs/triage-near-duplicates.md)
+- [x] HC-52 Triage: "groep 6" resolves to the single known 6x group (S) (docs/specs/triage-near-duplicates.md)
+- [x] HC-51 Triage: near-duplicate dates/tests go to Controleren as "samenvoegen of apart houden?" (M) (docs/specs/triage-near-duplicates.md)
 - [x] HC-48 Mijn week as a top tab (S) (docs/specs/mijn-week-tab-print-margins-theme.md)
 
 ## Milestone: M3 — Landing page

@@ -37,6 +37,8 @@ export interface SummaryRow { id: string; text: string; kid_id: string | null; g
 export interface ReviewItemRow {
   id: string; target_type: ItemType; target_id: string; reason: string; confidence: number | null;
   state: ReviewState; created_at: string;
+  /** JSON text; only reason 'possible_duplicate' sets it (migration 0029, ADR 0020). */
+  payload?: string | null;
 }
 export interface RunReportRow {
   id: string; automation: string; started_at: string; finished_at: string | null; status: string;

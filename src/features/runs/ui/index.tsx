@@ -30,7 +30,7 @@ export function RunRow({ run }: { run: RunView }) {
       <dl id={panel} class="muted run-report" hidden={!open}>
         <dt>Gelezen</dt><dd>{run.read} mails, {run.skipped} overgeslagen{run.senders.length ? ` (${run.senders.map((x) => `${x.sender}: ${x.count}`).join(", ")})` : ""}</dd>
         <dt>Gemaakt</dt>
-        <dd>{run.made.dates} data, {run.made.cards} taken, {run.made.review} te controleren{run.made.created ? `, ${run.made.created} nieuw` : ""}
+        <dd>{run.made.dates} data, {run.made.cards} taken, {run.made.review} te controleren{run.made.created ? `, ${run.made.created} nieuw` : ""}{run.made.possibleDuplicates ? `, ${run.made.possibleDuplicates === 1 ? "1 mogelijke dubbeling" : `${run.made.possibleDuplicates} mogelijke dubbelingen`}` : ""}
           <ul>{run.items.map((i, k) => <li key={k}>{plain(i.title)}{tech && i.source ? <span class="mono muted"> mail {i.source}</span> : null}</li>)}</ul></dd>
         <dt>Weggelaten</dt><dd>{run.dropSplit.past} verleden, {run.dropSplit.boilerplate} standaardtekst</dd>
         <dt>Doorgestuurd</dt><dd>{run.sentOn} uitnodigingen; tegengehouden door budget: {run.heldBackActive ? run.heldBack : "nog niet actief"}</dd>

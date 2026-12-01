@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Kid } from "../../../core/model";
 import { api, usePoll } from "../../../ui/api";
-import { Empty, ErrorNote, Loading } from "../../../ui/components";
+import { Empty, ErrorNote, Loading, Pill } from "../../../ui/components";
 import { moveToLocalDay, localParts } from "../../../platform/clock";
 import { formatDay, KIND_LABELS } from "../../../ui/format";
 import { kidName } from "../../views/domain/views";
@@ -16,6 +16,8 @@ export interface Actions {
   /** `false` = the request failed (undefined counts as success). */
   accept(id: string, edit?: Record<string, unknown>): Promise<boolean | void>;
   discard(id: string): Promise<boolean | void>;
+  /** HC-51: decide a possible_duplicate item; `existingTitle` names the Date in the notice. */
+  decide(id: string, decision: "merge" | "apart", existingTitle?: string): Promise<boolean | void>;
 }
 
 /** How long "Ongedaan maken" is offered after Weggooien (PRD Q6); the discard is only sent when this has passed (or when a newer message replaces the offer). */
@@ -30,8 +32,72 @@ const dayOf = (v: string | null | undefined) => {
   return Number.isNaN(t.getTime()) ? v.slice(0, 10) : localParts(t).date;
 };
 
+const timeOf = (v: string | null | undefined, hasTime: boolean) => (v && hasTime && v.length > 10 ? localParts(new Date(v)).time : "");
+const sourceWord = (ref: string | null) => (ref ? "Schoolmail" : "");
+
+/** HC-51: side-by-side card for a held-back near-duplicate. Samenvoegen / Apart houden are the only actions. */
+function DuplicateCard({ item, kids, act, focused }: { item: ReviewEntry; kids: Kid[]; act: Actions; focused?: boolean }) {
+  const d = item.duplicate!;
+  const ex = d.existing;
+  const pr = d.proposed;
+  const li = useRef<HTMLLIElement | null>(null);
+  useEffect(() => { if (focused) li.current?.scrollIntoView?.({ block: "center" }); }, [focused]);
+  const [busy, setBusy] = useState(false);
+  const exTitle = ex?.title ?? "";
+  const rows: { head: string; a: string; b: string }[] = [
+    { head: "Titel", a: ex?.title ?? "", b: pr.title },
+    { head: "Dag", a: ex ? formatDay(dayOf(ex.start)) : "", b: formatDay(dayOf(pr.start)) },
+    { head: "Tijd", a: ex ? timeOf(ex.start, ex.hasTime) : "", b: timeOf(pr.start, pr.hasTime) },
+    { head: "Kind", a: ex ? kidName(kids, ex.kidId) ?? "" : "", b: kidName(kids, pr.kidId) ?? "" },
+    { head: "Bron", a: ex ? sourceWord(ex.source) : "", b: sourceWord(pr.source) },
+  ];
+  const badge = (r: { a: string; b: string }) => (!ex || r.a === r.b ? null : !r.a && r.b ? "Vult aan" : r.a && r.b ? "Verschilt" : null);
+  const cell = (v: string) => (v ? v : <>-<span class="sr-only"> leeg</span></>);
+  const kidLabel = kidName(kids, pr.kidId) ?? "";
+  const fillWords = d.fill.map((f) => (f === "kind" ? `kind ${kidLabel}`.trim() : f === "tijd" ? `tijd ${timeOf(pr.start, pr.hasTime)}`.trim() : f));
+  const preview = !ex ? null : fillWords.length ? `Vult aan: ${fillWords.join(", ")}` : "Er valt niets aan te vullen; het nieuwe item wordt weggelaten.";
+  const decide = async (decision: "merge" | "apart") => {
+    setBusy(true);
+    const ok = await act.decide(item.id, decision, exTitle);
+    if (ok === false) setBusy(false);
+  };
+  return (
+    <li ref={li} class={focused ? "review-row highlight" : "review-row"} style={{ display: "block" }} aria-current={focused ? "true" : undefined} data-highlight={focused ? "true" : undefined}
+      aria-label={`Mogelijke dubbeling: \u2018${pr.title}\u2019 lijkt op \u2018${exTitle}\u2019`}>
+      <div><strong>{ex ? `Lijkt op \u2018${exTitle}\u2019: samenvoegen of apart houden?` : "Het bijbehorende item bestaat niet meer."}</strong></div>
+      {ex ? (
+        <table class="dup-compare">
+          <caption class="sr-only">Vergelijking tussen het bestaande en het nieuwe item</caption>
+          <thead><tr><td /><th scope="col">Al in agenda</th><th scope="col">Nieuw in mail</th></tr></thead>
+          <tbody>
+            {rows.map((r) => {
+              const b = badge(r);
+              return (
+                <tr key={r.head}>
+                  <th scope="row">{r.head}{b ? <> <Pill tone="advisory">{b}</Pill></> : null}</th>
+                  <td>{cell(r.a)}</td>
+                  <td>{cell(r.b)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      ) : <div class="review-facts">{pr.title}</div>}
+      {preview ? <div class="muted">{preview}</div> : null}
+      {item.mail ? <div><a href={item.mail.href} target="_blank" rel="noopener noreferrer">{item.mail.label}</a></div> : null}
+      <div class="form-actions">
+        {ex ? <button type="button" class="btn primary" disabled={busy} aria-label={`Samenvoegen met \u2018${exTitle}\u2019`} onClick={() => void decide("merge")}>Samenvoegen</button> : null}
+        <button type="button" class={ex ? "btn" : "btn primary"} disabled={busy} aria-label={`Apart houden: \u2018${pr.title}\u2019 toevoegen`} onClick={() => void decide("apart")}>Apart houden</button>
+      </div>
+    </li>
+  );
+}
+
 const ALL_KIDS = "__all__";
-function Row({ item, kids, act, focused }: { item: ReviewEntry; kids: Kid[]; act: Actions; focused?: boolean }) {
+function Row(p: { item: ReviewEntry; kids: Kid[]; act: Actions; focused?: boolean }) {
+  return p.item.reason === "possible_duplicate" && p.item.duplicate ? <DuplicateCard {...p} /> : <ReviewRow {...p} />;
+}
+function ReviewRow({ item, kids, act, focused }: { item: ReviewEntry; kids: Kid[]; act: Actions; focused?: boolean }) {
   const [editing, setEditing] = useState(false);
   const [opener, setOpener] = useState<HTMLElement | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -144,38 +210,42 @@ function ReviewQueue(p: SectionProps) {
     await reload();
     return ok;
   };
-  // Weggooien hides the item at once and sends the discard after the undo window; "Ongedaan maken" just cancels it, so a
-  // discarded proposal comes back exactly as it was and cannot be accepted twice (nothing was changed on the server yet).
+  // Weggooien, Samenvoegen and Apart houden hide the item at once and send the request after the undo window;
+  // "Ongedaan maken" just cancels it, so the proposal comes back exactly as it was and cannot be applied twice
+  // (nothing was changed on the server yet).
   const [hidden, setHidden] = useState<string[]>([]);
-  const waiting = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const waiting = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; path: string; body: unknown }>());
   const unhide = (id: string) => setHidden((h) => h.filter((x) => x !== id));
   const withdraw = useRef<(() => void) | null>(null);
   const send = (id: string) => {
-    const t = waiting.current.get(id);
-    if (t === undefined) return;
-    clearTimeout(t);
+    const w = waiting.current.get(id);
+    if (w === undefined) return;
+    clearTimeout(w.timer);
     waiting.current.delete(id);
-    void run(`/review/${id}/discard`, {}).then((ok) => { if (!ok) unhide(id); });
+    void run(w.path, w.body).then((ok) => { if (!ok) unhide(id); });
   };
-  const discard = async (id: string): Promise<boolean> => {
-    if (!p.onNotice) return run(`/review/${id}/discard`, {});
+  const defer = async (id: string, path: string, body: unknown, notice: string): Promise<boolean> => {
+    if (!p.onNotice) return run(path, body);
     setHidden((h) => [...h, id]);
-    waiting.current.set(id, setTimeout(() => send(id), UNDO_MS));
-    // A newer message replacing this one sends the discard at once (send), so no discard waits without a visible undo.
-    withdraw.current = p.onNotice("Voorstel weggegooid", () => { const t = waiting.current.get(id); if (t) clearTimeout(t); waiting.current.delete(id); unhide(id); }, UNDO_MS, () => send(id)) ?? null;
+    waiting.current.set(id, { timer: setTimeout(() => send(id), UNDO_MS), path, body });
+    // A newer message replacing this one sends the request at once (send), so nothing waits without a visible undo.
+    withdraw.current = p.onNotice(notice, () => { const w = waiting.current.get(id); if (w) clearTimeout(w.timer); waiting.current.delete(id); unhide(id); }, UNDO_MS, () => send(id)) ?? null;
     return true;
   };
+  const discard = (id: string) => defer(id, `/review/${id}/discard`, {}, "Voorstel weggegooid");
   // Leaving the screen inside the undo window: the pending discard is cancelled (the item stays, as when the app is closed)
   // and the undo offer is withdrawn, so "Ongedaan maken" is never shown for something that already went through.
   useEffect(() => () => {
     if (!waiting.current.size) return;
-    for (const t of waiting.current.values()) clearTimeout(t);
+    for (const w of waiting.current.values()) clearTimeout(w.timer);
     waiting.current.clear();
     withdraw.current?.();
   }, []);
   const act: Actions = {
     accept: (id, edit) => run(`/review/${id}/accept`, edit && Object.keys(edit).length ? { edit } : {}),
     discard,
+    decide: (id, decision, existingTitle) =>
+      defer(id, `/review/${id}/accept`, { decision }, decision === "merge" ? `Samengevoegd met \u2018${existingTitle ?? ""}\u2019` : "Apart gehouden"),
   };
   const shown = data ? { items: data.items.filter((i) => !hidden.includes(i.id)) } : null;
   return <div><ErrorNote message={error ?? fail} />{shown ? <ReviewQueueView data={shown} kids={kids} act={act} focusId={p.focusId} /> : <Loading error={error} onRetry={reload} />}</div>;

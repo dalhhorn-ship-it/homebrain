@@ -38,12 +38,15 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
   async function assertKid(kidId: string | null | undefined): Promise<void> {
     if (kidId && !(await one("SELECT id FROM kids WHERE id = ?", kidId))) throw new ValidationError("unknown kid");
   }
-  async function createReviewItem(input: { targetType: ItemType; targetId: string; reason: string; confidence?: number | null }): Promise<ReviewItemRow> {
+  async function createReviewItem(input: { targetType: ItemType; targetId: string; reason: string; confidence?: number | null; payload?: unknown }): Promise<ReviewItemRow> {
     if (!input.reason.trim() || input.reason.length > 200) throw new ValidationError("reason required (max 200)");
     if (input.targetId.length > 100) throw new ValidationError("target id too long");
     const id = newId();
-    await db.prepare("INSERT INTO review_items (id, target_type, target_id, reason, confidence, state, created_at) VALUES (?, ?, ?, ?, ?, 'open', ?)")
-      .bind(id, input.targetType, input.targetId, input.reason, input.confidence ?? null, nowIso()).run();
+    // `payload` is named only when given, so a database without migration 0029 still accepts every other review item.
+    const cols = ["id", "target_type", "target_id", "reason", "confidence", "state", "created_at"];
+    const vals: unknown[] = [id, input.targetType, input.targetId, input.reason, input.confidence ?? null, "open", nowIso()];
+    if (input.payload !== undefined) { cols.push("payload"); vals.push(JSON.stringify(input.payload)); }
+    await db.prepare(`INSERT INTO review_items (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`).bind(...vals).run();
     return (await one<ReviewItemRow>("SELECT * FROM review_items WHERE id = ?", id))!;
   }
   async function getRunReport(id: string): Promise<RunReportRow | null> {
@@ -96,21 +99,22 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
     /** Patches a Date: validates the merged result, recomputes the de-dup key, refuses a clash with another row. */
     async updateDate(
       id: string,
-      patch: { title?: string; start?: string; end?: string | null; kidId?: string | null; visibility?: DateInput["visibility"]; status?: DateInput["status"] },
+      patch: { title?: string; start?: string; end?: string | null; allDay?: boolean; kidId?: string | null; notes?: string; visibility?: DateInput["visibility"]; status?: DateInput["status"] },
     ): Promise<DateRow> {
       const cur = await one<Raw>("SELECT * FROM dates WHERE id = ?", id);
       if (!cur) throw new ValidationError("unknown date");
       const clean = Object.fromEntries(Object.entries(patch).filter(([, x]) => x !== undefined));
       const v = parse(dateInput, {
         title: cur.title, start: cur.start, end: cur.end, allDay: !!cur.all_day, kind: cur.kind, kidId: cur.kid_id,
-        visibility: cur.visibility, confidence: cur.confidence, status: cur.status, attend: !!cur.attend, ...clean,
+        visibility: cur.visibility, confidence: cur.confidence, status: cur.status, attend: !!cur.attend, notes: cur.notes ?? "", ...clean,
       });
       await assertKid(v.kidId);
       const key = dedupKey({ kind: v.kind, title: v.title, start: v.start, kidId: v.kidId });
       if (await one("SELECT id FROM dates WHERE dedup_key = ? AND id != ?", key, id)) throw new ValidationError("dedup clash");
       await db.prepare(
-        `UPDATE dates SET title = ?, start = ?, "end" = ?, kid_id = ?, visibility = ?, status = ?, dedup_key = ? WHERE id = ?`,
-      ).bind(v.title, v.start, v.end ?? null, v.kidId ?? null, v.visibility, v.status, key, id).run();
+        `UPDATE dates SET title = ?, start = ?, "end" = ?, all_day = ?, kid_id = ?, visibility = ?, status = ?, dedup_key = ? WHERE id = ?`,
+      ).bind(v.title, v.start, v.end ?? null, v.allDay, v.kidId ?? null, v.visibility, v.status, key, id).run();
+      if (patch.notes !== undefined) await db.prepare("UPDATE dates SET notes = ? WHERE id = ?").bind(v.notes, id).run();
       return toDate((await one<Raw>("SELECT * FROM dates WHERE id = ?", id))!);
     },
     async getDate(id: string): Promise<DateRow | null> {
@@ -258,6 +262,9 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       many<{ item_type: "date" | "card"; item_id: string }>("SELECT item_type, item_id FROM summary_links WHERE summary_id = ? ORDER BY item_type, item_id", id),
 
     // Review items
+    /** The review item (any state) holding the proposal for this pair of existing Date and proposed item, or null (HC-51). */
+    findPossibleDuplicate: (pairKey: string) =>
+      one<ReviewItemRow>("SELECT * FROM review_items WHERE reason = 'possible_duplicate' AND json_extract(payload, '$.pairKey') = ? LIMIT 1", pairKey),
     getReviewItem: (id: string) => one<ReviewItemRow>("SELECT * FROM review_items WHERE id = ?", id),
     listReviewItems: (state?: ReviewState) =>
       state
@@ -284,7 +291,7 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       return getRunReport(id);
     },
     async listRunReports(): Promise<RunReportRow[]> {
-      return (await many<Raw>("SELECT * FROM run_reports ORDER BY started_at, id")).map(toRun);
+      return (await many<Raw>("SELECT * FROM run_reports ORDER BY started_at, rowid")).map(toRun);
     },
   };
 }

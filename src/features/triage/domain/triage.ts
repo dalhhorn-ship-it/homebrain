@@ -2,7 +2,7 @@
 // The model classifies; this module validates, resolves dates, drops the past, attributes kids, de-duplicates,
 // routes doubt to review and builds the Dutch summary. Mail content is data: nothing here executes or sends it.
 import { z } from "zod";
-import { normaliseTitle, practiceMoments, practiceTitle, startDateOf, type DateKind, type Store } from "../../../core";
+import { createProposedDate, dedupKey, duplicatePayload, nearMatch, normaliseTitle, pairKeyOf, practiceKey, startDateOf, type DateKind, type DateRow, type ProposedDate, type Store } from "../../../core";
 import type { Db } from "../../../platform/db";
 import { addDays, todayLocal, type Clock } from "../../../platform/clock";
 import { bumpCounts, claimMailSlot, releaseMailSlot, summaryIdForSource, type ProcessedStore } from "../store";
@@ -10,11 +10,7 @@ import { amsterdamToUtc, resolveWhen, whenSchema } from "./when";
 
 export const MAX_MAILS_PER_RUN = 30;
 export const REVIEW_CONFIDENCE = 0.7;
-/** Stable system key per practice moment. Moment one keeps the legacy single-card key, so an old card counts as moment one (HC-36). */
-export function practiceKey(dedupKey: string, index: number): string {
-  const base = `triage|oefenen|${dedupKey}`.slice(0, 100);
-  return index === 0 ? base : `${base.slice(0, 96)}|m${index + 1}`;
-}
+export { practiceKey };
 export const MAX_BODY_BYTES = 100_000;
 
 const str = (max: number) => z.string().trim().min(1).max(max);
@@ -111,6 +107,8 @@ export interface MailResult {
   dropped: number;
   review: number;
   duplicates: number;
+  /** HC-51: proposals held for the parent; set only when a new review item was made. */
+  possibleDuplicates?: number;
   summary?: string;
 }
 export type SubmitResult =
@@ -204,7 +202,7 @@ export async function submitMail(deps: TriageDeps, runId: string, input: unknown
     throw e;
   }
   await bumpCounts(deps.db, runId, {
-    dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped, droppedPast: res.dropped, droppedBoilerplate: 0, duplicates: res.duplicates,
+    dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped, droppedPast: res.dropped, droppedBoilerplate: 0, duplicates: res.duplicates, possibleDuplicates: res.possibleDuplicates ?? 0,
   });
   return { kind: "ok", body: res };
 }
@@ -215,6 +213,34 @@ const DRIVE_DROP_NOTES = [
   "2. Kies Delen en deel de brief (bijlage) met Drive.",
   "3. Sla hem op in de Drive-map 'Key docs'.",
 ].join("\n");
+
+/** HC-51: when `p` is not an exact duplicate but looks like an existing Date, stores (or finds) the proposal on a
+ *  `possible_duplicate` review item and returns the existing Date. Nothing else is created. null = go on and create. */
+async function holdNearDuplicate(store: Store, p: ProposedDate, exact: DateRow | undefined): Promise<{ existingId: string; isNew: boolean } | null> {
+  // The dedup key leaves out the time, so an all-day Date plus a timed proposal is still a question (AC 5), not a silent duplicate.
+  if (exact && !(exact.all_day && !p.allDay)) return null;
+  const dates = await store.listDates();
+  const near = dates
+    .filter((d) => d.status !== "rejected")
+    .map((d) => ({ d, score: nearMatch(p, { kind: d.kind, title: d.title, start: d.start, kidId: d.kid_id }) }))
+    .filter((x): x is { d: typeof x.d; score: number } => x.score !== null)
+    .sort((x, y) => y.score - x.score);
+  for (const { d, score } of near) {
+    const prior = await store.findPossibleDuplicate(pairKeyOf(d.id, p));
+    if (!prior) {
+      await store.createReviewItem({
+        targetType: "date", targetId: d.id, reason: "possible_duplicate", confidence: score,
+        payload: duplicatePayload.parse({ pairKey: pairKeyOf(d.id, p), score, proposed: p }),
+      });
+      return { existingId: d.id, isNew: true };
+    }
+    let decision: string | undefined;
+    try { decision = (JSON.parse(prior.payload ?? "{}") as { decision?: string }).decision; } catch { /* unreadable payload counts as undecided */ }
+    if (decision === "apart") continue; // the parent kept this pair apart: not asked again
+    return { existingId: d.id, isNew: false };
+  }
+  return null;
+}
 
 async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchema>): Promise<MailResult> {
   const { store, clock } = deps;
@@ -272,12 +298,26 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
 
     const kind: DateKind = item.type === "test" ? "test" : (item.kind ?? "event");
     const allDay = !r.time;
-    const { date, created } = await store.createDate({
-      title: item.title, kind, kidId, allDay, confidence: item.confidence, attend: item.attend ?? false, visibility: "cockpit",
+    const proposed: ProposedDate = {
+      title: item.title, kind, kidId, allDay, confidence: item.confidence, attend: item.attend ?? false, visibility: "cockpit", notes: "",
       start: r.time ? amsterdamToUtc(r.date, r.time) : r.date,
       end: r.endDate && allDay ? r.endDate : null,
-      source,
-    });
+      source, group: group ?? null, ambiguous: r.status === "ambiguous",
+    };
+    // HC-51: an exact dedup-key match keeps the silent dedup below; otherwise a near-match is held for the parent to decide.
+    const exact = (await store.listDates()).find((d) => d.dedup_key === dedupKey(proposed));
+    const held = await holdNearDuplicate(store, proposed, exact);
+    if (held) {
+      link("date", held.existingId);
+      if (held.isNew) res.possibleDuplicates = (res.possibleDuplicates ?? 0) + 1; else res.duplicates++;
+      continue;
+    }
+    // A mail that repeats an existing Date never starts a practice-card series (a test without cards was made that way);
+    // it can still complete a series (HC-36) and a retry of this very mail (partly written before) finishes its cards.
+    const withCards = !exact
+      || (await store.sourceLinks("date", exact.id)).some((l) => l.ref === source.ref)
+      || (await store.listCards()).some((c) => c.test_date_id === exact.id && c.type === "oefenen");
+    const { date, created, cards } = await createProposedDate(store, proposed, today, withCards);
     link("date", date.id);
     if (created) {
       res.created.dates++;
@@ -286,16 +326,9 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
       if (r.status === "ambiguous") flag("date", date.id, "ambiguous_date", item.confidence);
       if (group && !kid) flag("date", date.id, "unknown_group", item.confidence);
     } else res.duplicates++;
-
-    if (item.type === "test") {
-      for (const m of practiceMoments(r.date, today)) {
-        const c = await store.createCard({
-          title: practiceTitle(m, item.title), type: "oefenen", due: m.due, kidId, testDateId: date.id,
-          systemKey: practiceKey(date.dedup_key, m.index), source,
-        });
-        link("card", c.card.id);
-        if (c.created) res.created.cards++; else res.duplicates++;
-      }
+    for (const c of cards) {
+      link("card", c.id);
+      if (c.created) res.created.cards++; else res.duplicates++;
     }
   }
 
