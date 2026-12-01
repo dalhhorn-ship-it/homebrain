@@ -4,7 +4,7 @@ import { createStore } from "../../core/store";
 import { createTestApp } from "../../platform/testing";
 import { signIn } from "../../../tests/acceptance/hc-phase1-foundation/helpers";
 import { buildMyWeek } from "./domain/my-week";
-import { PRINT_CSP, PRINT_SCRIPT, PRINT_SCRIPT_HASH, renderPrint } from "./domain/print";
+import { PRINT_CSP, PRINT_SCRIPT, PRINT_HINT, PRINT_SCRIPT_HASH, renderPrint } from "./domain/print";
 
 // "now" is Wednesday 2026-12-02 (week 49).
 async function setup() {
@@ -126,5 +126,18 @@ describe("print page", () => {
     const two = renderPrint([w, w]);
     expect(two.match(/<section class="sheet"/g)).toHaveLength(1);
     expect(two).not.toContain('<section class="kid"');
+  });
+
+  it("HC-49: margins of 10mm, sheet heights fit the 190mm printable area, rows flex to fill, and a hint for a margin-less print dialog", () => {
+    const k = { id: "L", name: "Loui" };
+    const w = buildMyWeek({ monday: "2026-12-07", today: "2026-12-09", kid: k, kids: [k], dates: [], cards: [], entries: [] });
+    for (const html of [renderPrint([w]), renderPrint([w, w])]) {
+      expect(html).toContain("@page{size:A4 landscape;margin:10mm}");
+      const heights = [...html.matchAll(/\.(?:kid|sheet)\{height:(\d+)mm/g)].map((m) => Number(m[1]));
+      expect(heights.length).toBeGreaterThan(0);
+      for (const h of heights) { expect(h).toBeLessThanOrEqual(190); expect(h).toBeGreaterThanOrEqual(180); }
+      expect(html).toContain(PRINT_HINT);
+    }
+    expect(renderPrint([w, w])).toContain("grid-template-rows:5mm minmax(0,1fr) minmax(0,1fr)");
   });
 });
