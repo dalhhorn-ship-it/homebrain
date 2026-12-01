@@ -4008,6 +4008,262 @@
       "reference": null,
       "sha": "59db858"
     },
+    "settings-kanban-channel/kanban.api.test::HC-51 c10: Standaard herstellen > c10: after the restore, the next test mail creates practice cards again": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c10: Standaard herstellen > c10: restoring needs a signed-in parent (401 otherwise) and changes nothing": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c10: Standaard herstellen > c10: restoring returns the Kanban cells to on, deletes the kanban rows, and records exactly one log entry": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c12: the other channels are unchanged > c12: Kanban flips and a restore leave the Agenda, Wandscherm and Weekmail cells and their stored rows alone": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c12: the other channels are unchanged > c12: a flip in an old channel does not touch the Kanban cells": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c1: defaults and unchanged behaviour > c1: a mail with a test, a card and a bring item creates a test date, 3 practice cards, one taak and one meenemen": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c1: defaults and unchanged behaviour > c1: on a fresh install Kanban shows Taken, Oefenen, Meenemen on and every other row not applicable": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c2: Oefenen off > c2: the other card types of the same mail are unaffected": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c2: Oefenen off > c2: the test date is created, no practice card is created, and the run result counts the skipped practice cards": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c2: Oefenen off > c2: with every switch on the run result reports no skipped items": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c3: Taken and Meenemen off > c3: Meenemen off: no meenemen card from a 'bring' item; taak and practice are unaffected": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c3: Taken and Meenemen off > c3: Taken off: no taak card from a 'card' item; practice and meenemen are unaffected": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c4: existing cards stay > c4: switching all three off leaves the existing cards of every type in the store, unchanged": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c5: practice top-up > c5: with Oefenen off the top-up creates no cards": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c5: practice top-up > c5: with Oefenen on the top-up fills a test without cards (positive control)": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c6: not gated > c6: with every switch off a + Plan save still creates the ticked practice cards": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c6: not gated > c6: with every switch off a card created by hand (store) is still created": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c6: not gated > c6: with every switch off the 1 Aug rollover reminder is still created": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c6: not gated > c6: with every switch off the Drive-drop task from a marked Social Schools mail is still created": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c7: switching back on > c7: new mails create cards again after switch-on and nothing is created retroactively": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c8: validation and access > c8: either signed-in parent may change a Kanban switch and both see it": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c8: validation and access > c8: kanban with Taken, Oefenen or Meenemen and a boolean answers 200 and the value persists": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c8: validation and access > c8: kanban with a date row or Schema answers 400 and stores nothing": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c8: validation and access > c8: unauthenticated PUT answers 401 and stores nothing": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.api.test::HC-51 c9: change log > c9: a flip logs who, when, row, kanban, old and new": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.ui.test::HC-51 Kanban column UI (1280px, matrix) > c1: a fourth channel 'Kanban' is shown with the helper line, and Taken, Oefenen, Meenemen each have exactly one Kanban switch, on": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.ui.test::HC-51 Kanban column UI (1280px, matrix) > c1: aria-checked reflects the stored Kanban state": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.ui.test::HC-51 Kanban column UI (390px, cards) > c1: a fourth channel 'Kanban' is shown with the helper line, and Taken, Oefenen, Meenemen each have exactly one Kanban switch, on": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.ui.test::HC-51 Kanban column UI (390px, cards) > c1: aria-checked reflects the stored Kanban state": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.ui.test::HC-51 phone cards (390px) > c11: Space toggles the Kanban switch and saves it at once": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.ui.test::HC-51 phone cards (390px) > c11: each of Taken, Oefenen, Meenemen shows its Kanban switch with the accessible name '<rij> in Kanban'": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
+    "settings-kanban-channel/kanban.ui.test::HC-51 phone cards (390px) > c11: when the save fails the switch goes back and a message says so": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-12-01",
+      "prd": "settings-kanban-channel",
+      "reference": "second-reading",
+      "sha": "5cdc324"
+    },
     "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c1: Nieuwsbrief in the mail gives the word Nieuwsbrief; unknown group omits it and leaves the kid unset": {
       "before": "fail",
       "criterion": "1",
@@ -6926,6 +7182,67 @@
       },
       "prd": "docs/specs/settings-channel-toggles.md"
     },
+    "settings-kanban-channel": {
+      "criteria": {
+        "1": [
+          "settings-kanban-channel/kanban.api.test::HC-51 c1: defaults and unchanged behaviour > c1: a mail with a test, a card and a bring item creates a test date, 3 practice cards, one taak and one meenemen",
+          "settings-kanban-channel/kanban.api.test::HC-51 c1: defaults and unchanged behaviour > c1: on a fresh install Kanban shows Taken, Oefenen, Meenemen on and every other row not applicable",
+          "settings-kanban-channel/kanban.ui.test::HC-51 Kanban column UI (1280px, matrix) > c1: a fourth channel 'Kanban' is shown with the helper line, and Taken, Oefenen, Meenemen each have exactly one Kanban switch, on",
+          "settings-kanban-channel/kanban.ui.test::HC-51 Kanban column UI (1280px, matrix) > c1: aria-checked reflects the stored Kanban state",
+          "settings-kanban-channel/kanban.ui.test::HC-51 Kanban column UI (390px, cards) > c1: a fourth channel 'Kanban' is shown with the helper line, and Taken, Oefenen, Meenemen each have exactly one Kanban switch, on",
+          "settings-kanban-channel/kanban.ui.test::HC-51 Kanban column UI (390px, cards) > c1: aria-checked reflects the stored Kanban state"
+        ],
+        "10": [
+          "settings-kanban-channel/kanban.api.test::HC-51 c10: Standaard herstellen > c10: after the restore, the next test mail creates practice cards again",
+          "settings-kanban-channel/kanban.api.test::HC-51 c10: Standaard herstellen > c10: restoring needs a signed-in parent (401 otherwise) and changes nothing",
+          "settings-kanban-channel/kanban.api.test::HC-51 c10: Standaard herstellen > c10: restoring returns the Kanban cells to on, deletes the kanban rows, and records exactly one log entry"
+        ],
+        "11": [
+          "settings-kanban-channel/kanban.ui.test::HC-51 phone cards (390px) > c11: Space toggles the Kanban switch and saves it at once",
+          "settings-kanban-channel/kanban.ui.test::HC-51 phone cards (390px) > c11: each of Taken, Oefenen, Meenemen shows its Kanban switch with the accessible name '<rij> in Kanban'",
+          "settings-kanban-channel/kanban.ui.test::HC-51 phone cards (390px) > c11: when the save fails the switch goes back and a message says so"
+        ],
+        "12": [
+          "settings-kanban-channel/kanban.api.test::HC-51 c12: the other channels are unchanged > c12: Kanban flips and a restore leave the Agenda, Wandscherm and Weekmail cells and their stored rows alone",
+          "settings-kanban-channel/kanban.api.test::HC-51 c12: the other channels are unchanged > c12: a flip in an old channel does not touch the Kanban cells"
+        ],
+        "2": [
+          "settings-kanban-channel/kanban.api.test::HC-51 c2: Oefenen off > c2: the other card types of the same mail are unaffected",
+          "settings-kanban-channel/kanban.api.test::HC-51 c2: Oefenen off > c2: the test date is created, no practice card is created, and the run result counts the skipped practice cards",
+          "settings-kanban-channel/kanban.api.test::HC-51 c2: Oefenen off > c2: with every switch on the run result reports no skipped items"
+        ],
+        "3": [
+          "settings-kanban-channel/kanban.api.test::HC-51 c3: Taken and Meenemen off > c3: Meenemen off: no meenemen card from a 'bring' item; taak and practice are unaffected",
+          "settings-kanban-channel/kanban.api.test::HC-51 c3: Taken and Meenemen off > c3: Taken off: no taak card from a 'card' item; practice and meenemen are unaffected"
+        ],
+        "4": [
+          "settings-kanban-channel/kanban.api.test::HC-51 c4: existing cards stay > c4: switching all three off leaves the existing cards of every type in the store, unchanged"
+        ],
+        "5": [
+          "settings-kanban-channel/kanban.api.test::HC-51 c5: practice top-up > c5: with Oefenen off the top-up creates no cards",
+          "settings-kanban-channel/kanban.api.test::HC-51 c5: practice top-up > c5: with Oefenen on the top-up fills a test without cards (positive control)"
+        ],
+        "6": [
+          "settings-kanban-channel/kanban.api.test::HC-51 c6: not gated > c6: with every switch off a + Plan save still creates the ticked practice cards",
+          "settings-kanban-channel/kanban.api.test::HC-51 c6: not gated > c6: with every switch off a card created by hand (store) is still created",
+          "settings-kanban-channel/kanban.api.test::HC-51 c6: not gated > c6: with every switch off the 1 Aug rollover reminder is still created",
+          "settings-kanban-channel/kanban.api.test::HC-51 c6: not gated > c6: with every switch off the Drive-drop task from a marked Social Schools mail is still created"
+        ],
+        "7": [
+          "settings-kanban-channel/kanban.api.test::HC-51 c7: switching back on > c7: new mails create cards again after switch-on and nothing is created retroactively"
+        ],
+        "8": [
+          "settings-kanban-channel/kanban.api.test::HC-51 c8: validation and access > c8: either signed-in parent may change a Kanban switch and both see it",
+          "settings-kanban-channel/kanban.api.test::HC-51 c8: validation and access > c8: kanban with Taken, Oefenen or Meenemen and a boolean answers 200 and the value persists",
+          "settings-kanban-channel/kanban.api.test::HC-51 c8: validation and access > c8: kanban with a date row or Schema answers 400 and stores nothing",
+          "settings-kanban-channel/kanban.api.test::HC-51 c8: validation and access > c8: unauthenticated PUT answers 401 and stores nothing"
+        ],
+        "9": [
+          "settings-kanban-channel/kanban.api.test::HC-51 c9: change log > c9: a flip logs who, when, row, kanban, old and new"
+        ]
+      },
+      "prd": "docs/specs/settings-kanban-channel.md"
+    },
     "socialschools-drive-card": {
       "criteria": {
         "1": [
@@ -7585,6 +7902,16 @@
       "c6/c7/c12 (DOM): the PRD names no markup. Locked: role=switch, accessible name '<Kind> in <Channel>' (aria-label, aria-labelledby or enclosing label; kind words Studiedagen, Vakanties, Verjaardagen, Afspraken, Toetsen, Deadlines, Overig, Schema, Taken, Oefenen, Meenemen), aria-checked, tap area >= 44 px from the resolved shipped CSS (approximation, no browser), Space = native button/checkbox click or an onKeyDown handler for ' '. Confirmation text matches /opgeslagen|bewaard/, failure text /niet gelukt|mislukt|lukte niet|fout|probeer|niet opgeslagen/. The restore confirm is either window.confirm or an in-page confirm button (text matches /bevestig|ja|herstel|zeker|doorgaan/). The dash for not-applicable cells is any of - or the en/em dash in the row or card.",
       "c1/c14/c11: the Saturday mail slot is ticked 06:45-09:00 so the suite does not depend on the 07:00 vs 08:00 change (see wallboard-my-week weekmail tests).",
       "c1 regression guards (regression.test.ts) pass on the unchanged tree once their opening settings read is removed (checked); each opens with a settings read so it can be admitted failing-first. The guards themselves are not separately admissible: process says a test that passes before the build is rejected 'passes-without-behaviour' and gate.py fails 'test-not-admitted' for any unadmitted suite test."
+    ],
+    "settings-kanban-channel": [
+      "Routes, ids and shapes are not in the PRD; the suite follows ADR 0017 plus channel id `kanban` (GET/PUT /api/app/settings/channels {row, channel:'kanban', enabled}, POST .../restore, cells keyed by channel id, audit[{at,by,action,row,channel,old,new}]). Adapters live in helpers.ts. Please name the contract in the PRD or an ADR 0017 addendum.",
+      "c2: the PRD says the run result counts skipped items as 'overgeslagen door instelling' but names no field. Locked weakly: the finish body, mail post bodies or GET /api/app/runs, as JSON text, contains 'overgeslagen door instelling' within 40 non-digit characters of the number 3 (the test has 3 practice moments); with all switches on it must not show a non-zero count. The exact field/shape is not locked.",
+      "c4: 'existing cards stay on the Taken board, in the wall and the mails' is locked at store level only (cards unchanged after the switches go off); the board, wall and mail renderings are not asserted (no markup or route named for the board).",
+      "c5: the practice-topup route (POST /api/automation/v1/practice-topup {apply:true}) is used as the public entry; the response shape and how many cards it creates with Oefenen on are not locked (only >0 with on, none with off).",
+      "c6: 'a card created by hand' is exercised through store.createCard, not an HTTP route (none named in the PRD). Taken, Oefenen and Meenemen are all off while checking + Plan, rollover and Drive-drop; 'any switch off' for each single switch is not enumerated.",
+      "c8: a non-boolean `enabled` for kanban is not tested (the PRD only says boolean gives 200). Whether an unknown row for kanban answers 400 is covered only for the date rows and Schema.",
+      "c11/c1 UI: the PRD names no markup for the helper line; locked as visible text containing 'geldt voor nieuwe kaarten uit mail' and 'bestaande kaarten blijven staan'. The laptop grid layout (fourth column position) and 44 px tap area for the Kanban switch are not re-tested (HC-38 matrix UI tests cover the 44 px rule; they need the 33->44 cell update the PRD mentions). Kanban 'dash' cells for non-card rows are asserted in the API (applicable:false) but the DOM dash is not asserted in this suite.",
+      "c12: 'stored data unchanged' is locked as: calendar_settings rows with calendar != 'kanban' are identical after Kanban flips and restore. Open PRD question 1 (+ Plan pre-tick/hide of oefenen when off) and 3 (hide open cards) are not tested; the PRD recommends 'no' but leaves them open."
     ],
     "toets-three-practice": [
       "AC5: the PRD says the second triage run 'reports them as duplicates' but names no response field or summary wording for the duplicate count; the test only asserts the card count stays 3.",

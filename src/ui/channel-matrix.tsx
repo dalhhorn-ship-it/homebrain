@@ -94,6 +94,7 @@ export function ChannelMatrix({ onUnauthorized, onNotice }: { onUnauthorized?: (
         ))}
       </div>
       <p class="muted">Agenda + uitnodiging: geldt voor nieuwe en gewijzigde data. Bestaande uitnodigingen blijven staan.</p>
+      <p class="muted">Kanban: geldt voor nieuwe kaarten uit mail. Bestaande kaarten blijven staan.</p>
       {msg ? <p role="status">{msg}</p> : null}
       {confirming
         ? (

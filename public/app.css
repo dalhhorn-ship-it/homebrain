@@ -406,7 +406,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .switch:focus-visible { outline: 2px solid var(--beacon); outline-offset: 2px; }
 .switch.na { cursor: default; opacity: 0.5; }
 .matrix { display: grid; gap: 0; }
-.matrix-head, .matrix-row { display: grid; grid-template-columns: minmax(8rem, 1.4fr) repeat(3, minmax(6rem, 1fr)); align-items: center; border-bottom: 1px solid var(--line); }
+.matrix-head, .matrix-row { display: grid; grid-template-columns: minmax(8rem, 1.4fr) repeat(4, minmax(5rem, 1fr)); align-items: center; border-bottom: 1px solid var(--line); }
 .matrix-head { font-weight: 600; padding: var(--space-2) 0; }
 .matrix-cell { display: flex; justify-content: flex-start; align-items: center; }
 .matrix-chan { display: none; }

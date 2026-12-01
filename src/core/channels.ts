@@ -4,7 +4,7 @@
 import type { Db } from "../platform/db";
 import { CARD_TYPES, DATE_KINDS } from "./model";
 
-export const CHANNELS = ["agenda", "wandscherm", "weekmail"] as const;
+export const CHANNELS = ["agenda", "wandscherm", "weekmail", "kanban"] as const;
 export type Channel = (typeof CHANNELS)[number];
 // Display order follows the PRD table (not DATE_KINDS, which is the model/schema order).
 export const ROWS = ["study_day", "holiday", "birthday", "event", "test", "deadline", "other", "schedule", ...CARD_TYPES] as const satisfies readonly (typeof DATE_KINDS[number] | "schedule" | typeof CARD_TYPES[number])[];
@@ -12,9 +12,9 @@ export type Row = (typeof ROWS)[number];
 export type ChannelSettings = Record<Channel, Record<Row, boolean>>;
 
 /** The calendar_settings.calendar value that stores each channel. */
-export const CHANNEL_CALENDAR: Record<Channel, string> = { agenda: "family", wandscherm: "wall", weekmail: "weekmail" };
+export const CHANNEL_CALENDAR: Record<Channel, string> = { agenda: "family", wandscherm: "wall", weekmail: "weekmail", kanban: "kanban" };
 
-export const CHANNEL_LABELS: Record<Channel, string> = { agenda: "Agenda + uitnodiging", wandscherm: "Wandscherm", weekmail: "Weekmail" };
+export const CHANNEL_LABELS: Record<Channel, string> = { agenda: "Agenda + uitnodiging", wandscherm: "Wandscherm", weekmail: "Weekmail", kanban: "Kanban" };
 export const ROW_LABELS: Record<Row, string> = {
   study_day: "Studiedagen", holiday: "Vakanties", birthday: "Verjaardagen", event: "Afspraken", deadline: "Deadlines", test: "Toetsen", other: "Overig",
   schedule: "Schema", taak: "Taken", oefenen: "Oefenen", meenemen: "Meenemen",
@@ -24,8 +24,8 @@ export const rowGroup = (r: Row): "date" | "schedule" | "card" => ((DATE_KINDS a
 export const isChannel = (v: unknown): v is Channel => (CHANNELS as readonly string[]).includes(v as string);
 export const isRow = (v: unknown): v is Row => (ROWS as readonly string[]).includes(v as string);
 
-/** Cards and schedule entries never become calendar events (HC-23), so Agenda only applies to date kinds. */
-export const applicable = (ch: Channel, row: Row): boolean => ch !== "agenda" || rowGroup(row) === "date";
+/** Cards and schedule entries never become calendar events (HC-23), so Agenda only applies to date kinds. HC-51: Kanban is the opposite, it only applies to card rows (what mail triage may create). */
+export const applicable = (ch: Channel, row: Row): boolean => ch === "agenda" ? rowGroup(row) === "date" : ch === "kanban" ? rowGroup(row) === "card" : true;
 
 const AGENDA_ON: readonly Row[] = ["study_day", "holiday", "birthday", "event"];
 const WALL_OFF: readonly Row[] = ["birthday", "deadline", "other"];

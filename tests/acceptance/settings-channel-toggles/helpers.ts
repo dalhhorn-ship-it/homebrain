@@ -18,14 +18,14 @@ export const A = "parent-a@example.test"; // Dan
 export const B = "parent-b@example.test"; // Partner
 export const WORK = "dan-work@example.test";
 
-export type Channel = "agenda" | "wall" | "weekmail";
+export type Channel = "agenda" | "wall" | "weekmail" | "kanban";
 export type Kind = "study_day" | "holiday" | "birthday" | "event" | "test" | "deadline" | "other" | "schedule" | "taak" | "oefenen" | "meenemen";
-export const CHANNELS: readonly Channel[] = ["agenda", "wall", "weekmail"];
+export const CHANNELS: readonly Channel[] = ["agenda", "wall", "weekmail", "kanban"]; // HC-51: Kanban is the fourth channel
 export const DATE_KINDS: readonly Kind[] = ["study_day", "holiday", "birthday", "event", "test", "deadline", "other"];
 export const CARD_KINDS: readonly Kind[] = ["taak", "oefenen", "meenemen"];
 export const ALL_KINDS: readonly Kind[] = [...DATE_KINDS, "schedule", ...CARD_KINDS];
 /** PRD table: Schema and the three card kinds are not applicable to Agenda (cards never become calendar events, HC-23). */
-export const NOT_APPLICABLE: readonly [Kind, Channel][] = [["schedule", "agenda"], ["taak", "agenda"], ["oefenen", "agenda"], ["meenemen", "agenda"]];
+export const NOT_APPLICABLE: readonly [Kind, Channel][] = [["schedule", "agenda"], ["taak", "agenda"], ["oefenen", "agenda"], ["meenemen", "agenda"], ...[...DATE_KINDS, "schedule" as Kind].map((k) => [k, "kanban"] as [Kind, Channel])]; // HC-51: Kanban applies to the three card rows only
 export const isApplicable = (k: Kind, c: Channel) => !NOT_APPLICABLE.some(([a, b]) => a === k && b === c);
 export const APPLICABLE: readonly [Kind, Channel][] = ALL_KINDS.flatMap((k) => CHANNELS.filter((c) => isApplicable(k, c)).map((c) => [k, c] as [Kind, Channel]));
 
@@ -33,7 +33,7 @@ export const APPLICABLE: readonly [Kind, Channel][] = ALL_KINDS.flatMap((k) => C
 export const DEFAULTS: readonly [Kind, Channel, boolean][] = APPLICABLE.map(([k, c]) => {
   const agenda = ["study_day", "holiday", "birthday", "event"].includes(k);
   const wallOff = ["birthday", "deadline", "other"].includes(k);
-  return [k, c, c === "agenda" ? agenda : c === "wall" ? !wallOff : true] as [Kind, Channel, boolean];
+  return [k, c, c === "agenda" ? agenda : c === "wall" ? !wallOff : true] as [Kind, Channel, boolean]; // weekmail and kanban: all on
 });
 export const KNOWN_DEFAULTS = DEFAULTS;
 
@@ -135,10 +135,10 @@ export async function seedSchedule(s: S, title = "Voetbal training W") {
 export const mailText = (m: { text: string; html: string }) => flat(`${m.text} ${strip(m.html)}`);
 
 // ------------------------------------------------------------------------------------------------ ADAPTERS (ADR 0017)
-const CH_ID: Record<Channel, string> = { agenda: "agenda", wall: "wandscherm", weekmail: "weekmail" };
-const CH_BACK = (id: unknown): Channel | "" => (id === "wandscherm" || id === "wall" ? "wall" : id === "agenda" ? "agenda" : id === "weekmail" ? "weekmail" : "");
+const CH_ID: Record<Channel, string> = { agenda: "agenda", wall: "wandscherm", weekmail: "weekmail", kanban: "kanban" };
+const CH_BACK = (id: unknown): Channel | "" => (id === "wandscherm" || id === "wall" ? "wall" : id === "agenda" ? "agenda" : id === "weekmail" ? "weekmail" : id === "kanban" ? "kanban" : "");
 export const LABELS: Record<Kind, string> = { study_day: "Studiedagen", holiday: "Vakanties", birthday: "Verjaardagen", event: "Afspraken", test: "Toetsen", deadline: "Deadlines", other: "Overig", schedule: "Schema", taak: "Taken", oefenen: "Oefenen", meenemen: "Meenemen" };
-export const CHANNEL_LABELS: Record<Channel, string> = { agenda: "Agenda + uitnodiging", wall: "Wandscherm", weekmail: "Weekmail" };
+export const CHANNEL_LABELS: Record<Channel, string> = { agenda: "Agenda + uitnodiging", wall: "Wandscherm", weekmail: "Weekmail", kanban: "Kanban" };
 
 /** GET /api/app/settings/channels (ADR 0017); cookie undefined = not signed in. */
 export async function matrixResponse(s: S, cookie: string | undefined): Promise<Response> { return s.t.request("/api/app/settings/channels", { headers: s.hdr(cookie) }); }

@@ -5,8 +5,9 @@ import { z } from "zod";
 import { createStore } from "../../core/store";
 import { todayLocal } from "../../platform/clock";
 import type { AppEnv, Feature } from "../../platform/feature";
+import { channelAllows, loadChannelSettings } from "../../core/channels";
 import { topUpPractice } from "./domain/practice-topup";
-import { finishRun, MAX_BODY_BYTES, recordError, startRun, submitMail } from "./domain/triage";
+import { finishRun, skippedText, MAX_BODY_BYTES, recordError, startRun, submitMail } from "./domain/triage";
 import { createProcessedStore } from "./store";
 
 const auto = new Hono<AppEnv>();
@@ -63,7 +64,7 @@ auto.post("/runs/:runId/finish", async (c) => {
   if (!p.success) return bad(c);
   const { store, clock } = ctx(c);
   const run = await finishRun(store, clock, c.req.param("runId"), p.data);
-  return run ? c.json({ status: run.status, counts: run.counts }) : c.json({ error: "not_found" }, 404);
+  return run ? c.json({ status: run.status, counts: run.counts, ...(run.counts.skippedBySetting ? { skippedNote: skippedText(run.counts.skippedBySetting) } : {}) }) : c.json({ error: "not_found" }, 404);
 });
 
 // HC-36 one-off: top up future tests to three practice moments. Dry run unless {"apply": true}; run only on the owner's explicit yes.
@@ -72,7 +73,7 @@ auto.post("/practice-topup", async (c) => {
   const p = topUpSchema.safeParse(await body(c));
   if (!p.success) return bad(c);
   const { store, clock } = ctx(c);
-  return c.json(await topUpPractice(store, todayLocal(clock), p.data.apply));
+  return c.json(await topUpPractice(store, todayLocal(clock), p.data.apply, channelAllows(await loadChannelSettings(c.get("db")), "kanban", "oefenen")));
 });
 
 export const feature: Feature = { routes: { automation: auto } };

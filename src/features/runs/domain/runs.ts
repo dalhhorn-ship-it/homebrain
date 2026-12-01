@@ -29,7 +29,7 @@ export interface RunView {
   id: string; automation: string; label: string; startedAt: string; finishedAt: string | null;
   durationSeconds: number | null; status: string; statusLabel: string;
   read: number; skipped: number; made: { dates: number; cards: number; review: number; created: number };
-  dropped: number; dropSplit: { past: number; boilerplate: number }; sentOn: number; heldBack: number; heldBackActive: boolean;
+  skippedBySetting: number; dropped: number; dropSplit: { past: number; boilerplate: number }; sentOn: number; heldBack: number; heldBackActive: boolean;
   items: MadeItem[]; senders: SenderCount[]; expandedByDefault: boolean; errorReasons: string[]; counts: Record<string, number>;
   tokensIn: number; tokensOut: number; errors: string[];
 }
@@ -50,7 +50,7 @@ export function toRunView(r: RunReportRow, extras: RunExtras = { items: [], send
     durationSeconds: dur, status: r.status, statusLabel: STATUS_LABELS[r.status] ?? r.status,
     read: n(c.mails) + n(c.read), skipped: n(c.skipped),
     made: { dates: n(c.dates), cards: n(c.cards), review: n(c.review), created: n(c.created) },
-    dropped: n(c.dropped), dropSplit: { boilerplate: n(c.droppedBoilerplate), past: n(c.droppedPast) || Math.max(0, n(c.dropped) - n(c.droppedBoilerplate)) },
+    skippedBySetting: n(c.skippedBySetting), dropped: n(c.dropped), dropSplit: { boilerplate: n(c.droppedBoilerplate), past: n(c.droppedPast) || Math.max(0, n(c.dropped) - n(c.droppedBoilerplate)) },
     sentOn: n(c.sent), heldBack: n(c.heldBack), heldBackActive: "heldBack" in c,
     items: extras.items, senders: extras.senders, expandedByDefault: r.status === "error" || r.status === "partial",
     errorReasons: r.errors.slice(0, 20).map((e) => reasonOf(cleanError(e))),
