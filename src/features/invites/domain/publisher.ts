@@ -8,6 +8,7 @@ import type { Env } from "../../../env";
 import type { DeliveryItem } from "../../../platform/feature";
 import { describeEvent, markerOf, sanitiseTitle } from "../../delivery/domain/sanitise";
 import type { Outbox } from "../../delivery/domain/outbox";
+import { requireParents } from "../../../core/parents";
 import { ConfigError, RecipientRejected } from "./adapter";
 import type { CalendarTarget, DesiredEvent, DesiredItem, Parent } from "./targets";
 
@@ -22,13 +23,11 @@ interface Row {
   budget_key: string; sent_month: string | null; attendees: string; last_error: string | null;
 }
 
-/** PARENTS must list both parents; a missing or broken config stops the publisher with a clear error. */
-export function parseParents(env: Env): Parent[] {
-  let list: unknown;
-  try { list = JSON.parse(env.PARENTS ?? ""); } catch { list = null; }
-  const ok = Array.isArray(list) ? list.filter((p): p is Parent => !!p && typeof p.email === "string" && /^[^\s@]+@[^\s@]+$/.test(p.email) && (p.owner === "Dan" || p.owner === "Partner")) : [];
-  if (ok.length < 2 || new Set(ok.map((p) => p.email.toLowerCase())).size < 2) throw new ConfigError("PARENTS ontbreekt of is ongeldig: twee ouders vereist");
-  return ok;
+/** Active parents from the settings (HC-46). Unreadable or empty settings stop the publisher with a clear error (fail closed). */
+export async function activeParentList(db: Db, env: Env): Promise<Parent[]> {
+  try { return (await requireParents(db, env)).filter((p) => p.active) as Parent[]; } catch (e) {
+    throw new ConfigError(`PARENTS/ouders-instelling ontbreekt of is onleesbaar: ${e instanceof Error ? e.message : "fout"}`);
+  }
 }
 
 export function allowedRecipients(env: Env, parents: Parent[]): Set<string> {
@@ -69,7 +68,7 @@ export function eventPayload(ev: DesiredEvent, appUrl: string, idemKey: string, 
  */
 export async function publish(deps: PublishDeps): Promise<PublishResult> {
   const { env, db, clock, store, targets, outbox } = deps;
-  const parents = parseParents(env);
+  const parents = await activeParentList(db, env);
   const allowed = allowedRecipients(env, parents);
   const month = monthOf(clock);
   const now = clock.now().toISOString();

@@ -2,6 +2,7 @@
 // outbound action; the run claims what is listed, performs it through its connectors and acks with an echo of where it went.
 import { Hono, type Context } from "hono";
 import { z } from "zod";
+import { activeParents } from "../../core/parents";
 import { createStore } from "../../core/store";
 import { paused } from "../../env";
 import type { AppEnv, Feature } from "../../platform/feature";
@@ -46,9 +47,26 @@ delivery.post("/outbox/claim", async (c) => {
     if (!paused(ctx.env, "invites")) ops.push("event.create", "event.update", "event.cancel");
     ops.push("mail.send"); // each mail kind has its own switch, applied as a target filter (ADR 0016)
   }
+  // HC-46: serve only what active parents may still get. Unreadable parents settings: claim nothing (fail closed).
+  let active: Set<string> | null = null;
+  try { active = new Set((await activeParents(ctx.db, ctx.env)).map((p) => p.email.toLowerCase())); } catch { ctx.log.error("delivery_parents_unreadable", { code: "parents" }); }
+  if (!active) return c.json({ leaseSeconds: 900, items: [] });
   const hideMail = [...(paused(ctx.env, "digest") ? ["digest:"] : []), ...(paused(ctx.env, "weekmail") ? ["weekmail:"] : [])];
   const rows = await createOutbox(ctx.db, ctx.clock).claim(p.data.limit, ops, hideMail);
-  return c.json({ leaseSeconds: 900, items: rows.map((r) => ({ id: r.id, op: r.op, idemKey: r.idem_key, payload: JSON.parse(r.payload) })) });
+  const outbox = createOutbox(ctx.db, ctx.clock);
+  const items: { id: string; op: string; idemKey: string; payload: unknown }[] = [];
+  for (const r of rows) {
+    const payload = JSON.parse(r.payload) as Record<string, unknown>;
+    if (r.op === "mail.send") {
+      if (!active.has(String(payload.to ?? "").trim().toLowerCase())) { await outbox.cancel(r.id, "parent_inactive"); continue; }
+    } else if (Array.isArray(payload.attendees)) {
+      const work = (ctx.env.WORK_EMAIL_DAN ?? "").trim().toLowerCase();
+      const keep = payload.attendees.filter((a) => { const e = String(typeof a === "string" ? a : (a as { email?: unknown } | null)?.email ?? "").trim().toLowerCase(); return active.has(e) || (!!work && e === work); });
+      if (keep.length !== payload.attendees.length) { payload.attendees = keep; await outbox.rewritePayload(r.id, payload); }
+    }
+    items.push({ id: r.id, op: r.op, idemKey: r.idem_key, payload });
+  }
+  return c.json({ leaseSeconds: 900, items });
 });
 
 delivery.post("/outbox/:id/ack", async (c) => {

@@ -9,7 +9,8 @@ import type { Db } from "../../platform/db";
 import type { DeliveryItem, Feature, Job } from "../../platform/feature";
 import { createOutbox, PayloadError } from "../delivery/domain/outbox";
 import { sweepAndNotify } from "../delivery/hooks";
-import { parseParents } from "../auth/allowlist";
+import { activeParents } from "../../core/parents";
+import type { Me } from "../views/domain/views";
 import { labelOf } from "../runs/domain/runs";
 import { weeklyRunSummary } from "../runs/summary";
 import { buildDigest, digestSlot, type RunLine } from "./domain/digest";
@@ -28,8 +29,9 @@ export async function runDigest(ctx: { env: Env; db: Db; clock: Clock }): Promis
   if (paused(ctx.env, "digest")) return 0; // kill switch (PAUSED): stop enqueueing
   const slot = digestSlot(ctx.clock.now());
   if (!slot) return 0;
-  const parents = parseParents(ctx.env.PARENTS);
-  if (parents.length === 0) throw new Error("digest: PARENTS config missing or invalid, refusing to send");
+  let parents;
+  try { parents = await activeParents(ctx.db, ctx.env); } catch (e) { throw new Error(`digest: ${e instanceof Error ? e.message : "parents unreadable"}`); }
+  if (parents.length === 0) return 0; // no active parent: nothing is sent (HC-46)
   await sweepAndNotify({ ...ctx, log: { info() {}, error() {} } });
   const outbox = createOutbox(ctx.db, ctx.clock);
   const store = createStore(ctx.db, ctx.clock);
@@ -74,7 +76,7 @@ export async function runDigest(ctx: { env: Env; db: Db; clock: Clock }): Promis
   const appUrl = safeAppUrl(ctx.env.APP_URL);
   if (ctx.env.APP_URL && !appUrl) errors.push("digest:app_url_not_https"); // mail goes out without links
   for (const p of todo) {
-    const d = buildDigest({ me: p.owner, slotDate: slot, cards, dates, summaries: summaries.results, reviewOpen: review.length, runs, appUrl, allow });
+    const d = buildDigest({ me: p.owner as Me, slotDate: slot, cards, dates, summaries: summaries.results, reviewOpen: review.length, runs, appUrl, allow });
     try {
       const q = await outbox.enqueue({ op: "mail.send", target, itemKey: p.email, payload: () => ({ to: p.email, subject: d.subject, text: d.text, html: d.html }) });
       if (q.kind === "queued") n++;

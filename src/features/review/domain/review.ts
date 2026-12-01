@@ -132,7 +132,9 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
     if (t.date) {
       if (it.reason.startsWith(CANCELLED)) { await deleteDate(t.date.id); return; }
       if (it.reason.startsWith(MOVED) && !e.start) throw new ValidationError("new start required");
-      if (it.reason === "unknown_group" && !(kidId ?? t.date.kid_id)) throw new ValidationError("kid required");
+      // kidId null = "all kids" (HC-47): valid for holidays and study days, clears an existing kid.
+      if (kidId === null && t.date.kind !== "holiday" && t.date.kind !== "study_day" && it.reason === "unknown_group") throw new ValidationError("kid required");
+      if (it.reason === "unknown_group" && kidId === undefined && !t.date.kid_id) throw new ValidationError("kid required");
       const end = e.end !== undefined || !e.start ? e.end : shiftEnd(t.date, e.start);
       await store.updateDate(t.date.id, clean({ title: e.title, start: e.start, end, kidId, visibility: e.visibility, status: "confirmed" }));
       if (it.reason.startsWith(MOVED) && t.date.kind === "test" && e.start) {
