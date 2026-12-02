@@ -1,6 +1,6 @@
 # PRD: Triage reads mail attachments (PDF and images)
 
-> Status: draft · Owner: product-manager · Backlog: HC-56 (proposed; confirm the id against origin/main before adding)
+> Status: approved · 2026-12-02 · by user in chat ("Ok. Ook word aub. Bouw extra beveiliging in to prevent sql inject"; recommended answers except: Word included) · Backlog: HC-56
 
 ## Problem
 Dan (2026-12-02): "je moet wel bijlages parsen denk ik". Triage never opens attachments (PROMPT.md rule 2). Today a forwarded mail holding only screenshots produced nothing; school letters also arrive as PDF; one mail carried a 19 MB attachment. Dates and tests that live only in an attachment are missed.
@@ -63,3 +63,7 @@ Recommended answers in brackets.
 3. Items default to Review? [Yes, lower confidence; clear printed text may auto-file.]
 4. Re-scan window? [14 days, owner-triggered only.]
 5. Per-run attachment cap? [20, plus token budget.]
+
+## Revision 2026-12-02 (Dan)
+- Word documents (.docx) are in scope too, same limits (10 MB, text only, no macros executed, embedded objects ignored); skip code `unsupported_type` for .doc (old binary) and macro files (.docm).
+- Extra protection against SQL injection: every SQL statement in src/ uses bound parameters (`?` placeholders), no string-built SQL with values from requests, mail, attachments or settings; a static check (unit/self-test) fails the build on any `prepare(` call whose SQL string is built with template literals or concatenation containing non-constant values; text from attachments passes the same zod caps before it reaches the store. Acceptance: the static check exists and passes; an attachment containing `'); DROP TABLE dates; --` creates at most a review item with that text stored verbatim and all tables intact.

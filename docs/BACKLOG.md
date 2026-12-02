@@ -83,6 +83,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [x] HC-50 Theme choice Systeem/Licht/Donker in Meer > Instellingen (M) (docs/specs/mijn-week-tab-print-margins-theme.md)
 - [x] HC-54 Triage: "groep 6" resolves to the single known 6x group (S) (docs/specs/triage-near-duplicates.md)
 - [x] HC-55 Triage: near-duplicate dates/tests go to Controleren as "samenvoegen of apart houden?" (M) (docs/specs/triage-near-duplicates.md)
+- [~] HC-56 Triage reads attachments (PDF, images, Word) safely; SQL injection hardening (M) (docs/specs/triage-attachments.md)
 - [x] HC-48 Mijn week as a top tab (S) (docs/specs/mijn-week-tab-print-margins-theme.md)
 - [x] HC-51 Kanban column in the channel matrix (S) (docs/specs/settings-kanban-channel.md)
 - [x] HC-53 BSO approval by mail shows "✓ Goedgekeurd" in the agenda: triage `change` action `approved`, match on title or date+kid+bso/opvang, manual "Markeer als goedgekeurd" (S) (docs/specs/bso-approval-in-agenda.md)
