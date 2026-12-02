@@ -4,7 +4,7 @@
 
 | File | Lines | Summary |
 |---|---:|---|
-| docs/decisions/0003-threat-model.md | 83 | 0003 — Threat… — sections: Context:5, Assets:8, Trust…:18, Threats…:36, Options…:64, Decision:69, Assumptions…:72, Residual…:78, Consequences:82 |
+| docs/decisions/0003-threat-model.md | 86 | 0003 — Threat… — sections: Context:5, Assets:8, Trust…:18, Threats…:36, Options…:67, Decision:72, Assumptions…:75, Residual…:81, Consequences:85 |
 | docs/decisions/0004-architecture.md | 117 | 0004 —… — sections: Context:5, Options:8, Decision:14, Components…:17, Data model…:36, Triage…:39, Test…:60, Commands…:66, Folder…:79, Secrets…:82, Risks and…:85, Assumptions:89, Build…:92, Consequences:116 |
 | docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound… — sections: Context:5, Options:8, Decision:17, Threat-mode…:60, Spikes and…:72, Test…:81, Build order:89, Consequences:99 |
 | docs/decisions/0015-top-tabs-and-event-notes.md | 30 | 0015 — Top tabs… — sections: Context:5, Options:8, Decision:14, Consequences:24 |
