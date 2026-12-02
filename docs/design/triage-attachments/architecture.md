@@ -48,3 +48,6 @@ Logic lives in `src/features/triage/domain/attachment.ts` (pure, `Uint8Array` in
 - **S0 (time box 1 h, blocks S4):** the Gmail connector's attachment tool. Find its name, whether `get_thread` exposes size, and the return form: a content block or a base64 text string. If the bytes come back as text in the model context, a 10 MB file costs millions of tokens. The practical cap then drops to about 300 KB, or PDFs fall back to `too_large`, and the PRD owner decides. Also confirm that the scheduled run's file reader opens PNG and PDF from the scratch dir, and check HEIC.
 - Vision misreads dates: covered by the 0.69 cap and Review, plus a check of 5 real anonymised letters before go-live.
 - Injection through image text: no outbound tools, plus the eval gate (ADR 0021, new T23).
+
+## Spike S0 result (2026-12-02)
+Gmail `download_gmail_attachment` (assistant account) saves the bytes to a file in the session (tool-results/...) and shows images as image blocks; no base64 enters the conversation (~60 tokens reply). Tool refuses attachments over 12 MB. Risk 9 resolved; S4 unblocked.

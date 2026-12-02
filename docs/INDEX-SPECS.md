@@ -11,6 +11,7 @@
 | docs/decisions/0016-wall-my-week-write-and-weekmail.md | 41 | 0016 — Wall "Mijn… — sections: Context:5, Options:8, Decision:15, Consequences:38 |
 | docs/decisions/0017-settings-channel-matrix.md | 47 | 0017 — Settings… — sections: Context:5, Options:8, Decision:13, Consequences:43, Addendum…:46 |
 | docs/decisions/0018-wall-allebei-and-app-my-week.md | 30 | 0018 — "Allebei"… — sections: Context:5, Options:8, Decision:13, Consequences:26 |
+| docs/decisions/0021-triage-attachments-and-sql-guard.md | 53 | 0021 — Triage… — sections: Context:5, Options:8, Decision:27, Consequences:39 |
 | docs/missions/hc-connectors.md | 30 | Mission: Real… — sections: Brief:17, Decision log:20 |
 | docs/missions/ipad-kanban-report.md | 70 | Mission report:… — sections: Shipped:9, Verificatio…:18, Live data…:26, For Dan:30, Assumptions:36, Parked:52, Cost:56, Time:62, Gate…:68 |
 | docs/specs/calendar-recurring-maillinks.md | 89 | PRD: Calendar… — sections: Problem:7, Goal and…:10, Users and…:13, Scope:19, Non-goals:34, Acceptance…:42, UX /…:72, Risks and…:77, Effort and…:83, Answered…:86 |
