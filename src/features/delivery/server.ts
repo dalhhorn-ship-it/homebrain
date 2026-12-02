@@ -6,7 +6,7 @@ import { activeParents } from "../../core/parents";
 import { createStore } from "../../core/store";
 import { paused } from "../../env";
 import type { AppEnv, Feature } from "../../platform/feature";
-import { BodyTooLarge, readJsonStreamed } from "../../platform/body";
+import { readJsonStreamed } from "../../platform/body";
 import { echoMatches, echoProvided } from "./domain/echo";
 import { createOutbox, type Op } from "./domain/outbox";
 import { isHalted, tripHalt } from "./halt";
@@ -14,7 +14,7 @@ import { notifySettled, sweepAndNotify } from "./hooks";
 
 const MAX_BODY_BYTES = 64_000;
 async function body(c: Context<AppEnv>): Promise<unknown> {
-  try { return (await readJsonStreamed(c.req.raw, MAX_BODY_BYTES)) ?? undefined; } catch (e) { if (e instanceof BodyTooLarge) return undefined; throw e; }
+  return (await readJsonStreamed(c.req.raw, MAX_BODY_BYTES)) ?? undefined; // BodyTooLarge propagates: app.onError answers 413
 }
 const bad = (c: Context<AppEnv>) => c.json({ error: "invalid" }, 400);
 const jobCtx = (c: Context<AppEnv>) => ({ env: c.get("env"), db: c.get("db"), clock: c.get("clock"), log: c.get("log") });
