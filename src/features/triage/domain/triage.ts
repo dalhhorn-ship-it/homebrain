@@ -296,6 +296,10 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
   const link = (type: "date" | "card", id: string) => { if (!links.some((l) => l.type === type && l.id === id)) links.push({ type, id }); };
   const flag = (type: "date" | "card", id: string, reason: string, confidence: number | null) => reviews.push({ type, id, reason, confidence, payload });
 
+  // Security audit 2026-12-02: only a Date that existed before this proposal may be auto-approved (T21, HC-53 non-goal).
+  const preexisting = mail.proposal.items.some((i) => i.type === "change" && i.change?.action === "approved")
+    ? new Set((await store.listDates()).map((d) => d.id)) : new Set<string>();
+
   for (const item of mail.proposal.items) {
     const group = item.group ?? mail.proposal.group;
     const kid = group ? await store.resolveGroup(group) : null;
@@ -305,7 +309,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
     payload = item.attachment ? { source: `bijlage: ${item.attachment}` } : undefined;
 
     if (item.type === "change") {
-      if (item.change!.action === "approved") await handleApproval(store, item, r, kidId, mail, res, pendingReview, source.kind);
+      if (item.change!.action === "approved") await handleApproval(store, item, r, kidId, mail, res, pendingReview, source.kind, preexisting);
       else await handleChange(store, item, r, kidId, mail, res, pendingReview, source.kind);
       continue;
     }
@@ -427,6 +431,7 @@ function matchApproval(dates: DateRow[], title: string, date: string | null, kid
 async function handleApproval(
   store: Store, item: z.output<typeof itemSchema>, r: ReturnType<typeof resolveWhen>, kidId: string | null,
   mail: z.output<typeof mailSchema>, res: MailResult, pendingReview: { reason: string; confidence: number | null }[], sourceKind: "mail" | "import",
+  preexisting: ReadonlySet<string>,
 ): Promise<void> {
   const match = r.status === "unresolved" ? null : matchApproval(await store.listDates(), item.title, r.date, kidId);
   const ref = { kind: sourceKind, ref: mail.messageId, rfcId: sourceKind === "mail" ? mail.rfcMessageId ?? null : null } as const;
@@ -439,7 +444,7 @@ async function handleApproval(
   } else if (match.status === "rejected") {
     await review("Goedgekeurd?", match.id); // never overwrite a rejected Date
     await store.addSourceLink("date", match.id, ref);
-  } else if (item.confidence >= REVIEW_CONFIDENCE) {
+  } else if (item.confidence >= REVIEW_CONFIDENCE && sourceKind === "mail" && preexisting.has(match.id)) {
     await store.setDateApproved(match.id, true);
     await store.addSourceLink("date", match.id, ref);
     return;

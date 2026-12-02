@@ -441,6 +441,24 @@ describe("approved change (HC-53)", () => {
   const post = (s: Awaited<ReturnType<typeof run>>, id: string, items: unknown[]) =>
     submitMail(s.deps, s.runId, mail(id, { rfcMessageId: `<${id}@x.test>` }, items));
 
+  it("security audit 2026-12-02: a Drive source never auto-approves; it raises a review item", async () => {
+    const s = await withKids(await run());
+    const d = await seed(s.store);
+    const id = "drive:f9@2026-11-28T09:00:00Z";
+    await submitMail(s.deps, s.runId, mail(id, { from: "drive", sentAt: "2026-11-28T09:00:00Z" }, [approved("extra bso-opvang edial")]));
+    expect(await s.store.getDate(d.id)).toMatchObject({ status: "proposed", approved_at: null });
+    expect((await s.store.listReviewItems("open")).some((x) => x.target_id === d.id && x.reason === "Goedgekeurd?")).toBe(true);
+  });
+  it("security audit 2026-12-02: a Date created in the same proposal is not approved in that step", async () => {
+    const s = await withKids(await run());
+    await post(s, "m1", [
+      { type: "date", title: "Extra BSO-opvang Edial", when: { day: 21, month: 12 }, group: undefined, confidence: 0.95 },
+      approved("Extra BSO-opvang Edial"),
+    ]);
+    const dates = await s.store.listDates();
+    expect(dates.filter((d) => d.approved_at)).toHaveLength(0);
+    expect((await s.store.listReviewItems("open")).some((x) => x.reason === "Goedgekeurd?")).toBe(true);
+  });
   it("confidence >= 0.7 confirms and approves the Date, links the mail, and is idempotent", async () => {
     const s = await withKids(await run());
     const d = await seed(s.store);

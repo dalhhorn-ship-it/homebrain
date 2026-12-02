@@ -2,7 +2,7 @@
 // Wall zone, bearer token only (hashed at rest, constant-time compare, rate limited): GET /api/wall/week and
 // POST /api/wall/cards/:id/done (tick or untick of a kid's task card, nothing else; audit-logged in wall_ticks).
 // The token travels in the page URL fragment and an Authorization header: never in a path, query or log line.
-import { readJsonCapped } from "../../platform/body";
+import { BodyTooLarge, readJsonCapped, readJsonStreamed } from "../../platform/body";
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import { createStore } from "../../core/store";
@@ -109,10 +109,8 @@ wall.post("/cards/:id/done", async (c) => {
   if (!/^application\/json(\s*;.*)?$/i.test(c.req.header("Content-Type") ?? "")) return c.json({ error: "unsupported" }, 415);
   const declared = Number(c.req.header("Content-Length"));
   if (Number.isFinite(declared) && declared > MAX_BODY) return c.json({ error: "invalid" }, 413); // before reading the body
-  const buf = await c.req.arrayBuffer();
-  if (buf.byteLength > MAX_BODY) return c.json({ error: "invalid" }, 413);
   let raw: unknown;
-  try { raw = JSON.parse(new TextDecoder().decode(buf)); } catch { raw = undefined; }
+  try { raw = (await readJsonStreamed(c.req.raw, MAX_BODY)) ?? undefined; } catch (e) { if (e instanceof BodyTooLarge) return c.json({ error: "invalid" }, 413); throw e; }
   const v = tickBody.safeParse(raw);
   if (!v.success) return c.json({ error: "invalid" }, 400);
   const clock = c.get("clock");

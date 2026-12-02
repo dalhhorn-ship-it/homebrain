@@ -32,3 +32,13 @@ describe("readJsonCapped (TD-016)", () => {
     expect(await res.json()).toEqual({ body: null });
   });
 });
+
+describe("readJsonStreamed (delivery/automation/wall bodies, security audit 2026-12-02)", () => {
+  it("refuses an oversize chunked body without buffering all of it", async () => {
+    const { readJsonStreamed } = await import("./body");
+    let pulled = 0;
+    const stream = new ReadableStream<Uint8Array>({ pull(ctl) { pulled++; if (pulled < 1000) ctl.enqueue(new TextEncoder().encode("x".repeat(64))); else ctl.close(); } });
+    await expect(readJsonStreamed(new Request("http://x/", { method: "POST", body: stream, duplex: "half" } as RequestInit), 200)).rejects.toBeInstanceOf(BodyTooLarge);
+    expect(pulled).toBeLessThan(10);
+  });
+});

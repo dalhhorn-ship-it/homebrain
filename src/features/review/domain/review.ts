@@ -11,6 +11,7 @@ import { localParts } from "../../../platform/clock";
 import { movePracticeCards } from "./practice-move";
 import { channelAllows, loadChannelSettings } from "../../../core/channels";
 import type { Db } from "../../../platform/db";
+import { BUDGET_REASON } from "../../invites/domain/publisher";
 
 export const MOVED = "Verplaatst?";
 export const CANCELLED = "Geannuleerd?";
@@ -78,6 +79,8 @@ export function reasonLabel(reason: string): string {
   return reason.slice(0, 80);
 }
 const isChange = (r: string) => r.startsWith(MOVED) || r.startsWith(CANCELLED) || r.startsWith(APPROVED);
+/** Monitor notes (invite noise budget) only inform: closing one must never reject the confirmed Date it points at. */
+const isMonitorNote = (r: string) => r.startsWith(BUDGET_REASON);
 const stripReason = (r: string) => r.slice(r.indexOf(": ") + 2);
 
 export function createReviewService(store: Store, db: Db, now: () => string) {
@@ -291,7 +294,7 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
       const en = await entry(it);
       await db.prepare("INSERT OR IGNORE INTO review_discards (review_id, title, reason, discarded_at) VALUES (?, ?, ?, ?)")
         .bind(id, en.title.slice(0, 500), it.reason.slice(0, 200), now()).run();
-      if (!isChange(it.reason) && it.target_type === "date" && !en.targetMissing) {
+      if (!isChange(it.reason) && !isMonitorNote(it.reason) && it.target_type === "date" && !en.targetMissing) {
         await db.prepare("UPDATE dates SET status = 'rejected' WHERE id = ?").bind(it.target_id).run();
       }
       return "ok";
