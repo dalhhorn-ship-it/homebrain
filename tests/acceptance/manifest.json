@@ -4840,6 +4840,254 @@
       "reference": null,
       "sha": "b17c9e8"
     },
+    "triage-attachments/attachments-app.test::HC-56 allowlist and idempotency (criteria 8, 10) > c10: the same messageId runs once: the second pass creates nothing new, also with attachment items": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/attachments-app.test::HC-56 allowlist and idempotency (criteria 8, 10) > c8: a mail from a sender that is not on the allowlist is refused even with attachment fields, nothing is stored": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/attachments-app.test::HC-56 attachment items (criteria 1-3) > c1: a screenshot-only mail yields one date item; the review item carries source 'bijlage: <filename>'": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/attachments-app.test::HC-56 attachment items (criteria 1-3) > c2: a text-PDF item the run marks as clear printed text is filed like body text, with no review item": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/attachments-app.test::HC-56 attachment items (criteria 1-3) > c3: a lower confidence stays lower (the cap never raises)": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/attachments-app.test::HC-56 attachment items (criteria 1-3) > c3: an attachment item without `printed` is capped below 0.7 and goes to review as low_confidence, even when posted at 0.95": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/attachments-app.test::HC-56 run report: attachment counts and reason codes (criteria 4-7, 13) > c13: when the per-run cap is hit the over_cap skips and the left-over mails are both in the report": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/attachments-app.test::HC-56 run report: attachment counts and reason codes (criteria 4-7, 13) > c4: too_large is counted next to read, the body of the same mail is still processed, no filename in the report": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/attachments-app.test::HC-56 run report: attachment counts and reason codes (criteria 4-7, 13) > c5: over_page_limit is counted (the PDF itself counts as read)": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/attachments-app.test::HC-56 run report: attachment counts and reason codes (criteria 4-7, 13) > c6: five read and three skipped over_cap are counted; counts add up over several mails of one run": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/attachments-app.test::HC-56 run report: attachment counts and reason codes (criteria 4-7, 13) > c7: encrypted, unsupported_type and unreadable are each counted, the run still finishes ok and is not an error": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/attachments-app.test::HC-56 stored text (criterion 12) and SQL injection (revision 2026-12-02) > c12: control characters in the attachment name never reach the review source label": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: PDF (criteria 5, 7) > c1: a PNG is accepted without code and saved under a name that is not a user file name": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: PDF (criteria 5, 7) > c2: a plain one page text PDF is accepted: no code, kind pdf, pages 1": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: PDF (criteria 5, 7) > c5: a 10 page PDF is read in full (no code), pages 10": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: PDF (criteria 5, 7) > c5: an 11 page PDF reports over_page_limit (first 10 are read)": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: PDF (criteria 5, 7) > c7: an encrypted PDF is reported as encrypted": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c12: embedded objects are ignored and never executed; only document text is printed": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c12: output is capped at 50,000 characters": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c2: XML entities are decoded": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c2: a docx is accepted by save and its text is printed, one paragraph per line": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c7: a zip bomb (40 MB inside a 40 KB docx) is refused or bounded, never expanded": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: scratch hygiene (criterion 12) > c12: clean removes the scratch files that save wrote": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: size (criterion 4) > c4: 11 MiB is too_large": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: size (criterion 4) > c4: 9 MB is accepted (no code) and kept in a scratch file": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: size (criterion 4) > c4: a 19 MB attachment is refused with too_large and not handed to the model": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: a docx whose main part has the macroEnabled content type is unsupported_type": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: a legacy binary .doc (OLE magic) is unsupported_type": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: a macro-enabled Word file (vbaProject.bin inside) is unsupported_type": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: an empty file is unreadable": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: bytes that are no known file are unreadable": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "21370a4"
+    },
     "triage-near-duplicates/near-duplicates.test::HC-51 deciding a possible duplicate > c10: re-running triage while the item is open makes no second item and no second proposal; ignoring does not decide": {
       "before": "fail",
       "criterion": "10",
@@ -7529,6 +7777,64 @@
         ]
       },
       "prd": "docs/specs/top-tabs-schema-nieuws-things.md"
+    },
+    "triage-attachments": {
+      "criteria": {
+        "1": [
+          "triage-attachments/attachments-app.test::HC-56 attachment items (criteria 1-3) > c1: a screenshot-only mail yields one date item; the review item carries source 'bijlage: <filename>'",
+          "triage-attachments/helper-cli.test::HC-56 helper: PDF (criteria 5, 7) > c1: a PNG is accepted without code and saved under a name that is not a user file name"
+        ],
+        "10": [
+          "triage-attachments/attachments-app.test::HC-56 allowlist and idempotency (criteria 8, 10) > c10: the same messageId runs once: the second pass creates nothing new, also with attachment items"
+        ],
+        "12": [
+          "triage-attachments/attachments-app.test::HC-56 stored text (criterion 12) and SQL injection (revision 2026-12-02) > c12: control characters in the attachment name never reach the review source label",
+          "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c12: embedded objects are ignored and never executed; only document text is printed",
+          "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c12: output is capped at 50,000 characters",
+          "triage-attachments/helper-cli.test::HC-56 helper: scratch hygiene (criterion 12) > c12: clean removes the scratch files that save wrote"
+        ],
+        "13": [
+          "triage-attachments/attachments-app.test::HC-56 run report: attachment counts and reason codes (criteria 4-7, 13) > c13: when the per-run cap is hit the over_cap skips and the left-over mails are both in the report"
+        ],
+        "2": [
+          "triage-attachments/attachments-app.test::HC-56 attachment items (criteria 1-3) > c2: a text-PDF item the run marks as clear printed text is filed like body text, with no review item",
+          "triage-attachments/helper-cli.test::HC-56 helper: PDF (criteria 5, 7) > c2: a plain one page text PDF is accepted: no code, kind pdf, pages 1",
+          "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c2: XML entities are decoded",
+          "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c2: a docx is accepted by save and its text is printed, one paragraph per line"
+        ],
+        "3": [
+          "triage-attachments/attachments-app.test::HC-56 attachment items (criteria 1-3) > c3: a lower confidence stays lower (the cap never raises)",
+          "triage-attachments/attachments-app.test::HC-56 attachment items (criteria 1-3) > c3: an attachment item without `printed` is capped below 0.7 and goes to review as low_confidence, even when posted at 0.95"
+        ],
+        "4": [
+          "triage-attachments/attachments-app.test::HC-56 run report: attachment counts and reason codes (criteria 4-7, 13) > c4: too_large is counted next to read, the body of the same mail is still processed, no filename in the report",
+          "triage-attachments/helper-cli.test::HC-56 helper: size (criterion 4) > c4: 11 MiB is too_large",
+          "triage-attachments/helper-cli.test::HC-56 helper: size (criterion 4) > c4: 9 MB is accepted (no code) and kept in a scratch file",
+          "triage-attachments/helper-cli.test::HC-56 helper: size (criterion 4) > c4: a 19 MB attachment is refused with too_large and not handed to the model"
+        ],
+        "5": [
+          "triage-attachments/attachments-app.test::HC-56 run report: attachment counts and reason codes (criteria 4-7, 13) > c5: over_page_limit is counted (the PDF itself counts as read)",
+          "triage-attachments/helper-cli.test::HC-56 helper: PDF (criteria 5, 7) > c5: a 10 page PDF is read in full (no code), pages 10",
+          "triage-attachments/helper-cli.test::HC-56 helper: PDF (criteria 5, 7) > c5: an 11 page PDF reports over_page_limit (first 10 are read)"
+        ],
+        "6": [
+          "triage-attachments/attachments-app.test::HC-56 run report: attachment counts and reason codes (criteria 4-7, 13) > c6: five read and three skipped over_cap are counted; counts add up over several mails of one run"
+        ],
+        "7": [
+          "triage-attachments/attachments-app.test::HC-56 run report: attachment counts and reason codes (criteria 4-7, 13) > c7: encrypted, unsupported_type and unreadable are each counted, the run still finishes ok and is not an error",
+          "triage-attachments/helper-cli.test::HC-56 helper: PDF (criteria 5, 7) > c7: an encrypted PDF is reported as encrypted",
+          "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c7: a zip bomb (40 MB inside a 40 KB docx) is refused or bounded, never expanded",
+          "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: a docx whose main part has the macroEnabled content type is unsupported_type",
+          "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: a legacy binary .doc (OLE magic) is unsupported_type",
+          "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: a macro-enabled Word file (vbaProject.bin inside) is unsupported_type",
+          "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: an empty file is unreadable",
+          "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: bytes that are no known file are unreadable"
+        ],
+        "8": [
+          "triage-attachments/attachments-app.test::HC-56 allowlist and idempotency (criteria 8, 10) > c8: a mail from a sender that is not on the allowlist is refused even with attachment fields, nothing is stored"
+        ]
+      },
+      "prd": "docs/specs/triage-attachments.md"
     },
     "triage-near-duplicates": {
       "criteria": {
