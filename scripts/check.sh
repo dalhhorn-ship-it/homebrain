@@ -6,6 +6,8 @@ FULL=""; [ "${1:-}" = "--full" ] && FULL="--full"  # HC-41: force the self-tests
 python3 -m json.tool factory.json >/dev/null
 python3 -m json.tool .claude/settings.json >/dev/null
 python3 scripts/docs_index.py --check
+# HC-56 / ADR 0021: SQL guard (src/platform/sql-guard.test.ts). `vitest --changed` never selects it, so run the one file here (about 1 s).
+if [ -d node_modules ] && [ -f src/platform/sql-guard.test.ts ]; then npx vitest run src/platform/sql-guard.test.ts --reporter=dot >/dev/null || { echo "check: FAILED - sql-guard (src/platform/sql-guard.test.ts)" >&2; exit 1; }; fi
 # Tests must never change the real repo's git config (TD-021: a test that copied a git worktree shared its config; fixed,
 # run_tests.py also names the set). Snapshot it, restore it and fail loudly if touched.
 GITCFG="$(git rev-parse --git-common-dir 2>/dev/null)/config"
