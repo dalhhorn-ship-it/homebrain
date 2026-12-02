@@ -10,7 +10,7 @@ describe("HC-56 helper: size (criterion 4)", () => {
     expect(r.code).toBe("too_large");
   });
   it("c4: 11 MiB is too_large", () => {
-    expect(save("eleven-mb.pdf").code).toBe("too_large");
+    expect(save("eleven-mib.pdf").code).toBe("too_large");
   });
   it("c4: 9 MB is accepted (no code) and kept in a scratch file", () => {
     const r = save("nine-mb.pdf");

@@ -13,7 +13,22 @@ export const SENT = "2026-11-20T08:00:00Z";
 
 export async function setup() {
   const s = await triageSetup();
-  return { ...s, me: await parent(s) };
+  /** Like the shared runTriage but forwards the whole mail body (the shared postMail drops the `attachments` field). */
+  async function runTriage(mails: any[]) {
+    const { runId } = await s.startRun();
+    const posts: { res: Response; status: number; body: any }[] = [];
+    let left = 0;
+    for (const m of mails) {
+      const chk: any = await s.json(await s.call("POST", "/processed-check", { messageIds: [m.messageId] }));
+      if ((chk?.processed ?? []).includes(m.messageId)) continue;
+      const res = await s.call("POST", `/runs/${runId}/mails`, m);
+      if (res.status === 409) { left++; continue; }
+      posts.push({ res, status: res.status, body: await s.json(res) });
+    }
+    const fin = await s.finish(runId, left);
+    return { runId, posts, finish: fin, left };
+  }
+  return { ...s, runTriage, me: await parent(s) };
 }
 export type S = Awaited<ReturnType<typeof setup>>;
 

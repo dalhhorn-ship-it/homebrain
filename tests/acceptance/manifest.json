@@ -7915,7 +7915,7 @@
           "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: bytes that are no known file are unreadable"
         ],
         "8": [
-          "triage-attachments/attachments-app.test::HC-56 allowlist and idempotency (criteria 8, 10) > c8: a mail from a sender that is not on the allowlist is refused even with attachment fields, nothing is stored"
+          "triage-attachments/attachments-app.test::HC-56 allowlist and idempotency (criteria 8, 10) > c8: a mail from a sender that is not on the allowlist is skipped even with attachment fields, nothing is stored"
         ]
       },
       "prd": "docs/specs/triage-attachments.md"
