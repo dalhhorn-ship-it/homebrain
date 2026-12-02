@@ -21,23 +21,23 @@ function guardIn(plant: { path: string; text: string } | null) {
 }
 
 describe("HC-56 SQL guard (revision 2026-12-02)", () => {
-  it("r1: the guard file exists and names its rule lists", () => {
+  it("c15: the guard file exists and names its rule lists", () => {
     expect(existsSync(join(ROOT, GUARD))).toBe(true);
     const text = readFileSync(join(ROOT, GUARD), "utf8");
     expect(text).toContain("SQL_SAFE_INTERPOLATIONS");
     expect(text).toContain("SQL_HELPERS");
   });
 
-  it("r1: scripts/check.sh runs the guard as its own file", () => {
+  it("c15: scripts/check.sh runs the guard as its own file", () => {
     expect(readFileSync(join(ROOT, "scripts/check.sh"), "utf8")).toContain("sql-guard");
   });
 
-  it("r1: the guard passes on the real src/", () => {
+  it("c15: the guard passes on the real src/", () => {
     const r = spawnSync("npx", ["vitest", "run", GUARD, "--reporter=dot"], { cwd: ROOT, encoding: "utf8", timeout: 180_000 });
     expect(r.status, `${r.stdout}\n${r.stderr}`.slice(-600)).toBe(0);
   });
 
-  it("r1: a src/ file with a template-literal prepare() that interpolates a request value fails the guard; the unmodified copy passes", () => {
+  it("c15: a src/ file with a template-literal prepare() that interpolates a request value fails the guard; the unmodified copy passes", () => {
     expect(guardIn(null).status).toBe(0);
     const bad = guardIn({
       path: "src/features/triage/zz-injected.ts",
@@ -46,7 +46,7 @@ describe("HC-56 SQL guard (revision 2026-12-02)", () => {
     expect(bad.status).not.toBe(0);
   });
 
-  it("r1: a bound-parameter statement in a new file does not trip the guard", () => {
+  it("c15: a bound-parameter statement in a new file does not trip the guard", () => {
     const ok = guardIn({
       path: "src/features/triage/zz-ok.ts",
       text: "export async function h(db: any, id: string) { return db.prepare(\"SELECT * FROM dates WHERE id = ?\").bind(id).first(); }\n",

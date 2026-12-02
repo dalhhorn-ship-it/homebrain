@@ -96,15 +96,9 @@ describe("HC-56 helper: Word .docx text (revision 2026-12-02)", () => {
     expect(out.length).toBeGreaterThan(1000);
     expect(out.length).toBeLessThanOrEqual(50_001);
   });
-  it("c7: a zip bomb (40 MB inside a 40 KB docx) is refused or bounded, never expanded", () => {
+  it("c7: a zip bomb (40 MB inside a 40 KB docx) is refused as unreadable, never expanded", () => {
     const s = save("bomb.docx");
-    if (s.code !== undefined) {
-      expect(["unreadable", "unsupported_type", "too_large"]).toContain(s.code);
-      return;
-    }
-    const r = cli(["docx", s.path!], Buffer.alloc(0));
-    expect(r.error).toBeUndefined(); // no timeout
-    expect(r.status === 0 ? r.stdout.length : 0).toBeLessThanOrEqual(50_001);
+    expect(s.code).toBe("unreadable");
   });
 });
 

@@ -139,7 +139,7 @@ describe("HC-56 stored text (criterion 12) and SQL injection (revision 2026-12-0
     expect(src).toContain("brief.png".slice(0, 2));
   });
 
-  it("r1: an attachment item titled \"'); DROP TABLE dates; --\" is stored verbatim as a review item and all tables are intact", async () => {
+  it("c16: an attachment item titled \"'); DROP TABLE dates; --\" is stored verbatim as a review item and all tables are intact", async () => {
     const s = await setup();
     const evil = "'); DROP TABLE dates; --";
     const { posts } = await s.runTriage([mail("att-sql", [attItem(evil, "inject.docx", 0.9, false, W)], { read: 1, skipped: {} }, SCHOOL, SENT)]);
@@ -156,10 +156,19 @@ describe("HC-56 stored text (criterion 12) and SQL injection (revision 2026-12-0
     expect(after).toContain("Gewone titel");
   });
 
-  it("r1: the same text in the attachment field value is stored as data too (name '\\'); DROP TABLE dates; --')", async () => {
+  it("c16: the same text in the attachment field value is stored as data too (name '\\'); DROP TABLE dates; --')", async () => {
     const s = await setup();
     await s.runTriage([mail("att-sql3", [attItem("Gewone titel", "'); DROP TABLE dates; --", 0.9, false, W)], { read: 1, skipped: {} }, SCHOOL, SENT)]);
     expect((await s.store.listDates()).map((d: any) => d.title)).toContain("Gewone titel");
     expect(payloadOf((await openReview(s))[0])?.source).toContain("DROP TABLE");
+  });
+
+  it("c12: a 120 character attachment name is truncated to 80 characters in the source label, not rejected", async () => {
+    const s = await setup();
+    const name = "n".repeat(116) + ".png";
+    const { posts } = await s.runTriage([mail("att-12c", [attItem("Schoolfotograaf", name, 0.9, false, W)], { read: 1, skipped: {} }, SCHOOL, SENT)]);
+    expect(posts[0]!.status).toBeLessThan(300);
+    const src = payloadOf((await openReview(s))[0])?.source as string;
+    expect(src).toBe("bijlage: " + name.slice(0, 80));
   });
 });

@@ -25,3 +25,9 @@ Tests speak to it through `helpers.ts`. Model-only criteria are in `questions.js
 
 ## Dropped negative guards (pass before the build)
 `printed: false` refused, more than 5 read refused, unknown skip code refused, body item untouched at 0.95, mail first seen without attachments not re-read, long name, no filename in report, concatenated SQL in prepare. Criteria 9, 11, 14 are unmapped by design.
+
+## Coordinator answers (2026-12-02)
+- Recognised but unlisted types (GIF, zip without word/document.xml): `unsupported_type`.
+- Zip bomb: the helper refuses with code `unreadable` (non-zero exit, no partial text).
+- Attachment names over 80 chars are truncated to 80 (not rejected).
+- Criterion 15 = static SQL guard (c15 tests in sql-guard.test.ts); 16 = DROP TABLE text stored verbatim, tables intact (c16).

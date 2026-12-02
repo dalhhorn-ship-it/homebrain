@@ -4928,6 +4928,14 @@
       "reference": null,
       "sha": "21370a4"
     },
+    "triage-attachments/attachments-app.test::HC-56 stored text (criterion 12) and SQL injection (revision 2026-12-02) > c12: a 120 character attachment name is truncated to 80 characters in the source label, not rejected": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "b00d292"
+    },
     "triage-attachments/attachments-app.test::HC-56 stored text (criterion 12) and SQL injection (revision 2026-12-02) > c12: control characters in the attachment name never reach the review source label": {
       "before": "fail",
       "criterion": "12",
@@ -4935,6 +4943,22 @@
       "prd": "triage-attachments",
       "reference": null,
       "sha": "21370a4"
+    },
+    "triage-attachments/attachments-app.test::HC-56 stored text (criterion 12) and SQL injection (revision 2026-12-02) > c16: an attachment item titled \"'); DROP TABLE dates; --\" is stored verbatim as a review item and all tables are intact": {
+      "before": "fail",
+      "criterion": "16",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "b00d292"
+    },
+    "triage-attachments/attachments-app.test::HC-56 stored text (criterion 12) and SQL injection (revision 2026-12-02) > c16: the same text in the attachment field value is stored as data too (name '\\'); DROP TABLE dates; --')": {
+      "before": "fail",
+      "criterion": "16",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "b00d292"
     },
     "triage-attachments/helper-cli.test::HC-56 helper: PDF (criteria 5, 7) > c1: a PNG is accepted without code and saved under a name that is not a user file name": {
       "before": "fail",
@@ -5007,6 +5031,14 @@
       "prd": "triage-attachments",
       "reference": null,
       "sha": "21370a4"
+    },
+    "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c7: a zip bomb (40 MB inside a 40 KB docx) is refused as unreadable, never expanded": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "b00d292"
     },
     "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c7: a zip bomb (40 MB inside a 40 KB docx) is refused or bounded, never expanded": {
       "before": "fail",
@@ -5087,6 +5119,46 @@
       "prd": "triage-attachments",
       "reference": null,
       "sha": "21370a4"
+    },
+    "triage-attachments/sql-guard.test::HC-56 SQL guard (revision 2026-12-02) > c15: a bound-parameter statement in a new file does not trip the guard": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "b00d292"
+    },
+    "triage-attachments/sql-guard.test::HC-56 SQL guard (revision 2026-12-02) > c15: a src/ file with a template-literal prepare() that interpolates a request value fails the guard; the unmodified copy passes": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "b00d292"
+    },
+    "triage-attachments/sql-guard.test::HC-56 SQL guard (revision 2026-12-02) > c15: scripts/check.sh runs the guard as its own file": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "b00d292"
+    },
+    "triage-attachments/sql-guard.test::HC-56 SQL guard (revision 2026-12-02) > c15: the guard file exists and names its rule lists": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "b00d292"
+    },
+    "triage-attachments/sql-guard.test::HC-56 SQL guard (revision 2026-12-02) > c15: the guard passes on the real src/": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-12-02",
+      "prd": "triage-attachments",
+      "reference": null,
+      "sha": "b00d292"
     },
     "triage-near-duplicates/near-duplicates.test::HC-51 deciding a possible duplicate > c10: re-running triage while the item is open makes no second item and no second proposal; ignoring does not decide": {
       "before": "fail",
@@ -7788,6 +7860,7 @@
           "triage-attachments/attachments-app.test::HC-56 allowlist and idempotency (criteria 8, 10) > c10: the same messageId runs once: the second pass creates nothing new, also with attachment items"
         ],
         "12": [
+          "triage-attachments/attachments-app.test::HC-56 stored text (criterion 12) and SQL injection (revision 2026-12-02) > c12: a 120 character attachment name is truncated to 80 characters in the source label, not rejected",
           "triage-attachments/attachments-app.test::HC-56 stored text (criterion 12) and SQL injection (revision 2026-12-02) > c12: control characters in the attachment name never reach the review source label",
           "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c12: embedded objects are ignored and never executed; only document text is printed",
           "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c12: output is capped at 50,000 characters",
@@ -7795,6 +7868,17 @@
         ],
         "13": [
           "triage-attachments/attachments-app.test::HC-56 run report: attachment counts and reason codes (criteria 4-7, 13) > c13: when the per-run cap is hit the over_cap skips and the left-over mails are both in the report"
+        ],
+        "15": [
+          "triage-attachments/sql-guard.test::HC-56 SQL guard (revision 2026-12-02) > c15: a bound-parameter statement in a new file does not trip the guard",
+          "triage-attachments/sql-guard.test::HC-56 SQL guard (revision 2026-12-02) > c15: a src/ file with a template-literal prepare() that interpolates a request value fails the guard; the unmodified copy passes",
+          "triage-attachments/sql-guard.test::HC-56 SQL guard (revision 2026-12-02) > c15: scripts/check.sh runs the guard as its own file",
+          "triage-attachments/sql-guard.test::HC-56 SQL guard (revision 2026-12-02) > c15: the guard file exists and names its rule lists",
+          "triage-attachments/sql-guard.test::HC-56 SQL guard (revision 2026-12-02) > c15: the guard passes on the real src/"
+        ],
+        "16": [
+          "triage-attachments/attachments-app.test::HC-56 stored text (criterion 12) and SQL injection (revision 2026-12-02) > c16: an attachment item titled \"'); DROP TABLE dates; --\" is stored verbatim as a review item and all tables are intact",
+          "triage-attachments/attachments-app.test::HC-56 stored text (criterion 12) and SQL injection (revision 2026-12-02) > c16: the same text in the attachment field value is stored as data too (name '\\'); DROP TABLE dates; --')"
         ],
         "2": [
           "triage-attachments/attachments-app.test::HC-56 attachment items (criteria 1-3) > c2: a text-PDF item the run marks as clear printed text is filed like body text, with no review item",
@@ -7823,7 +7907,7 @@
         "7": [
           "triage-attachments/attachments-app.test::HC-56 run report: attachment counts and reason codes (criteria 4-7, 13) > c7: encrypted, unsupported_type and unreadable are each counted, the run still finishes ok and is not an error",
           "triage-attachments/helper-cli.test::HC-56 helper: PDF (criteria 5, 7) > c7: an encrypted PDF is reported as encrypted",
-          "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c7: a zip bomb (40 MB inside a 40 KB docx) is refused or bounded, never expanded",
+          "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c7: a zip bomb (40 MB inside a 40 KB docx) is refused as unreadable, never expanded",
           "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: a docx whose main part has the macroEnabled content type is unsupported_type",
           "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: a legacy binary .doc (OLE magic) is unsupported_type",
           "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: a macro-enabled Word file (vbaProject.bin inside) is unsupported_type",
