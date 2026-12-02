@@ -82,6 +82,14 @@ describe("review queue API", () => {
     expect(await s.getCard(card.id)).toMatchObject({ title: "Nieuw", kid_id: "loui", due: "2026-12-05" });
   });
 
+  it("security audit 2026-12-02: dismissing a monitor note only closes the note, the confirmed Date stays", async () => {
+    const { t, c, s } = await setup();
+    const d = (await s.createDate({ title: "Uitje", start: "2026-12-02", allDay: true, kind: "event", status: "confirmed" } as never)).date;
+    const note = await s.createReviewItem({ targetType: "date", targetId: d.id, reason: "ruisbudget overschreden (family 2026-12)" });
+    expect((await post(t, c, `/${note.id}/discard`, {})).status).toBe(200);
+    expect((await s.getDate(d.id))!.status).toBe("confirmed");
+    expect(await list(t, c)).toEqual([]);
+  });
   it("discard creates nothing, keeps title and reason only, rejects the proposed Date", async () => {
     const { t, c, s } = await setup();
     const d = (await s.createDate({ title: "Geheime titel", start: "2026-12-02", allDay: true, kind: "event" })).date;

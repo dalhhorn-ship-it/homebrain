@@ -7,6 +7,7 @@ import { todayLocal } from "../../platform/clock";
 import type { AppEnv, Feature } from "../../platform/feature";
 import { channelAllows, loadChannelSettings } from "../../core/channels";
 import { topUpPractice } from "./domain/practice-topup";
+import { readJsonStreamed } from "../../platform/body";
 import { finishRun, skippedText, MAX_BODY_BYTES, recordError, startRun, submitMail } from "./domain/triage";
 import { createProcessedStore } from "./store";
 
@@ -14,10 +15,7 @@ const auto = new Hono<AppEnv>();
 
 // Cap by real bytes of the body (Content-Length is only an early hint). Cloudflare also caps request bodies at the platform level.
 async function body(c: Context<AppEnv>): Promise<unknown> {
-  if (Number(c.req.header("Content-Length") ?? 0) > MAX_BODY_BYTES) return undefined;
-  const buf = await c.req.arrayBuffer();
-  if (buf.byteLength > MAX_BODY_BYTES) return undefined;
-  try { return JSON.parse(new TextDecoder().decode(buf)); } catch { return undefined; }
+  return (await readJsonStreamed(c.req.raw, MAX_BODY_BYTES)) ?? undefined; // BodyTooLarge propagates: app.onError answers 413
 }
 const bad = (c: Context<AppEnv>, message = "invalid") => c.json({ error: "invalid", message }, 400);
 const ctx = (c: Context<AppEnv>) => {

@@ -11,6 +11,7 @@ import { localParts } from "../../../platform/clock";
 import { movePracticeCards } from "./practice-move";
 import { channelAllows, loadChannelSettings } from "../../../core/channels";
 import type { Db } from "../../../platform/db";
+import { BUDGET_REASON } from "../../invites/domain/publisher";
 
 export const MOVED = "Verplaatst?";
 export const CANCELLED = "Geannuleerd?";
@@ -25,6 +26,8 @@ export interface ReviewEntry {
   mail: MailLink | null;
   /** First line of the mail summary behind the proposal (the mail subject is not stored), or null. */
   summary: string | null;
+  /** HC-56: "bijlage: <filename>" when the item was read from a mail attachment (review_items.payload.source). */
+  source?: string;
   /** HC-55: only for reason possible_duplicate. `existing` is null when that Date is gone. */
   duplicate?: DuplicateView;
 }
@@ -76,6 +79,8 @@ export function reasonLabel(reason: string): string {
   return reason.slice(0, 80);
 }
 const isChange = (r: string) => r.startsWith(MOVED) || r.startsWith(CANCELLED) || r.startsWith(APPROVED);
+/** Monitor notes (invite noise budget) only inform: closing one must never reject the confirmed Date it points at. */
+const isMonitorNote = (r: string) => r.startsWith(BUDGET_REASON);
 const stripReason = (r: string) => r.slice(r.indexOf(": ") + 2);
 
 export function createReviewService(store: Store, db: Db, now: () => string) {
@@ -92,6 +97,12 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
 
   const parsePayload = (it: ReviewItemRow): DuplicatePayload | null => {
     try { const p = duplicatePayload.safeParse(JSON.parse(it.payload ?? "null")); return p.success ? p.data : null; } catch { return null; }
+  };
+  const attachmentSource = (it: ReviewItemRow): string | null => {
+    try {
+      const v = (JSON.parse(it.payload ?? "null") as { source?: unknown } | null)?.source;
+      return typeof v === "string" && v.startsWith("bijlage: ") ? v.slice(0, 100) : null;
+    } catch { return null; }
   };
   const today = (): string => localParts(new Date(now())).date;
   const hasPracticeCards = async (dateId: string): Promise<boolean> =>
@@ -118,6 +129,8 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
 
   async function entry(it: ReviewItemRow): Promise<ReviewEntry> {
     const e = await baseEntry(it);
+    const source = attachmentSource(it);
+    if (source) e.source = source;
     if (it.reason !== POSSIBLE_DUPLICATE) return e;
     const duplicate = await duplicateView(it, (await target(it))?.date);
     return duplicate ? { ...e, duplicate, title: duplicate.proposed.title } : e;
@@ -281,7 +294,7 @@ export function createReviewService(store: Store, db: Db, now: () => string) {
       const en = await entry(it);
       await db.prepare("INSERT OR IGNORE INTO review_discards (review_id, title, reason, discarded_at) VALUES (?, ?, ?, ?)")
         .bind(id, en.title.slice(0, 500), it.reason.slice(0, 200), now()).run();
-      if (!isChange(it.reason) && it.target_type === "date" && !en.targetMissing) {
+      if (!isChange(it.reason) && !isMonitorNote(it.reason) && it.target_type === "date" && !en.targetMissing) {
         await db.prepare("UPDATE dates SET status = 'rejected' WHERE id = ?").bind(it.target_id).run();
       }
       return "ok";

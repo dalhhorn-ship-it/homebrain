@@ -55,8 +55,8 @@ describe("triage automation API", () => {
     expect((await post(`/runs/nope/finish`, { tokensIn: 0, tokensOut: 0, leftOver: 0 })).status).toBe(404);
     expect((await post(`/runs/${runId}/mails`, { junk: true })).status).toBe(400);
     expect((await post(`/runs/${runId}/mails`, "{not json")).status).toBe(400);
-    expect((await post(`/runs/${runId}/mails`, "x".repeat(200_000))).status).toBe(400);
-    expect((await post(`/runs/${runId}/mails`, JSON.stringify({ pad: "é".repeat(60_000) }))).status).toBe(400); // under 100k chars, over 100k bytes
+    expect((await post(`/runs/${runId}/mails`, "x".repeat(200_000))).status).toBe(413);
+    expect((await post(`/runs/${runId}/mails`, JSON.stringify({ pad: "é".repeat(60_000) }))).status).toBe(413); // under 100k chars, over 100k bytes
     expect((await post("/runs", { automation: "other" })).status).toBe(400);
     expect((await post("/processed-check", { messageIds: "no" })).status).toBe(400);
     expect((await post(`/runs/${runId}/errors`, { messageId: "z", code: "Has Spaces" })).status).toBe(400);

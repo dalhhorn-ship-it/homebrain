@@ -13,6 +13,9 @@ export const MAX_MAILS_PER_RUN = 30;
 export const REVIEW_CONFIDENCE = 0.7;
 export { practiceKey };
 export const MAX_BODY_BYTES = 100_000;
+/** HC-56: an item read from an attachment stays below REVIEW_CONFIDENCE (so it goes to Review) unless the run marks it `printed`. */
+export const ATTACHMENT_CONFIDENCE_CAP = 0.69;
+export const ATTACHMENT_SKIP_CODES = ["too_large", "unsupported_type", "unreadable", "encrypted", "over_page_limit", "over_cap"] as const;
 
 const str = (max: number) => z.string().trim().min(1).max(max);
 
@@ -41,6 +44,11 @@ export function scrubLinks(s: string): string {
 // The marker is longer than a short link ("a.nl"), so the result is cut back to the field's cap.
 const text = (max: number) => str(max).transform((s) => scrubLinks(s).slice(0, max).trimEnd());
 
+/** HC-56: file name as source label. Control and bidi characters go, long names are cut to 80 (never rejected), links are not scrubbed
+ * (a name like "brief.pdf" is not a link and the label is shown as plain text only, never in an invite or the digest). */
+// eslint-disable-next-line no-control-regex
+const attachmentName = z.string().transform((s) => s.replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80).trim()).pipe(z.string().min(1));
+
 const itemSchema = z.object({
   type: z.enum(["date", "test", "card", "bring", "change"]),
   title: text(200),
@@ -52,7 +60,10 @@ const itemSchema = z.object({
   /** HC-32: marker on a card item. Honoured only for socialschools.eu senders; owner never comes from the payload. */
   action: z.literal("drive_drop").optional(),
   change: z.object({ action: z.enum(["moved", "cancelled", "approved"]), newWhen: whenSchema.optional() }).strict().optional(),
-}).strict();
+  /** HC-56: the item was read from this attachment. Without `printed`, confidence is capped below the review threshold. */
+  attachment: attachmentName.optional(),
+  printed: z.literal(true).optional(),
+}).strict().transform((i) => (i.attachment && !i.printed ? { ...i, confidence: Math.min(i.confidence, ATTACHMENT_CONFIDENCE_CAP) } : i));
 
 export const proposalSchema = z.object({
   summary: z.array(text(300)).max(5),
@@ -70,6 +81,11 @@ export const mailSchema = z.object({
   subject: z.string().max(300).default(""),
   sentAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/),
   proposal: proposalSchema,
+  /** HC-56: what the run did with this mail's attachments. Counts only (T12): no names, no content. */
+  attachments: z.object({
+    read: z.number().int().min(0).max(5).default(0),
+    skipped: z.object(Object.fromEntries(ATTACHMENT_SKIP_CODES.map((c) => [c, z.number().int().min(0).max(20).optional()])) as Record<(typeof ATTACHMENT_SKIP_CODES)[number], z.ZodOptional<z.ZodNumber>>).strict().default({}),
+  }).strict().optional(),
   /** RFC 822 Message-ID header, angle brackets stripped; printable, no spaces, max 300. Malformed = whole POST rejected (never reaches a URL). */
   rfcMessageId: z.string().trim().transform((s) => s.replace(/^<|>$/g, "")).pipe(z.string().min(1).max(300).regex(/^[\x21-\x7e]+$/)).optional(),
 }).strict();
@@ -176,6 +192,15 @@ function dropOwnerFields(input: unknown): unknown {
   return { ...m, proposal: p };
 }
 
+/** run_reports.counts keys of one mail's attachments (alpha-only keys, see bumpCounts). */
+export function attachmentCounts(a: z.output<typeof mailSchema>["attachments"]): Record<string, number> {
+  if (!a) return {};
+  const camel = (c: string) => "att" + c.split("_").map((w) => w[0]!.toUpperCase() + w.slice(1)).join("");
+  const out: Record<string, number> = { attRead: a.read, attSkipped: 0 };
+  for (const c of ATTACHMENT_SKIP_CODES) { const n = a.skipped[c] ?? 0; out[camel(c)] = n; out.attSkipped! += n; }
+  return out;
+}
+
 export async function submitMail(deps: TriageDeps, runId: string, input: unknown): Promise<SubmitResult> {
   const { store, processed, clock } = deps;
   const parsed = mailSchema.safeParse(dropOwnerFields(input));
@@ -209,12 +234,13 @@ export async function submitMail(deps: TriageDeps, runId: string, input: unknown
     throw e;
   }
   await bumpCounts(deps.db, runId, {
-    dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped, droppedPast: res.dropped, droppedBoilerplate: 0, duplicates: res.duplicates, possibleDuplicates: res.possibleDuplicates ?? 0, skippedBySetting: res.skippedBySetting ?? 0,
+    dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped, droppedPast: res.dropped, droppedBoilerplate: 0, duplicates: res.duplicates, possibleDuplicates: res.possibleDuplicates ?? 0, skippedBySetting: res.skippedBySetting ?? 0, ...attachmentCounts(mail.attachments),
   });
   if (res.skippedBySetting) res.skippedNote = skippedText(res.skippedBySetting);
   return { kind: "ok", body: res };
 }
 
+type AttachmentPayload = { source: string };
 export const DRIVE_DROP_DOMAIN = "socialschools.eu";
 const DRIVE_DROP_NOTES = [
   "1. Open de Social Schools-app en zoek het bericht met de klassenbrief.",
@@ -263,11 +289,16 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
   const driveDropOk = !drive && sender !== null && senderDomain(mail.from) === DRIVE_DROP_DOMAIN;
   const driveOwner = deps.driveOwner === "Partner" ? "Partner" : "Dan"; // server config only, never the payload
   const links: { type: "date" | "card"; id: string }[] = [];
-  const pendingReview: { reason: string; confidence: number | null }[] = []; // attached to the summary once it exists
-  const reviews: { type: "date" | "card"; id: string; reason: string; confidence: number | null }[] = [];
+  const pendingReview: { reason: string; confidence: number | null; payload?: AttachmentPayload }[] = []; // attached to the summary once it exists
+  const reviews: { type: "date" | "card"; id: string; reason: string; confidence: number | null; payload?: AttachmentPayload }[] = [];
+  let payload: AttachmentPayload | undefined; // set per item: the review card shows where an attachment item came from
 
   const link = (type: "date" | "card", id: string) => { if (!links.some((l) => l.type === type && l.id === id)) links.push({ type, id }); };
-  const flag = (type: "date" | "card", id: string, reason: string, confidence: number | null) => reviews.push({ type, id, reason, confidence });
+  const flag = (type: "date" | "card", id: string, reason: string, confidence: number | null) => reviews.push({ type, id, reason, confidence, payload });
+
+  // Security audit 2026-12-02: only a Date that existed before this proposal may be auto-approved (T21, HC-53 non-goal).
+  const preexisting = mail.proposal.items.some((i) => i.type === "change" && i.change?.action === "approved")
+    ? new Set((await store.listDates()).map((d) => d.id)) : new Set<string>();
 
   for (const item of mail.proposal.items) {
     const group = item.group ?? mail.proposal.group;
@@ -275,9 +306,10 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
     const kidId = kid?.id ?? null;
     const r = resolveWhen(item.when, mail.sentAt);
     const lowConf = item.confidence < REVIEW_CONFIDENCE;
+    payload = item.attachment ? { source: `bijlage: ${item.attachment}` } : undefined;
 
     if (item.type === "change") {
-      if (item.change!.action === "approved") await handleApproval(store, item, r, kidId, mail, res, pendingReview, source.kind);
+      if (item.change!.action === "approved") await handleApproval(store, item, r, kidId, mail, res, pendingReview, source.kind, preexisting);
       else await handleChange(store, item, r, kidId, mail, res, pendingReview, source.kind);
       continue;
     }
@@ -297,7 +329,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
         if (!channelAllows(settings, "kanban", item.type === "bring" ? "meenemen" : "taak")) { res.skippedBySetting = (res.skippedBySetting ?? 0) + 1; continue; }
         await createCard(item, null, kidId, group, lowConf);
       } else {
-        pendingReview.push({ reason: `unresolved_date: ${item.title}`.slice(0, 200), confidence: item.confidence });
+        pendingReview.push({ reason: `unresolved_date: ${item.title}`.slice(0, 200), confidence: item.confidence, payload });
         res.review++;
       }
       continue;
@@ -363,11 +395,11 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
 
   // Summary: bullets plus the "what we did" line, linked to everything it produced.
   // Idempotent per target and reason: a retry after a partial write adds no second item.
-  const ensureReview = async (r: { targetType: "date" | "card" | "summary"; targetId: string; reason: string; confidence: number | null }) => {
+  const ensureReview = async (r: { targetType: "date" | "card" | "summary"; targetId: string; reason: string; confidence: number | null; payload?: AttachmentPayload }) => {
     const dup = (await store.listReviewItems("open")).some((x) => x.target_id === r.targetId && x.reason === r.reason);
     if (!dup) await store.createReviewItem(r);
   };
-  for (const f of reviews) { await ensureReview({ targetType: f.type, targetId: f.id, reason: f.reason, confidence: f.confidence }); res.review++; }
+  for (const f of reviews) { await ensureReview({ targetType: f.type, targetId: f.id, reason: f.reason, confidence: f.confidence, payload: f.payload }); res.review++; }
   const summaryKid = mail.proposal.group ? await store.resolveGroup(mail.proposal.group) : null;
   const bullets = mail.proposal.summary.length ? mail.proposal.summary.map((b) => `- ${b}`).join("\n") : "Niets voor ons.";
   const text = `${bullets}\n${whatWeDid({ dates: res.created.dates, cards: res.created.cards, review: res.review, dropped: res.dropped })}`;
@@ -375,7 +407,7 @@ async function processProposal(deps: TriageDeps, mail: z.output<typeof mailSchem
   const summary = (earlier ? await store.getSummary(earlier) : null)
     ?? await store.createSummary({ text, kidId: summaryKid?.id ?? null, groupName: mail.proposal.group ?? null, source, links });
   if (drive && links.length === 0 && pendingReview.length === 0) { pendingReview.push({ reason: "drive_source", confidence: null }); res.review++; }
-  for (const p of pendingReview) await ensureReview({ targetType: "summary", targetId: summary.id, reason: p.reason, confidence: p.confidence });
+  for (const p of pendingReview) await ensureReview({ targetType: "summary", targetId: summary.id, reason: p.reason, confidence: p.confidence, payload: p.payload });
   res.summary = summary.text;
   return res;
 }
@@ -399,6 +431,7 @@ function matchApproval(dates: DateRow[], title: string, date: string | null, kid
 async function handleApproval(
   store: Store, item: z.output<typeof itemSchema>, r: ReturnType<typeof resolveWhen>, kidId: string | null,
   mail: z.output<typeof mailSchema>, res: MailResult, pendingReview: { reason: string; confidence: number | null }[], sourceKind: "mail" | "import",
+  preexisting: ReadonlySet<string>,
 ): Promise<void> {
   const match = r.status === "unresolved" ? null : matchApproval(await store.listDates(), item.title, r.date, kidId);
   const ref = { kind: sourceKind, ref: mail.messageId, rfcId: sourceKind === "mail" ? mail.rfcMessageId ?? null : null } as const;
@@ -411,7 +444,7 @@ async function handleApproval(
   } else if (match.status === "rejected") {
     await review("Goedgekeurd?", match.id); // never overwrite a rejected Date
     await store.addSourceLink("date", match.id, ref);
-  } else if (item.confidence >= REVIEW_CONFIDENCE) {
+  } else if (item.confidence >= REVIEW_CONFIDENCE && sourceKind === "mail" && preexisting.has(match.id)) {
     await store.setDateApproved(match.id, true);
     await store.addSourceLink("date", match.id, ref);
     return;

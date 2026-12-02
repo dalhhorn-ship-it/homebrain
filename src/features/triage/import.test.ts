@@ -34,6 +34,20 @@ describe("mail import", () => {
     expect(noStrings.replace(/INSERT OR IGNORE/g, "")).not.toMatch(/\bOR\s+REPLACE\b/i);
   });
 
+  it("HC-56 round trip: a title with quotes and DROP TABLE is emitted as plain text, executed on a scratch db, tables intact", async () => {
+    const evil = "'); DROP TABLE dates; --";
+    const mail = { ...fixture[0]!, messageId: "fx-sqli-001", proposal: { ...(fixture[0] as { proposal: object }).proposal, items: [{ type: "date", title: evil, when: { weekday: "wednesday", relative: "next_week" }, kind: "event", confidence: 0.9 }] } };
+    const { sql } = await plan([mail]);
+    const db = liveDb();
+    const tables = () => (db.raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all() as { name: string }[]).map((r) => r.name);
+    const before = tables();
+    db.exec(sql);
+    expect(tables()).toEqual(before);
+    expect(db.raw.prepare("SELECT title FROM dates WHERE title = ?").all(evil)).toHaveLength(1);
+    db.exec(sql); // and again: still intact, nothing added
+    expect(tables()).toEqual(before);
+  });
+
   it("is idempotent: applying twice gives equal row counts and does not touch existing rows", async () => {
     const { sql } = await plan(fixture);
     const db = liveDb();

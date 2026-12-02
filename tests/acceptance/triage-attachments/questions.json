@@ -1,0 +1,12 @@
+{"questions": {"triage-attachments": [
+ "c1/c2 (model reading): that a vision/PDF read of a real screenshot or text PDF yields the date item is model behaviour; manual check on 5 anonymised letters plus the model eval before go-live. Tests replay the proposal only.",
+ "c9 (injection eval, image and PDF fixtures): needs a real model and a recording API stub; eval gate before go-live (ADR 0021 'Model eval'). App side tested only: instruction text is plain data, and the SQL payload.",
+ "c11 (owner-triggered re-scan, 14 days): the trigger (app endpoint vs automation 'rescan' run start), the response for a mail outside the window and the owner check are not fixed in the PRD or architecture; not tested (slice S5).",
+ "c13 (per-run cap of 20 attachments plus token budget): enforced by the prompt, not checkable offline. Only the app report is tested (over_cap count, leftOver).",
+ "c14 (Drive folder files unchanged): already true today and unchanged by this slice; a negative guard that passes before the build, so dropped.",
+ "c4/c8 prompt side (no download above 10 MB, none for non-allowlisted senders): model/prompt behaviour. Tested: helper re-check by size and the app refusing non-allowlisted mails.",
+ "Unsupported type code for a recognised but unlisted type (e.g. GIF, zip without word/document.xml): PRD says unsupported_type, architecture says 'anything else is unreadable'. Not tested.",
+ "Zip bomb and 2,000-entry cap: the output of the helper for a refused bomb (a code vs a non-zero exit of `docx`) is not fixed; tests accept either, bounded at 50,000 chars.",
+ "Name longer than 80 characters: refused by the strict schema (str(80)) or shortened is left open; not tested. A 'printed:false' and 'more than 5 read' refusals pass before the build, so they are not locked.",
+ "Whether `save` for an over-page PDF returns `pages` as the real total (11) or 10 is not fixed; only the code is tested."
+]}}

@@ -1,12 +1,14 @@
 # Triage runbook
 
-Schedule: daily at 06:30 Europe/Amsterdam, scheduled Claude run with Gmail read tools and shell access for `post-proposals.mjs` only. Env: `APP_URL`, `AUTOMATION_TOKEN` (secret; never printed).
+Schedule: daily at 06:30 Europe/Amsterdam, scheduled Claude run with Gmail read tools and shell access for `post-proposals.mjs` and `attachment.mjs` only, plus the Read tool for attachments. Env: `APP_URL`, `AUTOMATION_TOKEN` (secret; never printed).
 
 1. `node automation/triage/post-proposals.mjs start triage` gives `runId` (limit 30).
 2. List new mail, then `check <ids...>`; skip those returned as processed.
 3. Per mail, follow `PROMPT.md` and pipe the proposal JSON to `mail <runId>`. Exit code 3 (HTTP 409) means limit reached: stop, the rest is left over for the next run.
 4. On a mail you cannot parse: `error <runId> <messageId> parse_failed` and continue; it is retried next run (it was never marked processed).
 5. `finish <runId> <tokensIn> <tokensOut> <leftOver>`.
+
+5a. Attachments (HC-56): per `PROMPT.md`, the run downloads PDF, image and `.docx` attachments of allowlisted mail (max 10 MB, 10 pages, 5 per mail, 20 per run), checks each with `npx tsx automation/triage/attachment.mjs save`, reads it, and ends with `attachment.mjs clean`. The mail JSON carries `attachments` counts (visible in the run view as `attRead`, `attSkipped`, `attTooLarge` ...). Skipped files are listed with name and code in the run's chat summary only. Attachment items land in Review (confidence at most 0.69, source "bijlage: <name>") unless the run marks clear printed text. Go-live gate: manual check on 5 anonymised letters plus the injection eval on the fixtures (ADR 0021, "Model eval"). Needs the connector tool `download_gmail_attachment` and the `Read` tool in the allowlist (`config.json`).
 
 6. Drive: if `drive.folderId` starts with `REPLACE_WITH_`, skip Drive and report `error <runId> drive:unconfigured drive_skipped`. Otherwise, after the mail, list the files in the folder `drive.folderId` only (read-only tools), build `drive:<fileId>@<modifiedTime>` ids, `check` them, and post each new one with `mail <runId>` like mail (no allowlist; everything lands in review). Unreadable file: `error <runId> <driveId> drive_skipped`.
 

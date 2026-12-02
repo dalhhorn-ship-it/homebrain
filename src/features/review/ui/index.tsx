@@ -85,6 +85,7 @@ function DuplicateCard({ item, kids, act, focused }: { item: ReviewEntry; kids: 
       ) : <div class="review-facts">{pr.title}</div>}
       {preview ? <div class="muted">{preview}</div> : null}
       {item.mail ? <div><a href={item.mail.href} target="_blank" rel="noopener noreferrer">{item.mail.label}</a></div> : null}
+      {item.source ? <div class="muted">{item.source}</div> : null}
       <div class="form-actions">
         {ex ? <button type="button" class="btn primary" disabled={busy} aria-label={`Samenvoegen met \u2018${exTitle}\u2019`} onClick={() => void decide("merge")}>Samenvoegen</button> : null}
         <button type="button" class={ex ? "btn" : "btn primary"} disabled={busy} aria-label={`Apart houden: \u2018${pr.title}\u2019 toevoegen`} onClick={() => void decide("apart")}>Apart houden</button>
@@ -159,6 +160,7 @@ function ReviewRow({ item, kids, act, focused }: { item: ReviewEntry; kids: Kid[
       <div class="muted">{item.reasonLabel}</div>
       {item.targetMissing ? <div class="muted">Het bijbehorende item bestaat niet meer.</div> : null}
       {item.mail ? <div><a href={item.mail.href} target="_blank" rel="noopener noreferrer">{item.mail.label}</a></div> : null}
+      {item.source ? <div class="muted">{item.source}</div> : null}
       {item.sources.filter((x) => x.kind !== "mail").map((x) => <div key={x.ref} class="muted">Bron: {SOURCE_WORDS[x.kind] ?? x.kind}</div>)}
       <div class="form-actions">
         {item.needs === null ? <button type="button" class="btn primary" onClick={() => void act.accept(item.id)}>Accepteren</button> : null}
