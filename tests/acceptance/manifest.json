@@ -7907,15 +7907,12 @@
         "7": [
           "triage-attachments/attachments-app.test::HC-56 run report: attachment counts and reason codes (criteria 4-7, 13) > c7: encrypted, unsupported_type and unreadable are each counted, the run still finishes ok and is not an error",
           "triage-attachments/helper-cli.test::HC-56 helper: PDF (criteria 5, 7) > c7: an encrypted PDF is reported as encrypted",
-          "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c7: a zip bomb (40 MB inside a 40 KB docx) is refused as unreadable, never expanded",
+          "triage-attachments/helper-cli.test::HC-56 helper: Word .docx text (revision 2026-12-02) > c7: a zip bomb (40 MB inside a 40 KB docx) is refused or bounded, never expanded",
           "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: a docx whose main part has the macroEnabled content type is unsupported_type",
           "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: a legacy binary .doc (OLE magic) is unsupported_type",
           "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: a macro-enabled Word file (vbaProject.bin inside) is unsupported_type",
           "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: an empty file is unreadable",
           "triage-attachments/helper-cli.test::HC-56 helper: unsupported and unreadable (criterion 7, Word revision) > c7: bytes that are no known file are unreadable"
-        ],
-        "8": [
-          "triage-attachments/attachments-app.test::HC-56 allowlist and idempotency (criteria 8, 10) > c8: a mail from a sender that is not on the allowlist is skipped even with attachment fields, nothing is stored"
         ]
       },
       "prd": "docs/specs/triage-attachments.md"

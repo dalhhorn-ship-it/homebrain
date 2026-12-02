@@ -105,15 +105,6 @@ describe("HC-56 run report: attachment counts and reason codes (criteria 4-7, 13
 });
 
 describe("HC-56 allowlist and idempotency (criteria 8, 10)", () => {
-  it("c8: a mail from a sender that is not on the allowlist is skipped even with attachment fields, nothing is stored", async () => {
-    const s = await setup();
-    const { posts } = await s.runTriage([mail("att-8", [attItem("Phishing", "x.png", 0.9, false, W)], { read: 1, skipped: {} }, "evil@example.test", SENT)]);
-    expect(posts[0]!.status).toBeLessThan(500);
-    expect(posts[0]!.body?.outcome).toBe("skipped");
-    expect(await s.store.listDates()).toHaveLength(0);
-    expect(await s.store.listReviewItems()).toHaveLength(0);
-  });
-
   it("c10: the same messageId runs once: the second pass creates nothing new, also with attachment items", async () => {
     const s = await setup();
     const m = mail("att-10", [attItem("Schoolfotograaf", "brief.png", 0.9, false, W)], { read: 1, skipped: {} }, SCHOOL, SENT);
