@@ -67,3 +67,7 @@ Recommended answers in brackets.
 ## Revision 2026-12-02 (Dan)
 - Word documents (.docx) are in scope too, same limits (10 MB, text only, no macros executed, embedded objects ignored); skip code `unsupported_type` for .doc (old binary) and macro files (.docm).
 - Extra protection against SQL injection: every SQL statement in src/ uses bound parameters (`?` placeholders), no string-built SQL with values from requests, mail, attachments or settings; a static check (unit/self-test) fails the build on any `prepare(` call whose SQL string is built with template literals or concatenation containing non-constant values; text from attachments passes the same zod caps before it reaches the store. Acceptance: the static check exists and passes; an attachment containing `'); DROP TABLE dates; --` creates at most a review item with that text stored verbatim and all tables intact.
+
+### Acceptance criteria added by the 2026-12-02 revision
+15. Given the source tree, a static SQL guard (unit suite and check.sh) fails when any `prepare`/`exec` call or SQL helper receives SQL built by string concatenation or by `${}` interpolation outside an exact, documented allowlist, and passes on the current code.
+16. Given an attachment item whose title is `'); DROP TABLE dates; --`, when triage submits it, then at most a review item is created with that text stored verbatim and every table still exists with its rows.

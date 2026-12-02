@@ -26,7 +26,7 @@
 | docs/TECH-DEBT.md | 71 | Known shortcuts and their… — sections: Open:7, Resolved:41 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting… — sections: Start a new…:5, Adopt an…:18, The flow:38, What's inside:69, Guard rails,…:84, Autonomy pack:91, Commands:111, Maintaining…:128, License:132 |
 | docs/design/mijn-week-tab-print-margins-theme/ux-review.md | 24 | UX review: HC-48 Mijn week… — sections: Checked and fine:21 |
-| docs/design/triage-attachments/architecture.md | 50 | Triage attachments (HC-56):… — sections: Flow (inside…:5, App changes…:16, SQL guard:25, Test strategy…:28, Build order:37, Risks and spikes:47 |
+| docs/design/triage-attachments/architecture.md | 53 | Triage attachments (HC-56):… — sections: Flow (inside…:5, App changes…:16, SQL guard:25, Test strategy…:28, Build order:37, Risks and spikes:47, Spike S0…:52 |
 | docs/design/triage-near-duplicates/architect-decision.md | 21 | Part of… |
 | docs/design/triage-near-duplicates/build-check.md | 19 | Part of… |
 | docs/design/triage-near-duplicates/design.md | 70 | Design: possible_duplicate… — sections: Brief…:5, Card (Row…:8, Behaviour and…:21, Layout:24, States:29, Run report…:38, Accessible names:41, Labels (exact,…:48, For the…:60, Build check…:69 |
