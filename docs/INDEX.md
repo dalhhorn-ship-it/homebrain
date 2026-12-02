@@ -32,7 +32,7 @@
 | docs/design/triage-near-duplicates/design.md | 70 | Design: possible_duplicate… — sections: Brief…:5, Card (Row…:8, Behaviour and…:21, Layout:24, States:29, Run report…:38, Accessible names:41, Labels (exact,…:48, For the…:60, Build check…:69 |
 | docs/operating-model/AGENT-ROUTING.md | 100 | Which agent gets involved… — sections: Principles:5, By moment:12, Verification…:46, Tie-breakers…:57, Path rosters…:70, Parallel build:86, Changelog:94 |
 | docs/operating-model/DECISION-TREE.md | 78 | Picks the operating model… |
-| docs/operating-model/LEARNINGS.md | 35 | Append-only log written by… |
+| docs/operating-model/LEARNINGS.md | 38 | Append-only log written by… |
 | docs/operating-model/paths/adopt-existing.md | 59 | Bringing an existing build… |
 | docs/operating-model/paths/automation-script.md | 25 | Glue code, integrations,… |
 | docs/operating-model/paths/data-spreadsheet.md | 32 | Spreadsheets, financial/data… |
@@ -64,5 +64,5 @@
 | docs/reviews/ux-review-2026-11-30-c.md | 59 | Part of [the UX review… — sections: 9.…:5, 10. Kalender…:18, 11. Touch…:31, Leave alone:54 |
 | docs/reviews/ux-review-2026-11-30.md | 89 | UX review, 2026-11-30 — sections: 1. Verdict:19, 2. What works…:25, 3.…:38, 4.…:46, 5. Not tested:78 |
 | docs/security/audit-2026-11-29.md | 60 | Skill: `security-audit-run`… — sections: Summary for Dan:5, Method and…:11, Coverage:14, Findings:32, Accepted by…:57 |
-| docs/security/audit-2026-12-02.md | 56 | Skill: `security-audit-run`… |
+| docs/security/audit-2026-12-02.md | 61 | Skill: `security-audit-run`… — sections: Summary for Dan:5, Needs…:21, Rejected…:36, Hardening (not…:41, Coverage:51, Fixed:58 |
 | docs/reference/ (22) | | copilothome/GOAL, copilothome/README, copilothome/design-system/components/BrowserShell/README, copilothome/design-system/components/Button/README, copilothome/design-system/components/CopilotPanel/README, copilothome/design-system/components/EventCard/README, copilothome/design-system/components/Icon/README, copilothome/design-system/components/ItemRow/README, copilothome/design-system/components/Kbd/README, copilothome/design-system/components/KidAvatar/README, copilothome/design-system/components/NavItem/README, copilothome/design-system/components/PhoneShell/README, copilothome/design-system/components/Segmented/README, copilothome/design-system/components/StatusPill/README, copilothome/design-system/components/TabBar/README, copilothome/design-system/components/TabletShell/README, copilothome/design-system/components/TextField/README, copilothome/design-system/platforms, ipad/layout-feedback, ipad/tasks-kanban-layout, settings-kanban-channel, uitjes/2026-12 |
