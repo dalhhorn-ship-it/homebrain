@@ -33,3 +33,6 @@ Each landing gate takes ~2.5 min (check.sh template self-tests, 110–150 s); en
 
 ### 2026-11-29 — Cross-cutting slices have no owner row  [software-product] [tooling]
 HC-16 (docs + small fixes across src/) and acceptance admissions were refused by `slices.py land` on ownership only; the main agent committed them directly after a passing `gate.py`. Logged TD-020 (ADR 0004 table: add rows for release/audit and acceptance work, or a documented main-agent path). Expected: no ad-hoc landing next time.
+
+### 2026-12-02 — Provenance taken from model- or attachment-written fields  [software-product] [security]
+The 2026-12-02 audit found the same pattern twice: a server-side gate (sender allowlist, Drive bypass, auto-approval) decides on provenance fields that the model or an attached .eml wrote (from, messageId, nested From). Rule: let only transport-attested facts (Gmail-delivered sender, top-level message) open a gate. Treat anything else as review-only. See docs/security/audit-2026-12-02.md.
