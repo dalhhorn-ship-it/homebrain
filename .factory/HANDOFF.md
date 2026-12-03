@@ -13,3 +13,4 @@
 - PRD gate; exemptions dated (.factory/prd-exemption). Never edit tests/acceptance/** yourself; builder builds from PRD + CONTRACT.md without reading tests.
 - Other sessions push to main and pick HC ids and migration numbers too: fetch and check before numbering. Docs have token budgets (DEPLOY-CHECKLIST, BACKLOG ~3000; this note counts toward 2500 always-loaded).
 - Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.
+- 2026-12-03 INCIDENT: Dan got daily invite mails for holidays (20 creates 12-02, 28 update re-sends 12-03; no duplicate events). Delivery trigger DISABLED again. Proposal to Dan: holiday/study_day to Family calendar without attendees/notifications (PRD or waiver pending); 5 pending creates held.
