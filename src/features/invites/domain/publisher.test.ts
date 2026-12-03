@@ -52,6 +52,16 @@ describe("family master + personal invites", () => {
     expect(pl(e.id)).toMatchObject({ attendees: [A, B], notify: true });
   });
 
+  it("cancel of a quiet kind is quiet (attendees [], notify false), also when the Date was hard-deleted", async () => {
+    const { date } = await s.store.createDate(fam("Studiedag", "2026-10-05", { kind: "study_day" }));
+    await s.go();
+    await s.t.db.prepare("DELETE FROM dates WHERE id = ?").bind(date.id).run();
+    await s.t.db.prepare("UPDATE calendar_events SET attendees = ? WHERE item_key = ?").bind(JSON.stringify([A, B]), date.id).run();
+    await s.run();
+    const row = (await s.t.db.prepare("SELECT payload FROM deliveries WHERE item_key = ? AND op = 'event.cancel'").bind(date.id).first<{ payload: string }>())!;
+    expect(JSON.parse(row.payload)).toMatchObject({ attendees: [], notify: false });
+  });
+
   it("no-op: unchanged title/date queues no update; a title change does", async () => {
     const { date } = await s.store.createDate(fam("Studiedag", "2026-10-05", { kind: "study_day" }));
     await s.go();

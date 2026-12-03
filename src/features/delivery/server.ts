@@ -62,7 +62,9 @@ delivery.post("/outbox/claim", async (c) => {
     } else if (Array.isArray(payload.attendees)) {
       // Quiet kinds (holiday, study_day): never attendees, never a notification, also for items queued before this rule.
       const kind = payload.calendarKey === "family" ? (await ctx.db.prepare("SELECT kind FROM dates WHERE id = ?").bind(r.item_key).first<{ kind: string }>())?.kind : undefined;
-      if (payload.notify === false || isQuietKind(kind)) {
+      // The Date may be hard-deleted by now: an earlier item of the same event that was quiet also counts.
+      const wasQuiet = payload.notify === false || isQuietKind(kind) || !!(await ctx.db.prepare("SELECT 1 AS x FROM deliveries WHERE target = ? AND item_key = ? AND payload LIKE '%\"notify\":false%' LIMIT 1").bind(r.target, r.item_key).first());
+      if (wasQuiet) {
         if (payload.attendees.length > 0 || payload.notify !== false) { payload.attendees = []; payload.notify = false; await outbox.rewritePayload(r.id, payload); }
         items.push({ id: r.id, op: r.op, idemKey: r.idem_key, payload });
         continue;

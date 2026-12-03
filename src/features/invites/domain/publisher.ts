@@ -160,7 +160,9 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
         const allowed = new Set([...ctx.parents.map((p) => p.email), ...(ctx.env.WORK_EMAIL_DAN ? [ctx.env.WORK_EMAIL_DAN] : [])].map((a) => a.toLowerCase()));
         const last = await outbox.latest(t.id, key);
         const was = last ? JSON.parse(last.payload) as Record<string, unknown> : {};
-        const quiet = was.notify === false || isQuietKind(dates.find((d) => d.id === row.date_id)?.kind);
+        // The Date may be hard-deleted: any earlier quiet item of this event (kept in the outbox history) also marks it quiet.
+        const quiet = was.notify === false || isQuietKind(dates.find((d) => d.id === row.date_id)?.kind)
+          || !!(await db.prepare("SELECT 1 AS x FROM deliveries WHERE target = ? AND item_key = ? AND payload LIKE '%\"notify\":false%' LIMIT 1").bind(t.id, key).first());
         const attendees = quiet ? [] : (JSON.parse(row.attendees) as string[]).filter((a) => allowed.has(String(a).toLowerCase()));
         // The cancel names the event it removes (title and time from the last item sent), so the run can check what it is deleting.
         const q = await outbox.enqueue({ op: "event.cancel", target: t.id, itemKey: key, payload: () => ({
