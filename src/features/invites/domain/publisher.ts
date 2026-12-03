@@ -10,7 +10,7 @@ import { describeEvent, markerOf, sanitiseTitle } from "../../delivery/domain/sa
 import type { Outbox } from "../../delivery/domain/outbox";
 import { requireParents } from "../../../core/parents";
 import { ConfigError, RecipientRejected } from "./adapter";
-import type { CalendarTarget, DesiredEvent, DesiredItem, Parent } from "./targets";
+import { isQuietKind, type CalendarTarget, type DesiredEvent, type DesiredItem, type Parent } from "./targets";
 
 export const BUDGET_REASON = "ruisbudget overschreden";
 export const BUDGETS: Record<"family" | "work", number> = { family: 8, work: 3 };
@@ -58,7 +58,7 @@ const CALENDAR_KEYS = new Set(["family", "work"]);
 export function eventPayload(ev: DesiredEvent, appUrl: string, idemKey: string, externalId?: string) {
   return {
     calendarKey: ev.calendar, marker: markerOf(idemKey), title: sanitiseTitle(ev.title), description: describeEvent(appUrl, idemKey, ev.source),
-    start: ev.start, end: ev.end, allDay: ev.allDay, attendees: ev.attendees, busy: ev.busy, ...(externalId ? { externalId } : {}),
+    start: ev.start, end: ev.end, allDay: ev.allDay, attendees: ev.attendees, busy: ev.busy, notify: ev.notify !== false, ...(externalId ? { externalId } : {}),
   };
 }
 
@@ -105,7 +105,7 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
 
     for (const it of items) {
       const row = rows.get(it.key);
-      const hash = JSON.stringify(it.event);
+      const hash = JSON.stringify({ ...it.event, notify: undefined }); // notify follows from attendees/kind: not a published field
       const f = { dateId: it.dateId ?? null, attendees: it.event.attendees };
       if (row?.state === "hidden") continue;
       try {
@@ -158,12 +158,15 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
         if (row.state === "queued" && row.hash === CANCEL_HASH && (await outbox.open(t.id, key))) continue; // cancel already waiting
         // Re-check the allowlist: stored attendees may include an address removed from PARENTS / WORK_EMAIL_DAN since (TD-027).
         const allowed = new Set([...ctx.parents.map((p) => p.email), ...(ctx.env.WORK_EMAIL_DAN ? [ctx.env.WORK_EMAIL_DAN] : [])].map((a) => a.toLowerCase()));
-        const attendees = (JSON.parse(row.attendees) as string[]).filter((a) => allowed.has(String(a).toLowerCase()));
-        // The cancel names the event it removes (title and time from the last item sent), so the run can check what it is deleting.
         const last = await outbox.latest(t.id, key);
         const was = last ? JSON.parse(last.payload) as Record<string, unknown> : {};
+        // The Date may be hard-deleted: any earlier quiet item of this event (kept in the outbox history) also marks it quiet.
+        const quiet = was.notify === false || isQuietKind(dates.find((d) => d.id === row.date_id)?.kind)
+          || !!(await db.prepare("SELECT 1 AS x FROM deliveries WHERE target = ? AND item_key = ? AND payload LIKE '%\"notify\":false%' LIMIT 1").bind(t.id, key).first());
+        const attendees = quiet ? [] : (JSON.parse(row.attendees) as string[]).filter((a) => allowed.has(String(a).toLowerCase()));
+        // The cancel names the event it removes (title and time from the last item sent), so the run can check what it is deleting.
         const q = await outbox.enqueue({ op: "event.cancel", target: t.id, itemKey: key, payload: () => ({
-          calendarKey: t.budgetKey, externalId: row.external_id, title: was.title ?? "", start: was.start ?? "", end: was.end ?? "", allDay: was.allDay ?? true, attendees,
+          calendarKey: t.budgetKey, externalId: row.external_id, title: was.title ?? "", start: was.start ?? "", end: was.end ?? "", allDay: was.allDay ?? true, attendees, notify: !quiet,
         }) });
         if (q.kind === "deferred") continue;
         await save(t, key, { dateId: row.date_id, externalId: row.external_id, state: "queued", hash: CANCEL_HASH, sentMonth: row.sent_month, attendees });

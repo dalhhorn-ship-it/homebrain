@@ -17,7 +17,12 @@ export interface DesiredEvent {
   attendees: string[]; busy: boolean;
   /** Family target only (ADR 0015): the first safe http/https link of the Date's notes; set only when there is one, so other events hash as before. */
   source?: string;
+  /** False: create/update/delete must not notify anyone (always false for quiet kinds). Left out of the item hash. */
+  notify?: boolean;
 }
+/** Date kinds published to the Family calendar without attendees and without any notification (incident 2026-12-03). */
+export const QUIET_KINDS: readonly string[] = ["holiday", "study_day"];
+export const isQuietKind = (kind: string | null | undefined): boolean => !!kind && QUIET_KINDS.includes(kind);
 /** `key` is stable per published item (a Date id, or e.g. a holiday period id); `dateId` links back for display. */
 export interface DesiredItem { key: string; dateId?: string; event: DesiredEvent }
 export interface PlanContext { env: Env; db: Db; parents: Parent[]; kidName: (id: string | null) => string | null; appUrl: string }
@@ -57,11 +62,12 @@ export const familyTarget: CalendarTarget = {
       .map((d) => {
         const prefix = ctx.kidName(d.kid_id) ?? "Gezin"; // first names only (ADR 0003)
         const source = firstSafeUrl(d.notes ?? ""); // only a checked link; the notes text itself never goes out
+        const quiet = isQuietKind(d.kind);
         return {
           key: d.id, dateId: d.id,
           event: {
             calendar: FAMILY_CALENDAR, title: `${prefix}: ${d.title}`, description: `Bekijk in Parent OS: ${ctx.appUrl}`,
-            ...eventTimes(d), attendees: ctx.parents.map((p) => p.email), busy: false, ...(source ? { source } : {}),
+            ...eventTimes(d), attendees: quiet ? [] : ctx.parents.map((p) => p.email), busy: false, ...(source ? { source } : {}), ...(quiet ? { notify: false } : {}),
           },
         };
       });

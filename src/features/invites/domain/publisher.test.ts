@@ -33,13 +33,45 @@ describe("family master + personal invites", () => {
     expect(s.cal.events).toHaveLength(0);
     await fakeDelivery(s.t, s.cal);
     expect(s.cal.events).toHaveLength(1);
-    expect(s.cal.events[0]).toMatchObject({ calendar: "family", title: "Loui: Studiedag", allDay: true, start: "2026-10-05", end: "2026-10-06", attendees: [A, B] });
+    expect(s.cal.events[0]).toMatchObject({ calendar: "family", title: "Loui: Studiedag", allDay: true, start: "2026-10-05", end: "2026-10-06", attendees: [] });
     expect(s.cal.events[0]!.description).toContain("Parent OS");
     expect(s.cal.events[0]!.description).toMatch(/\n\[parent-os:key=[0-9a-f-]{36}\]$/);
     const rep = await s.go();
     expect(rep.reported).toBe(false);
     expect(s.cal.events).toHaveLength(1);
     expect((await inviteStates(s.t.db, [date.id]))[date.id]).toBe("sent");
+  });
+
+  it("quiet kinds: holiday and study_day carry no attendees and notify false; other kinds keep the parents", async () => {
+    const h = (await s.store.createDate(fam("Zomervakantie", "2026-10-05", { kind: "holiday" }))).date;
+    const e = (await s.store.createDate(fam("Ouderavond", "2026-10-06"))).date;
+    await s.run();
+    const rows = (await s.t.db.prepare("SELECT item_key, payload FROM deliveries").all<{ item_key: string; payload: string }>()).results;
+    const pl = (id: string) => JSON.parse(rows.find((r) => r.item_key === id)!.payload);
+    expect(pl(h.id)).toMatchObject({ attendees: [], notify: false });
+    expect(pl(e.id)).toMatchObject({ attendees: [A, B], notify: true });
+  });
+
+  it("cancel of a quiet kind is quiet (attendees [], notify false), also when the Date was hard-deleted", async () => {
+    const { date } = await s.store.createDate(fam("Studiedag", "2026-10-05", { kind: "study_day" }));
+    await s.go();
+    await s.t.db.prepare("DELETE FROM dates WHERE id = ?").bind(date.id).run();
+    await s.t.db.prepare("UPDATE calendar_events SET attendees = ? WHERE item_key = ?").bind(JSON.stringify([A, B]), date.id).run();
+    await s.run();
+    const row = (await s.t.db.prepare("SELECT payload FROM deliveries WHERE item_key = ? AND op = 'event.cancel'").bind(date.id).first<{ payload: string }>())!;
+    expect(JSON.parse(row.payload)).toMatchObject({ attendees: [], notify: false });
+  });
+
+  it("no-op: unchanged title/date queues no update; a title change does", async () => {
+    const { date } = await s.store.createDate(fam("Studiedag", "2026-10-05", { kind: "study_day" }));
+    await s.go();
+    const count = async () => (await s.t.db.prepare("SELECT COUNT(*) AS n FROM deliveries").first<{ n: number }>())!.n;
+    const n0 = await count();
+    await s.go(); await s.run();
+    expect(await count()).toBe(n0);
+    await s.store.updateDate(date.id, { title: "Studiedag 2" } as never);
+    await s.run();
+    expect(await count()).toBe(n0 + 1);
   });
 
   it("running again before delivery queues nothing new", async () => {

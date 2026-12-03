@@ -9,6 +9,7 @@ import type { AppEnv, Feature } from "../../platform/feature";
 import { readJsonStreamed } from "../../platform/body";
 import { echoMatches, echoProvided } from "./domain/echo";
 import { createOutbox, type Op } from "./domain/outbox";
+import { isQuietKind } from "../invites/domain/targets";
 import { isHalted, tripHalt } from "./halt";
 import { notifySettled, sweepAndNotify } from "./hooks";
 
@@ -59,6 +60,15 @@ delivery.post("/outbox/claim", async (c) => {
     if (r.op === "mail.send") {
       if (!active.has(String(payload.to ?? "").trim().toLowerCase())) { await outbox.cancel(r.id, "parent_inactive"); continue; }
     } else if (Array.isArray(payload.attendees)) {
+      // Quiet kinds (holiday, study_day): never attendees, never a notification, also for items queued before this rule.
+      const kind = payload.calendarKey === "family" ? (await ctx.db.prepare("SELECT kind FROM dates WHERE id = ?").bind(r.item_key).first<{ kind: string }>())?.kind : undefined;
+      // The Date may be hard-deleted by now: an earlier item of the same event that was quiet also counts.
+      const wasQuiet = payload.notify === false || isQuietKind(kind) || !!(await ctx.db.prepare("SELECT 1 AS x FROM deliveries WHERE target = ? AND item_key = ? AND payload LIKE '%\"notify\":false%' LIMIT 1").bind(r.target, r.item_key).first());
+      if (wasQuiet) {
+        if (payload.attendees.length > 0 || payload.notify !== false) { payload.attendees = []; payload.notify = false; await outbox.rewritePayload(r.id, payload); }
+        items.push({ id: r.id, op: r.op, idemKey: r.idem_key, payload });
+        continue;
+      }
       const work = (ctx.env.WORK_EMAIL_DAN ?? "").trim().toLowerCase();
       const keep = payload.attendees.filter((a) => { const e = String(typeof a === "string" ? a : (a as { email?: unknown } | null)?.email ?? "").trim().toLowerCase(); return active.has(e) || (!!work && e === work); });
       if (keep.length !== payload.attendees.length) { payload.attendees = keep; await outbox.rewritePayload(r.id, payload); }

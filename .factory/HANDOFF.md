@@ -1,23 +1,24 @@
-# Handoff — 2026-12-01 — HC-53 BSO approval in agenda: done on branch, waiting for Dan's push yes
-
-## Task
-Dan: when a BSO request is approved by mail, the agenda must clearly say "Goedgekeurd".
+# Handoff — 2026-12-02 — HC-56 + audit fixes on main (561e776); automations live
 
 ## State
-- HC-53 done and ticked on claude/friendly-lamport-9s90ns (pushed): PRD docs/specs/bso-approval-in-agenda.md approved; build 102d930, review fixes 8968cb4, reviewer `Review: ship`; 12/12 acceptance admitted (second reading); `check.sh` ok (659 passed); unit tests green.
-- Not on main. Push to main needs Dan's yes (squash, `Review: ship`, gate.py first). Migration 0029 (dates.approved_at) must be applied live BEFORE that deploy.
-- Older branch claude/beautiful-babbage-m13cia (HC-40..42, migration 0027) also still waits for Dan's yes; this branch is from main, check which migrations main already has before applying.
+- main = 6f36116 (near-duplicates HC-55, group prefix HC-54; migration 0030 live, d1_migrations id 24). Before: HC-51..53 from another session (0029_date_approved_at live). Work branch `claude/beautiful-babbage-m13cia` merged with main.
+- Automations live: env `homebrain` (host homebrain.dalhhorn.workers.dev, both tokens as network secrets with path prefixes). Triage trig_01CohGDBbWkK8WjisRqX61Ks 06:24, delivery trig_01C3VLqdpRbPHJEko4ZGoAUM 07:15 (enabled; parents table = only Dan active). SENDER_ALLOWLIST incl. Dan's address. Groups: "Groep 6" and "Groep 6B" -> loui.
+- 12 unknown_group review items (Klassenbrief 9/10, kid already set to Loui) wait for Dan's approval.
+- Agent `ux-ui-designer` (Dan 2026-12-01): always for larger UI/UX features, after PRD, before test-writer.
+- main = 561e776: HC-56 attachments (PDF/image/docx) + SQL guard (ADR 0021) + security audit 2026-12-02 fixes (docs/security/audit-2026-12-02.md; lead 2 backfill = TD-060; residual risks TD-061/062). Two stale admitted ids in triage-attachments (old c8 403, old zip-bomb title) remain: retiring them was blocked by the session's classifier; Dan chose to leave them.
+- Delivery 2026-12-02 07:15 ok: 20 events, attendees only Dan. 12 KB9/10 review items still open (Dan's approve did not persist?).
+- Open for Dan: parent B (Settings), TD-013 token length, delete GOOGLE_*/ADAPTERS secrets and env homebrain-delivery, "Systeem" label rename (owner decision).
 
-## Decisions
-- Triage change action `approved`; conf >= 0.7 auto-approves; below -> review "Goedgekeurd?"; unresolved date or >1 live match -> summary review; rejected Date never overwritten (route 409).
-- Manual POST /api/app/dates/:id/approve|unapprove, buttons on Kalender rows only (TD-058). Moving a Date's start clears approved_at.
-- Admit with a migration: migrations load from cwd, so admit from a pre-build worktree with the new migration copied in (see commit messages b4c6d32 and the guard-test admit).
+## How to work here
+- PRD gate; exemptions dated (.factory/prd-exemption). Never edit tests/acceptance/** yourself; builder builds from PRD + CONTRACT.md without reading tests.
+- Other sessions push to main and pick HC ids and migration numbers too: fetch and check before numbering. Docs have token budgets (DEPLOY-CHECKLIST, BACKLOG ~3000; this note counts toward 2500 always-loaded).
+- Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.
+- 2026-12-03 INCIDENT: Dan got daily invite mails for holidays (20 creates 12-02, 28 update re-sends 12-03; no duplicate events). Delivery trigger DISABLED again. Proposal to Dan: holiday/study_day to Family calendar without attendees/notifications (PRD or waiver pending); 5 pending creates held.
 
-## Next steps
-1. Dan: yes to push? Then apply 0029 live, push, deploy-watcher in background.
-2. After live: Dan taps "Markeer als goedgekeurd" on Extra BSO-opvang Edial (21 dec).
-3. TD-058 (Mijn week / wall show no status pill; Overzicht no buttons) if Dan wants it.
-
-## Watch out
-- Dan: plain Dutch, one recommendation, commands with `cd <folder> &&` (his local clone path still unknown: ask once).
-- Never edit admitted tests/acceptance/**; never hand-write admitted entries.
+<!-- auto-snapshot:start -->
+## Auto snapshot before compaction (2026-12-03 18:37 UTC, auto)
+- Branch: claude/beautiful-babbage-m13cia @ 5743e5a
+- Uncommitted: none
+- In progress/blocked (BACKLOG): HC-56 Triage reads attachments (PDF, images, Word) safely; SQL injection hardening (M) (docs/specs/triage-attachments.md); LP-1 Landing page as its own deploy (landing/, own Workers project + KV waitlist, fast track L1): Parent OS as a second brain that runs the household, with a "choose what lands in your calendar" demo (docs/specs/landing-page.md) (M); LP-2 Landing hero visual "Noise in, calm out": animated second-brain picture in the hero, NL and EN, whole site dark only, self-hosted fonts (docs/specs/landing-hero-visual.md) (M)
+- Last commits: 5743e5a chore: exemption for quiet holiday events | 4356588 chore: handoff (delivery paused: holiday invite mails) | 1d261de chore: handoff (HC-56 on main)
+<!-- auto-snapshot:end -->
