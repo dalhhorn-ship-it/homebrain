@@ -20,6 +20,28 @@ function setup(env: Record<string, string> = {}) {
   return { t, outbox, post, claim, advance, ev, mail };
 }
 
+describe("quiet kinds at claim time (incident 2026-12-03)", () => {
+  it("a pending holiday item queued with parents is served with attendees [] and notify false; the echo [] is accepted", async () => {
+    const s = setup();
+    const store = createStore(s.t.db, s.t.clock);
+    const { date } = await store.createDate({ title: "Vakantie", start: "2026-12-21", allDay: true, kind: "holiday", visibility: "family", status: "confirmed" });
+    await s.ev(date.id);
+    const [i] = await s.claim();
+    expect(i!.payload.attendees).toEqual([]);
+    expect(i!.payload.notify).toBe(false);
+    const r = await s.post(`/outbox/${i!.id}/ack`, { idemKey: i!.idemKey, result: "done", externalId: "x", echo: { calendarKey: "family", attendees: [] } });
+    expect(r.status).toBe(200);
+  });
+  it("other kinds keep their parents", async () => {
+    const s = setup();
+    const store = createStore(s.t.db, s.t.clock);
+    const { date } = await store.createDate({ title: "Oudergesprek", start: "2026-12-21", allDay: true, kind: "event", visibility: "family", status: "confirmed" });
+    await s.ev(date.id);
+    const [i] = await s.claim();
+    expect(i!.payload.attendees).toEqual([A]);
+  });
+});
+
 describe("outbox repo", () => {
   it("coalesces: a newer plan replaces a pending item; a claimed item defers the new one", async () => {
     const s = setup();
