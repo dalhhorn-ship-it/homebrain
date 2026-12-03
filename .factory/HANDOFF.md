@@ -1,4 +1,4 @@
-# Handoff — 2026-12-02 — HC-56 + audit fixes on main (561e776); automations live
+# Handoff — 2026-12-03 — quiet holiday fix on main (248f13f)
 
 ## State
 - main = 6f36116 (near-duplicates HC-55, group prefix HC-54; migration 0030 live, d1_migrations id 24). Before: HC-51..53 from another session (0029_date_approved_at live). Work branch `claude/beautiful-babbage-m13cia` merged with main.
@@ -13,7 +13,7 @@
 - PRD gate; exemptions dated (.factory/prd-exemption). Never edit tests/acceptance/** yourself; builder builds from PRD + CONTRACT.md without reading tests.
 - Other sessions push to main and pick HC ids and migration numbers too: fetch and check before numbering. Docs have token budgets (DEPLOY-CHECKLIST, BACKLOG ~3000; this note counts toward 2500 always-loaded).
 - Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.
-- 2026-12-03 INCIDENT: Dan got daily invite mails for holidays (20 creates 12-02, 28 update re-sends 12-03; no duplicate events). Delivery trigger DISABLED again. Proposal to Dan: holiday/study_day to Family calendar without attendees/notifications (PRD or waiver pending); 5 pending creates held.
+- 2026-12-03 INCIDENT fixed: holiday/study_day -> Family calendar without attendees, notify:false, PROMPT notificationLevel NONE (main 248f13f, Dan said Push). 48 existing events stripped of attendees silently. Delivery trigger re-enable AFTER deploy-watcher confirms live; then verify next run (5 pending creates + ~48 quiet updates) sends no attendees. Residual: quiet match is a payload substring (compact JSON).
 
 <!-- auto-snapshot:start -->
 ## Auto snapshot before compaction (2026-12-03 18:37 UTC, auto)
