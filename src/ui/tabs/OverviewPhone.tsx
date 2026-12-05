@@ -133,7 +133,7 @@ export function PhoneOverview(p: PhoneOverviewProps) {
       <Block id="taken" title={`Mijn taken (${tasks.length})`}>
         {tasks.length ? (
           <>
-            <ul class="rows">{tasks.slice(0, 4).map((c) => <TaskRow key={c.id} card={c} kids={kids} me={data.me} today={today} onTick={p.actions?.tick} onAssign={p.actions?.assign} />)}</ul>
+            <ul class="rows">{tasks.slice(0, 4).map((c) => <TaskRow key={c.id} card={c} kids={kids} me={data.me} today={today} onTick={p.actions?.tick} onAssign={p.actions?.assign} rows={p.actions?.rows} />)}</ul>
             <button type="button" class="btn cp-more" onClick={() => p.onOpenTasks?.("mine")}>{`Alle taken (${tasks.length})`}</button>
           </>
         ) : <Empty icon="✓">Je hebt niets open staan.</Empty>}
@@ -141,7 +141,7 @@ export function PhoneOverview(p: PhoneOverviewProps) {
       <NewsStrip data={data} open={newsOpen} onToggle={p.onNewsToggle ?? setLocalNews} />
       {upcoming.length ? (
         <Block id="agenda" title="Komende afspraken" count={upcoming.length}>
-          <ul class="rows">{upcomingShown.map((d) => <DateItem key={d.id} date={d} kids={kids} today={today} onOpenProposal={!data.reviewDateIds || data.reviewDateIds.includes(d.id) ? p.onOpenReview : undefined} />)}</ul>
+          <ul class="rows">{upcomingShown.map((d) => <DateItem key={d.id} date={d} kids={kids} today={today} rows={p.actions?.rows} onOpenProposal={!data.reviewDateIds || data.reviewDateIds.includes(d.id) ? p.onOpenReview : undefined} />)}</ul>
           {!more && upcoming.length > MAX_UPCOMING ? <button type="button" class="btn cp-more" onClick={() => setMore(true)}>Toon meer</button> : null}
           <button type="button" class="btn cp-more" onClick={() => p.onOpenCalendar?.()}>Open Kalender</button>
         </Block>

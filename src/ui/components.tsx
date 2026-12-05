@@ -1,10 +1,12 @@
 // Presentational building blocks (no hooks, no fetching) so they can be smoke-tested without a DOM.
 import type { ComponentChildren } from "preact";
 import type { Kid, Owner } from "../core/model";
-import { kidName, type CardView, type DateView, type Me, type SummaryView } from "../features/views/domain/views";
+import { dateDeletable, kidName, type CardView, type DateView, type Me, type SummaryView } from "../features/views/domain/views";
 import { safeHref } from "../core/safe-url";
 import { parseSummary } from "../core/summary-text";
 import { formatDay, KIND_LABELS, OWNER_LABELS } from "./format";
+import type { RowOps } from "./row-ops";
+import { SwipeRow } from "./swipe";
 
 export const Section = (p: { title: string; children: ComponentChildren; tint?: "holiday" | "study" }) => (
   <section class={p.tint ? `section ${p.tint}` : "section"}><h2>{p.title}</h2>{p.children}</section>
@@ -53,15 +55,17 @@ export const KIND_ICONS: Record<string, string> = { study_day: "✎", holiday: "
 const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
 /** Agenda card (HC-26): date block, kind icon, title (2-line clamp), kid, time, status, attend and today/tomorrow markers. */
-export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; today?: string; /** Tap on "Voorstel": open that proposal in Controleren. */ onOpenProposal?: (dateId: string) => void }) => {
+export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; today?: string; /** Tap on "Voorstel": open that proposal in Controleren. */ onOpenProposal?: (dateId: string) => void; /** HC-61: swipe, detail sheet and Delete key on rows that may be deleted. */ rows?: RowOps }) => {
   const { date: d } = p;
   const [wd = "", dn = "", mo = ""] = formatDay(d.day).split(" ");
   const isToday = p.today !== undefined && d.day === p.today;
   const isTomorrow = p.today !== undefined && d.day === addDays(p.today, 1);
   const kind = KIND_LABELS[d.kind] ?? d.kind;
   const multi = d.endDay && d.endDay > d.day ? formatDay(d.endDay).split(" ") : null;
-  return (
-    <li class={`agenda-card${d.kind === "holiday" ? " holiday" : d.kind === "study_day" ? " study" : d.kind === "dws" ? " dws" : ""}`} data-kind={d.kind} data-today={isToday ? "true" : "false"} data-status={d.status}>
+  const cls = `agenda-card${d.kind === "holiday" ? " holiday" : d.kind === "study_day" ? " study" : d.kind === "dws" ? " dws" : ""}`;
+  const attrs = { "data-kind": d.kind, "data-today": isToday ? "true" : "false", "data-status": d.status };
+  const body = (
+    <>
       <div class="date-block" data-today={isToday ? "true" : "false"}>
         <span class="wd">{wd}</span><span class="dn">{dn}</span><span class="mo">{mo}</span>
       </div>
@@ -85,8 +89,12 @@ export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; to
           : <Pill tone={d.status === "proposed" && !d.approvedAt ? "caution" : "clear"} className={d.status === "proposed" && !d.approvedAt ? undefined : "status-ok"}>{d.approvedAt ? "✓ Goedgekeurd" : d.status === "proposed" ? "Voorstel" : "Bevestigd"}</Pill>}
         {d.mail ? <MailAnchor link={d.mail} /> : null}
       </span>
-    </li>
+    </>
   );
+  const rows = p.rows;
+  if (!rows || !dateDeletable(d)) return <li class={cls} {...attrs}>{body}</li>;
+  const detail = <p class="muted sheet-detail">{[formatDay(d.day), d.time, kind, kidName(p.kids, d.kidId)].filter(Boolean).join(" · ")}</p>;
+  return <SwipeRow class={cls} attrs={attrs} title={d.title} detail={detail} onRemove={() => rows.removeDate(d)}>{body}</SwipeRow>;
 };
 
 export const CardItem = (p: { card: CardView; kids: Kid[]; me: Me }) => (
@@ -118,11 +126,11 @@ export function reassignOf(owner: Owner | "Unassigned", me: Me): { action: strin
 export const TestSub = ({ day }: { day: string | null }) => (day ? <span class="muted test-sub">{`Toets: ${formatDay(day)}`}</span> : null);
 
 /** Task row: title, due, late marker, kid; tick and the named reassign button (both >= 44px on phones, see app.css). */
-export const TaskRow = (p: { card: CardView; kids: Kid[]; me: Me; today?: string; onTick?: (id: string, done: boolean) => void; onAssign?: (id: string, owner: Me | "Unassigned") => void }) => {
+export const TaskRow = (p: { card: CardView; kids: Kid[]; me: Me; today?: string; onTick?: (id: string, done: boolean) => void; onAssign?: (id: string, owner: Me | "Unassigned") => void; /** HC-61: swipe (Verwijderen, Klaar), detail sheet and Delete key. */ rows?: RowOps }) => {
   const { card, me } = p;
   const { action, next } = reassignOf(card.owner, me);
-  return (
-    <li class="task-row">
+  const body = (
+    <>
       <span class="grow task-main">
         <span>{card.title}</span>
         <TestSub day={card.testDay} />
@@ -132,7 +140,15 @@ export const TaskRow = (p: { card: CardView; kids: Kid[]; me: Me; today?: string
       <KidTag kids={p.kids} id={card.kidId} />
       <Tick done={card.done} label={`Klaar: ${card.title}`} onToggle={() => p.onTick?.(card.id, !card.done)} />
       <button type="button" class="owner-btn" data-owner={card.owner} aria-label={`${action}: ${card.title}`} onClick={() => p.onAssign?.(card.id, next)}>{action}</button>
-    </li>
+    </>
+  );
+  const rows = p.rows;
+  if (!rows) return <li class="task-row">{body}</li>;
+  const detail = <p class="muted sheet-detail">{[card.due ? `Voor ${formatDay(card.due)}` : "", kidName(p.kids, card.kidId), OWNER_LABELS[card.owner]].filter(Boolean).join(" · ")}</p>;
+  return (
+    <SwipeRow class="task-row" title={card.title} detail={detail} onRemove={() => rows.removeCard(card)} right={card.done ? { label: "Terug naar open", run: () => rows.reopen(card) } : { label: "Klaar", run: () => rows.finish(card) }}>
+      {body}
+    </SwipeRow>
   );
 };
 

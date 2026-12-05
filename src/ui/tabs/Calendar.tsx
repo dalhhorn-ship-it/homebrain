@@ -4,6 +4,7 @@ import { datesOnDay, filterDates, LAYERS, monthGrid, weekDays, type DateView } f
 import { DateItem, Empty, ErrorNote, KIND_ICONS, Loading, Section, TabFrame } from "../components";
 import { dayNumber, formatDay, formatLongDay, formatMonth, KIND_LABELS, LAYER_LABELS, WEEKDAY_HEADS } from "../format";
 import { usePoll } from "../api";
+import { useRowOps, type RowOps } from "../row-ops";
 import type { CalMode } from "../range";
 import type { SectionProps } from "../registry";
 
@@ -55,9 +56,11 @@ export interface CalendarProps {
   onMode?: (m: CalMode) => void;
   /** A day to select (set by quick-jump). */
   focusDay?: string | null;
+  /** HC-61: swipe, detail sheet and Delete key on the agenda rows. */
+  rows?: RowOps;
 }
 
-export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modeProp, onMode, focusDay }: CalendarProps) {
+export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modeProp, onMode, focusDay, rows }: CalendarProps) {
   const [localMode, setLocalMode] = useState<CalMode>("maand");
   const [selected, setSelected] = useState<string>(data.today);
   const [kidId, setKidId] = useState<string | null>(null);
@@ -117,7 +120,7 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
             const on = datesOnDay(dates, day);
             return (
               <Section key={day} title={formatDay(day)} tint={on.some(isBreak) ? (on.find(isBreak)!.kind === "holiday" ? "holiday" : "study") : undefined}>
-                {on.length ? <ul class="rows card">{on.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} today={data.today} />)}</ul> : <p class="muted">Niets gepland.</p>}
+                {on.length ? <ul class="rows card">{on.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} today={data.today} rows={rows} />)}</ul> : <p class="muted">Niets gepland.</p>}
               </Section>
             );
           })}
@@ -126,7 +129,7 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
 
       {mode === "maand" ? (
         <Section title={formatLongDay(selected)}>
-          {shown.length ? <ul class="rows card">{shown.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} today={data.today} />)}</ul> : <Empty>Geen afspraken op deze dag.</Empty>}
+          {shown.length ? <ul class="rows card">{shown.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} today={data.today} rows={rows} />)}</ul> : <Empty>Geen afspraken op deze dag.</Empty>}
           <button type="button" class="btn plan-day" onClick={(e) => onPlanDay?.(selected, e)}>+ Plan op deze dag</button>
         </Section>
       ) : null}
@@ -136,5 +139,7 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
 
 export function CalendarTab(p: SectionProps & Omit<CalendarProps, "data">) {
   const { data, error, reload } = usePoll<CalendarData>("/views/calendar", p.onUnauthorized);
-  return <div class="tab"><ErrorNote message={data ? error : null} />{data ? <CalendarView data={data} onPlanDay={p.onPlanDay} anchor={p.anchor} mode={p.mode} onMode={p.onMode} focusDay={p.focusDay} /> : <Loading error={error} onRetry={reload} />}</div>;
+  const { hidden, ops } = useRowOps({ notify: p.onNotice, reload });
+  const shown = data && hidden.size ? { ...data, dates: data.dates.filter((d) => !hidden.has(d.id)) } : data;
+  return <div class="tab"><ErrorNote message={data ? error : null} />{shown ? <CalendarView data={shown} rows={ops} onPlanDay={p.onPlanDay} anchor={p.anchor} mode={p.mode} onMode={p.onMode} focusDay={p.focusDay} /> : <Loading error={error} onRetry={reload} />}</div>;
 }

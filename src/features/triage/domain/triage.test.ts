@@ -149,6 +149,23 @@ describe("Klassenbrief 4 processed on 2026-11-29", () => {
     expect(row!.sender).toMatch(/^[^\s<>]+@[^\s<>]+$/);
     expect(row!.sender).toBe(row!.sender.toLowerCase());
   });
+  it("HC-61: a soft-deleted Date counts as existing, so a later mail with the same content does not recreate it (or its cards)", async () => {
+    const { store, deps, runId } = await run();
+    await submitMail(deps, runId, mail("kb-first", {}, [testItem("Topografie Groningen", 7, 12, { group: "6B" })]));
+    const [date] = await store.listDates();
+    expect(date).toBeTruthy();
+    const cardsBefore = await store.listCards();
+    expect(cardsBefore.length).toBeGreaterThan(0);
+    expect(await store.removeDate(date!.id)).toEqual({ previous: date!.status });
+    for (const c of cardsBefore) expect(await store.removeCard(c.id)).toBe(true);
+    expect(await store.listCards()).toHaveLength(0); // hidden everywhere
+    const r = await submitMail(deps, runId, mail("kb-again-later", { sentAt: "2026-11-25T08:00:00Z" }, [testItem("Topografie Groningen", 7, 12, { group: "6B" })]));
+    expect(r).toMatchObject({ kind: "ok", body: { created: { dates: 0, cards: 0 } } });
+    const all = await store.listDates();
+    expect(all).toHaveLength(1); // no second row
+    expect(all[0]).toMatchObject({ id: date!.id, status: "rejected" }); // and the mail did not bring it back
+    expect(await store.listCards()).toHaveLength(0); // practice cards are not recreated either
+  });
   it("a different message with the same test creates one Date (de-dup), counted as duplicate", async () => {
     const { store, deps, runId } = await run();
     await submitMail(deps, runId, fx("klassenbrief-4.proposal.json"));

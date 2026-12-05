@@ -6,11 +6,12 @@ import { api, newestPerKey, usePoll } from "../api";
 import type { SectionProps } from "../registry";
 import { noticeFor, type CardPatch } from "./board";
 import type { Notify } from "../toast";
+import { useRowOps, type RowOps } from "../row-ops";
 import { PhoneError, PhoneOverview, PhoneSkeleton } from "./OverviewPhone";
 
 export type OverviewData = Overview & { kids: Kid[] };
 export type TaskList = "mine" | "unassigned";
-export interface OverviewActions { tick(id: string, done: boolean): void; assign(id: string, owner: Me | "Unassigned"): void }
+export interface OverviewActions { tick(id: string, done: boolean): void; assign(id: string, owner: Me | "Unassigned"): void; /** HC-61: swipe / sheet / Delete key on rows. */ rows?: RowOps }
 
 export interface OverviewViewProps {
   data: OverviewData;
@@ -41,7 +42,7 @@ export function TaskPane({ data, list, onList, onPlan, actions }: { data: Overvi
       </div>
       <div class="pane-body">
         {cards.length
-          ? <ul class="rows">{cards.map((c) => <TaskRow key={c.id} card={c} kids={kids} me={me} today={data.today} onTick={actions?.tick} onAssign={actions?.assign} />)}</ul>
+          ? <ul class="rows">{cards.map((c) => <TaskRow key={c.id} card={c} kids={kids} me={me} today={data.today} onTick={actions?.tick} onAssign={actions?.assign} rows={actions?.rows} />)}</ul>
           : <Empty icon="✓" action={{ label: "+ Taak toevoegen", onClick: () => onPlan?.() }}>{list === "mine" ? "Je hebt niets open staan." : "Alles heeft een eigenaar."}</Empty>}
       </div>
     </section>
@@ -87,7 +88,7 @@ export function OverviewView(p: OverviewViewProps) {
           <button type="button" class="btn slim task-jump" aria-label={`Mijn taken (${data.myCards.length}): ga naar de lijst`} onClick={() => { setLocalList("mine"); p.onList?.("mine"); document.querySelector('[data-pane="tasks"]')?.scrollIntoView?.({ block: "start" }); }}>{`Mijn taken (${data.myCards.length})`} <span aria-hidden="true">{"\u2193"}</span></button>
         </div>
         <div class="pane-body">
-          {dates.length ? <ul class="rows">{dates.map((d) => <DateItem key={d.id} date={d} kids={kids} today={data.today} onOpenProposal={!data.reviewDateIds || data.reviewDateIds.includes(d.id) ? p.onOpenReview : undefined} />)}</ul>
+          {dates.length ? <ul class="rows">{dates.map((d) => <DateItem key={d.id} date={d} kids={kids} today={data.today} rows={p.actions?.rows} onOpenProposal={!data.reviewDateIds || data.reviewDateIds.includes(d.id) ? p.onOpenReview : undefined} />)}</ul>
             : <Empty icon="▦" action={{ label: "+ Afspraak plannen", onClick: () => p.onPlan?.() }}>Geen afspraken in deze periode.</Empty>}
         </div>
       </section>
@@ -132,9 +133,14 @@ export function OverviewTab(p: OverviewTabProps) {
     await reload();
     return ok;
   };
+  const { hidden, ops } = useRowOps({
+    notify: p.onNotice, reload, hideOnDone: true,
+    setDone: (c, done) => api(`/views/cards/${c.id}/tick`, { method: "POST", body: { done } }).then(() => true, () => false),
+  });
   const find = (id: string) => data ? [...data.myCards, ...data.unassigned].find((c) => c.id === id) : undefined;
   const patch = (id: string, body: CardPatch) => act(() => api(`/views/cards/${id}`, { method: "PATCH", body }));
   const actions: OverviewActions = {
+    rows: ops,
     tick: (id, done) => {
       const prev = find(id);
       const n = own.current.take(id);
@@ -155,8 +161,11 @@ export function OverviewTab(p: OverviewTabProps) {
       });
     },
   };
-  const shown = data && Object.keys(ticks).length ? { ...data, myCards: data.myCards.map((c) => withTick(c, ticks)), unassigned: data.unassigned.map((c) => withTick(c, ticks)) } : data;
-  const dates = p.shifted ? (cal.data ? cal.data.dates.filter((d) => (d.endDay ?? d.day) >= p.range.from && d.day <= p.range.to) : []) : undefined;
+  const ticked = data && Object.keys(ticks).length ? { ...data, myCards: data.myCards.map((c) => withTick(c, ticks)), unassigned: data.unassigned.map((c) => withTick(c, ticks)) } : data;
+  const shown = ticked && hidden.size
+    ? { ...ticked, dates: ticked.dates.filter((d) => !hidden.has(d.id)), myCards: ticked.myCards.filter((c) => !hidden.has(c.id)), unassigned: ticked.unassigned.filter((c) => !hidden.has(c.id)) }
+    : ticked;
+  const dates = p.shifted ? (cal.data ? cal.data.dates.filter((d) => (d.endDay ?? d.day) >= p.range.from && d.day <= p.range.to && !hidden.has(d.id)) : []) : undefined;
   return (
     <div class="tab">
       <ErrorNote message={data ? error : null} />

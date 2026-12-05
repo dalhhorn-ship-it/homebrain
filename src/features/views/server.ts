@@ -10,7 +10,7 @@ import type { AppEnv, Feature } from "../../platform/feature";
 import { currentParent } from "../auth/server";
 import { listEntries } from "../schedule/server";
 import { devLogin } from "./demo";
-import { buildCalendar, buildOverview, buildTasks, buildTests, columnOf, COLUMNS, statusFor, testDays, toCardView, toDateView, toSummaryView, type Me } from "./domain/views";
+import { buildCalendar, dateDeletable, buildOverview, buildTasks, buildTests, columnOf, COLUMNS, statusFor, testDays, toCardView, toDateView, toSummaryView, type Me } from "./domain/views";
 
 const app = new Hono<AppEnv>();
 const store = (c: Context<AppEnv>) => createStore(c.get("db"), c.get("clock"));
@@ -123,6 +123,42 @@ for (const [verb, on] of [["approve", true], ["unapprove", false]] as const) {
     return c.json({ date: toDateView((await s.getDate(id))!) });
   });
 }
+
+/**
+ * HC-61 / ADR 0022: soft delete of a Date (status "rejected": hidden everywhere, and a later mail with the same content still finds the row, so it
+ * is not created again) and its undo (`restore` puts back the status the parent saw). Rows that may not be deleted answer 409 (dateDeletable).
+ */
+app.post("/dates/:id/remove", async (c) => {
+  const s = store(c);
+  const id = c.req.param("id");
+  const row = await s.getDate(id);
+  if (!row) return c.json({ error: "not_found" }, 404);
+  if (!dateDeletable(toDateView(row))) return c.json({ error: "not_deletable" }, 409);
+  const r = await s.removeDate(id);
+  return c.json({ ok: true, previous: r?.previous ?? row.status });
+});
+const restoreDate = z.object({ status: z.enum(["proposed", "confirmed"]) }).strict();
+app.post("/dates/:id/restore", async (c) => {
+  const v = restoreDate.safeParse(await readJson(c));
+  if (!v.success) return c.json({ error: "invalid" }, 400);
+  const r = await store(c).restoreDate(c.req.param("id"), v.data.status);
+  if (r === "not_found") return c.json({ error: "not_found" }, 404);
+  if (r === "not_removed") return c.json({ error: "not_removed" }, 409);
+  return c.json({ ok: true });
+});
+
+/** HC-61: soft delete of a card (parked in column "deleted", hidden everywhere, its system key keeps mail from recreating it) and the undo. */
+app.post("/views/cards/:id/remove", async (c) => {
+  if (!(await store(c).removeCard(c.req.param("id")))) return c.json({ error: "not_found" }, 404);
+  return c.json({ ok: true });
+});
+const restoreCard = z.object({ column: z.enum(COLUMNS) }).strict();
+app.post("/views/cards/:id/restore", async (c) => {
+  const v = restoreCard.safeParse(await readJson(c));
+  if (!v.success) return c.json({ error: "invalid" }, 400);
+  if ((await store(c).restoreCard(c.req.param("id"), v.data.column)) === "not_found") return c.json({ error: "not_found" }, 404);
+  return c.json({ ok: true });
+});
 
 // Local demo only: seeds invented data and arms the stand-in sign-in. Answers 404 anywhere else.
 const pub = new Hono<AppEnv>();

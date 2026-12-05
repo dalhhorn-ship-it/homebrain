@@ -7,6 +7,7 @@ import { api, usePoll } from "../api";
 import { useBackLayer } from "../history";
 import { Empty, ErrorNote, Loading, TabFrame, TaskRow } from "../components";
 import type { Notify } from "../toast";
+import { useRowOps, type RowOps } from "../row-ops";
 import { OWNER_LABELS } from "../format";
 import type { SectionProps } from "../registry";
 import { applyFilters, applyPatch, DEADLINE_LABELS, inScope, noticeFor, NO_FILTERS, type CardPatch, type Deadline, type Filters, type Scope } from "./board";
@@ -48,8 +49,8 @@ function FilterPill({ name, value, open, pos, options, onToggle, onPick }: {
   );
 }
 
-export function TasksView({ data, actions, view = "bord", onView, openCardId = null, onNotice, initialScope = null }: {
-  data: TasksData; actions: TaskActions; view?: TasksViewMode; onView?: (v: TasksViewMode) => void; openCardId?: string | null; onNotice?: Notify; initialScope?: Scope | null;
+export function TasksView({ data, actions, view = "bord", onView, openCardId = null, onNotice, initialScope = null, rows }: {
+  data: TasksData; actions: TaskActions; view?: TasksViewMode; onView?: (v: TasksViewMode) => void; openCardId?: string | null; onNotice?: Notify; initialScope?: Scope | null; /** HC-61: swipe / sheet / Delete key on the list rows. */ rows?: RowOps;
 }) {
   const [today] = useState(() => todayLocal(systemClock));
   const [scope, setScope] = useState<Scope>(initialScope ?? "all");
@@ -208,7 +209,7 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
             {groups[c].map((card) => (
               <TaskRow key={card.id} card={card} kids={kids} me={me} today={today}
                 onTick={(id, done) => act(id, { column: done ? "done" : "todo" })}
-                onAssign={(id, owner) => act(id, { owner })} />
+                onAssign={(id, owner) => act(id, { owner })} rows={rows} />
             ))}
           </ul>
         </section>
@@ -254,12 +255,13 @@ export function TasksTab(p: SectionProps & { openCardId?: string | null; initial
     await reload();
   };
   const actions: TaskActions = { patch: (id, b) => patch(id, b), create: (t, c, o) => void create(t, c, o) };
-  const shown = data ? { ...data, cards: ops.reduce((cards, o) => applyPatch(cards, o.id, o.patch), data.cards) } : null;
+  const rowOps = useRowOps({ notify: p.onNotice, reload, setDone: (c, _done, column) => patch(c.id, { column: column as Column }) });
+  const shown = data ? { ...data, cards: ops.reduce((cards, o) => applyPatch(cards, o.id, o.patch), data.cards).filter((c) => !rowOps.hidden.has(c.id)) } : null;
   return (
     <div class="tab">
       <ErrorNote message={data ? error : null} />
       {fail ? <p class="error" role="status">{fail}</p> : null}
-      {shown ? <TasksView data={shown} actions={actions} view={p.view ?? localView} onView={p.onView ?? setLocalView} openCardId={p.openCardId} initialScope={p.initialScope} onNotice={p.onNotice} /> : <Loading error={error} onRetry={reload} />}
+      {shown ? <TasksView data={shown} actions={actions} view={p.view ?? localView} onView={p.onView ?? setLocalView} openCardId={p.openCardId} initialScope={p.initialScope} onNotice={p.onNotice} rows={rowOps.ops} /> : <Loading error={error} onRetry={reload} />}
     </div>
   );
 }

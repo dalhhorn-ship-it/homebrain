@@ -5,7 +5,7 @@ import { dedupKey } from "./dedup";
 import { normaliseGroup, prefixGroup } from "./groups";
 import {
   cardInput, cardPatch, DWS_TITLE, dateInput, isDwsTitle, parse, ValidationError,
-  type CardInput, type CardPatch, type CardRow, type DateInput, type DateRow, type ItemType, type Kid,
+  type CardInput, type CardPatch, type CardRow, type DateInput, type DateRow, type DateStatus, type ItemType, type Kid,
   type ReviewItemRow, type ReviewState, type SourceKind, type RunReportRow, type SourceLink, type SummaryRow,
 } from "./model";
 
@@ -135,6 +135,25 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       else await db.prepare("UPDATE dates SET approved_at = NULL WHERE id = ?").bind(id).run();
       return "ok";
     },
+    /**
+     * HC-61 soft delete (ADR 0022): a Date leaves every view by status "rejected" (the row stays, so its dedup key still matches a later mail and
+     * the Date is not created again). Returns the status it had, or null for an unknown id. Idempotent. `restoreDate` is the undo.
+     */
+    async removeDate(id: string): Promise<{ previous: DateStatus } | null> {
+      const cur = await one<Raw>("SELECT status FROM dates WHERE id = ?", id);
+      if (!cur) return null;
+      await db.prepare("UPDATE dates SET status = 'rejected' WHERE id = ?").bind(id).run();
+      return { previous: cur.status as DateStatus };
+    },
+    /** Undo of `removeDate`: only a rejected Date comes back (as `status`); one already at `status` is left alone ("ok", idempotent). */
+    async restoreDate(id: string, status: "proposed" | "confirmed"): Promise<"ok" | "not_found" | "not_removed"> {
+      const cur = await one<Raw>("SELECT status FROM dates WHERE id = ?", id);
+      if (!cur) return "not_found";
+      if (cur.status === status) return "ok";
+      if (cur.status !== "rejected") return "not_removed";
+      await db.prepare("UPDATE dates SET status = ? WHERE id = ?").bind(status, id).run();
+      return "ok";
+    },
     async getDate(id: string): Promise<DateRow | null> {
       const r = await one<Raw>("SELECT * FROM dates WHERE id = ?", id);
       return r ? toDate(r) : null;
@@ -240,7 +259,20 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       else await set.run();
     },
     getCard: (id: string) => one<CardRow>("SELECT * FROM cards WHERE id = ?", id),
-    listCards: () => many<CardRow>("SELECT * FROM cards ORDER BY created_at, id"),
+    /** Soft-deleted cards (column 'deleted', HC-61) are left out: they are hidden everywhere. Their row and system key stay, so mail cannot recreate them. */
+    listCards: () => many<CardRow>("SELECT * FROM cards WHERE \"column\" != 'deleted' ORDER BY created_at, id"),
+    /** HC-61 soft delete of a card: parks it in column 'deleted' (no schema change; the column is free text). Returns false for an unknown id. Idempotent. */
+    async removeCard(id: string): Promise<boolean> {
+      if (!(await one("SELECT id FROM cards WHERE id = ?", id))) return false;
+      await db.prepare("UPDATE cards SET \"column\" = 'deleted' WHERE id = ?").bind(id).run();
+      return true;
+    },
+    /** Undo of `removeCard`: only a removed card moves back, to `column` (the one the parent saw). One that is not removed is left alone ("ok"). */
+    async restoreCard(id: string, column: string): Promise<"ok" | "not_found"> {
+      if (!(await one("SELECT id FROM cards WHERE id = ?", id))) return "not_found";
+      await db.prepare("UPDATE cards SET \"column\" = ? WHERE id = ? AND \"column\" = 'deleted'").bind(column, id).run();
+      return "ok";
+    },
     /** Source of each card (first link wins) for the kanban inspector: no mail body, only a short label. */
     async cardSources(): Promise<Map<string, { kind: SourceKind; ref: string }>> {
       const rows = await many<{ item_id: string; kind: SourceKind; ref: string }>("SELECT item_id, kind, ref FROM source_links WHERE item_type = 'card' ORDER BY id DESC");

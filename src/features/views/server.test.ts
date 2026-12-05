@@ -197,3 +197,54 @@ describe("date approval routes (HC-53)", () => {
     expect((await post(t, c, `${d.id}/unapprove`)).status).toBe(200);
   });
 });
+
+describe("soft delete routes (HC-61, ADR 0022)", () => {
+  const post = (t: T, cookie: string | null, path: string, body: unknown = {}) =>
+    t.request(`/api/app/${path}`, { method: "POST", body: JSON.stringify(body), headers: { ...(cookie ? { Cookie: cookie } : {}), "Content-Type": "application/json", Origin: "http://localhost" } });
+  it("removes a Date softly (status rejected, gone from the calendar), refuses what may not go, restores the status the parent saw", async () => {
+    const t = createTestApp();
+    const store = createStore(t.db, t.clock);
+    const mk = (title: string, o: Record<string, unknown> = {}) => store.createDate({ title, start: "2026-12-21", allDay: true, kind: "event", status: "confirmed", ...o } as never).then((r) => r.date);
+    const d = await mk("Ouderavond");
+    const hol = await mk("Kerstvakantie", { kind: "holiday" });
+    const multi = await mk("Schoolkamp", { end: "2026-12-23" });
+    const prop = await mk("Voorstel avond", { status: "proposed" });
+    expect((await post(t, null, `dates/${d.id}/remove`)).status).toBe(401);
+    const c = await signIn(t, "parent-a@example.test");
+    expect((await post(t, c, "dates/nope/remove")).status).toBe(404);
+    for (const x of [hol, multi, prop]) { expect((await post(t, c, `dates/${x.id}/remove`)).status).toBe(409); expect((await store.getDate(x.id))!.status).not.toBe("rejected"); }
+    expect((await post(t, c, "dates/schedule:s1:2026-12-21/remove")).status).toBe(404);
+    const res = await post(t, c, `dates/${d.id}/remove`);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, previous: "confirmed" });
+    expect((await store.getDate(d.id))!.status).toBe("rejected");
+    const cal = await (await get(t, c, "calendar")).json() as { dates: { id: string }[] };
+    expect(cal.dates.find((x) => x.id === d.id)).toBeUndefined();
+    expect((await post(t, c, `dates/${d.id}/remove`)).status).toBe(200); // idempotent
+    expect((await post(t, c, `dates/${d.id}/restore`, { status: "rejected" })).status).toBe(400);
+    expect((await post(t, c, `dates/${d.id}/restore`, { status: "confirmed" })).status).toBe(200);
+    expect((await store.getDate(d.id))!.status).toBe("confirmed");
+    expect((await post(t, c, `dates/${d.id}/restore`, { status: "confirmed" })).status).toBe(200); // idempotent
+    expect((await post(t, c, `dates/${d.id}/restore`, { status: "proposed" })).status).toBe(409); // not removed: left alone
+    expect((await post(t, c, "dates/nope/restore", { status: "confirmed" })).status).toBe(404);
+  });
+  it("removes a card softly (gone from the lists, row kept) and restores it to its column", async () => {
+    const t = createTestApp();
+    const store = createStore(t.db, t.clock);
+    const { card } = await store.createCard({ title: "Boeken terugbrengen", column: "doing", systemKey: "k|1" });
+    const c = await signIn(t, "parent-a@example.test");
+    expect((await post(t, null, `views/cards/${card.id}/remove`)).status).toBe(401);
+    expect((await post(t, c, "views/cards/nope/remove")).status).toBe(404);
+    expect((await post(t, c, `views/cards/${card.id}/remove`)).status).toBe(200);
+    expect(await store.listCards()).toHaveLength(0);
+    expect((await store.getCard(card.id))!.system_key).toBe("k|1");
+    expect(((await (await get(t, c, "tasks")).json()) as { cards: unknown[] }).cards).toHaveLength(0);
+    expect((await store.createCard({ title: "Boeken terugbrengen", systemKey: "k|1" })).created).toBe(false); // a mail cannot recreate it
+    expect(await store.listCards()).toHaveLength(0);
+    expect((await post(t, c, `views/cards/${card.id}/restore`, { column: "deleted" })).status).toBe(400);
+    expect((await post(t, c, `views/cards/${card.id}/restore`, { column: "doing" })).status).toBe(200);
+    expect((await store.listCards()).map((x) => [x.id, x.column])).toEqual([[card.id, "doing"]]);
+    expect((await post(t, c, `views/cards/${card.id}/restore`, { column: "todo" })).status).toBe(200);
+    expect((await store.getCard(card.id))!.column).toBe("doing"); // only a removed card moves
+  });
+});

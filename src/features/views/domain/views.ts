@@ -49,6 +49,14 @@ export function toDateView(r: DateRow, mail?: MailSources): DateView {
   };
 }
 
+/**
+ * HC-61 (PRD mobile-cockpit-dws c24): which agenda rows a parent may delete (swipe, sheet, Delete key; the server checks the same rule).
+ * Not deletable: Schema rows (computed from a recurring entry; edit in Schema), holidays and study days (the school import), multi-day
+ * items, and proposals (reject them in Controleren). Everything else is, mail-sourced and DWS Dates included.
+ */
+export const dateDeletable = (d: Pick<DateView, "id" | "kind" | "day" | "endDay" | "status">): boolean =>
+  !d.id.startsWith("schedule:") && d.kind !== "holiday" && d.kind !== "study_day" && !(d.endDay && d.endDay > d.day) && d.status !== "proposed";
+
 /** Done cards sit in Klaar; open cards keep their column, an unknown column falls back to To do. */
 export function columnOf(c: Pick<CardRow, "column" | "status">): Column {
   if (c.status === "done") return "done";

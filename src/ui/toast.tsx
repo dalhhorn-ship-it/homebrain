@@ -16,26 +16,34 @@ export function useToast(ms = TOAST_MS) {
   const seq = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const commit = useRef<(() => void) | null>(null);
+  const stay = useRef(ms);
   const dismiss = () => { if (timer.current) clearTimeout(timer.current); timer.current = null; commit.current = null; setToast(null); };
-  const notify: Notify = (text, undo, stay, onCommit) => {
+  const notify: Notify = (text, undo, wait, onCommit) => {
     if (timer.current) clearTimeout(timer.current);
     const pending = commit.current; // replaced before its window ended: do it now
     commit.current = onCommit ?? null;
     pending?.();
     const id = ++seq.current;
     setToast({ id, text, undo });
-    timer.current = setTimeout(dismiss, stay ?? ms);
+    stay.current = wait ?? ms;
+    timer.current = setTimeout(dismiss, stay.current);
     return () => { if (seq.current === id) dismiss(); };
   };
-  return { toast, notify, dismiss };
+  /** HC-61: the message stays while a control in it has focus (a keyboard or screen-reader user needs time); the clock restarts on blur. */
+  const hold = (on: boolean) => {
+    if (!toast) return;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = on ? null : setTimeout(dismiss, stay.current);
+  };
+  return { toast, notify, dismiss, hold };
 }
 
 /** Always-present live region (announced by screen readers); the message sits above the tab bar. */
-export function ToastHost({ toast, onDismiss }: { toast: ToastState | null; onDismiss: () => void }) {
+export function ToastHost({ toast, onDismiss, onHold }: { toast: ToastState | null; onDismiss: () => void; onHold?: (on: boolean) => void }) {
   return (
     <div class="toast-host" role="status" aria-live="polite">
       {toast ? (
-        <div class="toast" key={toast.id}>
+        <div class="toast" key={toast.id} onFocusIn={() => onHold?.(true)} onFocusOut={() => onHold?.(false)}>
           <span>{toast.text}</span>
           {toast.undo ? <button type="button" class="btn" onClick={() => { const u = toast.undo; onDismiss(); u?.(); }}>Ongedaan maken</button> : null}
         </div>
