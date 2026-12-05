@@ -4,39 +4,40 @@
 
 | File | Lines | Summary |
 |---|---:|---|
-| docs/decisions/0003-threat-model.md | 86 | 0003 — Threat… — sections: Context:5, Assets:8, Trust…:18, Threats…:36, Options…:67, Decision:72, Assumptions…:75, Residual…:81, Consequences:85 |
-| docs/decisions/0004-architecture.md | 117 | 0004 —… — sections: Context:5, Options:8, Decision:14, Components…:17, Data model…:36, Triage…:39, Test…:60, Commands…:66, Folder…:79, Secrets…:82, Risks and…:85, Assumptions:89, Build…:92, Consequences:116 |
-| docs/decisions/0007-connector-delivery.md | 106 | 0007 — Outbound… — sections: Context:5, Options:8, Decision:17, Threat-mode…:60, Spikes and…:72, Test…:81, Build order:89, Consequences:99 |
-| docs/decisions/0015-top-tabs-and-event-notes.md | 30 | 0015 — Top tabs… — sections: Context:5, Options:8, Decision:14, Consequences:24 |
-| docs/decisions/0016-wall-my-week-write-and-weekmail.md | 41 | 0016 — Wall "Mijn… — sections: Context:5, Options:8, Decision:15, Consequences:38 |
-| docs/decisions/0017-settings-channel-matrix.md | 47 | 0017 — Settings… — sections: Context:5, Options:8, Decision:13, Consequences:43, Addendum…:46 |
-| docs/decisions/0018-wall-allebei-and-app-my-week.md | 30 | 0018 — "Allebei"… — sections: Context:5, Options:8, Decision:13, Consequences:26 |
-| docs/decisions/0021-triage-attachments-and-sql-guard.md | 53 | 0021 — Triage… — sections: Context:5, Options:8, Decision:27, Consequences:39 |
-| docs/missions/hc-connectors.md | 30 | Mission: Real… — sections: Brief:17, Decision log:20 |
-| docs/missions/ipad-kanban-report.md | 70 | Mission report:… — sections: Shipped:9, Verificatio…:18, Live data…:26, For Dan:30, Assumptions:36, Parked:52, Cost:56, Time:62, Gate…:68 |
-| docs/specs/calendar-recurring-maillinks.md | 89 | PRD: Calendar… — sections: Problem:7, Goal and…:10, Users and…:13, Scope:19, Non-goals:34, Acceptance…:42, UX /…:72, Risks and…:77, Effort and…:83, Answered…:86 |
-| docs/specs/delivery-without-work-invites.md | 54 | PRD: Delivery… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:16, Non-goals:28, Acceptance…:31, UX /…:41, Risks and…:44, Effort and…:49, Open…:52 |
-| docs/specs/fast-check-and-debt-decisions.md | 76 | PRD: Faster local… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:15, Non-goals:24, Acceptance…:30, UX /…:40, Risks and…:43, Effort and…:47, Open…:50, Decisions…:60 |
-| docs/specs/hc-phase1-app.md | 63 | PRD: Parent OS… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:18, Non-goals:24, Acceptance…:29, UX /…:46, Risks and…:52, Effort and…:59, Open…:62 |
-| docs/specs/hc-phase1-foundation.md | 78 | PRD: Phase 1… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:17, Non-goals:37, Acceptance…:44, UX /…:60, Risks and…:65, Effort and…:74, Open…:77 |
-| docs/specs/hc-phase1-holidays.md | 62 | PRD: Yearly import… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:16, Non-goals:25, Acceptance…:31, UX /…:45, Risks and…:50, Effort and…:58, Open…:61 |
-| docs/specs/hc-phase1-invites.md | 64 | PRD: Calendar… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:17, Non-goals:26, Acceptance…:31, UX /…:46, Risks and…:51, Effort and…:58, Open…:61 |
-| docs/specs/hc-phase1-triage.md | 72 | PRD: Daily triage… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:17, Non-goals:32, Acceptance…:38, UX /…:53, Risks and…:59, Effort and…:68, Open…:71 |
-| docs/specs/ipad-kanban-board.md | 74 | PRD: Kanban board… — sections: Problem:7, Goal and…:10, Users and…:13, Scope:19, Non-goals:31, Acceptance…:34, UX /…:56, Risks and…:62, Effort and…:70, Open…:73 |
-| docs/specs/ipad-kanban-layout.md | 61 | PRD: iPad layout… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:17, Non-goals:27, Acceptance…:30, UX /…:45, Risks and…:51, Effort and…:57, Open…:60 |
-| docs/specs/ipad-kanban-mail-data.md | 59 | PRD: First data… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:16, Non-goals:25, Acceptance…:28, UX /…:44, Risks and…:47, Effort and…:55, Open…:58 |
-| docs/specs/landing-hero-visual.md | 77 | PRD: Landing hero… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:16, Non-goals:30, Acceptance…:38, UX /…:61, Risks and…:66, Effort and…:72, Open…:75 |
-| docs/specs/landing-page.md | 90 | PRD: Landing page — sections: Problem:7, Goal and…:10, Users:14, Scope:21, Non-goals:37, Hosting…:45, Acceptance…:54, UX notes:68, Risks:74, Effort:81, Open…:84 |
-| docs/specs/mijn-week-tab-print-margins-theme.md | 66 | PRD: Mijn week top… — sections: Problem:5, Goal and…:11, Users and…:14, Scope:19, Non-goals:25, Acceptance…:32, UX /…:49, Risks and…:54, Effort and…:59, Open…:62 |
-| docs/specs/mobile-ux-act-paths.md | 234 | PRD: Phone "act"… — sections: Problem:7, Goal and…:10, Users and…:13, Scope:23, Non-goals:54, Acceptance…:62, Traceabilit…:147, UX /…:166, Risks and…:172, Effort and…:180, Open…:192, Amendment…:204 |
-| docs/specs/parents-in-settings-and-holiday-kids.md | 68 | PRD: Parents in… — sections: Problem:5, Goal and…:9, Users and…:12, Scope:17, Non-goals:28, Acceptance…:34, UX /…:50, Risks and…:53, Effort and…:60, Open…:63 |
-| docs/specs/quick-plan-modal.md | 55 | PRD: Quick plan… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:16, Non-goals:24, Acceptance…:29, UX /…:43, Risks and…:46, Effort and…:49, Open…:52 |
-| docs/specs/settings-channel-toggles.md | 95 | PRD: Instellingen… — sections: Revision 1…:5, Problem:14, What…:17, Goal and…:26, Users and…:29, Scope:34, Non-goals:59, Acceptance…:62, UX /…:81, Risks and…:84, Effort and…:89, Open…:92 |
-| docs/specs/top-tabs-schema-nieuws-things.md | 90 | PRD: Schema,… — sections: Problem:5, Goal and…:12, Users and…:15, Scope:21, Non-goals:34, Acceptance…:40, UX /…:68, Risks and…:71, Effort and…:78, Answered:81, Open…:86, Revision 1…:89 |
-| docs/specs/triage-attachments.md | 73 | PRD: Triage reads… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:16, Non-goals:27, Acceptance…:30, UX /…:46, Risks and…:49, Effort and…:56, Open…:59, Revision…:67 |
-| docs/specs/triage-near-duplicates.md | 70 | PRD: Triage… — sections: Problem:5, Goal and…:8, Users and…:11, Scope:15, Non-goals:32, Acceptance…:38, UX /…:54, Risks and…:59, Effort and…:64, Open…:67 |
-| docs/specs/wallboard-both-kids.md | 85 | PRD: Wallboard… — sections: Problem:6, Goal and…:10, User stories:13, Scope:18, Non-goals:40, Acceptance…:43, UX /…:68, Risks and…:71, Effort and…:77, Answered…:80 |
-| docs/specs/wallboard-my-week.md | 111 | PRD: Wallboard… — sections: Problem:5, What the…:8, Goal and…:16, Users and…:19, Scope:24, Security:…:38, Non-goals:46, Slice A:…:49, Slice B:…:54, Acceptance…:63, UX /…:90, Risks and…:93, Effort and…:96, Open…:99, Revision 2…:104, Revision 3…:109 |
+| docs/decisions/0003-threat-model.md | 86 | 0003 — Threat… — sections: Context:5, Assets:8, Trust…:18, Threats…:36, Options…:67, Decision:72, Assumptio…:75, Residual…:81, Consequen…:85 |
+| docs/decisions/0004-architecture.md | 117 | 0004 —… — sections: Context:5, Options:8, Decision:14, Component…:17, Data…:36, Triage…:39, Test…:60, Commands…:66, Folder…:79, Secrets…:82, Risks…:85, Assumptio…:89, Build…:92, Consequen…:116 |
+| docs/decisions/0007-connector-delivery.md | 106 | 0007 —… — sections: Context:5, Options:8, Decision:17, Threat-mo…:60, Spikes…:72, Test…:81, Build…:89, Consequen…:99 |
+| docs/decisions/0015-top-tabs-and-event-notes.md | 30 | 0015 — Top… — sections: Context:5, Options:8, Decision:14, Consequen…:24 |
+| docs/decisions/0016-wall-my-week-write-and-weekmail.md | 41 | 0016 — Wall… — sections: Context:5, Options:8, Decision:15, Consequen…:38 |
+| docs/decisions/0017-settings-channel-matrix.md | 47 | 0017 —… — sections: Context:5, Options:8, Decision:13, Consequen…:43, Addendum…:46 |
+| docs/decisions/0018-wall-allebei-and-app-my-week.md | 30 | 0018 —… — sections: Context:5, Options:8, Decision:13, Consequen…:26 |
+| docs/decisions/0021-triage-attachments-and-sql-guard.md | 53 | 0021 — Triage… — sections: Context:5, Options:8, Decision:27, Consequen…:39 |
+| docs/missions/hc-connectors.md | 30 | Mission: Real… — sections: Brief:17, Decision…:20 |
+| docs/missions/ipad-kanban-report.md | 70 | Mission… — sections: Shipped:9, Verificat…:18, Live…:26, For Dan:30, Assumptio…:36, Parked:52, Cost:56, Time:62, Gate…:68 |
+| docs/specs/calendar-recurring-maillinks.md | 89 | PRD: Calendar… — sections: Problem:7, Goal and…:10, Users…:13, Scope:19, Non-goals:34, Acceptanc…:42, UX /…:72, Risks…:77, Effort…:83, Answered…:86 |
+| docs/specs/delivery-without-work-invites.md | 54 | PRD: Delivery… — sections: Problem:5, Goal and…:8, Users…:11, Scope:16, Non-goals:28, Acceptanc…:31, UX /…:41, Risks…:44, Effort…:49, Open…:52 |
+| docs/specs/fast-check-and-debt-decisions.md | 76 | PRD: Faster… — sections: Problem:5, Goal and…:8, Users…:11, Scope:15, Non-goals:24, Acceptanc…:30, UX /…:40, Risks…:43, Effort…:47, Open…:50, Decisions…:60 |
+| docs/specs/hc-phase1-app.md | 63 | PRD: Parent OS… — sections: Problem:5, Goal and…:8, Users…:11, Scope:18, Non-goals:24, Acceptanc…:29, UX /…:46, Risks…:52, Effort…:59, Open…:62 |
+| docs/specs/hc-phase1-foundation.md | 78 | PRD: Phase 1… — sections: Problem:5, Goal and…:8, Users…:11, Scope:17, Non-goals:37, Acceptanc…:44, UX /…:60, Risks…:65, Effort…:74, Open…:77 |
+| docs/specs/hc-phase1-holidays.md | 62 | PRD: Yearly… — sections: Problem:5, Goal and…:8, Users…:11, Scope:16, Non-goals:25, Acceptanc…:31, UX /…:45, Risks…:50, Effort…:58, Open…:61 |
+| docs/specs/hc-phase1-invites.md | 64 | PRD: Calendar… — sections: Problem:5, Goal and…:8, Users…:11, Scope:17, Non-goals:26, Acceptanc…:31, UX /…:46, Risks…:51, Effort…:58, Open…:61 |
+| docs/specs/hc-phase1-triage.md | 72 | PRD: Daily… — sections: Problem:5, Goal and…:8, Users…:11, Scope:17, Non-goals:32, Acceptanc…:38, UX /…:53, Risks…:59, Effort…:68, Open…:71 |
+| docs/specs/ipad-kanban-board.md | 74 | PRD: Kanban… — sections: Problem:7, Goal and…:10, Users…:13, Scope:19, Non-goals:31, Acceptanc…:34, UX /…:56, Risks…:62, Effort…:70, Open…:73 |
+| docs/specs/ipad-kanban-layout.md | 61 | PRD: iPad… — sections: Problem:5, Goal and…:8, Users…:11, Scope:17, Non-goals:27, Acceptanc…:30, UX /…:45, Risks…:51, Effort…:57, Open…:60 |
+| docs/specs/ipad-kanban-mail-data.md | 59 | PRD: First… — sections: Problem:5, Goal and…:8, Users…:11, Scope:16, Non-goals:25, Acceptanc…:28, UX /…:44, Risks…:47, Effort…:55, Open…:58 |
+| docs/specs/landing-hero-visual.md | 77 | PRD: Landing… — sections: Problem:5, Goal and…:8, Users…:11, Scope:16, Non-goals:30, Acceptanc…:38, UX /…:61, Risks…:66, Effort…:72, Open…:75 |
+| docs/specs/landing-page.md | 90 | PRD: Landing… — sections: Problem:7, Goal and…:10, Users:14, Scope:21, Non-goals:37, Hosting…:45, Acceptanc…:54, UX notes:68, Risks:74, Effort:81, Open…:84 |
+| docs/specs/mijn-week-tab-print-margins-theme.md | 66 | PRD: Mijn week… — sections: Problem:5, Goal and…:11, Users…:14, Scope:19, Non-goals:25, Acceptanc…:32, UX /…:49, Risks…:54, Effort…:59, Open…:62 |
+| docs/specs/mobile-cockpit-dws.md | 105 | PRD: Mobile… — sections: Problem:5, Goal and…:8, Users…:11, Scope:17, Non-goals:33, Amendment…:39, Acceptanc…:42, UX /…:78, Risks…:81, Effort…:88, Open…:91, Chat…:99 |
+| docs/specs/mobile-ux-act-paths.md | 234 | PRD: Phone… — sections: Problem:7, Goal and…:10, Users…:13, Scope:23, Non-goals:54, Acceptanc…:62, Traceabil…:147, UX /…:166, Risks…:172, Effort…:180, Open…:192, Amendment…:204 |
+| docs/specs/parents-in-settings-and-holiday-kids.md | 68 | PRD: Parents… — sections: Problem:5, Goal and…:9, Users…:12, Scope:17, Non-goals:28, Acceptanc…:34, UX /…:50, Risks…:53, Effort…:60, Open…:63 |
+| docs/specs/quick-plan-modal.md | 55 | PRD: Quick… — sections: Problem:5, Goal and…:8, Users…:11, Scope:16, Non-goals:24, Acceptanc…:29, UX /…:43, Risks…:46, Effort…:49, Open…:52 |
+| docs/specs/settings-channel-toggles.md | 95 | PRD:… — sections: Revision…:5, Problem:14, What…:17, Goal and…:26, Users…:29, Scope:34, Non-goals:59, Acceptanc…:62, UX /…:81, Risks…:84, Effort…:89, Open…:92 |
+| docs/specs/top-tabs-schema-nieuws-things.md | 90 | PRD: Schema,… — sections: Problem:5, Goal and…:12, Users…:15, Scope:21, Non-goals:34, Acceptanc…:40, UX /…:68, Risks…:71, Effort…:78, Answered:81, Open…:86, Revision…:89 |
+| docs/specs/triage-attachments.md | 73 | PRD: Triage… — sections: Problem:5, Goal and…:8, Users…:11, Scope:16, Non-goals:27, Acceptanc…:30, UX /…:46, Risks…:49, Effort…:56, Open…:59, Revision…:67 |
+| docs/specs/triage-near-duplicates.md | 70 | PRD: Triage… — sections: Problem:5, Goal and…:8, Users…:11, Scope:15, Non-goals:32, Acceptanc…:38, UX /…:54, Risks…:59, Effort…:64, Open…:67 |
+| docs/specs/wallboard-both-kids.md | 85 | PRD: Wallboard… — sections: Problem:6, Goal and…:10, User…:13, Scope:18, Non-goals:40, Acceptanc…:43, UX /…:68, Risks…:71, Effort…:77, Answered…:80 |
+| docs/specs/wallboard-my-week.md | 111 | PRD: Wallboard… — sections: Problem:5, What the…:8, Goal and…:16, Users…:19, Scope:24, Security:…:38, Non-goals:46, Slice A:…:49, Slice B:…:54, Acceptanc…:63, UX /…:90, Risks…:93, Effort…:96, Open…:99, Revision…:104, Revision…:109 |
 | docs/specs/ (25) | | _TEMPLATE, bso-approval-in-agenda, calendar-kind-settings, digest-email-design, gate-trailer-parsing, hc-connectors-access, hc-connectors-delivery, hc-connectors-drive, hc-phase1-digest, hc-phase1-loui, hc-phase1-review-runs, hc-phase1b-invites, hc-phase1b-loui, hc-phase1b-rebrand, hc-phase1b-release, hc-phase1b-school-dates, ipad-kanban-agenda-cards, kanban-toets-subtitle, morning-schedule, settings-kanban-channel, socialschools-drive-card, toets-three-practice, toetsen-deadlines-only, uitjes-ideas, wall-more-cue |
 | docs/decisions/ (9) | | 0000-template, 0001-use-danfactory-template, 0002-operating-model, 0005-kill-switches, 0006-gate-trailer-parsing, 0013-card-position, 0014-schedule-model, 0019-parents-in-settings, 0020-near-duplicate-proposal-on-review-item |
 | docs/missions/ (7) | | _TEMPLATE, hc-connectors-report, hc-phase1-report, hc-phase1, hc-phase1b-report, hc-phase1b, ipad-kanban |

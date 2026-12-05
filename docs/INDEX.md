@@ -26,6 +26,7 @@
 | docs/TECH-DEBT.md | 76 | Known shortcuts and their… — sections: Open:7, Resolved:45 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting… — sections: Start a new…:5, Adopt an…:18, The flow:38, What's inside:69, Guard rails,…:84, Autonomy pack:91, Commands:111, Maintaining…:128, License:132 |
 | docs/design/mijn-week-tab-print-margins-theme/ux-review.md | 24 | UX review: HC-48 Mijn week… — sections: Checked and fine:21 |
+| docs/design/mobile-cockpit/design.md | 90 | Design: Parent OS on the… — sections: Critique (what…:5, A. Overzicht…:12, B. Top bar on…:33, C. Mijn week…:40, D. Calendar…:49, E. DWS ("Day a…:67, Open questions…:78, Recommendation…:85 |
 | docs/design/triage-attachments/architecture.md | 53 | Triage attachments (HC-56):… — sections: Flow (inside…:5, App changes…:16, SQL guard:25, Test strategy…:28, Build order:37, Risks and spikes:47, Spike S0…:52 |
 | docs/design/triage-near-duplicates/architect-decision.md | 21 | Part of… |
 | docs/design/triage-near-duplicates/build-check.md | 19 | Part of… |
