@@ -94,6 +94,7 @@
   {"id": "docs/reference/settings-kanban-channel.md", "title": "HC-51 Kanban column \u2014 code survey, risks, technical contract", "lines": 28, "summary": "Companion to docs/specs/settings-kanban-channel.md (approved PRD). Moved here to keep\u2026"},
   {"id": "docs/reference/uitjes/2026-12.md", "title": "docs/reference/uitjes/2026-12.md", "lines": 17, "summary": "docs/reference/uitjes/2026-12.md"},
   {"id": "docs/reviews/review-2026-12-05-hc57-61.md", "title": "Review HC-57..HC-61 (mobile cockpit + DWS), 2026-12-05", "lines": 9, "summary": "Review HC-57..HC-61 (mobile cockpit + DWS), 2026-12-05"},
+  {"id": "docs/reviews/review-2026-12-05-hc63.md", "title": "Review HC-63 + phone menu fix, 2026-12-05", "lines": 5, "summary": "Review HC-63 + phone menu fix, 2026-12-05"},
   {"id": "docs/reviews/ux-review-2026-11-30-a.md", "title": "UX review, 2026-11-30 \u2014 Improvements 1-4", "lines": 63, "summary": "Part of [the UX review brief](ux-review-2026-11-30.md) (verdict, what works, PM\u2026"},
   {"id": "docs/reviews/ux-review-2026-11-30-b.md", "title": "UX review, 2026-11-30 \u2014 Improvements 5-8", "lines": 66, "summary": "Part of [the UX review brief](ux-review-2026-11-30.md) (verdict, what works, PM\u2026"},
   {"id": "docs/reviews/ux-review-2026-11-30-c.md", "title": "UX review, 2026-11-30 \u2014 Improvements 9-11 and what to leave alone", "lines": 59, "summary": "Part of [the UX review brief](ux-review-2026-11-30.md) (verdict, what works, PM\u2026"},
