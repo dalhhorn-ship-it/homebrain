@@ -1,0 +1,55 @@
+{
+  "note": "Old test ids the settings-screen criteria will contradict; builder retargets after the build (PRD Supersedes). Do not edit before.",
+  "tests": [
+    {
+      "suite": "settings-channel-toggles/matrix.ui.test.ts",
+      "id": "HC-38 matrix UI (390px, cards) > c6: every applicable cell has exactly one switch ... / switches 3 per card / 'c6: the screen is reachable in Meer, Instellingen, titled Wat gaat waarheen'",
+      "reason": "location: Instellingen is now its own destination, section named 'Wat de app verstuurt' not 'Wat gaat waarheen'; gotoMeer + 'Wat gaat waarheen' button no longer exist"
+    },
+    {
+      "suite": "settings-channel-toggles/matrix.ui.test.ts",
+      "id": "c6: one card per kind, each holding exactly its own switches (3 for date kinds, 2 for Schema, Taken, Oefenen, Meenemen) [phone]",
+      "reason": "phone cards hide n/a channels: card holds only applicable switches (Kanban applies to card kinds only)"
+    },
+    {
+      "suite": "settings-channel-toggles/matrix.ui.test.ts",
+      "id": "c8: not-applicable cells ... are not interactive and show a dash [phone]",
+      "reason": "phone hides n/a channels: no switch and no dash on phone (grid on iPad keeps them)"
+    },
+    {
+      "suite": "settings-channel-toggles/matrix.ui.test.ts",
+      "id": "c7: a toggle saves at once ... and shows a confirmation / when the save fails ... a message says so",
+      "reason": "confirmation is now the single toast 'Opgeslagen.' and failure toast 'Opslaan lukte niet. Probeer het opnieuw.'; location changes"
+    },
+    {
+      "suite": "settings-channel-toggles/matrix.ui.test.ts",
+      "id": "all open() based tests (every test in 'HC-38 matrix UI (1280px, matrix)' and '(390px, cards)')",
+      "reason": "open() navigates Meer > Instellingen > Wat gaat waarheen; must navigate via the hamburger row (phone) or gear (iPad)"
+    },
+    {
+      "suite": "settings-channel-toggles/matrix.ui.test.ts",
+      "id": "c12: 'Standaard herstellen' asks for confirmation (window.confirm or in-page)",
+      "reason": "confirm is now an alertdialog; log (HC-38 AC10) is collapsed under the matrix"
+    },
+    {
+      "suite": "settings-kanban-channel/kanban.ui.test.ts",
+      "id": "AC11 tests (Kanban column / n/a '-' cells on phone)",
+      "reason": "location moves to the Instellingen page; n/a '-' cells hidden on phone"
+    },
+    {
+      "suite": "parents-in-settings-and-holiday-kids/*",
+      "id": "UI tests opening Meer > Instellingen > Ouders (A-series UI; A4 message)",
+      "reason": "Ouders moves to the Gezin section; A4 validation message shown inline under the field"
+    },
+    {
+      "suite": "mijn-week-tab-print-margins-theme/theme.ui.test.ts",
+      "id": "c9 and every test using openThema() (helpers.ts: gotoTab Meer > Instellingen)",
+      "reason": "Instellingen no longer in Meer; Thema control is a radiogroup (role=radio, aria-checked) in Weergave"
+    },
+    {
+      "suite": "mijn-week-tab-print-margins-theme/tab.ui.test.ts",
+      "id": "any assertion that Meer lists an 'Instellingen' row",
+      "reason": "Instellingen removed from Meer"
+    }
+  ]
+}

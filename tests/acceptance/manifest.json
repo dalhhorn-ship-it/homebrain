@@ -4992,6 +4992,182 @@
       "reference": "second-reading",
       "sha": "5cdc324"
     },
+    "settings-screen/settings.ui.test::HC-62 Weergave, Gezin, Account > c14: Thema is a radiogroup Systeem/Licht/Donker, 44 px, Systeem on a fresh device, helper 'Alleen op dit apparaat.'": {
+      "before": "fail",
+      "criterion": "14",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 Weergave, Gezin, Account > c15: Ouders: the last active parent's switch is disabled with its hint; both active means both enabled": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 Weergave, Gezin, Account > c15: an invalid e-mail is rejected inline under the field and not saved; a valid one is saved on Enter": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 Weergave, Gezin, Account > c16: Uitloggen is the last button on the page; Wandscherm and Automatisering rows open the existing screens": {
+      "before": "fail",
+      "criterion": "16",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 load and offline states > c8: a failing section shows '<naam> laden lukte niet.' with 'Opnieuw proberen', other sections keep working": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 load and offline states > c8: while a section loads it shows two skeleton rows, not the word Laden": {
+      "before": "fail",
+      "criterion": "8",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 load and offline states > c9: offline disables the switches with the message, Thema still works": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 matrix > c10: on a phone one card per kind, one row per applicable channel, 44x44 switches, n/a channels not shown": {
+      "before": "fail",
+      "criterion": "10",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 matrix > c11: on iPad the matrix is a grid with a sticky header and 44x44 switch cells; n/a cells are not interactive": {
+      "before": "fail",
+      "criterion": "11",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 matrix > c12: switches keep role, aria-checked, the name '<kind> in <channel>' and toggle with Space (390px)": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 matrix > c12: switches keep role, aria-checked, the name '<kind> in <channel>' and toggle with Space (820px)": {
+      "before": "fail",
+      "criterion": "12",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 matrix > c13: the change log is a closed details 'Laatste wijzigingen' under the matrix; 'Standaard herstellen' asks in an alertdialog": {
+      "before": "fail",
+      "criterion": "13",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 navigation > c1: on a phone the hamburger menu ends with 'Instellingen' after a divider; one tap opens the page; Meer no longer lists it": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 navigation > c2: on iPad the tab bar has a 44x44 gear button named Instellingen, aria-current=page while the page is open": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 navigation > c3: the old Meer deep link to Instellingen shows the Instellingen page": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 page structure > c4: one h1 Instellingen and exactly the six h2 sections in order; the filler is gone (390px)": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 page structure > c4: one h1 Instellingen and exactly the six h2 sections in order; the filler is gone (820px)": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 page structure > c5: on a phone the section list is hidden and nothing forces horizontal scroll at 390 px": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 page structure > c5: on iPad a nav 'Instellingen' lists the six sections with the current one marked": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 saving > c6: a toggle shows exactly one 'Opgeslagen.' toast and no inline status line": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 saving > c6: the theme applies instantly with no toast": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
+    "settings-screen/settings.ui.test::HC-62 saving > c7: a failed save snaps the switch back and shows the retry toast": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-05",
+      "prd": "settings-screen",
+      "reference": null,
+      "sha": "22be005"
+    },
     "socialschools-drive-card/drive-card.test::HC-32 Social Schools klassenbrief card (automation API) > c1: Nieuwsbrief in the mail gives the word Nieuwsbrief; unknown group omits it and leaves the kid unset": {
       "before": "fail",
       "criterion": "1",
@@ -8580,6 +8756,65 @@
       },
       "prd": "docs/specs/settings-kanban-channel.md"
     },
+    "settings-screen": {
+      "criteria": {
+        "1": [
+          "settings-screen/settings.ui.test::HC-62 navigation > c1: on a phone the hamburger menu ends with 'Instellingen' after a divider; one tap opens the page; Meer no longer lists it"
+        ],
+        "10": [
+          "settings-screen/settings.ui.test::HC-62 matrix > c10: on a phone one card per kind, one row per applicable channel, 44x44 switches, n/a channels not shown"
+        ],
+        "11": [
+          "settings-screen/settings.ui.test::HC-62 matrix > c11: on iPad the matrix is a grid with a sticky header and 44x44 switch cells; n/a cells are not interactive"
+        ],
+        "12": [
+          "settings-screen/settings.ui.test::HC-62 matrix > c12: switches keep role, aria-checked, the name '<kind> in <channel>' and toggle with Space (390px)",
+          "settings-screen/settings.ui.test::HC-62 matrix > c12: switches keep role, aria-checked, the name '<kind> in <channel>' and toggle with Space (820px)"
+        ],
+        "13": [
+          "settings-screen/settings.ui.test::HC-62 matrix > c13: the change log is a closed details 'Laatste wijzigingen' under the matrix; 'Standaard herstellen' asks in an alertdialog"
+        ],
+        "14": [
+          "settings-screen/settings.ui.test::HC-62 Weergave, Gezin, Account > c14: Thema is a radiogroup Systeem/Licht/Donker, 44 px, Systeem on a fresh device, helper 'Alleen op dit apparaat.'"
+        ],
+        "15": [
+          "settings-screen/settings.ui.test::HC-62 Weergave, Gezin, Account > c15: Ouders: the last active parent's switch is disabled with its hint; both active means both enabled",
+          "settings-screen/settings.ui.test::HC-62 Weergave, Gezin, Account > c15: an invalid e-mail is rejected inline under the field and not saved; a valid one is saved on Enter"
+        ],
+        "16": [
+          "settings-screen/settings.ui.test::HC-62 Weergave, Gezin, Account > c16: Uitloggen is the last button on the page; Wandscherm and Automatisering rows open the existing screens"
+        ],
+        "2": [
+          "settings-screen/settings.ui.test::HC-62 navigation > c2: on iPad the tab bar has a 44x44 gear button named Instellingen, aria-current=page while the page is open"
+        ],
+        "3": [
+          "settings-screen/settings.ui.test::HC-62 navigation > c3: the old Meer deep link to Instellingen shows the Instellingen page"
+        ],
+        "4": [
+          "settings-screen/settings.ui.test::HC-62 page structure > c4: one h1 Instellingen and exactly the six h2 sections in order; the filler is gone (390px)",
+          "settings-screen/settings.ui.test::HC-62 page structure > c4: one h1 Instellingen and exactly the six h2 sections in order; the filler is gone (820px)"
+        ],
+        "5": [
+          "settings-screen/settings.ui.test::HC-62 page structure > c5: on a phone the section list is hidden and nothing forces horizontal scroll at 390 px",
+          "settings-screen/settings.ui.test::HC-62 page structure > c5: on iPad a nav 'Instellingen' lists the six sections with the current one marked"
+        ],
+        "6": [
+          "settings-screen/settings.ui.test::HC-62 saving > c6: a toggle shows exactly one 'Opgeslagen.' toast and no inline status line",
+          "settings-screen/settings.ui.test::HC-62 saving > c6: the theme applies instantly with no toast"
+        ],
+        "7": [
+          "settings-screen/settings.ui.test::HC-62 saving > c7: a failed save snaps the switch back and shows the retry toast"
+        ],
+        "8": [
+          "settings-screen/settings.ui.test::HC-62 load and offline states > c8: a failing section shows '<naam> laden lukte niet.' with 'Opnieuw proberen', other sections keep working",
+          "settings-screen/settings.ui.test::HC-62 load and offline states > c8: while a section loads it shows two skeleton rows, not the word Laden"
+        ],
+        "9": [
+          "settings-screen/settings.ui.test::HC-62 load and offline states > c9: offline disables the switches with the message, Thema still works"
+        ]
+      },
+      "prd": "docs/specs/settings-screen.md"
+    },
     "socialschools-drive-card": {
       "criteria": {
         "1": [
@@ -9393,6 +9628,17 @@
       "c8: a non-boolean `enabled` for kanban is not tested (the PRD only says boolean gives 200). Whether an unknown row for kanban answers 400 is covered only for the date rows and Schema.",
       "c11/c1 UI: the PRD names no markup for the helper line; locked as visible text containing 'geldt voor nieuwe kaarten uit mail' and 'bestaande kaarten blijven staan'. The laptop grid layout (fourth column position) and 44 px tap area for the Kanban switch are not re-tested (HC-38 matrix UI tests cover the 44 px rule; they need the 33->44 cell update the PRD mentions). Kanban 'dash' cells for non-card rows are asserted in the API (applicable:false) but the DOM dash is not asserted in this suite.",
       "c12: 'stored data unchanged' is locked as: calendar_settings rows with calendar != 'kanban' are identical after Kanban flips and restore. Open PRD question 1 (+ Plan pre-tick/hide of oefenen when off) and 3 (hide open cards) are not tested; the PRD recommends 'no' but leaves them open."
+    ],
+    "settings-screen": [
+      "c3: how is the old '?tab=meer' deep link to Instellingen written (query keys/values)? Test assumes ?tab=meer&section=instellingen.",
+      "c7: focus staying on the switch after a failed save is not observable in the test renderer; untested (manual check).",
+      "c8: how a section's load error is signalled is not specified; tests assume the section's usePoll returns a truthy error, and retry calls its reload.",
+      "c8: skeleton rows are detected by an element whose class contains 'skeleton' (two per section); PRD names no hook.",
+      "c9: how offline is detected is not specified; tests assume navigator.onLine=false plus a window 'offline' event.",
+      "c10: the PRD does not fix the helper text per channel; only the presence of the switch rows, 44x44 target and hidden n/a channels are tested.",
+      "c1: how the divider above the Instellingen row is marked is not specified; tests accept hr, role=separator or a class containing divider/separator.",
+      "c16: how 'Wandscherm'/'Automatisering' link rows open 'the existing screens' is not specified; tests only check the click leaves the Instellingen page (h2 Gezin gone).",
+      "c15: max 2 parents (add control) is not exercised: the PRD names no add UI."
     ],
     "toets-three-practice": [
       "AC5: the PRD says the second triage run 'reports them as duplicates' but names no response field or summary wording for the duplicate count; the test only asserts the card count stays 3.",
