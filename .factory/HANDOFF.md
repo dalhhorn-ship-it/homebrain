@@ -1,4 +1,4 @@
-# Handoff — 2026-12-05 — HC-57/58/59 done, HC-60 built; next HC-61
+# Handoff — 2026-12-05 — HC-57..61 all done on branch; waiting for Dan's go for main
 
 ## Task
 Dan (2026-12-05): Loui's Day a Week School dates in a different colour replacing his school + listed in Schema; phone Overzicht as cockpit; hamburger in top bar; Mijn week vertical on phone; remove "Markeer als goedgekeurd"; swipe to delete/done.
@@ -10,10 +10,9 @@ Dan (2026-12-05): Loui's Day a Week School dates in a different colour replacing
 - Branch claude/focused-carson-21g3rg (= origin/main 248f13f + docs), uncommitted: none.
 
 ## Next steps
-1. HC-61: test-writer for PRD criteria 20-25 (split 61a tasks / 61b dates soft-delete route) (only admitted tests in the suite, else gate fails test-not-admitted), then developer (design: docs/design/mobile-cockpit/design-de.md D). After build: `python3 scripts/acceptance.py baseline`, commit, then check.sh.
-2. Then report to Dan; ask go for main + migration 0031 (bookmark first) (61b needs Date soft-delete route; HC-53 spec item 5/crit 9 reversed — amend docs/specs/bso-approval-in-agenda.md).
-3. 3 'missing' admitted ids (HC-47 c12, HC-56 c7/c8) are pre-existing; leave.
-4. Never push to main without Dan's ok; DoD: `python3 scripts/metrics.py test`, `bash scripts/check.sh`.
+1. Dan: go to merge branch into main? Before deploy: D1 time-travel bookmark, migration 0031 (rebuilds dates for kind dws), see DEPLOY-CHECKLIST. DWS dates load via job dws-import within 15 min.
+2. Optional: reviewer pass; second reading never ran for mobile-cockpit-dws tests (reference null).
+3. Swipe thresholds only checked manually: Dan to try on his phone. TD-063/064.
 
 ## Watch out
 - Local UI: `npm run dev` then http://localhost:8787/auth/dev-login (demo seed). Phone screenshots script: scratchpad shots2.js (may be gone).
