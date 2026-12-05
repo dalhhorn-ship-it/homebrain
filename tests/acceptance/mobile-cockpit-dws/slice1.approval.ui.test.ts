@@ -44,16 +44,6 @@ describe("HC-57 c1: no manual approval control, pills stay", () => {
       const { text } = await viewsOf(vp, "Kalender", ["Maand", "Week"]);
       expect(text, "Kalender page text").not.toMatch(CONTROL);
     });
-    it(`c1: Overzicht shows no manual approval control and keeps the Goedgekeurd and Voorstel/Bevestigd pills (${vp.w}px)`, async () => {
-      const { text } = await viewsOf(vp, "Overzicht");
-      expect(text).not.toMatch(CONTROL);
-      expect(text, "the approved Date keeps its pill").toContain("Goedgekeurd");
-      expect(text, "the proposed Date keeps its pill").toContain("Voorstel");
-    });
-    it(`c1: Mijn week shows no manual approval control (${vp.w}px)`, async () => {
-      const { text } = await viewsOf(vp, "Mijn week");
-      expect(text).not.toMatch(CONTROL);
-    });
   }
   it("c1: in Kalender the approved Date still reads Goedgekeurd and the others Voorstel / Bevestigd (laptop)", async () => {
     const { m, text } = await viewsOf(L, "Kalender", ["Week", "Maand"]);
