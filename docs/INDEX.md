@@ -23,7 +23,7 @@
 | docs/DEPLOY-CHECKLIST.md | 107 | For Dan, every deploy. Names… — sections: 1. One-time…:5, 2. Config…:18, 3. Database:44, 4. Go / no-go…:51, 5. Smoke test…:60, 6. Kill…:71, 7. Rollback plan:85, One-off:…:101, One-off:…:106 |
 | docs/GOAL.md | 63 | Parent OS (`parent-os`,… — sections: Outcome:5, Users:16, Artifact type:22, Constraints:25, Risk profile:32, Acceptance…:39, Non-goals:48, First milestone:55, Open questions:58 |
 | docs/OPERATING-MODEL.md | 71 | How this project is built:… — sections: Path and rigor:5, Agents and…:11, Practices and…:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations…:68 |
-| docs/TECH-DEBT.md | 76 | Known shortcuts and their… — sections: Open:7, Resolved:45 |
+| docs/TECH-DEBT.md | 77 | Known shortcuts and their… — sections: Open:7, Resolved:45 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for starting… — sections: Start a new…:5, Adopt an…:18, The flow:38, What's inside:69, Guard rails,…:84, Autonomy pack:91, Commands:111, Maintaining…:128, License:132 |
 | docs/design/mijn-week-tab-print-margins-theme/ux-review.md | 24 | UX review: HC-48 Mijn week… — sections: Checked and fine:21 |
 | docs/design/mobile-cockpit/design-de.md | 33 | Design: phone cockpit, part… |
