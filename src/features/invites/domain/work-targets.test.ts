@@ -86,6 +86,16 @@ describe("work targets", () => {
     await s.run();
     expect(s.work()[0]!.status).toBe("cancelled");
   });
+  it("a deleted Wie gaat er? card counts as no owner: the busy block is withdrawn", async () => {
+    const s = setup();
+    const a = (await s.store.createDate(attend("2026-12-09T09:00:00Z"))).date;
+    const { card } = await s.store.createCard({ title: "Wie gaat er?", owner: "Dan", systemKey: `attend|${a.id}` });
+    await s.run();
+    expect(s.work()).toHaveLength(1);
+    await s.store.removeCard(card.id);
+    await s.run();
+    expect(s.work()[0]!.status).toBe("cancelled");
+  });
   it("a Dan-owned card linked only via test_date_id gives no busy event", async () => {
     const s = setup();
     const a = (await s.store.createDate(attend("2026-12-09T09:00:00Z"))).date;

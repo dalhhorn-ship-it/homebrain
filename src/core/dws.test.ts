@@ -37,6 +37,18 @@ describe("DWS data", () => {
     expect(r.date.kind).toBe("dws");
     expect((await store.listDates()).filter((d) => d.start.startsWith("2027-01-12"))).toHaveLength(1);
   });
+  it("only the exact DWS title for Loui or no kid merges; other titles and kids are left alone", async () => {
+    const mk = (title: string, kidId: string | null) => store.createDate({ title, start: "2027-02-02T09:00:00Z", kind: "event", kidId, visibility: "family", status: "proposed" });
+    const a = await mk("Ouderavond DWS", null);
+    expect(a.created).toBe(true);
+    expect(a.date).toMatchObject({ title: "Ouderavond DWS", kind: "event", kid_id: null });
+    const b = await mk(" dws ", "edial");
+    expect(b.date).toMatchObject({ title: "dws", kind: "event", kid_id: "edial" });
+    const d = await mk("Day a Week School", "edial"); // full title: the one Date, whatever group the mail named (c13)
+    expect(d).toMatchObject({ created: false, date: { kind: "dws", kid_id: "loui" } });
+    const c = await mk("DWS", null);
+    expect(c.date).toMatchObject({ title: "Day a Week School", kind: "dws", kid_id: "loui" });
+  });
   it("hides School on a DWS day and shows a DWS block in Mijn week and the print", async () => {
     const dates = await store.listDates();
     const school = { id: "s1", kid_id: "loui", title: "School", place: null, weekday: 2, start_time: "08:30", end_time: "14:30", day_part: null, valid_from: "2026-08-01", valid_until: null, skip_school_holidays: false, exceptions: [] } as never;

@@ -220,7 +220,7 @@ describe("soft delete routes (HC-61, ADR 0022)", () => {
     expect((await store.getDate(d.id))!.status).toBe("rejected");
     const cal = await (await get(t, c, "calendar")).json() as { dates: { id: string }[] };
     expect(cal.dates.find((x) => x.id === d.id)).toBeUndefined();
-    expect((await post(t, c, `dates/${d.id}/remove`)).status).toBe(200); // idempotent
+    expect((await post(t, c, `dates/${d.id}/remove`)).status).toBe(409); // already rejected: no previous "rejected"
     expect((await post(t, c, `dates/${d.id}/restore`, { status: "rejected" })).status).toBe(400);
     expect((await post(t, c, `dates/${d.id}/restore`, { status: "confirmed" })).status).toBe(200);
     expect((await store.getDate(d.id))!.status).toBe("confirmed");
@@ -246,5 +246,18 @@ describe("soft delete routes (HC-61, ADR 0022)", () => {
     expect((await store.listCards()).map((x) => [x.id, x.column])).toEqual([[card.id, "doing"]]);
     expect((await post(t, c, `views/cards/${card.id}/restore`, { column: "todo" })).status).toBe(200);
     expect((await store.getCard(card.id))!.column).toBe("doing"); // only a removed card moves
+  });
+  it("a removed card cannot be patched, moved or ticked back to life", async () => {
+    const t = createTestApp();
+    const store = createStore(t.db, t.clock);
+    const { card } = await store.createCard({ title: "Weg", column: "doing" });
+    const c = await signIn(t, "parent-a@example.test");
+    await post(t, c, `views/cards/${card.id}/remove`);
+    expect((await send(t, c, "PATCH", `cards/${card.id}`, { column: "todo" })).status).toBe(404);
+    expect((await send(t, c, "PATCH", `cards/${card.id}`, { title: "x" })).status).toBe(404);
+    expect((await post(t, c, `views/cards/${card.id}/tick`, { done: true })).status).toBe(404);
+    await expect(store.placeCard(card.id, "todo", null)).rejects.toThrow();
+    const row = (await store.getCard(card.id))!;
+    expect([row.column, row.prev_column ?? null]).toEqual(["deleted", null]);
   });
 });

@@ -83,8 +83,8 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
     async createDate(input: DateInput, opts: { keySuffix?: string } = {}): Promise<{ date: DateRow; created: boolean }> {
       const parsed = parse(dateInput, input);
       // HC-59: a Day a Week School Date is always kind "dws", so a mail or import for a seeded DWS day merges instead of doubling it.
-      // DWS is Loui's and has one canonical title: a mail for his day (any wording, any group) is the seeded Date, not a second one.
-      const isDws = isDwsTitle(parsed.title) && (parsed.kind === "event" || parsed.kind === "other" || parsed.kind === "dws");
+      // DWS is Loui's and has one canonical title: only the exact title is the seeded Date (bare 'DWS' only for Loui or no kid; the full title also when the group resolved another kid, locked test c13); anything else is left untouched.
+      const isDws = isDwsTitle(parsed.title) && (parsed.kind === "event" || parsed.kind === "other" || parsed.kind === "dws") && (!parsed.kidId || parsed.kidId === "loui" || /^day a week school$/i.test(parsed.title.trim()));
       const loui = isDws && (await one("SELECT id FROM kids WHERE id = 'loui'")) ? "loui" : null;
       const v = isDws ? { ...parsed, kind: "dws" as const, title: DWS_TITLE, kidId: loui ?? parsed.kidId ?? null } : parsed;
       await assertKid(v.kidId);
@@ -181,7 +181,7 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
     /** Validates a card patch and returns its UPDATE (null when the patch is empty); nothing is written. */
     async updateCardStatement(id: string, patch: CardPatch): Promise<DbStatement | null> {
       const v = parse(cardPatch, patch);
-      if (!(await one("SELECT id FROM cards WHERE id = ?", id))) throw new ValidationError("unknown card");
+      if (!(await one(`SELECT id FROM cards WHERE id = ? AND "column" != 'deleted'`, id))) throw new ValidationError("unknown card");
       if (v.kidId !== undefined) await assertKid(v.kidId);
       const cols: [string, unknown][] = [];
       if (v.title !== undefined) cols.push(["title", v.title]);
@@ -199,10 +199,10 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
     },
     /** Builds the statements that put a card in a column after another card (null = top); validates first, writes nothing. */
     async placeCardStatements(id: string, column: string, placeAfter: string | null): Promise<DbStatement[]> {
-      if (!(await one("SELECT id FROM cards WHERE id = ?", id))) throw new ValidationError("unknown card");
+      if (!(await one(`SELECT id FROM cards WHERE id = ? AND "column" != 'deleted'`, id))) throw new ValidationError("unknown card");
       // Same column notion as the board (columnOf in views): done cards are in done, an unknown column counts as todo.
       const sibs = await many<{ id: string; position: number }>(
-        `SELECT id, position FROM cards WHERE id != ? AND (CASE WHEN status = 'done' THEN 'done' WHEN "column" IN ('inbox', 'todo', 'doing') THEN "column" ELSE 'todo' END) = ? ORDER BY position, id`,
+        `SELECT id, position FROM cards WHERE id != ? AND "column" != 'deleted' AND (CASE WHEN status = 'done' THEN 'done' WHEN "column" IN ('inbox', 'todo', 'doing') THEN "column" ELSE 'todo' END) = ? ORDER BY position, id`,
         id, column);
       let idx = -1;
       if (placeAfter !== null) {
@@ -247,6 +247,7 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
       // A card that changes column lands on top of the target column (ADR 0013); one that stays keeps its place.
       // Ticking remembers the column it left (prev_column, migration 0027); unticking returns there, "todo" when none is remembered.
       const cur = await one<{ column: string; status: string; prev_column: string | null }>('SELECT "column", status, prev_column FROM cards WHERE id = ?', id);
+      if (cur?.column === "deleted") throw new ValidationError("unknown card");
       const open = (c: string | null | undefined) => (c === "inbox" || c === "todo" || c === "doing" ? c : null);
       const col = done ? "done" : open(cur?.prev_column) ?? "todo";
       const prev = done ? (cur && cur.status !== "done" ? open(cur.column) ?? "todo" : cur?.prev_column ?? null) : null;

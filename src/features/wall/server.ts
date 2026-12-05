@@ -127,7 +127,7 @@ wall.post("/cards/:id/done", async (c) => {
   const card = await store.getCard(id);
   const kids = await store.kids();
   const limit = addDays(mondayOfWeek(todayLocal(clock)), 7 * WEEKS_AHEAD + 6);
-  const eligible = !!card && !!card.kid_id && kids.some((k) => k.id === card.kid_id) && (TASK_TYPES as readonly string[]).includes(card.type) && !!card.due && card.due <= limit;
+  const eligible = !!card && card.column !== "deleted" && !!card.kid_id && kids.some((k) => k.id === card.kid_id) && (TASK_TYPES as readonly string[]).includes(card.type) && !!card.due && card.due <= limit;
   if (!card || !eligible) { noteFail(c.req.header("CF-Connecting-IP") || NO_IP, now); return c.json({ error: "not_found" }, 404); } // no oracle: unknown and ineligible look the same
   if ((card.status === "done") === v.data.done) return c.json({ id, done: v.data.done, changed: false });
 

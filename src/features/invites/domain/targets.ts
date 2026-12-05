@@ -142,7 +142,7 @@ export const workBusyTarget: CalendarTarget = {
     for (const d of dates) {
       if (!(d.status === "confirmed" && d.kind === "event" && d.attend && canReachWorkCalendar(d.visibility) && overlapsOfficeHours(d, ctx.env.OFFICE_HOURS))) continue;
       // Only the "Wie gaat er?" card counts; test_date_id links practise cards to tests and must not make an event busy.
-      const card = await ctx.db.prepare("SELECT owner FROM cards WHERE system_key = ?").bind(`attend|${d.id}`).first<{ owner: string }>();
+      const card = await ctx.db.prepare(`SELECT owner FROM cards WHERE system_key = ? AND "column" != 'deleted'`).bind(`attend|${d.id}`).first<{ owner: string }>();
       if (card?.owner !== "Dan") continue;
       out.push({ key: d.id, dateId: d.id, event: { calendar: "work", title: "Afspraak", ...eventTimes(d), attendees: to, busy: true } });
     }

@@ -10,7 +10,8 @@ export const DWS_KIND = "dws" as const;
 export const STORED_DATE_KINDS = [...DATE_KINDS, DWS_KIND] as const;
 /** HC-59: "Day a Week School" (Loui goes to DWS instead of his own school). A mail or manual Date with this title is the same Date, whatever kind it came as. */
 export const DWS_TITLE = "Day a Week School";
-export const isDwsTitle = (t: string): boolean => /\bday a week school\b|\bdws\b/i.test(t);
+/** Only the canonical title (or exactly "DWS") names the DWS Date; a longer title that merely mentions it is some other Date. */
+export const isDwsTitle = (t: string): boolean => /^(day a week school|dws)$/i.test(t.trim());
 
 export const DATE_STATUSES = ["proposed", "confirmed", "rejected"] as const;
 export const CARD_TYPES = ["taak", "oefenen", "meenemen"] as const;

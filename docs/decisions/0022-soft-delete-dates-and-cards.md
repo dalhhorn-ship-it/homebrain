@@ -21,3 +21,7 @@ Bodies are strict zod schemas; the 64 KB cap applies. The UI sends the status or
 - A parent can also "restore" a Date rejected in Controleren through the route; it is parent-only and the UI never offers it.
 - A removed card's column text `deleted` is a convention; `columnOf` is never reached for it because `listCards()` filters it. Direct SQL readers of `cards` (plan undo, invites target lookup by key) are unaffected.
 - Tests: `src/features/views/server.test.ts` (routes), `src/features/triage/domain/triage.test.ts` (a soft-deleted Date counts as existing, no recreation of Date or practice cards).
+
+## Review follow-ups (accepted)
+- `restore` can resurrect any rejected Date, including one rejected by triage rather than deleted by swipe. Accepted: restore is parent-only and the parent chooses the status.
+- A deleted card is not found for PATCH, move and tick (404, wall tick likewise) so it cannot be silently un-deleted; its "Wie gaat er?" card no longer counts as an owner for the work-calendar busy block. Removing an already rejected Date answers 409.

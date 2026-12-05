@@ -77,7 +77,7 @@ app.patch("/views/cards/:id", async (c) => {
   const s = store(c);
   const id = c.req.param("id");
   const cur = await s.getCard(id);
-  if (!cur) return c.json({ error: "not_found" }, 404);
+  if (!cur || cur.column === "deleted") return c.json({ error: "not_found" }, 404);
   const { column, placeAfter, ...fields } = v.data;
   try {
     if (placeAfter === id) throw new ValidationError("cannot place a card after itself");
@@ -107,7 +107,7 @@ app.post("/views/cards/:id/tick", async (c) => {
   if (!v.success) return c.json({ error: "invalid" }, 400);
   const id = c.req.param("id");
   const cur = await store(c).getCard(id);
-  if (!cur) return c.json({ error: "not_found" }, 404);
+  if (!cur || cur.column === "deleted") return c.json({ error: "not_found" }, 404);
   await store(c).setCardDone(id, v.data.done);
   return c.json({ card: await cardView(store(c), (await store(c).getCard(id))!) });
 });
@@ -134,6 +134,7 @@ app.post("/dates/:id/remove", async (c) => {
   const row = await s.getDate(id);
   if (!row) return c.json({ error: "not_found" }, 404);
   if (!dateDeletable(toDateView(row))) return c.json({ error: "not_deletable" }, 409);
+  if (row.status === "rejected") return c.json({ error: "already_removed" }, 409);
   const r = await s.removeDate(id);
   return c.json({ ok: true, previous: r?.previous ?? row.status });
 });
