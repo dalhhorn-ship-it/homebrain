@@ -19,3 +19,11 @@ Dan (2026-12-05): Loui's Day a Week School dates in a different colour replacing
 - Delivery trigger still DISABLED since 2026-12-03 holiday-invite incident (fix 248f13f on main); DWS must be quiet (no attendees) like holidays.
 - Open for Dan from before: parent B, TD-013, delete GOOGLE_*/ADAPTERS secrets, "Systeem" label, 12 KB9/10 review items.
 - Dan: plain Dutch, one recommendation, commands start with `cd <folder> &&` or work from any folder.
+
+<!-- auto-snapshot:start -->
+## Auto snapshot before compaction (2026-12-05 14:19 UTC, auto)
+- Branch: claude/focused-carson-21g3rg @ c6d7228
+- Uncommitted: none
+- In progress/blocked (BACKLOG): HC-56 Triage reads attachments (PDF, images, Word) safely; SQL injection hardening (M) (docs/specs/triage-attachments.md); HC-62 Instellingen as a real screen: own menu entry/gear, six sections, auto-save; matrix as cards on phone (M) (docs/specs/settings-screen.md) built 2026-12-05; open: locked c10 counts the two enabled Ouders switches among the 32 matrix switches (see report), so not ticked; LP-1 Landing page as its own deploy (landing/, own Workers project + KV waitlist, fast track L1): Parent OS as a second brain that runs the household, with a "choose what lands in your calendar" demo (docs/specs/landing-page.md) (M); LP-2 Landing hero visual "Noise in, calm out": animated second-brain picture in the hero, NL and EN, whole site dark only, self-hosted fonts (docs/specs/landing-hero-visual.md) (M)
+- Last commits: c6d7228 HC-62: Instellingen as its own screen (six sections, gear/menu entry, phone matrix cards) | b0995dc Acceptance tests for settings-screen (HC-62): 22 tests, 16 criteria | 22be005 docs: regenerate index
+<!-- auto-snapshot:end -->
