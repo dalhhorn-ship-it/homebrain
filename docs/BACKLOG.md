@@ -88,9 +88,9 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [x] HC-51 Kanban column in the channel matrix (S) (docs/specs/settings-kanban-channel.md)
 - [x] HC-53 BSO approval by mail shows "✓ Goedgekeurd" in the agenda: triage `change` action `approved`, match on title or date+kid+bso/opvang, manual "Markeer als goedgekeurd" (S) (docs/specs/bso-approval-in-agenda.md)
 - [x] HC-52 Toetsen tab: deadlines only (S) (docs/specs/toetsen-deadlines-only.md)
-- [~] HC-57 Phone: remove manual approval button, hamburger in the top bar (S) (docs/specs/mobile-cockpit-dws.md)
+- [x] HC-57 Phone: remove manual approval button, hamburger in the top bar (S) (docs/specs/mobile-cockpit-dws.md)
 - [ ] HC-58 Mijn week vertical day list on phone (M) (docs/specs/mobile-cockpit-dws.md)
-- [ ] HC-59 Day a Week School for Loui: 19 Tuesdays 2027 08:45-14:45, teal, replaces School, Schema list (M) (docs/specs/mobile-cockpit-dws.md)
+- [~] HC-59 Day a Week School for Loui: 19 Tuesdays 2027 08:45-14:45, teal, replaces School, Schema list (M) (docs/specs/mobile-cockpit-dws.md)
 - [ ] HC-60 Overzicht cockpit on phone (L) (docs/specs/mobile-cockpit-dws.md)
 - [ ] HC-61 Swipe: Verwijderen (soft delete, undo) and Klaar on phone (L) (docs/specs/mobile-cockpit-dws.md)
 

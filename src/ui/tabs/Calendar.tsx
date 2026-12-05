@@ -47,7 +47,6 @@ export interface CalendarData { today: string; kids: Kid[]; dates: DateView[] }
 export interface CalendarProps {
   data: CalendarData;
   /** HC-53: approve / un-approve a Date (the route call plus a reload). */
-  onApproval?: (id: string, approve: boolean) => void;
   onPlanDay?: (day: string, e?: Event) => void;
   /** Controlled by the top-bar switcher; falls back to local state (tests, standalone use). */
   anchor?: string;
@@ -57,7 +56,7 @@ export interface CalendarProps {
   focusDay?: string | null;
 }
 
-export function CalendarView({ data, onApproval, onPlanDay, anchor: anchorProp, mode: modeProp, onMode, focusDay }: CalendarProps) {
+export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modeProp, onMode, focusDay }: CalendarProps) {
   const [localMode, setLocalMode] = useState<CalMode>("maand");
   const [selected, setSelected] = useState<string>(data.today);
   const [kidId, setKidId] = useState<string | null>(null);
@@ -117,7 +116,7 @@ export function CalendarView({ data, onApproval, onPlanDay, anchor: anchorProp, 
             const on = datesOnDay(dates, day);
             return (
               <Section key={day} title={formatDay(day)} tint={on.some(isBreak) ? (on.find(isBreak)!.kind === "holiday" ? "holiday" : "study") : undefined}>
-                {on.length ? <ul class="rows card">{on.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} today={data.today} onApproval={onApproval} />)}</ul> : <p class="muted">Niets gepland.</p>}
+                {on.length ? <ul class="rows card">{on.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} today={data.today} />)}</ul> : <p class="muted">Niets gepland.</p>}
               </Section>
             );
           })}
@@ -126,7 +125,7 @@ export function CalendarView({ data, onApproval, onPlanDay, anchor: anchorProp, 
 
       {mode === "maand" ? (
         <Section title={formatLongDay(selected)}>
-          {shown.length ? <ul class="rows card">{shown.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} today={data.today} onApproval={onApproval} />)}</ul> : <Empty>Geen afspraken op deze dag.</Empty>}
+          {shown.length ? <ul class="rows card">{shown.map((d) => <DateItem key={d.id} date={d} kids={data.kids} showDay={false} today={data.today} />)}</ul> : <Empty>Geen afspraken op deze dag.</Empty>}
           <button type="button" class="btn plan-day" onClick={(e) => onPlanDay?.(selected, e)}>+ Plan op deze dag</button>
         </Section>
       ) : null}
@@ -136,6 +135,5 @@ export function CalendarView({ data, onApproval, onPlanDay, anchor: anchorProp, 
 
 export function CalendarTab(p: SectionProps & Omit<CalendarProps, "data">) {
   const { data, error, reload } = usePoll<CalendarData>("/views/calendar", p.onUnauthorized);
-  const onApproval = (id: string, approve: boolean) => { void api(`/dates/${encodeURIComponent(id)}/${approve ? "approve" : "unapprove"}`, { method: "POST", body: {} }).then(reload, () => undefined); };
-  return <div class="tab"><ErrorNote message={data ? error : null} />{data ? <CalendarView data={data} onApproval={onApproval} onPlanDay={p.onPlanDay} anchor={p.anchor} mode={p.mode} onMode={p.onMode} focusDay={p.focusDay} /> : <Loading error={error} onRetry={reload} />}</div>;
+  return <div class="tab"><ErrorNote message={data ? error : null} />{data ? <CalendarView data={data} onPlanDay={p.onPlanDay} anchor={p.anchor} mode={p.mode} onMode={p.onMode} focusDay={p.focusDay} /> : <Loading error={error} onRetry={reload} />}</div>;
 }

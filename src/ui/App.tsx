@@ -4,7 +4,7 @@ import { layoutFor, type Layout } from "../features/views/domain/views";
 import { api, forgetSession, Forbidden, Unauthorized } from "./api";
 import { createRetry, type Retry } from "./retry";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor, type CalMode } from "./range";
-import { PhoneMenu, RangeSwitcher, SearchDialog, TabNav } from "./chrome";
+import { RangeSwitcher, SearchDialog, TabNav, usePhoneMenu } from "./chrome";
 import { onThemeChange, readTheme, watchTheme, type ThemeChoice } from "./theme";
 import { Empty, NoConnection, ScreenTitle, TabFrame } from "./components";
 import { CAL_MODE_KEY, readPref, TASKS_VIEW_KEY, writePref } from "./prefs";
@@ -122,6 +122,8 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
     if (h.kind === "taak") { setOpenCard(h.id); goTab("taken"); }
     else { setCalAnchor(h.day); setFocusDay(h.day); goTab("kalender"); }
   };
+  const menu = usePhoneMenu({ tabs: registry.topTabs, tab, onTab: goTab });
+  const sectionLabel = registry.topTabs.find((t) => t.id === tab)?.label ?? "";
   const ovRange = overviewRange(today, ovOffset);
   const switcher = tab === "overzicht"
     ? <RangeSwitcher label={rangeLabel(ovRange.from, ovRange.to)} onStep={(n) => setOvOffset(ovOffset + n)} onToday={() => setOvOffset(0)} />
@@ -132,15 +134,17 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
   return (
     <div class="shell" data-layout={layout} data-locked="true">
       <header class="topbar">
-        {phone ? null : <TabNav tabs={registry.topTabs} tab={tab} onTab={goTab} />}
+        {phone ? menu.button : <TabNav tabs={registry.topTabs} tab={tab} onTab={goTab} />}
+        {phone ? (tab === "meer" ? <div class="topbar-title" role="heading" aria-level={2} data-menu="current">{sectionLabel}</div> : <h1 class="topbar-title" data-menu="current">{sectionLabel}</h1>) : null}
         <span class="spacer" />
         {phone ? null : switcher}
         <button type="button" class="icon-btn search-btn" data-action="search" title={layout === "laptop" ? "⌘K" : undefined} onClick={() => setSearchOpen(true)}><span class="sr">Zoeken</span></button>
         <button type="button" class="plan" data-action="plan" onClick={(e) => openPlan(undefined, e)}>+ Plan</button>
       </header>
+      {phone ? menu.panel : null}
       {phone && switcher ? <div class="rangebar">{switcher}</div> : null}
       <main class="main">
-        {tab === "meer" ? null : <ScreenTitle phone={phone} class="sr">{registry.topTabs.find((t) => t.id === tab)?.label}</ScreenTitle>}
+        {tab === "meer" || phone ? null : <ScreenTitle phone={phone} class="sr">{registry.topTabs.find((t) => t.id === tab)?.label}</ScreenTitle>}
         {tab === "overzicht" ? <OverviewTab onUnauthorized={onUnauthorized} range={ovRange} shifted={ovOffset !== 0} newsOpen={newsOpen} onNewsToggle={setNewsOpen} onNotice={notify} onPlan={() => openPlan()} onOpenReview={(id) => openSection("controleren", id)} /> : null}
         {tab === "kalender" ? <CalendarTab onUnauthorized={onUnauthorized} anchor={calAnchor} mode={calMode} onMode={chooseCalMode} focusDay={focusDay} onPlanDay={(d, e) => openPlan(d, e)} /> : null}
         {tab === "toetsen" ? <TestsTab onUnauthorized={onUnauthorized} onNotice={notify} /> : null}
@@ -149,7 +153,6 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
         {featureTab ? <TabFrame>{(() => { const C = featureTab.component!; return <C key={featureTab.id} onUnauthorized={onUnauthorized} onNotice={notify} focusId={tabFocus} onOpenSection={openSection} onPlan={planFrom} />; })()}</TabFrame> : null}
         {extra.length ? <div class="extras">{extra.map((s) => { const C = s.component; return <C key={s.id} onUnauthorized={onUnauthorized} />; })}</div> : null}
       </main>
-      {phone ? <PhoneMenu tabs={registry.topTabs} tab={tab} onTab={goTab} /> : null}
       <ToastHost toast={toast} onDismiss={dismiss} />
       {planOpen ? <PlanSheet registry={registry} date={planDate} prefill={planPrefill} opener={planOpener} onNotice={notify} onClose={() => setPlanOpen(false)} /> : null}
       {searchOpen ? <SearchDialog onClose={() => setSearchOpen(false)} onPick={pick} onUnauthorized={onUnauthorized} /> : null}

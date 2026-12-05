@@ -195,13 +195,14 @@ describe("iPad shell (HC-24)", () => {
     expect(overviewRange("2026-11-25", 1)).toEqual({ from: "2026-12-07", to: "2026-12-20" });
   });
 
-  it("phone: no tab bar, a Menu button with the current section; top bar keeps only search and + Plan", () => {
+  it("phone: no tab bar, a hamburger, the section as heading, then search and + Plan", () => {
     const tree = shellWith(laptopReg, "phone");
     expect(findAll(tree, (p) => p["data-tabbar"] !== undefined)).toHaveLength(0);
     const btn = findAll(tree, (p) => p["data-menu"] === "button");
     expect(btn).toHaveLength(1);
     expect(btn[0]).toMatchObject({ "aria-label": "Menu", "aria-expanded": false });
-    expect(squash(text(tree))).toContain("Menu Overzicht");
+    expect(squash(text(tree))).toContain("Overzicht");
+    expect(squash(text(btn[0] as never))).not.toContain("Overzicht");
     expect(findAll(tree, (p) => p["data-layout"] === "phone")).toHaveLength(1);
     expect(findAll(tree, (p) => p["data-action"] !== undefined).map((p) => p["data-action"])).toEqual(["search", "plan"]);
     expect(findAll(shellWith(laptopReg, "tablet"), (p) => p["data-menu"] !== undefined)).toHaveLength(0);
@@ -393,10 +394,9 @@ describe("approved Dates (HC-53)", () => {
     expect(squash(text(<DateItem date={approved} kids={kids} />))).not.toMatch(/Bevestigd|Voorstel/);
     expect(squash(text(<DateItem date={toDateView(dateRow({ status: "confirmed" }))} kids={kids} />))).toMatch(/Bevestigd/);
   });
-  it("offers the manual action only when a handler is given, labelled by state", () => {
-    expect(squash(text(<DateItem date={approved} kids={kids} />))).not.toMatch(/Goedkeuring weghalen/);
-    expect(squash(text(<DateItem date={approved} kids={kids} onApproval={() => undefined} />))).toMatch(/Goedkeuring weghalen/);
-    expect(squash(text(<DateItem date={toDateView(dateRow({ status: "proposed" }))} kids={kids} onApproval={() => undefined} />))).toMatch(/Markeer als goedgekeurd/);
+  it("has no manual approve button (HC-57: reversed, approval comes from mail)", () => {
+    expect(squash(text(<DateItem date={approved} kids={kids} />))).not.toMatch(/Goedkeuring weghalen|Markeer als goedgekeurd/);
+    expect(squash(text(<DateItem date={toDateView(dateRow({ status: "proposed" }))} kids={kids} />))).not.toMatch(/Markeer als goedgekeurd/);
   });
   it("month-grid markers show ✓ in place of the kind marker for an approved Date", () => {
     expect(markerGlyphs([approved]).map((m) => m.glyph)).toEqual(["✓"]);

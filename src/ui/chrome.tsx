@@ -65,9 +65,9 @@ export function PhoneMenuPanel({ tabs, tab, onPick, onClose, panelRef }: { tabs:
   );
 }
 
-/** Phone (ADR 0015): replaces the bottom tab bar. One fixed 44 px "Menu" button, bottom-left, showing the current section; it opens
- *  a panel with all destinations. Escape, a tap outside and Back close it; focus goes into the panel and returns to the button. */
-export function PhoneMenu({ tabs, tab, onTab }: { tabs: TopTab[]; tab: TabId; onTab: (t: TabId) => void }) {
+/** Phone (ADR 0015, HC-57): the top bar's left hamburger (icon only, 44x44) and the panel it opens with all destinations (rendered right after the top bar).
+ *  Escape, a tap outside and Back close it; focus goes to the current row and returns to the hamburger. */
+export function usePhoneMenu({ tabs, tab, onTab }: { tabs: TopTab[]; tab: TabId; onTab: (t: TabId) => void }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement | null>(null);
@@ -84,7 +84,7 @@ export function PhoneMenu({ tabs, tab, onTab }: { tabs: TopTab[]; tab: TabId; on
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
   }, [open]);
-  useEffect(() => { // a tap anywhere outside the panel and the Menu button (the page itself too) closes the menu
+  useEffect(() => { // a tap anywhere outside the panel and the hamburger (the page itself too) closes the menu
     if (!open) return;
     const away = (e: Event) => {
       const t = e.target as Node | null;
@@ -94,15 +94,14 @@ export function PhoneMenu({ tabs, tab, onTab }: { tabs: TopTab[]; tab: TabId; on
     document.addEventListener("click", away);
     return () => document.removeEventListener("click", away);
   }, [open]);
-  const label =tabs.find((t) => t.id === tab)?.label ?? "";
-  return (
-    <>
+  return {
+    button: (
       <button type="button" ref={button} class="phone-menu-btn" data-menu="button" aria-label="Menu" aria-expanded={open} aria-controls="phone-menu-panel" onClick={() => (open ? close() : setOpen(true))}>
-        <span class="burger" aria-hidden="true">{"☰"}</span><span>Menu</span><span class="muted" data-menu="current">{label}</span>
+        <span class="burger" aria-hidden="true">{"☰"}</span>
       </button>
-      {open ? <PhoneMenuPanel tabs={tabs} tab={tab} panelRef={panel} onClose={close} onPick={(t) => { close(); onTab(t); }} /> : null}
-    </>
-  );
+    ),
+    panel: open ? <PhoneMenuPanel tabs={tabs} tab={tab} panelRef={panel} onClose={close} onPick={(t) => { close(); onTab(t); }} /> : null,
+  };
 }
 
 export function RangeSwitcher({ label, onStep, onToday }: { label: string; onStep: (n: number) => void; onToday: () => void }) {

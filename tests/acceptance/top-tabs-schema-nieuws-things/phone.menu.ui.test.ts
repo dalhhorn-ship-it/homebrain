@@ -28,7 +28,7 @@ describe("HC-35 phone: the hamburger replaces the bottom bar", () => {
       const m = await app(vp);
       const hb = hamburger(m);
       expect(hb, "hamburger button named Menu").toBeTruthy();
-      expect(m.text([hb!]), "shows the current section").toContain("Overzicht");
+      expect(m.text(m.all((n) => String(n.props["class"] ?? "") === "topbar-title")), "shows the current section").toContain("Overzicht");
       for (const n of TAB_ORDER) expect(m.buttons().find((b) => m.text([b]) === n), `no tab/row '${n}' while the menu is closed`).toBeUndefined();
       const a = tapArea(m, hb!, vp.w);
       expect(a.width, "hamburger width").toBeGreaterThanOrEqual(44);
@@ -40,7 +40,7 @@ describe("HC-35 phone: the hamburger replaces the bottom bar", () => {
       }
       await open(m); await pick(m, "Taken");
       expect(hamburger(m), "still there on Taken").toBeTruthy();
-      expect(m.text([hamburger(m)!])).toContain("Taken");
+      expect(m.text(m.all((n) => String(n.props["class"] ?? "") === "topbar-title"))).toContain("Taken");
     });
   }
 
@@ -68,10 +68,10 @@ describe("HC-35 phone: the hamburger replaces the bottom bar", () => {
     const m = await app(P1);
     await open(m); await pick(m, "Schoolnieuws");
     expect(panelOpen(m), "menu closed").toBe(false);
-    expect(m.text([hamburger(m)!])).toContain("Schoolnieuws");
+    expect(m.text(m.all((n) => String(n.props["class"] ?? "") === "topbar-title"))).toContain("Schoolnieuws");
     await open(m); await pick(m, "Things to do");
     expect(panelOpen(m)).toBe(false);
-    expect(m.text([hamburger(m)!])).toContain("Things to do");
+    expect(m.text(m.all((n) => String(n.props["class"] ?? "") === "topbar-title"))).toContain("Things to do");
   });
 
   it("c17 + Scope: choosing Meer closes the menu and shows the Meer menu", async () => {
@@ -88,7 +88,7 @@ describe("HC-35 phone: the hamburger replaces the bottom bar", () => {
     const r = rows(m)[0]!;
     await pressKey(m, "Escape", pathTo(m, r));
     expect(panelOpen(m), "closed by Escape").toBe(false);
-    expect(m.text([hamburger(m)!]), "still on Taken").toContain("Taken");
+    expect(m.text(m.all((n) => String(n.props["class"] ?? "") === "topbar-title")), "still on Taken").toContain("Taken");
   });
 
   it("c17: a tap outside the panel closes the menu without navigating", async () => {
@@ -98,7 +98,7 @@ describe("HC-35 phone: the hamburger replaces the bottom bar", () => {
     const main = m.all((n) => n.tag === "main")[0]!;
     await tapAt(m, pathTo(m, main));
     expect(panelOpen(m), "closed by a tap outside").toBe(false);
-    expect(m.text([hamburger(m)!]), "still on Taken").toContain("Taken");
+    expect(m.text(m.all((n) => String(n.props["class"] ?? "") === "topbar-title")), "still on Taken").toContain("Taken");
   });
 
   it("c19: the hamburger has an accessible name and aria-expanded that follows the menu state", async () => {

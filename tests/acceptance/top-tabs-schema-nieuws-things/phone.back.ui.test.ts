@@ -22,7 +22,7 @@ describe("HC-35 phone: Back closes the menu", () => {
     expect(panelOpen(m), "menu open").toBe(true);
     (globalThis as any).history.back(); await settleAll(m);
     expect(panelOpen(m), "closed by Back").toBe(false);
-    expect(m.text([hamburger(m)]), "still on Taken").toContain("Taken");
+    expect(m.text(m.all((n: any) => String(n.props["class"] ?? "") === "topbar-title")), "still on Taken").toContain("Taken");
     expect(spy.left, "the app was not left").toBe(false);
     expect(String(hamburger(m).props["aria-expanded"])).toBe("false");
   });

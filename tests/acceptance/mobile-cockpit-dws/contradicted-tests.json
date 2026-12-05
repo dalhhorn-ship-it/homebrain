@@ -3,7 +3,7 @@
   "bso-approval-in-agenda/approval.test.ts:118 and :139 c9",
   "bso-approval-in-agenda/ui.test.ts:63 c9"
  ],
- "SUPERSEDED by slice 1 (coordinator decision, design area B): hamburger becomes icon-only (aria-label Menu), section name is a heading in the top bar; the HC-35 assertions that the hamburger text contains the section name no longer hold": [
+ "RETIRED 2026-12-05 by HC-57 (not deleted: the lines asserting hamburger text now assert the top-bar heading text, so Escape/Back/tap-outside/choose-row coverage is kept); SUPERSEDED by slice 1 (coordinator decision, design area B): hamburger becomes icon-only (aria-label Menu), section name is a heading in the top bar; the HC-35 assertions that the hamburger text contains the section name no longer hold": [
   "top-tabs-schema-nieuws-things/phone.menu.ui.test.ts:27-44 c15 (P1,P2): expect(m.text([hb])).toContain('Overzicht') / 'Taken'",
   "top-tabs-schema-nieuws-things/phone.menu.ui.test.ts:71,74 c17: hamburger text contains the chosen section",
   "top-tabs-schema-nieuws-things/phone.menu.ui.test.ts:91,101 c17: still on Taken via hamburger text",

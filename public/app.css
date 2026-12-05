@@ -60,14 +60,14 @@ ul { list-style: none; margin: 0; padding: 0; }
 
 /* Phone: single column, bottom tab bar; the page body scrolls inside .main, panes stack. */
 /* Phone menu (ADR 0015): a fixed 44 px "Menu" button bottom-left replaces the tab bar; its panel lists every destination. */
-.phone-menu-btn { position: fixed; z-index: 4; left: var(--space-3); bottom: calc(var(--space-3) + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: var(--space-2); max-width: calc(100vw - 2 * var(--space-3)); min-height: var(--control-touch); padding: 0 var(--space-3); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-full); cursor: pointer; }
-.phone-menu-btn .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.phone-menu-back { position: fixed; inset: 0; z-index: 5; background: rgba(0, 0, 0, 0.3); display: flex; align-items: flex-end; justify-content: flex-start; }
-.phone-menu { display: flex; flex-direction: column; width: min(320px, 100vw); max-height: 100%; overflow-y: auto; margin: 0 0 calc(var(--space-3) + var(--control-touch) + var(--space-2) + env(safe-area-inset-bottom)) var(--space-3); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); }
-.phone-menu button { min-height: var(--control-touch); height: var(--control-touch); padding: 0 var(--space-3); text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.phone-menu-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--control-touch); height: var(--control-touch); padding: 0; background: none; border: 0; border-radius: var(--radius-sm); font-size: 22px; line-height: 1; cursor: pointer; color: var(--ink); }
+.topbar-title { flex: 0 1 auto; min-width: 0; margin: 0; font-size: 18px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone-menu-back { position: fixed; inset: 0; z-index: 5; background: rgba(0, 0, 0, 0.3); display: flex; align-items: flex-start; justify-content: flex-start; }
+.phone-menu { display: flex; flex-direction: column; width: calc(100vw - 2 * var(--space-3)); max-height: calc(8 * 48px); overflow-y: auto; margin: calc(var(--bar-h) + var(--space-1)) 0 0 var(--space-3); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); }
+.phone-menu button { min-height: 48px; height: 48px; padding: 0 var(--space-3); text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .phone-menu button:last-child { border-bottom: 0; }
 .phone-menu button[aria-current="page"] { font-weight: 600; background: var(--surface-hover); box-shadow: inset 3px 0 0 var(--beacon); }
-[data-layout="phone"] .main { padding-bottom: calc(var(--control-touch) + var(--space-4) + env(safe-area-inset-bottom)); }
+[data-layout="phone"] .main { padding-bottom: env(safe-area-inset-bottom); }
 [data-layout="phone"] .body.split { display: block; overflow-y: auto; }
 [data-layout="phone"] .pane, [data-layout="phone"] .right { display: block; min-height: auto; }
 [data-layout="phone"] .right { border-left: 0; }
@@ -306,7 +306,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .task-row .due { white-space: nowrap; }
 .drafts-head { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--control-touch); padding: 0; background: none; border: 0; color: var(--ink); font-size: 13px; text-align: left; cursor: pointer; }
 .drafts > .rows { margin-bottom: var(--space-2); }
-[data-layout="phone"] .toast-host { bottom: calc(var(--space-3) + var(--control-touch) + var(--space-2) + env(safe-area-inset-bottom)); } /* clear of the fixed Menu button */
+[data-layout="phone"] .toast-host { bottom: auto; top: calc(56px + var(--space-2)); } /* HC-57: nothing is fixed at the bottom on a phone; toasts sit under the top bar */
 [data-layout="phone"] .extras { padding-block: 0; }
 /* Taken sub-bar wraps (switch and filters stay in view); chips and switch get a thumb-sized tap area */
 [data-layout="phone"] .subbar { flex-wrap: wrap; justify-content: flex-start; overflow-x: visible; padding-block: var(--space-1); }
@@ -385,6 +385,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 [data-layout="phone"] .plan, [data-layout="phone"] .range-label, [data-layout="phone"] .hit, [data-layout="phone"] .btn.slim { min-height: var(--control-touch); }
 [data-layout="phone"] .range-label { min-width: var(--control-touch); }
 [data-layout="phone"] .chip, [data-layout="phone"] .seg button { min-width: var(--control-touch); }
+[data-layout="phone"] .topbar { --bar-h: 56px; }
 [data-layout="phone"] .topbar .plan, a.plan { display: inline-flex; align-items: center; justify-content: center; }
 [data-layout="phone"] .news-head { min-height: var(--control-touch); }
 [data-layout="phone"] .search-input { min-height: var(--control-touch); font-size: 16px; }
