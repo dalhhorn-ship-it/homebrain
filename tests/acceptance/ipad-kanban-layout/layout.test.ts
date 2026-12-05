@@ -143,10 +143,14 @@ describe("HC-24 iPad layout shell", () => {
     await m.click(burger!);
     expect(m.buttons(hoofdmenu(m)!.kids).map((b) => m.text([b]))).toEqual(["Overzicht", "Kalender", "Toetsen", "Taken", "Meer"]);
     await m.click(m.buttons(hoofdmenu(m)!.kids).find((b) => m.text([b]) === "Overzicht")!); // choose a row: the menu closes
+    // RETARGETED by HC-60 (PRD mobile-cockpit-dws c14): the phone order is now Vandaag, ..., Mijn taken, Schoolnieuws, Komende afspraken.
     const flat = order(m);
-    const news = m.all((n) => /Schoolnieuws/.test(nameOf(n)) && n.props["aria-expanded"] !== undefined)[0]!;
-    expect(flat.indexOf(pane(m, "agenda"))).toBeLessThan(flat.indexOf(pane(m, "tasks")));
-    expect(flat.indexOf(pane(m, "tasks"))).toBeLessThan(flat.indexOf(news));
+    const head = (re: RegExp) => m.all((n) => /^(h[1-6]|button)$/.test(n.tag) && re.test(nameOf(n)))[0]!;
+    const [vandaag, taken, news, komende] = [/^Vandaag/, /^Mijn taken/, /^Schoolnieuws/, /^Komende afspraken/].map((r) => flat.indexOf(head(r)));
+    expect(vandaag).toBeGreaterThanOrEqual(0);
+    expect(vandaag).toBeLessThan(taken);
+    expect(taken).toBeLessThan(news);
+    expect(news).toBeLessThan(komende);
   });
 
   it("c12: Zoeken dialog filters dates and open tasks case-insensitively (min 2 chars) and shows Niets gevonden", async () => {

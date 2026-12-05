@@ -12,5 +12,13 @@
  "STALE, still passes: bottom 44 px Menu reserve assumption (no bottom button any more)": [
   "mobile-ux-act-paths/overzicht-nieuws.ui.test.ts:75-86 c39",
   "mobile-ux-act-paths/kalender-polish.ui.test.ts:119-123 c56"
+ ],
+ "HC-60 (PRD mobile-cockpit-dws c14, phone Overzicht cockpit): RETARGETED, assertions kept but moved to the new phone design": [
+  "ipad-kanban-layout/layout.test.ts c11: phone order agenda->tasks->news now Vandaag -> Mijn taken -> Schoolnieuws -> Komende afspraken",
+  "mobile-ux-act-paths/connection.ui.test.ts c47, c48: 'Agenda' text on phone Overzicht now 'Vandaag' (offline/retry behaviour unchanged)",
+  "mobile-ux-act-paths/overzicht-nieuws.ui.test.ts c42-c45 (overzicht variants): Schoolnieuws is collapsed on phone, so the toggle is opened first; assertions unchanged"
+ ],
+ "HC-60 RETIRED (removed from manifest, baseline and test): the phone Overzicht now leads with Vandaag and Jouw aandacht, so 'three dates in the first viewport' no longer holds; row height c40 stays": [
+  "mobile-ux-act-paths/overzicht-nieuws.ui.test.ts c39 (360px)"
  ]
 }

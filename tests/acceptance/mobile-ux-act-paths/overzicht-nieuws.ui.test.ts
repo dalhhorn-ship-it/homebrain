@@ -41,6 +41,8 @@ async function toNews(where: Where, items: ReturnType<typeof summary>[], vp: VP 
   installEnv(vp); loadNews(items);
   const m = await mountApp(vp);
   if (where === "meer") await gotoTab(m, "Schoolnieuws"); // HC-35 c7: Schoolnieuws is a top tab now, not a Meer section
+  // RETARGETED by HC-60 (PRD mobile-cockpit-dws c14): on a phone the Overzicht block is collapsed by default, so open its toggle first; the assertions are unchanged.
+  else if (vp.layout === "phone") { const t = m.all((n) => n.tag === "button" && /^Schoolnieuws/.test(visibleName(n)))[0]; if (t) await m.click(t); }
   return m;
 }
 const WHERES: Where[] = ["overzicht", "meer"];
@@ -66,26 +68,7 @@ const taskRows = (m: Mount) => m.all((n) => n.tag === "li" && textOf(n).includes
 
 describe("HC-32 slice 6: Overzicht density on a phone", () => {
   for (const vp of [P1, P2]) {
-    if (vp.w === P1.w) it(`c39: the first viewport of Overzicht shows the next three dates and the count or first row of my open tasks (${vp.w}px)`, async () => {
-      installEnv(vp); loadDense();
-      const m = await mountApp(vp);
-      const main = m.all((n) => n.tag === "main")[0]!;
-      const header = m.all((n) => n.tag === "header")[0]!;
-      const top = layoutTree(m, header, vp.w, vp.w).get(header)?.h ?? 48;
-      // HC-35 c15: no bottom tab bar on phone any more; what sits at the bottom is the 44 px "Menu" button
-      const bar = 44;
-      const rec = layoutTree(m, main, vp.w, vp.w, top);
-      const bottom = vp.h - bar;
-      const rows = agendaRows(m);
-      expect(rows.length, "agenda rows").toBeGreaterThanOrEqual(5);
-      const third = rec.get(rows[2]!)!;
-      expect(third.top + third.h, `third date ends at ${Math.round(third.top + third.h)} px, the first viewport ends at ${bottom} px`).toBeLessThanOrEqual(bottom);
-      const count = m.button(/^Mijn taken \(\d+\)/);
-      expect(count, "the 'Mijn taken (n)' count").toBeTruthy();
-      const first = taskRows(m)[0];
-      const seen = [count, first].filter(Boolean).map((n) => rec.get(n!)).filter(Boolean).some((b) => b!.top + b!.h <= bottom);
-      expect(seen, "the task count or the first task row ends inside the first viewport").toBe(true);
-    });
+    // c39 (first viewport shows three dates) RETIRED by HC-60: the phone cockpit leads with Vandaag and Jouw aandacht (PRD mobile-cockpit-dws c14); see contradicted-tests.json.
 
     it(`c40: an agenda row with a one-line title is at most 72 px high (${vp.w}px)`, async () => {
       installEnv(vp); loadDense();

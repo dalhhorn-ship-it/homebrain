@@ -42,7 +42,7 @@ describe("HC-32 slice 7: no connection is not logged out", () => {
     expect(m.text(), "not the login screen").not.toMatch(NOTSIGNED);
     wire.online = true;
     await m.click(retryBtn(m)!); await settleAll(m);
-    expect(m.text(), "the app opens after a retry").toContain("Agenda");
+    expect(m.text(), "the app opens after a retry").toContain("Vandaag");
     expect(m.text()).not.toMatch(OFFLINE);
     // a real 401 does show the login screen
     bootEnv(P1); loadData(); wire.unauth = true;
@@ -53,7 +53,7 @@ describe("HC-32 slice 7: no connection is not logged out", () => {
 
   it("c48: with the connection gone, switching tab replaces 'Laden...' with 'geen verbinding' and a retry within 5 seconds", async () => {
     const m = await app(true);
-    expect(m.text()).toContain("Agenda");
+    expect(m.text()).toContain("Vandaag");
     wire.online = false;
     await gotoTab(m, "Toetsen");
     await wait(m, 5000);
