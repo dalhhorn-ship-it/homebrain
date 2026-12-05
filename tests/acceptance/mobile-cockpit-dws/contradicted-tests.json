@@ -1,0 +1,16 @@
+{
+ "hc35_c15_to_c17_hamburger_shows_section_name_text (conflict only if slice 1 moves the section name out of the hamburger)": [
+  "top-tabs-schema-nieuws-things/phone.menu.ui.test.ts:27-44 c15 (P1,P2): expect(m.text([hb])).toContain('Overzicht') / 'Taken'",
+  "top-tabs-schema-nieuws-things/phone.menu.ui.test.ts:71,74 c17: hamburger text contains the chosen section",
+  "top-tabs-schema-nieuws-things/phone.menu.ui.test.ts:91,101 c17: still on Taken via hamburger text",
+  "top-tabs-schema-nieuws-things/phone.back.ui.test.ts:25 c17: hamburger text contains 'Taken' after Back"
+ ],
+ "bottom_reserve_assumption_stale_but_not_failing (a bottom 44 px Menu button is assumed; with no bottom button these still pass, only conservative)": [
+  "mobile-ux-act-paths/overzicht-nieuws.ui.test.ts:75-86 c39",
+  "mobile-ux-act-paths/kalender-polish.ui.test.ts:119-123 c56"
+ ],
+ "hbc53_manual_approval_button (not a conflict: these call POST /dates/:id/approve|unapprove, routes the PRD keeps, and check the pill; no UI button is clicked)": [
+  "bso-approval-in-agenda/approval.test.ts:118 and :139 c9",
+  "bso-approval-in-agenda/ui.test.ts:63 c9"
+ ]
+}

@@ -2072,6 +2072,134 @@
       "reference": null,
       "sha": "6d9f2f6"
     },
+    "mobile-cockpit-dws/phone.back.ui.test::HC-57 c3: Back closes the panel > c3: Back closes the open panel, stays on the section and does not leave the app": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "64c4c07"
+    },
+    "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Kalender the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (360px)": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "64c4c07"
+    },
+    "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Kalender the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (390px)": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "64c4c07"
+    },
+    "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Mijn week the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (360px)": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "64c4c07"
+    },
+    "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Mijn week the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (390px)": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "64c4c07"
+    },
+    "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Overzicht the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (360px)": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "64c4c07"
+    },
+    "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Overzicht the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (390px)": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "64c4c07"
+    },
+    "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Taken the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (360px)": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "64c4c07"
+    },
+    "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Taken the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (390px)": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "64c4c07"
+    },
+    "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c3: opening and closing the panel > c3: Escape closes the panel and the section stays": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "64c4c07"
+    },
+    "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c3: opening and closing the panel > c3: a tap outside the panel closes it without navigating": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "64c4c07"
+    },
+    "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c3: opening and closing the panel > c3: tapping the hamburger opens the panel under the top bar, aria-controls points at it, the current section is the aria-current row": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "64c4c07"
+    },
+    "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: Kalender shows no 'Markeer als goedgekeurd' / 'Goedkeuring weghalen', in week and month view (1280px)": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "64c4c07"
+    },
+    "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: Kalender shows no 'Markeer als goedgekeurd' / 'Goedkeuring weghalen', in week and month view (360px)": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "64c4c07"
+    },
+    "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: Kalender shows no 'Markeer als goedgekeurd' / 'Goedkeuring weghalen', in week and month view (820px)": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "64c4c07"
+    },
+    "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: in Kalender the approved Date still reads Goedgekeurd and the others Voorstel / Bevestigd (laptop)": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "64c4c07"
+    },
     "mobile-ux-act-paths/connection.ui.test::HC-32 slice 7: Back closes what is open, nothing is stored > c51: browser Back closes an opened Meer section and shows the Meer menu": {
       "before": "fail",
       "criterion": "51",
@@ -7152,6 +7280,39 @@
       },
       "prd": "docs/specs/mijn-week-tab-print-margins-theme.md"
     },
+    "mobile-cockpit-dws": {
+      "criteria": {
+        "1": [
+          "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: Kalender shows no 'Markeer als goedgekeurd' / 'Goedkeuring weghalen', in week and month view (1280px)",
+          "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: Kalender shows no 'Markeer als goedgekeurd' / 'Goedkeuring weghalen', in week and month view (360px)",
+          "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: Kalender shows no 'Markeer als goedgekeurd' / 'Goedkeuring weghalen', in week and month view (820px)",
+          "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: Mijn week shows no manual approval control (1280px)",
+          "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: Mijn week shows no manual approval control (360px)",
+          "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: Mijn week shows no manual approval control (820px)",
+          "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: Overzicht shows no manual approval control and keeps the Goedgekeurd and Voorstel/Bevestigd pills (1280px)",
+          "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: Overzicht shows no manual approval control and keeps the Goedgekeurd and Voorstel/Bevestigd pills (360px)",
+          "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: Overzicht shows no manual approval control and keeps the Goedgekeurd and Voorstel/Bevestigd pills (820px)",
+          "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: in Kalender the approved Date still reads Goedgekeurd and the others Voorstel / Bevestigd (laptop)"
+        ],
+        "2": [
+          "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Kalender the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (360px)",
+          "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Kalender the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (390px)",
+          "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Mijn week the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (360px)",
+          "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Mijn week the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (390px)",
+          "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Overzicht the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (360px)",
+          "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Overzicht the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (390px)",
+          "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Taken the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (360px)",
+          "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Taken the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (390px)"
+        ],
+        "3": [
+          "mobile-cockpit-dws/phone.back.ui.test::HC-57 c3: Back closes the panel > c3: Back closes the open panel, stays on the section and does not leave the app",
+          "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c3: opening and closing the panel > c3: Escape closes the panel and the section stays",
+          "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c3: opening and closing the panel > c3: a tap outside the panel closes it without navigating",
+          "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c3: opening and closing the panel > c3: tapping the hamburger opens the panel under the top bar, aria-controls points at it, the current section is the aria-current row"
+        ]
+      },
+      "prd": "docs/specs/mobile-cockpit-dws.md"
+    },
     "mobile-ux-act-paths": {
       "criteria": {
         "1": [
@@ -8386,6 +8547,14 @@
       "The import command's name, CLI (flags, dry-run, allowlist input, payload path) and module path are not stated, so c1-c11 and c13-c14 cannot be written against a public interface. Please add them to the PRD (for example scripts/mail-import.ts with exported planImport(payloads, env) and a --dry-run flag).",
       "c12: only 'a gitignore entry for the local payload folder' is required; the test assumes the 'e.g.' path .local/mail-import/. The address scan treats example.* and voorbeeld.nl (a placeholder in docs/specs/landing-page.md) as allowed.",
       "c13: the existing demo seed (src/features/views/demo.ts) already shows summaries and a review item, so a test would pass before the build; fixture-based seeding needs a stated fixture name to be testable."
+    ],
+    "mobile-cockpit-dws": [
+      "c1: 'Date row in Mijn week': Mijn week renders no approval control today, so the Mijn week and Overzicht c1 tests pass before the build (rejected passes-without-behaviour, kept in the dir, not admitted); only Kalender is locked by an admitted c1 test. Does the PRD want more (e.g. the HC-53 onApproval prop removed from DateItem)? That is an implementation point, not tested.",
+      "c2: 'the section name' is not given markup: tests look for a non-button element inside the top bar header whose text equals the tab name (Overzicht, Mijn week, Kalender, Taken). Is it an h1? Must it be exactly the tab label?",
+      "c2: 'search' has no accessible name in the PRD: tests find the button whose label or text matches /zoek|search/i (today 'Zoeken'). 'nothing is fixed at the bottom' is tested as: no element with computed position fixed and a bottom value, while the panel is closed.",
+      "c2/c3: the hamburger MAY keep showing the current section name as text (HC-35 c15 today) or become icon-only; the PRD does not say. Admitted HC-35 tests phone.menu.ui.test c15/c16/c17 and phone.back c17 assert the hamburger text contains the section. If the section name leaves the hamburger these must be superseded (see contradicted-tests.json).",
+      "c3: 'focus moves to the current row' and 'focus returns to the hamburger' are not observable in the vnode renderer: manual. 'outside tap' and 'Back' closing are tested; 'opens under the top bar' only as DOM order after the header (no pixel check).",
+      "c3: 'existing phone-nav criteria 15-17 still pass' conflicts in part with c2 for the HC-35 c15 test 'a 44 px Menu button showing the current section' only if the section name leaves the hamburger (see above)."
     ],
     "mobile-ux-act-paths": [
       "c1: where the Controleren list opens (Meer tab, a section, or an overlay) is not stated. Assumption: tests only require that the proposals are listed and the Meer menu entries (Schoolnieuws, Automatisering) are NOT shown.",
