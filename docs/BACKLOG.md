@@ -10,7 +10,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [ ] SET-3 Test command and CI green (S) #quality
 
 ## Milestone: M1 — Phase 1: quiet family copilot live (target: 2026-12-18)
-> Sequence: walking skeleton and threat model first (deploy path and mail/injection risks are the biggest unknowns); then data model and login; triage is the riskiest value slice so it comes before the UI, fed by anonymised fixtures; the app shell then shows real data; calendar OAuth (3 calendars) next; digest, print and wall are cheap read-only views on the same data; audit gates release. Push notifications (P1) are moved to M2: they need a PWA/permission stack and are not in the First milestone.
+> Sequence (done): skeleton + threat model, data + login, triage, app shell, delivery.
 - [x] HC-1 Walking skeleton: empty app on preview URL, CI green, test command (S) #foundation (maps to SET-3) (docs/specs/hc-phase1-foundation.md)
 - [x] HC-2 Threat model, L3: mail ingest, prompt injection, OAuth scopes, kids' data (S) #security (after: HC-1) (docs/decisions/0003-threat-model.md)
 - [x] HC-3 Data foundation: Dates, Cards, summaries, review queue schema, kids and group mapping (M) #foundation (after: HC-1) (docs/specs/hc-phase1-foundation.md)
@@ -62,7 +62,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [x] HC-32 Social Schools klassenbrief card: "Klassenbrief in Drive-map zetten" with Dan as owner, server-controlled (S) (docs/specs/socialschools-drive-card.md)
 
 ## Milestone: M6 — Phone act paths (target: 2026-12-18)
-> Sequence: quick fixes first (two reproducible defects), then forms, then Taken on a phone (slices 1-3 are the minimum before 19 Dec), then Controleren with context, Loui's week and wall setup (after HC-28 slice 2), then read-side polish, connection handling and Kalender last.
+> Sequence: quick fixes, forms, Taken on a phone, Controleren, Loui's week, polish.
 
 - [x] HC-33 Phone act paths, UX review 2026-11-30 items 1-11 in 8 slices: quick fixes, phone forms, Taken on a phone, Controleren with context, Loui's week and wall setup, Overzicht + Schoolnieuws, poor connection, Kalender + touch targets + wording (L) — all 8 slices built and merged 2026-12-01 (criteria 1-66; shortcuts TD-044, TD-054..TD-056) (docs/specs/mobile-ux-act-paths.md)
 - [x] HC-34 Toets date as a subtitle on every linked task card: "Toets: di 8 dec" in Bord, Lijst and Overzicht (S) (docs/specs/kanban-toets-subtitle.md)
