@@ -13,7 +13,7 @@ const isBring = (t: string) => /meenemen/i.test(t);
 export function PhoneWeek({ weeks }: { weeks: MyWeek[] }) {
   const first = weeks[0]!;
   const kids = first.kids as never;
-  useEffect(() => { document.getElementById("mw-today")?.scrollIntoView?.({ block: "start" }); }, [first.week.monday, first.today]);
+  useEffect(() => { if (typeof document !== "undefined" && typeof document.getElementById === "function") document.getElementById("mw-today")?.scrollIntoView?.({ block: "start" }); }, [first.week.monday, first.today]);
   return (
     <div class="board phone-week">
       <div class="pw-days">
