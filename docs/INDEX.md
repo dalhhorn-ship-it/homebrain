@@ -61,6 +61,7 @@
 | docs/policies/token-economy.md | 35 | Spend tokens on decisions,… |
 | docs/proposed-automations.md | 60 | Proposed Claude automations |
 | docs/reference/copilothome/design-system/README.md | 78 | docs/reference/copilothome/de… — sections: Principles:3, Content…:10, Color:21, Typography:32, Spacing and…:42, Shape and depth:49, Motion:55, Iconography:61, Using the…:69 |
+| docs/reviews/review-2026-12-05-hc57-61.md | 9 | Review HC-57..HC-61 (mobile… |
 | docs/reviews/ux-review-2026-11-30-a.md | 63 | Part of [the UX review… — sections: 1. Taken opens…:5, 2. + Plan and…:19, 3. The…:34, 4. The Kind /…:54 |
 | docs/reviews/ux-review-2026-11-30-b.md | 66 | Part of [the UX review… — sections: 5. Loui's week…:5, 6. On a phone,…:22, 7. Actions…:34, 8. A dropped…:50 |
 | docs/reviews/ux-review-2026-11-30-c.md | 59 | Part of [the UX review… — sections: 9.…:5, 10. Kalender…:18, 11. Touch…:31, Leave alone:54 |
