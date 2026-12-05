@@ -93,7 +93,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [x] HC-59 Day a Week School for Loui: 19 Tuesdays 2027 08:45-14:45, teal, replaces School, Schema list (M) (docs/specs/mobile-cockpit-dws.md)
 - [x] HC-60 Overzicht cockpit on phone (L) (docs/specs/mobile-cockpit-dws.md)
 - [x] HC-61 Swipe: Verwijderen (soft delete, undo) and Klaar on phone (L) (docs/specs/mobile-cockpit-dws.md)
-- [x] HC-62 Instellingen as a real screen: own menu entry/gear, six sections, auto-save; matrix as cards on phone (M) (docs/specs/settings-screen.md) built 2026-12-05 (c6d7228, c10 scoped d3c5285)
+- [x] HC-62 Instellingen as own screen (docs/specs/settings-screen.md)
 - [x] HC-63 Tick tasks in phone Mijn week (parent app); amends HC-40 c15 (S) (docs/specs/wallboard-both-kids.md)
 
 ## Milestone: M3 — Landing page
