@@ -1,24 +1,21 @@
-# Handoff — 2026-12-02 — HC-56 + audit fixes on main (561e776); automations live
+# Handoff — 2026-12-05 — HC-57..61 mobile cockpit + DWS (approved, build starting)
+
+## Task
+Dan (2026-12-05): Loui's Day a Week School dates in a different colour replacing his school + listed in Schema; phone Overzicht as cockpit; hamburger in top bar; Mijn week vertical on phone; remove "Markeer als goedgekeurd"; swipe to delete/done.
 
 ## State
-- main = 6f36116 (near-duplicates HC-55, group prefix HC-54; migration 0030 live, d1_migrations id 24). Before: HC-51..53 from another session (0029_date_approved_at live). Work branch `claude/beautiful-babbage-m13cia` merged with main.
-- Automations live: env `homebrain` (host homebrain.dalhhorn.workers.dev, both tokens as network secrets with path prefixes). Triage trig_01CohGDBbWkK8WjisRqX61Ks 06:24, delivery trig_01C3VLqdpRbPHJEko4ZGoAUM 07:15 (enabled; parents table = only Dan active). SENDER_ALLOWLIST incl. Dan's address. Groups: "Groep 6" and "Groep 6B" -> loui.
-- 12 unknown_group review items (Klassenbrief 9/10, kid already set to Loui) wait for Dan's approval.
-- Agent `ux-ui-designer` (Dan 2026-12-01): always for larger UI/UX features, after PRD, before test-writer.
-- main = 561e776: HC-56 attachments (PDF/image/docx) + SQL guard (ADR 0021) + security audit 2026-12-02 fixes (docs/security/audit-2026-12-02.md; lead 2 backfill = TD-060; residual risks TD-061/062). Two stale admitted ids in triage-attachments (old c8 403, old zip-bomb title) remain: retiring them was blocked by the session's classifier; Dan chose to leave them.
-- Delivery 2026-12-02 07:15 ok: 20 events, attendees only Dan. 12 KB9/10 review items still open (Dan's approve did not persist?).
-- Open for Dan: parent B (Settings), TD-013 token length, delete GOOGLE_*/ADAPTERS secrets and env homebrain-delivery, "Systeem" label rename (owner decision).
+- PRD approved: docs/specs/mobile-cockpit-dws.md (answers: Tuesdays only, 08:45-14:45, mail dates swipe-deletable yes, Klaar swipe tasks only, hide range switcher on phone Overzicht; teal taken as approved). Design: docs/design/mobile-cockpit/design.md.
+- BACKLOG: HC-57 [~], HC-58..61 [ ] (commit 82182f6). No code yet.
+- Branch claude/focused-carson-21g3rg (= origin/main 248f13f + docs), uncommitted: none.
 
-## How to work here
-- PRD gate; exemptions dated (.factory/prd-exemption). Never edit tests/acceptance/** yourself; builder builds from PRD + CONTRACT.md without reading tests.
-- Other sessions push to main and pick HC ids and migration numbers too: fetch and check before numbering. Docs have token budgets (DEPLOY-CHECKLIST, BACKLOG ~3000; this note counts toward 2500 always-loaded).
-- Dan: plain Dutch, one recommendation, commands with `cd <folder> &&`.
-- 2026-12-03 INCIDENT: Dan got daily invite mails for holidays (20 creates 12-02, 28 update re-sends 12-03; no duplicate events). Delivery trigger DISABLED again. Proposal to Dan: holiday/study_day to Family calendar without attendees/notifications (PRD or waiver pending); 5 pending creates held.
+## Next steps
+1. HC-57 (S): rigor L3 -> test-writer writes tests/acceptance/mobile-cockpit-dws/ from PRD slice 1, second reading, `python3 scripts/acceptance.py admit <slug> --reference-dir DIR`; then developer builds (src/ui/components.tsx:86 approval button + onApproval wiring in Calendar.tsx; src/ui/chrome.tsx hamburger to top bar).
+2. Then HC-59 (DWS; Dan's priority value), HC-58, HC-60, HC-61 (61b needs Date soft-delete route; HC-53 spec item 5/crit 9 reversed — amend docs/specs/bso-approval-in-agenda.md).
+3. HC-59 migration: take next free number from origin/main at commit time (last 0030).
+4. Never push to main without Dan's ok; DoD: `python3 scripts/metrics.py test`, `bash scripts/check.sh`.
 
-<!-- auto-snapshot:start -->
-## Auto snapshot before compaction (2026-12-03 18:37 UTC, auto)
-- Branch: claude/beautiful-babbage-m13cia @ 5743e5a
-- Uncommitted: none
-- In progress/blocked (BACKLOG): HC-56 Triage reads attachments (PDF, images, Word) safely; SQL injection hardening (M) (docs/specs/triage-attachments.md); LP-1 Landing page as its own deploy (landing/, own Workers project + KV waitlist, fast track L1): Parent OS as a second brain that runs the household, with a "choose what lands in your calendar" demo (docs/specs/landing-page.md) (M); LP-2 Landing hero visual "Noise in, calm out": animated second-brain picture in the hero, NL and EN, whole site dark only, self-hosted fonts (docs/specs/landing-hero-visual.md) (M)
-- Last commits: 5743e5a chore: exemption for quiet holiday events | 4356588 chore: handoff (delivery paused: holiday invite mails) | 1d261de chore: handoff (HC-56 on main)
-<!-- auto-snapshot:end -->
+## Watch out
+- Local UI: `npm run dev` then http://localhost:8787/auth/dev-login (demo seed). Phone screenshots script: scratchpad shots2.js (may be gone).
+- Delivery trigger still DISABLED since 2026-12-03 holiday-invite incident (fix 248f13f on main); DWS must be quiet (no attendees) like holidays.
+- Open for Dan from before: parent B, TD-013, delete GOOGLE_*/ADAPTERS secrets, "Systeem" label, 12 KB9/10 review items.
+- Dan: plain Dutch, one recommendation, commands start with `cd <folder> &&` or work from any folder.
