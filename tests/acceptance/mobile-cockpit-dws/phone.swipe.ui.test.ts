@@ -27,7 +27,7 @@ const DATES = [
   dv({ id: "dHol", title: "Kerstvakantie Import", day: "2026-11-29", start: "2026-11-29", allDay: true, time: null, kind: "holiday", kidId: null }),
   dv({ id: "dStudy", title: "Studiedag Import", day: "2026-11-28", start: "2026-11-28", allDay: true, time: null, kind: "study_day", kidId: null }),
   dv({ id: "dMulti", title: "Schoolkamp Meerdaags", day: "2026-11-27", endDay: "2026-11-29", start: "2026-11-27", allDay: true, time: null }),
-  dv({ id: "dProp", title: "Voorstel Ouderavond", day: "2026-11-30", start: "2026-11-30T13:30:00Z", time: "14:30", status: "proposed" }),
+  dv({ id: "dProp", title: "Voorstel Ouderavond", day: "2026-11-28", start: "2026-11-28T13:30:00Z", time: "14:30", status: "proposed" }),
 ];
 const card = (o: Record<string, unknown>) => ({
   id: "c", title: "t", notes: "", due: null, owner: "Dan", column: "todo", done: false, type: "taak", kidId: null, testDateId: null, testDay: null, position: 1, source: null, mail: null, ...o,
