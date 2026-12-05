@@ -63,7 +63,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .phone-menu-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--control-touch); height: var(--control-touch); padding: 0; background: none; border: 0; border-radius: var(--radius-sm); font-size: 22px; line-height: 1; cursor: pointer; color: var(--ink); }
 .topbar-title { flex: 0 1 auto; min-width: 0; margin: 0; font-size: 18px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .phone-menu-back { position: fixed; inset: 0; z-index: 5; background: rgba(0, 0, 0, 0.3); display: flex; align-items: flex-start; justify-content: flex-start; }
-.phone-menu { display: flex; flex-direction: column; width: calc(100vw - 2 * var(--space-3)); max-height: calc(8 * 48px); overflow-y: auto; margin: calc(var(--bar-h) + var(--space-1)) 0 0 var(--space-3); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); }
+.phone-menu { display: flex; flex-direction: column; width: calc(100vw - 2 * var(--space-3)); max-height: calc(100dvh - var(--bar-h) - 2 * var(--space-3)); overflow-y: auto; margin: calc(var(--bar-h) + var(--space-1)) 0 0 var(--space-3); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); }
 .phone-menu button { min-height: 48px; height: 48px; padding: 0 var(--space-3); text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .phone-menu button:last-child { border-bottom: 0; }
 .phone-menu button[aria-current="page"] { font-weight: 600; background: var(--surface-hover); box-shadow: inset 3px 0 0 var(--beacon); }
