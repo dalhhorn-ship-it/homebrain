@@ -1,6 +1,6 @@
 # PRD: Instellingen as a real screen (reorganise existing settings)
 
-> Status: draft · Owner: product-manager · Backlog: M6 / HC-62 (slice 1 S/M: own destination, sections, saving; slice 2 S: matrix cards on phone) · Design: docs/design/settings-screen/design.md
+> Status: approved · 2026-12-05 · by user in chat ("Ok ga door", answers = recommended: own menu entry yes; Wandscherm/Automatisering in both places; hide n/a channels on phone; name "Wat de app verstuurt") · Owner: product-manager · Backlog: M6 / HC-62 (slice 1 S/M: own destination, sections, saving; slice 2 S: matrix cards on phone) · Design: docs/design/settings-screen/design.md
 
 ## Problem
 Dan, 2026-12-05: "Ik mis een goed settings screen, waar is dat gebleven". Settings exist but are scattered: Instellingen is the last row of Meer, shows one button, a theme row, "Ingelogd als Dan" and filler text. Ouders (HC-46) and the channel matrix (HC-38/HC-51) sit behind "Wat gaat waarheen": 4 taps from the phone. Labels are cryptic, feedback is doubled (toast plus inline line), a load error has no way out.
