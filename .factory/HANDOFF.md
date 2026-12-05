@@ -1,4 +1,4 @@
-# Handoff — 2026-12-05 — HC-57..61 on main (5acb3d4), deploy watching
+# Handoff — 2026-12-05 — HC-57..61 + review fixes live (main fc4f1c1); 2 fixes wait for Dan
 
 ## Task
 Dan (2026-12-05): Loui's Day a Week School dates in a different colour replacing his school + listed in Schema; phone Overzicht as cockpit; hamburger in top bar; Mijn week vertical on phone; remove "Markeer als goedgekeurd"; swipe to delete/done.
@@ -10,9 +10,9 @@ Dan (2026-12-05): Loui's Day a Week School dates in a different colour replacing
 - Branch claude/focused-carson-21g3rg (= origin/main 248f13f + docs), uncommitted: none.
 
 ## Next steps
-1. Confirm deploy of 5acb3d4 live (deploy-watcher); then check live D1: 19 rows kind='dws' after the 15-min cron (job dws-import).
-2. Migration 0031 applied live 2026-12-05 by Dan (first try failed on FK, fixed 0d? see git log; restore point 07:22:42Z).
-3. Optional: reviewer pass; second reading never ran for mobile-cockpit-dws tests. Dan to try swipe on his phone (TD-063/064).
+1. Waiting on Dan: (a) push menu fix 3e13c59 (all 9 menu rows, Meer/Instellingen) to main; (b) approve amending HC-40 c15 (docs/specs/wallboard-both-kids.md: parent app Mijn week read-only) so parents can tick tasks in phone Mijn week (built 570de90 + 0a? see git log; check.sh fails only on wallboard-both-kids mijn-week.ui c15 regression). On yes: amend PRD, test-writer retires/replaces c15, check.sh, push main (pushing main needs Dan's explicit ok each time).
+2. Live verified: 19 DWS rows (job dws-import 09:30Z), review ab5c201 (Review: ship).
+3. Dan to try swipe on phone (TD-063/064). Second reading never ran for mobile-cockpit-dws tests.
 
 ## Watch out
 - Local UI: `npm run dev` then http://localhost:8787/auth/dev-login (demo seed). Phone screenshots script: scratchpad shots2.js (may be gone).
