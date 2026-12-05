@@ -13,14 +13,20 @@ const isBring = (t: string) => /meenemen/i.test(t);
 export function PhoneWeek({ weeks, onTick }: { weeks: MyWeek[]; onTick?: (id: string, done: boolean) => Promise<boolean> }) {
   const first = weeks[0]!;
   // Optimistic ticks: shown at once, dropped again when the save fails or fresh data arrives.
-  const [ticks, setTicks] = useState<Record<string, boolean>>({});
-  useEffect(() => setTicks({}), [weeks]);
+  // Ticks belong to the data they were made on; fresh data (a new weeks array) drops them without an effect.
+  const [state, setState] = useState<{ src: MyWeek[]; ticks: Record<string, boolean> }>({ src: weeks, ticks: {} });
+  const ticks = state.src === weeks ? state.ticks : {};
+  const setTick = (id: string, v: boolean | null) => setState((s) => {
+    const base = s.src === weeks ? { ...s.ticks } : {};
+    if (v === null) delete base[id]; else base[id] = v;
+    return { src: weeks, ticks: base };
+  });
   const isDone = (t: { id: string; done: boolean }) => (t.id in ticks ? ticks[t.id]! : t.done);
   const toggle = async (t: { id: string; done: boolean }) => {
     if (!onTick) return;
     const next = !isDone(t);
-    setTicks((m) => ({ ...m, [t.id]: next }));
-    if (!(await onTick(t.id, next))) setTicks((m) => { const { [t.id]: _, ...rest } = m; return rest; });
+    setTick(t.id, next);
+    if (!(await onTick(t.id, next))) setTick(t.id, null);
   };
   const kids = first.kids as never;
   useEffect(() => { if (typeof document !== "undefined" && typeof document.getElementById === "function") document.getElementById("mw-today")?.scrollIntoView?.({ block: "start" }); }, [first.week.monday, first.today]);
