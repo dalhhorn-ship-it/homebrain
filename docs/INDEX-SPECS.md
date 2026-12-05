@@ -28,7 +28,7 @@
 | docs/specs/landing-hero-visual.md | 77 | PRD: Landing… — sections: Problem:5, Goal and…:8, Users…:11, Scope:16, Non-goals:30, Acceptanc…:38, UX /…:61, Risks…:66, Effort…:72, Open…:75 |
 | docs/specs/landing-page.md | 90 | PRD: Landing… — sections: Problem:7, Goal and…:10, Users:14, Scope:21, Non-goals:37, Hosting…:45, Acceptanc…:54, UX notes:68, Risks:74, Effort:81, Open…:84 |
 | docs/specs/mijn-week-tab-print-margins-theme.md | 66 | PRD: Mijn week… — sections: Problem:5, Goal and…:11, Users…:14, Scope:19, Non-goals:25, Acceptanc…:32, UX /…:49, Risks…:54, Effort…:59, Open…:62 |
-| docs/specs/mobile-cockpit-dws.md | 105 | PRD: Mobile… — sections: Problem:5, Goal and…:8, Users…:11, Scope:17, Non-goals:33, Amendment…:39, Acceptanc…:42, UX /…:78, Risks…:81, Effort…:88, Open…:91, Chat…:99 |
+| docs/specs/mobile-cockpit-dws.md | 107 | PRD: Mobile… — sections: Problem:5, Goal and…:8, Users…:11, Scope:17, Non-goals:33, Amendment…:39, Acceptanc…:42, UX /…:78, Risks…:81, Effort…:88, Open…:91, Chat…:101 |
 | docs/specs/mobile-ux-act-paths.md | 234 | PRD: Phone… — sections: Problem:7, Goal and…:10, Users…:13, Scope:23, Non-goals:54, Acceptanc…:62, Traceabil…:147, UX /…:166, Risks…:172, Effort…:180, Open…:192, Amendment…:204 |
 | docs/specs/parents-in-settings-and-holiday-kids.md | 68 | PRD: Parents… — sections: Problem:5, Goal and…:9, Users…:12, Scope:17, Non-goals:28, Acceptanc…:34, UX /…:50, Risks…:53, Effort…:60, Open…:63 |
 | docs/specs/quick-plan-modal.md | 55 | PRD: Quick… — sections: Problem:5, Goal and…:8, Users…:11, Scope:16, Non-goals:24, Acceptanc…:29, UX /…:43, Risks…:46, Effort…:49, Open…:52 |
