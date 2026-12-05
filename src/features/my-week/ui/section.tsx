@@ -1,6 +1,6 @@
 // Top tab "Mijn week" (HC-48; was Meer > Mijn week, HC-40, ADR 0018; registered by loui-week/ui/index.tsx, see there): the wall's week view for the parent, read-only. Filter Loui | Edial | Allebei (saved on this device,
 // ?kid= preselects), "<" "Vandaag" ">" within -4/+8 weeks, "Afdrukken (A4)". The wall link card and tick log are the Meer row "Wandscherm".
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 import { PRINT_HINT } from "../print-hint";
 import { api, usePoll } from "../../../ui/api";
 import { ErrorNote, Loading } from "../../../ui/components";
@@ -32,7 +32,9 @@ export function MyWeekSection(p: SectionProps) {
   const kid = choice === BOTH ? BOTH : seen && !seen.some(match) ? BOTH : choice;
   const q = `?kid=${encodeURIComponent(kid)}${week ? `&week=${week}` : ""}`;
   const { data, error, reload } = usePoll<WeekAnswer>(`/my-week/week${q}`, p.onUnauthorized);
-  const weeks = data ? weeksOf(data) : [];
+  // Stable per data so PhoneWeek keeps its optimistic ticks across unrelated re-renders.
+  const weeks = useMemo(() => (data ? weeksOf(data) : []), [data]);
+  const [tickError, setTickError] = useState<string | null>(null);
   const first = weeks[0];
   // Remember the kids of the last answer; set in an effect, not during render (HC-40 review).
   const kidsKey = first ? first.kids.map((k) => `${k.id}:${k.name}`).join("|") : "";
@@ -45,7 +47,7 @@ export function MyWeekSection(p: SectionProps) {
   const printLink = first ? <a class="btn" href={`/api/app/my-week/print?kid=${encodeURIComponent(printKid)}&week=${first.week.monday}`} target="_blank" rel="noopener">Afdrukken (A4)</a> : null;
   return (
     <div>
-      <ErrorNote message={data ? error : null} />
+      <ErrorNote message={tickError ?? (data ? error : null)} />
       <div class="filters" role="group" aria-label="Kind">
         {kids.map((k) => <button type="button" key={k.id} class="chip" aria-pressed={kid !== BOTH && match(k)} onClick={() => setChoice(k.id)}>{k.name}</button>)}
         {kids.length > 1 ? <button type="button" class="chip" aria-pressed={kid === BOTH} onClick={() => setChoice(BOTH)}>Allebei</button> : null}
@@ -58,7 +60,7 @@ export function MyWeekSection(p: SectionProps) {
         {first && !phone ? printLink : null}
       </div>
       {first && !phone ? <p class="muted">{PRINT_HINT}</p> : null}
-      {first ? phone ? <PhoneWeek weeks={weeks} onTick={(id, done) => api(`/views/cards/${id}/tick`, { method: "POST", body: { done } }).then(() => { void reload(); return true; }, () => false)} /> : <div class="board-scroll"><Board data={data!} /></div> : <Loading error={error} onRetry={reload} />}
+      {first ? phone ? <PhoneWeek weeks={weeks} onTick={(id, done) => api(`/views/cards/${id}/tick`, { method: "POST", body: { done } }).then(() => { setTickError(null); void reload(); return true; }, () => { setTickError("Aftikken is niet opgeslagen. Probeer het opnieuw."); return false; })} /> : <div class="board-scroll"><Board data={data!} /></div> : <Loading error={error} onRetry={reload} />}
       {first && phone ? <div class="pw-print">{printLink && <a class="pw-print-link" href={printLink.props.href} target="_blank" rel="noopener">Afdrukken (A4)</a>}<p class="muted">{PRINT_HINT}</p></div> : null}
     </div>
   );

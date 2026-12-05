@@ -80,7 +80,7 @@ export function PhoneWeek({ weeks, onTick }: { weeks: MyWeek[]; onTick?: (id: st
                 const done = isDone(t);
                 const body = <><span class="box" aria-hidden="true">{done ? "✓" : ""}</span><span class="label"><span class="t">{t.title}</span>{t.late && !done ? <span class="late">te laat</span> : null}</span></>;
                 return <li key={t.id}>{onTick
-                  ? <button type="button" class={`tile${done ? " done" : ""}`} data-id={t.id} role="checkbox" aria-checked={done} aria-label={`${t.title}${done ? ", klaar" : ""}`} onClick={() => void toggle(t)}>{body}</button>
+                  ? <button type="button" class={`tile${done ? " done" : ""}`} data-id={t.id} role="checkbox" aria-checked={done} aria-label={t.title} onClick={() => void toggle(t)}>{body}</button>
                   : <div class={`tile static${done ? " done" : ""}`} data-id={t.id}>{body}</div>}</li>;
               })}
             </ul>
