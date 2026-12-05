@@ -48,7 +48,7 @@ export const MailAnchor = ({ link }: { link: { href: string; label: string } }) 
 );
 
 /** Kind -> icon glyph (colour is set in the agenda CSS section via data-kind; the icon plus label carry the meaning). */
-export const KIND_ICONS: Record<string, string> = { study_day: "✎", holiday: "☀", birthday: "♥", event: "◆", deadline: "⚑", test: "✱", other: "○" };
+export const KIND_ICONS: Record<string, string> = { study_day: "✎", holiday: "☀", birthday: "♥", event: "◆", deadline: "⚑", test: "✱", other: "○", dws: "⚑" };
 
 const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
@@ -61,7 +61,7 @@ export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; to
   const kind = KIND_LABELS[d.kind] ?? d.kind;
   const multi = d.endDay && d.endDay > d.day ? formatDay(d.endDay).split(" ") : null;
   return (
-    <li class={`agenda-card${d.kind === "holiday" ? " holiday" : d.kind === "study_day" ? " study" : ""}`} data-kind={d.kind} data-today={isToday ? "true" : "false"} data-status={d.status}>
+    <li class={`agenda-card${d.kind === "holiday" ? " holiday" : d.kind === "study_day" ? " study" : d.kind === "dws" ? " dws" : ""}`} data-kind={d.kind} data-today={isToday ? "true" : "false"} data-status={d.status}>
       <div class="date-block" data-today={isToday ? "true" : "false"}>
         <span class="wd">{wd}</span><span class="dn">{dn}</span><span class="mo">{mo}</span>
       </div>
@@ -77,6 +77,7 @@ export const DateItem = (p: { date: DateView; kids: Kid[]; showDay?: boolean; to
         </span>
       </div>
       <span class="agenda-chips">
+        {d.kind === "dws" ? <span class="pill dws-pill"><span aria-hidden="true">⚑</span> DWS</span> : null}
         {isToday ? <Pill tone="beacon">Vandaag</Pill> : isTomorrow ? <Pill tone="advisory">Morgen</Pill> : null}
         {d.attend ? <Pill tone="clear">Ga ik</Pill> : null}
         {d.status === "proposed" && p.onOpenProposal

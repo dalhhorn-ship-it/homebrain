@@ -21,7 +21,7 @@ export interface DesiredEvent {
   notify?: boolean;
 }
 /** Date kinds published to the Family calendar without attendees and without any notification (incident 2026-12-03). */
-export const QUIET_KINDS: readonly string[] = ["holiday", "study_day"];
+export const QUIET_KINDS: readonly string[] = ["holiday", "study_day", "dws"];
 export const isQuietKind = (kind: string | null | undefined): boolean => !!kind && QUIET_KINDS.includes(kind);
 /** `key` is stable per published item (a Date id, or e.g. a holiday period id); `dateId` links back for display. */
 export interface DesiredItem { key: string; dateId?: string; event: DesiredEvent }

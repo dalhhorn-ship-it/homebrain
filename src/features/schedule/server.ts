@@ -7,7 +7,7 @@ import type { AppEnv, Feature } from "../../platform/feature";
 import { createStore } from "../../core/store";
 import { todayLocal } from "../../platform/clock";
 import { entryInput, exceptionSchema, type ScheduleEntry } from "./domain/schedule";
-import { holidaySpans, studyDays } from "./domain/week";
+import { dwsDays, holidaySpans, studyDays } from "./domain/week";
 import { z } from "zod";
 
 interface Row {
@@ -46,7 +46,7 @@ const one = async (db: Db, id: string) => { const r = await db.prepare("SELECT *
 app.get("/schedule", async (c) => {
   const store = createStore(c.get("db"), c.get("clock"));
   const [entries, dates, kids] = await Promise.all([listEntries(c.get("db")), store.listDates(), store.kids()]);
-  return c.json({ entries, holidays: holidaySpans(dates), studyDays: studyDays(dates), today: todayLocal(c.get("clock")), kids });
+  return c.json({ entries, holidays: holidaySpans(dates), studyDays: studyDays(dates), dwsDays: dwsDays(dates), today: todayLocal(c.get("clock")), kids });
 });
 
 app.post("/schedule", async (c) => {

@@ -10,7 +10,7 @@ export interface WeekTest { id: string; title: string }
 export interface WeekEvent { id: string; title: string; time: string | null }
 export interface WeekEntry { id: string; text: string; type: "sport" | "bso" }
 export interface WeekDay {
-  date: string; weekday: string; label: string; school: string | null; holiday: string | null;
+  date: string; weekday: string; label: string; school: string | null; holiday: string | null; /** HC-59: Day a Week School replaces the School line on this day (text, e.g. "08:45-14:45"). */ dwsText?: string | null;
   schedule: WeekEntry[]; tests: WeekTest[]; practise: string[]; bring: string[]; events: WeekEvent[];
 }
 export interface SoonItem { date: string; weekday: string; label: string; title: string; type: "toets" | "oefenen" | "deadline" }
@@ -63,8 +63,10 @@ export function buildLouiWeek(input: WeekInput): LouiWeek {
   const days: WeekDay[] = DAYS.map((weekday, i) => {
     const date = addDays(monday, i);
     const holiday = holidayOn(date);
-    const school = i < 5 ? (holiday ?? (i === 2 ? "School (korte dag)" : "School")) : null;
-    return { date, weekday, label: dayLabel(date), school, holiday, schedule: [], tests: [], practise: [], bring: [], events: [] };
+    const dwsDate = kid ? dates.find((d) => d.kind === "dws" && live(d) && d.visibility !== "work" && d.kid_id === kid && dateOf(d) === date) : undefined;
+    const dws = dwsDate ? `Day a Week School${dwsDate.all_day ? "" : ` ${timeOf(dwsDate)}${dwsDate.end ? `-${localParts(new Date(dwsDate.end)).time}` : ""}`}` : null;
+    const school = i < 5 && !dws ? (holiday ?? (i === 2 ? "School (korte dag)" : "School")) : null;
+    return { date, weekday, label: dayLabel(date), school, dwsText: dws, holiday, schedule: [], tests: [], practise: [], bring: [], events: [] };
   });
   const at = (date: string) => days.find((d) => d.date === date);
 
@@ -124,6 +126,7 @@ export function renderPrint(w: LouiWeek): string {
   const ic = (t: LineType) => (w.icons ? `<span class="ic" aria-hidden="true">${ICONS[t]}</span> ` : "");
   const body = w.days.map((d) => {
     const parts = [
+      d.dwsText ? `<p class="dws"><span class="dwsbox">DWS</span> ${esc(d.dwsText)}</p>` : "",
       d.school ? `<p class="${d.holiday ? "hol" : "sch"}">${ic("school")}${esc(d.school)}</p>` : d.holiday ? `<p class="hol">${esc(d.holiday)}</p>` : "",
       ...d.schedule.map((e) => `<p class="ev">${ic(e.type)}${esc(e.text)}</p>`),
       ...d.events.map((e) => `<p class="ev">${e.time ? `${esc(e.time)} ` : ""}${esc(e.title)}</p>`),
@@ -145,7 +148,7 @@ export function renderPrint(w: LouiWeek): string {
   return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(weekTitle(w))}</title>
 <style>@page{size:A4;margin:10mm}body{font:13pt/1.25 Arial,sans-serif;font-family:Arial,sans-serif;color:#000;background:#fff;margin:0}
 h1{font-size:20pt;margin:0 0 3mm}h2{font-size:15pt;border-bottom:1.5px solid #000;margin:2.5mm 0 1mm}h3{font-size:15pt;margin:3mm 0 1mm}p,ul{margin:.5mm 0}ul{list-style:none;padding:0}
-.test{break-inside:avoid;page-break-inside:avoid}section{break-inside:avoid}.hol{font-weight:bold}.quiet{color:#444}.noprint{margin-bottom:2mm}.ic{font-size:13pt}.box{font-size:14pt}
+.dwsbox{border:1.5px solid #000;padding:0 1.5mm;font-weight:bold}.test{break-inside:avoid;page-break-inside:avoid}section{break-inside:avoid}.hol{font-weight:bold}.quiet{color:#444}.noprint{margin-bottom:2mm}.ic{font-size:13pt}.box{font-size:14pt}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bar nav{display:flex;gap:6px;flex:1}
 @media screen{body{background:#f5f6f8;color:#15161a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;padding:12px 16px;max-width:760px;margin:0 auto}
 h1{font-size:22px}h2{font-size:16px;border-bottom:1px solid #e3e5ea}h3{font-size:16px}.quiet{color:#5a5f6a}.bar{margin-bottom:12px}

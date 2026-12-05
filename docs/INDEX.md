@@ -20,7 +20,7 @@
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded instructions.… |
 | docs/BACKLOG.md | 101 | Milestones and work items;… — sections: Milestone: M0…:7, Milestone: M1…:12, Milestone: M2…:39, Milestone: M4…:44, Milestone: M5…:51, Milestone: M6…:64, Milestone: M3…:97 |
-| docs/DEPLOY-CHECKLIST.md | 106 | For Dan, every deploy. Names… — sections: 1. One-time…:5, 2. Config…:18, 3. Database:44, 4. Go / no-go…:50, 5. Smoke test…:59, 6. Kill…:70, 7. Rollback plan:84, One-off:…:100, One-off:…:105 |
+| docs/DEPLOY-CHECKLIST.md | 107 | For Dan, every deploy. Names… — sections: 1. One-time…:5, 2. Config…:18, 3. Database:44, 4. Go / no-go…:51, 5. Smoke test…:60, 6. Kill…:71, 7. Rollback plan:85, One-off:…:101, One-off:…:106 |
 | docs/GOAL.md | 63 | Parent OS (`parent-os`,… — sections: Outcome:5, Users:16, Artifact type:22, Constraints:25, Risk profile:32, Acceptance…:39, Non-goals:48, First milestone:55, Open questions:58 |
 | docs/OPERATING-MODEL.md | 71 | How this project is built:… — sections: Path and rigor:5, Agents and…:11, Practices and…:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations…:68 |
 | docs/TECH-DEBT.md | 76 | Known shortcuts and their… — sections: Open:7, Resolved:45 |

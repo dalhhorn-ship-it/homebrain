@@ -29,14 +29,22 @@ export function holidaySpans(dates: HolidayDate[]): HolidaySpan[] {
     .map((d) => ({ from: dayOf(d.start, d.all_day), until: d.end ? dayOf(d.end, d.all_day) : dayOf(d.start, d.all_day) }));
 }
 
-/** Confirmed study days (kind "study_day"; a range counts every day) as { day, kidId|null }. Unconfirmed ones change nothing. */
+/** Confirmed study days (kind "study_day", and "dws" = Day a Week School, HC-59; a range counts every day) as { day, kidId|null }. Unconfirmed ones change nothing. */
 export function studyDays(dates: (HolidayDate & { kid_id?: string | null })[]): StudyDay[] {
-  return dates.filter((d) => d.kind === "study_day" && d.status === "confirmed" && d.visibility !== "work").flatMap((d) => {
+  return dates.filter((d) => (d.kind === "study_day" || d.kind === "dws") && d.status === "confirmed" && d.visibility !== "work").flatMap((d) => {
     const from = dayOf(d.start, d.all_day), until = d.end ? dayOf(d.end, d.all_day) : from;
     const out: StudyDay[] = [];
     for (let day = from, n = 0; day <= until && n < 62; day = addDays(day, 1), n++) out.push({ day, kidId: d.kid_id ?? null });
     return out;
   });
+}
+
+/** HC-59: a confirmed Day a Week School (kind "dws") day for a kid, with its local times ("08:45", "14:45"; null when all-day). */
+export interface DwsDay { day: string; kidId: string | null; from: string | null; until: string | null }
+export function dwsDays(dates: (HolidayDate & { kid_id?: string | null })[]): DwsDay[] {
+  return dates.filter((d) => d.kind === "dws" && d.status === "confirmed" && d.visibility !== "work")
+    .map((d) => ({ day: dayOf(d.start, d.all_day), kidId: d.kid_id ?? null, from: d.all_day ? null : localParts(new Date(d.start)).time, until: d.all_day || !d.end ? null : localParts(new Date(d.end)).time }))
+    .sort((a, b) => a.day.localeCompare(b.day));
 }
 
 /** Monday (civil date) of the week that contains `day`. */

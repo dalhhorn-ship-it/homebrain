@@ -71,7 +71,7 @@ export function buildDigest(i: DigestInput): Digest {
 
   const day = (d: DateRow) => (d.all_day ? d.start.slice(0, 10) : localParts(new Date(d.start)).date);
   const week = i.dates
-    .filter((d) => d.status !== "rejected" && d.visibility !== "work" && allow(d.kind) && day(d) >= monday && day(d) <= sunday)
+    .filter((d) => d.status !== "rejected" && d.visibility !== "work" && (d.kind === "dws" || allow(d.kind)) && day(d) >= monday && day(d) <= sunday)
     .sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
   const dateLines = week.map((d) => {
     const t = d.all_day ? "" : ` ${localParts(new Date(d.start)).time}`;

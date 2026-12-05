@@ -21,6 +21,10 @@
 .board .block.t-Sport { border-left-color: var(--kid-5); }
 .board .block.t-Toets { border-left-color: var(--warning); }
 .board .block.t-Event { border-left-color: var(--kid-3); }
+/* HC-59: DWS replaces Loui's School block: soft teal ground, 4px stripe, the word DWS as the tag (print shows it as a bordered word). */
+.board .block.t-DWS { background: var(--dws-soft); border-left-color: var(--dws); }
+.board .block.t-DWS .tag { color: var(--dws); border-color: var(--dws); }
+.board .block.t-DWS .tag::before { content: "\2691 "; }
 .board .tasks { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; border-top: 1px solid var(--line); }
 .board .tasks-head, .board .panel-head { display: flex; align-items: baseline; gap: 12px; }
 .board .tasks-head h2 { font-size: 20px; line-height: 26px; font-weight: 600; }

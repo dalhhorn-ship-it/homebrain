@@ -19,6 +19,9 @@
   --clear-soft: #10261b;
   --advisory: #5cc8e4;
   --advisory-soft: #0d252c;
+  --dws: #4fd1c0;
+  --dws-soft: #0d2a27;
+  --on-dws: #0b0c0e;
   --caution: #f3b445;
   --caution-soft: #2c210c;
   --warning: #ff7a72;
@@ -54,6 +57,9 @@
   --clear-soft: #e2f4e9;
   --advisory: #0b6f82;
   --advisory-soft: #ddf2f6;
+  --dws: #0f766e;
+  --dws-soft: #d8f1ee;
+  --on-dws: #ffffff;
   --caution: #975800;
   --caution-soft: #fcefd6;
   --warning: #c0302b;

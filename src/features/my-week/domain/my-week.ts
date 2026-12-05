@@ -7,8 +7,8 @@ import { addDays, localParts } from "../../../platform/clock";
 import type { ScheduleEntry } from "../../schedule/domain/schedule";
 import { holidaySpans, studyDays, weekGrid } from "../../schedule/domain/week";
 
-export type Tag = "School" | "BSO" | "Sport" | "Toets" | "Event" | "Verjaardag" | "Deadline" | "Overig";
-const KIND_TAG = { test: "Toets", event: "Event", birthday: "Verjaardag", deadline: "Deadline", other: "Overig" } as const;
+export type Tag = "School" | "BSO" | "Sport" | "Toets" | "Event" | "Verjaardag" | "Deadline" | "Overig" | "DWS";
+const KIND_TAG = { test: "Toets", event: "Event", birthday: "Verjaardag", deadline: "Deadline", other: "Overig", dws: "DWS" } as const;
 /** The Wandscherm defaults (HC-38): what the wall showed before there were settings. */
 export const WALL_DEFAULT_ALLOW = (row: Row): boolean => channelAllows(DEFAULTS, "wandscherm", row);
 export interface Block { start: string | null; end: string | null; title: string; tag: Tag }
@@ -75,11 +75,11 @@ export function buildMyWeek(input: MyWeekInput): MyWeek {
       if (d.status !== "confirmed" || d.visibility === "work" || dateOf(d) !== cell.date) continue;
       const own = d.kid_id === kid.id;
       const tag = (KIND_TAG as Record<string, Tag>)[d.kind];
-      if (!tag || !allow(d.kind)) continue;
+      if (!tag || (d.kind !== "dws" && !allow(d.kind))) continue; // HC-59: DWS is never switched off (it replaces School, which weekGrid already hid)
       // tests of every layer (family, cockpit) show: the kid's own and the kid-less ones; events only when family and attended;
       // birthdays, deadlines and "overig" (off by default) need the family layer too (a parent-only item never reaches the wall), for the own kid and kid-less items
       const mine = own || d.kid_id === null;
-      if (d.kind === "event" ? !(d.visibility === "family" && d.attend && mine) : d.kind === "test" ? !mine : !(d.visibility === "family" && mine)) continue;
+      if (d.kind === "dws" ? !(own || d.kid_id === null) : d.kind === "event" ? !(d.visibility === "family" && d.attend && mine) : d.kind === "test" ? !mine : !(d.visibility === "family" && mine)) continue;
       const end = d.end && !d.all_day && endDayOf(d) === cell.date ? timeOf(d.end) : null;
       blocks.push({ start: d.all_day ? null : timeOf(d.start), end, title: d.title, tag });
     }

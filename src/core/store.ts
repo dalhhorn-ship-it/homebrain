@@ -4,7 +4,7 @@ import type { Db, DbStatement } from "../platform/db";
 import { dedupKey } from "./dedup";
 import { normaliseGroup, prefixGroup } from "./groups";
 import {
-  cardInput, cardPatch, dateInput, parse, ValidationError,
+  cardInput, cardPatch, DWS_TITLE, dateInput, isDwsTitle, parse, ValidationError,
   type CardInput, type CardPatch, type CardRow, type DateInput, type DateRow, type ItemType, type Kid,
   type ReviewItemRow, type ReviewState, type SourceKind, type RunReportRow, type SourceLink, type SummaryRow,
 } from "./model";
@@ -81,7 +81,12 @@ export function createStore(db: Db, clock: Clock, newId: () => string = () => cr
     // Dates
     /** Creates a Date, or merges the source link into the existing row with the same de-dup key. */
     async createDate(input: DateInput, opts: { keySuffix?: string } = {}): Promise<{ date: DateRow; created: boolean }> {
-      const v = parse(dateInput, input);
+      const parsed = parse(dateInput, input);
+      // HC-59: a Day a Week School Date is always kind "dws", so a mail or import for a seeded DWS day merges instead of doubling it.
+      // DWS is Loui's and has one canonical title: a mail for his day (any wording, any group) is the seeded Date, not a second one.
+      const isDws = isDwsTitle(parsed.title) && (parsed.kind === "event" || parsed.kind === "other" || parsed.kind === "dws");
+      const loui = isDws && (await one("SELECT id FROM kids WHERE id = 'loui'")) ? "loui" : null;
+      const v = isDws ? { ...parsed, kind: "dws" as const, title: DWS_TITLE, kidId: loui ?? parsed.kidId ?? null } : parsed;
       await assertKid(v.kidId);
       // A suffix (HC-55 "Apart houden") makes the key distinct so the Date is not swallowed by the one it was kept apart from.
       const plain = dedupKey({ kind: v.kind, title: v.title, start: v.start, kidId: v.kidId });

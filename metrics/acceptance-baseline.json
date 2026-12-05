@@ -260,6 +260,17 @@
     "mijn-week-tab-print-margins-theme/theme.ui.test::HC-50: the Thema control > c11: choosing Licht stops following the device",
     "mijn-week-tab-print-margins-theme/theme.ui.test::HC-50: the Thema control > c14: the theme-color meta follows the active theme",
     "mijn-week-tab-print-margins-theme/theme.ui.test::HC-50: the Thema control > c9: Instellingen offers Systeem, Licht and Donker in a group named Thema, Systeem selected on a fresh device; 44 px targets",
+    "mobile-cockpit-dws/dws.data.test::HC-59 c10 (data side): Loui's School row is replaced on a DWS day, Edial's is not > c10: Edial's week on the same Tuesday is unchanged: School stays, no DWS",
+    "mobile-cockpit-dws/dws.data.test::HC-59 c10 (data side): Loui's School row is replaced on a DWS day, Edial's is not > c10: Mijn week (parent app read) for Loui on a DWS day has the DWS item and no School row on that day, Edial keeps School",
+    "mobile-cockpit-dws/dws.data.test::HC-59 c10 (data side): Loui's School row is replaced on a DWS day, Edial's is not > c10: the A4 print of Loui's week reads DWS on that day",
+    "mobile-cockpit-dws/dws.data.test::HC-59 c12: DWS is quiet > c12: DWS dates carry no attendee flag and no invite or mail is produced for them",
+    "mobile-cockpit-dws/dws.data.test::HC-59 c13: imports and mail do not overwrite or duplicate DWS > c13: the school-calendar import (Tuesday 30 March 2027 is also a study day) leaves the 19 DWS dates as they were, even when run twice",
+    "mobile-cockpit-dws/dws.data.test::HC-59 c8: the 2027 data > c8: Loui has exactly the 19 Tuesday dates of the slide, once each, nothing for Edial or outside the slide",
+    "mobile-cockpit-dws/dws.data.test::HC-59 c8: the 2027 data > c8: every DWS date runs 08:45-14:45 local time (Europe/Amsterdam, summer and winter time) and is timed, not all-day",
+    "mobile-cockpit-dws/dws.data.test::HC-59 c8: the 2027 data > c8: no Thursday date exists (the Thursday list is reference only)",
+    "mobile-cockpit-dws/dws.data.test::HC-59 c8: the 2027 data > c8: the dates reach the parent app: GET /views/calendar lists all 19 for Loui and none for Edial",
+    "mobile-cockpit-dws/dws.ui.test::HC-59 c9: DWS tokens and contrast > c9: day --dws, --dws-soft and --on-dws exist and --dws on --dws-soft is at least 4.5:1",
+    "mobile-cockpit-dws/dws.ui.test::HC-59 c9: DWS tokens and contrast > c9: night --dws, --dws-soft and --on-dws exist and --dws on --dws-soft is at least 4.5:1",
     "mobile-cockpit-dws/phone.back.ui.test::HC-57 c3: Back closes the panel > c3: Back closes the open panel, stays on the section and does not leave the app",
     "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Kalender the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (360px)",
     "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Kalender the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (390px)",
@@ -804,5 +815,5 @@
     "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: the very first tick of the 07:xx hour queues it (no wait until 08:00, no jitter): a single run at 07:00 is enough",
     "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: when the first tick of the hour is later (07:30, 07:59) the mail is queued then, still before 08:00"
   ],
-  "sha": "e9f08e6"
+  "sha": "937eade"
 }

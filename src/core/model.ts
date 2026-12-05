@@ -5,6 +5,13 @@ import { RFC_ID } from "./mail-link";
 export const OWNERS = ["Dan", "Partner", "Unassigned"] as const;
 export const VISIBILITIES = ["cockpit", "family", "work"] as const;
 export const DATE_KINDS = ["study_day", "holiday", "birthday", "event", "deadline", "test", "other"] as const;
+/** HC-59: "dws" (Day a Week School) is stored and shown but is not a user-pickable kind: mail, plan and settings keep the seven above. */
+export const DWS_KIND = "dws" as const;
+export const STORED_DATE_KINDS = [...DATE_KINDS, DWS_KIND] as const;
+/** HC-59: "Day a Week School" (Loui goes to DWS instead of his own school). A mail or manual Date with this title is the same Date, whatever kind it came as. */
+export const DWS_TITLE = "Day a Week School";
+export const isDwsTitle = (t: string): boolean => /\bday a week school\b|\bdws\b/i.test(t);
+
 export const DATE_STATUSES = ["proposed", "confirmed", "rejected"] as const;
 export const CARD_TYPES = ["taak", "oefenen", "meenemen"] as const;
 export const SOURCE_KINDS = ["mail", "import", "plan"] as const;
@@ -13,7 +20,7 @@ export const ITEM_TYPES = ["date", "card", "summary"] as const;
 
 export type Owner = (typeof OWNERS)[number];
 export type Visibility = (typeof VISIBILITIES)[number];
-export type DateKind = (typeof DATE_KINDS)[number];
+export type DateKind = (typeof STORED_DATE_KINDS)[number];
 export type DateStatus = (typeof DATE_STATUSES)[number];
 export type CardType = (typeof CARD_TYPES)[number];
 export type SourceKind = (typeof SOURCE_KINDS)[number];
@@ -70,7 +77,7 @@ export const dateInput = z.object({
   start: z.union([civil, utcIso]),
   end: z.union([civil, utcIso]).nullish(),
   allDay: z.boolean().default(false),
-  kind: z.enum(DATE_KINDS),
+  kind: z.enum(STORED_DATE_KINDS),
   kidId: z.string().nullish(),
   visibility: z.enum(VISIBILITIES).default("cockpit"),
   confidence: z.number().min(0).max(1).nullish(),

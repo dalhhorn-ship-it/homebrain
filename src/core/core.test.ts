@@ -205,7 +205,7 @@ describe("updateCard", () => {
 describe("dates before migration 0024 (notes column)", () => {
   it("creates, reads and updates a date without notes when the column does not exist; notes need the migration", async () => {
     const dir = mkdtempSync(join(tmpdir(), "mig-"));
-    for (const f of readdirSync("migrations").filter((x) => x.endsWith(".sql") && !x.startsWith("0024"))) copyFileSync(join("migrations", f), join(dir, f));
+    for (const f of readdirSync("migrations").filter((x) => x.endsWith(".sql") && !x.startsWith("0024") && !x.startsWith("0031"))) copyFileSync(join("migrations", f), join(dir, f));
     const old = new NodeSqliteDb();
     applyMigrations(old, dir);
     const s = createStore(old, fixedClock("2026-11-29T10:00:00Z"));

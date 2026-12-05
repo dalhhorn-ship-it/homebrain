@@ -45,6 +45,7 @@ No session secret: ids are random 256-bit values, only their SHA-256 is stored (
 - [ ] Apply migrations **before** the code needing them: `npx wrangler d1 migrations apply homebrain --remote` (the Git build does not). Forward-only and additive. Check: `npx wrangler d1 migrations list homebrain --remote` shows nothing pending.
 - [x] **0023-0026** (HC-35, HC-37, HC-38): applied to live D1 2026-11-30.
 - [x] **0027_card_prev_column.sql (HC-43):** applied to live D1 2026-12-01. Apply before the deploy (ticking cards names the column). Check: `... --command "SELECT count(prev_column) FROM cards"`.
+- [ ] **0031_dws.sql (HC-59):** rebuilds `dates` (kind `dws`). Time-travel bookmark, then apply BEFORE the deploy; the 19 dates load from job `dws-import` within ~15 min.
 - [x] **0030_review_payload.sql (HC-55, ADR 0020):** `review_items.payload`; applied live 2026-12-01.
 
 ## 4. Go / no-go (all must be yes)

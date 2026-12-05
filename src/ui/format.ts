@@ -12,7 +12,7 @@ export const dayNumber = (day: string): number => Number(day.slice(8, 10));
 export const WEEKDAY_HEADS = ["ma", "di", "wo", "do", "vr", "za", "zo"] as const;
 
 export const KIND_LABELS: Record<string, string> = {
-  study_day: "Studiedag", holiday: "Vakantie", birthday: "Verjaardag", event: "Activiteit", deadline: "Deadline", test: "Toets", other: "Overig",
+  study_day: "Studiedag", holiday: "Vakantie", birthday: "Verjaardag", event: "Activiteit", deadline: "Deadline", test: "Toets", other: "Overig", dws: "DWS",
 };
 export const LAYER_LABELS: Record<string, string> = { cockpit: "Alleen in de app", family: "Gezinskalender", work: "Werkkalender" };
 export const OWNER_LABELS: Record<string, string> = { Dan: "Dan", Partner: "Partner", Unassigned: "Niemand" };

@@ -3,10 +3,11 @@ import type { Kid, Visibility } from "../../core/model";
 import { datesOnDay, filterDates, LAYERS, monthGrid, weekDays, type DateView } from "../../features/views/domain/views";
 import { DateItem, Empty, ErrorNote, KIND_ICONS, Loading, Section, TabFrame } from "../components";
 import { dayNumber, formatDay, formatLongDay, formatMonth, KIND_LABELS, LAYER_LABELS, WEEKDAY_HEADS } from "../format";
-import { api, usePoll } from "../api";
+import { usePoll } from "../api";
 import type { CalMode } from "../range";
 import type { SectionProps } from "../registry";
 
+const isDws = (d: DateView) => d.kind === "dws";
 const isBreak = (d: DateView) => d.kind === "holiday" || d.kind === "study_day";
 
 /** Day markers (HC-33 criteria 53, 54): one glyph per kind on the day, never a number; a shape each, so colour is not the only signal. */
@@ -102,7 +103,7 @@ export function CalendarView({ data, onPlanDay, anchor: anchorProp, mode: modePr
             return (
               <button type="button" key={day} class={`day${Number(day.slice(5, 7)) !== month ? (isUpcomingOut(day, month, data.today) ? " out soon" : " out") : ""}${day === data.today ? " today" : ""}${brk ? (brk.kind === "holiday" ? " holiday" : " study") : ""}`} aria-pressed={day === selected} aria-label={dayLabel(day, all.length, brk?.title)} onClick={() => setSelected(day)}>
                 <span class="num mono">{dayNumber(day)}</span>
-                {on.length || brk ? <span class="marks">{brk ? <span class="mk brk" aria-hidden="true">{BREAK_GLYPH}</span> : null}{markerGlyphs(on).map((m) => <span key={m.key} class={`mk${m.kind ? "" : " approved"}`} data-kind={m.kind ?? "approved"} aria-hidden="true">{m.glyph}</span>)}</span> : null}
+                {on.length || brk ? <span class="marks">{brk ? <span class="mk brk" aria-hidden="true">{BREAK_GLYPH}</span> : null}{on.some(isDws) ? <span class="mk dws" role="img" aria-label="DWS">◆</span> : null}{markerGlyphs(on.filter((d) => !isDws(d))).map((m) => <span key={m.key} class={`mk${m.kind ? "" : " approved"}`} data-kind={m.kind ?? "approved"} aria-hidden="true">{m.glyph}</span>)}</span> : null}
                 {name ? <span class="ev hol-name">{name}</span> : null}
                 {on.slice(0, 3).map((d) => <span key={d.id} class="ev">{d.title}</span>)}
                 {on.length > 3 ? <span class="ev muted">+{on.length - 3}</span> : null}
