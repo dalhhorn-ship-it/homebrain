@@ -305,13 +305,14 @@ describe("HC-32 slice 8: agreed wording", () => {
     await gotoTab(m, "Meer");
     const sectionButtons = (mm: Mount) => mm.all((n) => n.tag === "li", mm.all((n) => n.tag === "ul" && cls(n).includes("rows"))[0]?.kids).map((li) => mm.buttons(li.kids)[0]).filter(Boolean) as N[];
     const count = sectionButtons(m).length;
-    expect(count, "Meer sections").toBeGreaterThan(3);
+    expect(count, "Meer sections").toBeGreaterThan(2); // RETARGETED by HC-62: Instellingen left Meer (now 3 sections); its screen is visited below via the menu
     for (let i = 0; i < count; i++) { // a fresh app per section: leaving a section by the Meer tab is criterion 64
       const mm = await everyScreen(P1, { drafts: true });
       await gotoTab(mm, "Meer");
       await mm.click(sectionButtons(mm)[i]!);
       seen.push(allStrings(mm));
     }
+    { const mm = await everyScreen(P1, { drafts: true }); await gotoTab(mm, "Instellingen"); seen.push(allStrings(mm)); }
     await m.click(m.button("+ Plan")!); seen.push(allStrings(m));
     const bad = seen.join(" | ").match(/[^|]*Claude[^|]*/g);
     expect(bad, "text naming Claude").toBeNull();

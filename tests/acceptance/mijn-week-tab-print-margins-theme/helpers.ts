@@ -93,12 +93,9 @@ export function themeEnv(o: { dark: boolean; initial: string | null }): ThemeEnv
   return env;
 }
 
-/** The Thema options on Meer > Instellingen (by accessible/visible name). */
+/** The Thema options in Instellingen > Weergave (by accessible/visible name). RETARGETED by HC-62: Instellingen is its own menu row, no longer a Meer section. */
 export async function openThema(m: Mount) {
-  await gotoTab(m, "Meer");
-  const entry = btns(m, /^Instellingen/)[0];
-  if (!entry) throw new Error("Meer has no Instellingen section");
-  await m.click(entry);
+  await gotoTab(m, "Instellingen");
   await m.settle();
 }
 export const themeOption = (m: Mount, name: "Systeem" | "Licht" | "Donker") => exact(m, name);

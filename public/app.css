@@ -412,25 +412,76 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 [data-layout="phone"] .idea { flex-wrap: wrap; }
 .agenda-meta .source { color: var(--beacon); }
 
-/* HC-38 switch and "Wat gaat waarheen" matrix: one DOM tree, a grid on tablet and laptop, a card per kind on a phone. */
+/* HC-38 switch and the channel matrix ("Wat de app verstuurt"). */
 .switch { min-width: var(--control-touch); min-height: var(--control-touch); display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; padding: 0; color: var(--ink-muted); }
 .switch-track { width: 44px; height: 24px; border-radius: 12px; background: var(--line-strong); display: inline-flex; align-items: center; padding: 2px; box-sizing: border-box; }
 .switch-knob { width: 20px; height: 20px; border-radius: 50%; background: var(--surface); transition: none; }
 .switch[aria-checked="true"] .switch-track { background: var(--clear); justify-content: flex-end; }
 .switch:focus-visible { outline: 2px solid var(--beacon); outline-offset: 2px; }
+.switch:disabled:not(.na) { opacity: 0.5; cursor: not-allowed; }
 .switch.na { cursor: default; opacity: 0.5; }
-.matrix { display: grid; gap: 0; }
-.matrix-head, .matrix-row { display: grid; grid-template-columns: minmax(8rem, 1.4fr) repeat(4, minmax(5rem, 1fr)); align-items: center; border-bottom: 1px solid var(--line); }
-.matrix-head { font-weight: 600; padding: var(--space-2) 0; }
-.matrix-cell { display: flex; justify-content: flex-start; align-items: center; }
-.matrix-chan { display: none; }
 .matrix-confirm { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; margin: var(--space-2) 0; }
-@media (max-width: 743px) {
-  .matrix-head { display: none; }
-  .matrix-row { grid-template-columns: 1fr; padding: var(--space-3); margin-bottom: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
-  .matrix-label { font-weight: 600; }
-  .matrix-cell { justify-content: space-between; }
-  .matrix-chan { display: inline; }
+/* HC-62: the matrix is a table (sticky header row, 44 px switch cells) from 744 px and one card per kind below it (no n/a channels there). */
+.matrix-scroll { margin-top: var(--space-2); }
+.matrix-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: var(--space-2); }
+.matrix-table th, .matrix-table td { text-align: left; padding: 0 var(--space-2) 0 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.matrix-table thead { position: sticky; top: 0; z-index: 1; }
+.matrix-table thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); font-weight: 600; font-size: 13px; padding: var(--space-2) var(--space-2) var(--space-2) 0; }
+.matrix-table tbody th { font-weight: 600; min-width: 8rem; }
+.matrix-table td { height: var(--control-touch); }
+.matrix-cards { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-3); }
+.matrix-card { border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); background: var(--surface-raised); min-width: 0; }
+.matrix-card h4 { margin: 0; padding: var(--space-1) 0; font-size: 15px; font-weight: 600; }
+.matrix-line { min-height: 56px; }
+.matrix-line .grow { display: flex; flex-direction: column; min-width: 0; }
+.matrix-help { font-size: 13px; line-height: 18px; }
+.matrix-state { flex: none; font-size: 14px; min-width: 2rem; text-align: right; }
+.matrix-foot { margin-top: var(--space-3); }
+.matrix-log { margin-top: var(--space-3); }
+.matrix-log summary { min-height: var(--control-touch); display: flex; align-items: center; cursor: pointer; color: var(--ink-muted); }
+.matrix-log .rows > li { font-size: 13px; }
+/* HC-62: the Instellingen page. Phone: one column of cards. >= 744 px: sticky section list left, content column (max 720 px) right. */
+.settings-page { max-width: 100%; min-width: 0; }
+.settings-title { margin-bottom: var(--space-3); }
+.settings-body { display: block; min-width: 0; }
+.settings-content { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; max-width: 720px; }
+.settings-nav { display: none; }
+.settings-sec { min-width: 0; scroll-margin-top: var(--space-3); }
+.settings-sec > h2 { font-size: 16px; line-height: 24px; font-weight: 600; margin-bottom: var(--space-2); }
+.settings-sec h3 { font-size: 15px; line-height: 22px; font-weight: 600; margin-bottom: var(--space-1); }
+.offline-note { margin-bottom: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--caution-soft); color: var(--caution); }
+.parents-wrap .rows > li, .parents-wrap .rows > .parent-row { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); padding: var(--space-3) 0; }
+.parent-field { display: flex; flex-direction: column; gap: var(--space-1); }
+.parent-field input { width: 100%; min-height: var(--control-touch); padding: 0 var(--space-3); background: var(--surface-inset); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+.parent-field input[aria-invalid="true"] { border-color: var(--caution); }
+.field-error { color: var(--caution); font-size: 13px; line-height: 18px; }
+.parent-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.parent-hint { font-size: 13px; line-height: 18px; }
+.skeleton { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2) 0; }
+.skeleton-row { display: block; height: 20px; border-radius: var(--radius-sm); background: var(--surface-inset); }
+.skeleton-row + .skeleton-row { width: 70%; }
+.section-error { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-2) 0; }
+.seg-group { display: flex; margin: var(--space-2) 0; border: 1px solid var(--line-strong); border-radius: var(--radius-md); overflow: hidden; }
+.seg-radio { flex: 1; min-height: var(--control-touch); padding: 0 var(--space-3); background: none; border: 0; border-right: 1px solid var(--line-strong); cursor: pointer; }
+.seg-radio:last-child { border-right: 0; }
+.seg-radio[aria-checked="true"] { background: var(--beacon-soft); color: var(--beacon-strong); font-weight: 600; }
+.seg-radio:focus-visible { outline: 2px solid var(--beacon); outline-offset: -3px; box-shadow: none; }
+.link-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: 0; background: none; border: 0; text-align: left; cursor: pointer; }
+.link-row .grow { display: flex; flex-direction: column; min-width: 0; }
+.link-hint { font-size: 13px; line-height: 18px; }
+.link-row .chev { flex: none; font-size: 22px; color: var(--ink-muted); }
+.account-out { margin-top: var(--space-3); }
+.topbar .gear-btn { min-width: var(--control-touch); min-height: var(--control-touch); font-size: 20px; position: relative; }
+.topbar .gear-btn[aria-current="page"] { color: var(--ink); }
+.gear-btn[aria-current="page"]::after { content: ""; position: absolute; left: var(--space-2); right: var(--space-2); bottom: 0; height: 2px; background: var(--beacon); }
+.phone-menu-divider { flex: none; width: 100%; height: 0; margin: 0; border: 0; border-top: 1px solid var(--line-strong); }
+@media (min-width: 744px) {
+  .settings-body { display: grid; grid-template-columns: 200px minmax(0, 720px); gap: var(--space-5); align-items: start; }
+  .settings-nav { display: flex; flex-direction: column; position: sticky; top: 0; align-self: start; gap: 2px; }
+  .settings-nav a { display: flex; align-items: center; min-height: var(--control-touch); padding: 0 var(--space-3); border-radius: var(--radius-sm); color: var(--ink-muted); text-decoration: none; }
+  .settings-nav a:hover { background: var(--surface-hover); color: var(--ink); }
+  .settings-nav a[aria-current="true"] { color: var(--ink); font-weight: 600; background: var(--surface-hover); box-shadow: inset 3px 0 0 var(--beacon); }
+  .settings-nav a:focus-visible { outline: 2px solid var(--beacon); outline-offset: -3px; box-shadow: none; }
 }
 /* HC-59: DWS chips in Schema and the DWS block in the Schema week */
 .dws-dates .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }

@@ -67,7 +67,7 @@ describe("HC-57 c3: opening and closing the panel", () => {
     const header = m.all((n) => n.tag === "header")[0]!;
     expect(idx(m, pn!), "the panel comes after the top bar").toBeGreaterThan(idx(m, header));
     const rows = m.buttons(pn!.kids);
-    expect(rows.map((b) => m.text([b])), "all destinations").toEqual([...TAB_ORDER]);
+    expect(rows.map((b) => m.text([b])), "all destinations").toEqual([...TAB_ORDER, "Instellingen"]); // RETARGETED by HC-62: Instellingen is the last menu row (after a divider)
     expect(rows.filter(isCur).map((b) => m.text([b])), "the current row").toEqual(["Taken"]);
   });
   it("c3: Escape closes the panel and the section stays", async () => {

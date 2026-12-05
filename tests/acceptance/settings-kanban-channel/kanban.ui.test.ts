@@ -1,8 +1,8 @@
-// HC-51 UI (PRD settings-kanban-channel c1 matrix half, c11): the fourth column "Kanban" in Meer > Instellingen > "Wat gaat waarheen", laptop = matrix,
+// HC-51 UI (PRD settings-kanban-channel c1 matrix half, c11): the fourth column "Kanban" in Instellingen > "Wat de app verstuurt" (HC-62; was Meer > Instellingen > "Wat gaat waarheen"), laptop = matrix,
 // phone = one card per row. Same harness as settings-channel-toggles/matrix.ui.test.ts. The data path and payload are not named by the PRD: the fixture
 // is the ADR 0017 payload (GET /settings/channels) with a `kanban` channel whose cells are applicable only for taak|oefenen|meenemen.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { L, P2, fixtures, gotoMeer, installEnv, loadAll, mountApp, net, pathTo, pressKey, textOf, writes, type Mount, type N, type VP } from "../mobile-ux-act-paths/helpers";
+import { L, P2, fixtures, installEnv, openMenu, loadAll, mountApp, net, pathTo, pressKey, textOf, writes, type Mount, type N, type VP } from "../mobile-ux-act-paths/helpers";
 import { matrixFixture } from "../settings-channel-toggles/helpers";
 
 vi.mock("preact/hooks", async () => (await import("../mobile-ux-act-paths/helpers")).hooks);
@@ -46,9 +46,16 @@ async function open(vp: VP, kanban: Record<string, boolean> = {}): Promise<Mount
   const fx = payload(kanban);
   fixtures[fx.path] = fx.body;
   const m = await mountApp(vp);
-  await gotoMeer(m, /^Instellingen/);
-  const b = m.button(/Wat gaat waarheen/i);
-  if (b) await m.click(b);
+  // RETARGETED by HC-62 (PRD settings-screen): Instellingen is its own destination (phone: last hamburger row; iPad/laptop: the gear); the matrix is
+  // the section "Wat de app verstuurt" on that page, no longer Meer > Instellingen > "Wat gaat waarheen".
+  if (vp.layout === "phone") {
+    await openMenu(m);
+    const menu = m.all((n) => n.tag === "nav" && n.props["aria-label"] === "Hoofdmenu")[0]!;
+    await m.click(m.buttons(menu.kids).find((b) => norm(textOf(b)) === "Instellingen")!);
+  } else {
+    await m.click(m.buttons().find((b) => b.props["aria-label"] === "Instellingen")!);
+  }
+  await m.settle();
   // the one piece of Kanban UI the screen does not render from the payload alone (PRD Scope: helper line); keeps every test here failing until the column is built
   expect(norm(m.text()), "Kanban helper line").toMatch(/geldt voor nieuwe kaarten uit mail/i);
   return m;

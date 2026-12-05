@@ -51,5 +51,14 @@
       "id": "any assertion that Meer lists an 'Instellingen' row",
       "reason": "Instellingen removed from Meer"
     }
+  ],
+  "RETARGETED 2026-12-05 by HC-62 (assertions kept, moved to the new location/layout; test titles unchanged so ids stay stable; trailer Acceptance-Change: settings-screen)": [
+    "settings-channel-toggles/matrix.ui.test.ts: open() now goes via the hamburger row / gear; c6 title 'Wat de app verstuurt'; c8 phone: n/a channels hidden (grid keeps the dash); c12 confirm is the in-page alertdialog (cancel and confirm both checked)",
+    "settings-kanban-channel/kanban.ui.test.ts: open() via hamburger row / gear (AC11 content unchanged; phone helper line carries both sentences)",
+    "fast-check-and-debt-decisions/matrix-na.ui.test.ts c12: location via menu/gear; phone shows no n/a switches (0), grid keeps one disabled switch per n/a cell",
+    "mijn-week-tab-print-margins-theme/helpers.ts openThema(): Instellingen menu row instead of Meer > Instellingen (c9-c14 unchanged; radiogroup uses aria-checked, which isSel reads)",
+    "mijn-week-tab-print-margins-theme/tab.ui.test.ts c5, mobile-cockpit-dws/phone.topbar.ui.test.ts c3, ipad-kanban-layout/layout.test.ts c11: phone menu lists Instellingen as the last row",
+    "mobile-ux-act-paths/kalender-polish.ui.test.ts c63: Meer has 3 sections now (>2); the Instellingen screen is visited through the menu and checked for 'Claude' text too",
+    "parents-in-settings-and-holiday-kids/*: no UI test needed retargeting (suite is API-level and still passes)"
   ]
 }

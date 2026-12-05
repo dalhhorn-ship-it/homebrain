@@ -31,7 +31,8 @@ beforeEach(() => {
 });
 afterEach(() => { vi.unstubAllGlobals(); });
 
-async function mount(): Promise<Mount> { const m = new Mount(<ChannelMatrix />); await m.settle(); return m; }
+let notes: string[] = [];
+async function mount(): Promise<Mount> { notes = []; const m = new Mount(<ChannelMatrix onNotice={(t) => { notes.push(t); return () => undefined; }} />); await m.settle(); return m; }
 const switches = (m: Mount) => m.all((n) => n.props.role === "switch" && n.props.disabled !== true);
 
 describe("ChannelMatrix", () => {
@@ -62,14 +63,15 @@ describe("ChannelMatrix", () => {
     expect(String(na[0]!.props["aria-checked"])).toBe("false");
     expect(String(na[0]!.props["aria-disabled"])).toBe("true");
     expect(na[0]!.props["aria-label"]).toBe("niet van toepassing");
-    expect(m.text()).toContain("Hiermee bepaal je welke gegevens van de kinderen de app verlaten");
+    expect(m.text()).toContain("Kies welke gegevens van de kinderen de app verlaten.");
     expect(m.text()).toContain("Bestaande uitnodigingen blijven staan");
   });
   it("a toggle saves at once; the log is shown under the matrix", async () => {
     const m = await mount();
     await m.click(switches(m)[2] as N);
     expect(calls.at(-1)).toMatchObject({ method: "PUT", url: "/api/app/settings/channels", body: { row: "test", channel: "weekmail", enabled: true } });
-    expect(m.text()).toContain("Opgeslagen.");
+    expect(notes).toEqual(["Opgeslagen."]); // HC-62: the one confirmation is the shell toast, no inline line
+    expect(m.text()).not.toContain("Opgeslagen.");
     expect(m.text()).toContain("Dan: Toetsen in Weekmail: aan \u2192 uit");
   });
   it("a failed save reverts the switch and says so", async () => {
@@ -77,7 +79,7 @@ describe("ChannelMatrix", () => {
     failPut = true;
     await m.click(switches(m)[2] as N);
     expect(switches(m)[2]!.props["aria-checked"]).toBe(false);
-    expect(m.text()).toContain("Opslaan lukte niet");
+    expect(notes).toEqual(["Opslaan lukte niet. Probeer het opnieuw."]);
   });
   it("a failed first toggle rolls back only its own cell, not a second one that overlapped", async () => {
     const m = await mount();

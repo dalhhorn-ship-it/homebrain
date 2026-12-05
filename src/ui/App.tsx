@@ -4,7 +4,7 @@ import { layoutFor, type Layout } from "../features/views/domain/views";
 import { api, forgetSession, Forbidden, Unauthorized } from "./api";
 import { createRetry, type Retry } from "./retry";
 import { calendarLabel, overviewRange, rangeLabel, stepAnchor, type CalMode } from "./range";
-import { RangeSwitcher, SearchDialog, TabNav, usePhoneMenu } from "./chrome";
+import { RangeSwitcher, SearchDialog, SettingsGear, SETTINGS_TAB, TabNav, usePhoneMenu } from "./chrome";
 import { onThemeChange, readTheme, watchTheme, type ThemeChoice } from "./theme";
 import { Empty, NoConnection, ScreenTitle, TabFrame } from "./components";
 import { CAL_MODE_KEY, readPref, TASKS_VIEW_KEY, writePref } from "./prefs";
@@ -16,6 +16,7 @@ import { systemClock, todayLocal } from "../platform/clock";
 import { buildRegistry, type PlanPrefill, type TabId, type UiRegistry } from "./registry";
 import { CalendarTab } from "./tabs/Calendar";
 import { MoreView } from "./tabs/More";
+import { SettingsPage } from "./tabs/Settings";
 import { OverviewTab } from "./tabs/Overview";
 import { TasksTab, type TasksViewMode } from "./tabs/Tasks";
 import { TestsTab } from "./tabs/Tests";
@@ -70,7 +71,8 @@ export function PlanSheet({ registry, onClose, date, opener, onNotice, prefill }
 
 export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: string; registry: UiRegistry; onUnauthorized: () => void; onLogout: () => void; layout: Layout }) {
   // "/#meer" and "/#mijn-week" (the back link of the printable week) open on that tab
-  const [tab, setTab] = useState<TabId>(() => (typeof location !== "undefined" && location.hash === "#meer" ? "meer" : typeof location !== "undefined" && location.hash === "#mijn-week" ? "mijn-week" : "overzicht"));
+  // "?tab=meer&section=instellingen" (the old Meer link) and "?tab=instellingen" open Instellingen (HC-62)
+  const [tab, setTab] = useState<TabId>(() => (typeof location !== "undefined" && /[?&]tab=instellingen(&|$)|[?&]tab=meer(&.*)?&section=instellingen(&|$)/.test(location.search ?? "") ? SETTINGS_TAB : typeof location !== "undefined" && location.hash === "#meer" ? "meer" : typeof location !== "undefined" && location.hash === "#mijn-week" ? "mijn-week" : "overzicht"));
   useEffect(() => { if (tab !== "overzicht") clearHash(); }, []); // handled: a reload opens on the start screen again
   const [theme, setThemeChoice] = useState<ThemeChoice>(readTheme);
   useEffect(() => onThemeChange(setThemeChoice), []);
@@ -112,7 +114,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
   const goTab = (t: TabId) => { setTasksScope(null); if (t === tab && t === "meer") setMeerTaps(meerTaps + 1); setMeerStart(null); setMeerFocus(null); setTabFocus(null); setTab(t); };
   // One way to open a section by id (the week's Schema link, review links, agenda links): a top tab with that id, else a Meer section.
   const openSection = (id: string, focusId?: string) => {
-    if (registry.topTabs.some((t) => t.id === id)) { goTab(id); setTabFocus(focusId ?? null); return; }
+    if (id === SETTINGS_TAB || registry.topTabs.some((t) => t.id === id)) { goTab(id); setTabFocus(focusId ?? null); return; }
     setMeerStart(id); setMeerFocus(focusId ?? null); setTabFocus(null); setTab("meer");
   };
   const featureTab = registry.topTabs.find((t) => t.id === tab && t.component);
@@ -124,7 +126,8 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
     else { setCalAnchor(h.day); setFocusDay(h.day); goTab("kalender"); }
   };
   const menu = usePhoneMenu({ tabs: registry.topTabs, tab, onTab: goTab });
-  const sectionLabel = registry.topTabs.find((t) => t.id === tab)?.label ?? "";
+  const settingsOpen = tab === SETTINGS_TAB;
+  const sectionLabel = settingsOpen ? "Instellingen" : registry.topTabs.find((t) => t.id === tab)?.label ?? "";
   const ovRange = overviewRange(today, ovOffset);
   const switcher = tab === "overzicht"
     ? <RangeSwitcher label={rangeLabel(ovRange.from, ovRange.to)} onStep={(n) => setOvOffset(ovOffset + n)} onToday={() => setOvOffset(0)} />
@@ -136,21 +139,23 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
     <div class="shell" data-layout={layout} data-locked="true">
       <header class="topbar">
         {phone ? menu.button : <TabNav tabs={registry.topTabs} tab={tab} onTab={goTab} />}
-        {phone ? (tab === "meer" ? <div class="topbar-title" role="heading" aria-level={2} data-menu="current">{sectionLabel}</div> : <h1 class="topbar-title" data-menu="current">{sectionLabel}</h1>) : null}
+        {phone ? (tab === "meer" || settingsOpen ? <div class="topbar-title" role="heading" aria-level={2} data-menu="current">{sectionLabel}</div> : <h1 class="topbar-title" data-menu="current">{sectionLabel}</h1>) : null}
         <span class="spacer" />
         {phone ? null : switcher}
+        {phone ? null : <SettingsGear tab={tab} onOpen={() => goTab(SETTINGS_TAB)} />}
         <button type="button" class="icon-btn search-btn" data-action="search" title={layout === "laptop" ? "⌘K" : undefined} onClick={() => setSearchOpen(true)}><span class="sr">Zoeken</span></button>
         <button type="button" class="plan" data-action="plan" onClick={(e) => openPlan(undefined, e)}>+ Plan</button>
       </header>
       {phone ? menu.panel : null}
       {phone && switcher && tab !== "overzicht" ? <div class="rangebar">{switcher}</div> : null}
       <main class="main">
-        {tab === "meer" || phone ? null : <ScreenTitle phone={phone} class="sr">{registry.topTabs.find((t) => t.id === tab)?.label}</ScreenTitle>}
+        {tab === "meer" || settingsOpen || phone ? null : <ScreenTitle phone={phone} class="sr">{registry.topTabs.find((t) => t.id === tab)?.label}</ScreenTitle>}
         {tab === "overzicht" ? <OverviewTab onUnauthorized={onUnauthorized} range={ovRange} shifted={ovOffset !== 0} newsOpen={newsOpen} onNewsToggle={setNewsOpen} phone={phone} onOpenTasks={(scope) => { goTab("taken"); setTasksScope(scope); }} onOpenCalendar={(day) => { if (day) { setCalAnchor(day); setFocusDay(day); } goTab("kalender"); }} onNotice={notify} onPlan={() => openPlan()} onOpenReview={(id) => openSection("controleren", id)} /> : null}
         {tab === "kalender" ? <CalendarTab onUnauthorized={onUnauthorized} onNotice={notify} anchor={calAnchor} mode={calMode} onMode={chooseCalMode} focusDay={focusDay} onPlanDay={(d, e) => openPlan(d, e)} /> : null}
         {tab === "toetsen" ? <TestsTab onUnauthorized={onUnauthorized} onNotice={notify} /> : null}
         {tab === "taken" ? <TasksTab onUnauthorized={onUnauthorized} initialScope={tasksScope} openCardId={openCard} view={tasksView} onView={chooseTasksView} onNotice={notify} /> : null}
-        {tab === "meer" ? <MoreView phone={phone} key={`${meerStart ?? "root"}:${meerFocus ?? ""}:${meerTaps}`} sections={registry.meerSections} me={me} onLogout={onLogout} onUnauthorized={onUnauthorized} initial={meerStart} focusId={meerFocus} onNotice={notify} onOpenSection={openSection} /> : null}
+        {tab === "meer" ? <MoreView phone={phone} key={`${meerStart ?? "root"}:${meerFocus ?? ""}:${meerTaps}`} sections={registry.meerSections} onUnauthorized={onUnauthorized} initial={meerStart} focusId={meerFocus} onNotice={notify} onOpenSection={openSection} /> : null}
+        {settingsOpen ? <TabFrame><SettingsPage me={me} phone={phone} onLogout={onLogout} onUnauthorized={onUnauthorized} onNotice={notify} onOpenSection={openSection} /></TabFrame> : null}
         {featureTab ? <TabFrame>{(() => { const C = featureTab.component!; return <C key={featureTab.id} onUnauthorized={onUnauthorized} onNotice={notify} focusId={tabFocus} onOpenSection={openSection} onPlan={planFrom} />; })()}</TabFrame> : null}
         {extra.length ? <div class="extras">{extra.map((s) => { const C = s.component; return <C key={s.id} onUnauthorized={onUnauthorized} />; })}</div> : null}
       </main>

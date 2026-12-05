@@ -59,7 +59,7 @@ describe("HC-48: Mijn week top tab", () => {
     const hb = m.all((n) => n.tag === "button" && n.props["data-menu"] === "button")[0];
     expect(hb, "Menu button").toBeTruthy();
     await m.click(hb!);
-    expect(navLabels(m)).toEqual([...TAB_ORDER]);
+    expect(navLabels(m)).toEqual([...TAB_ORDER, "Instellingen"]); // RETARGETED by HC-62: Instellingen is the last menu row (after a divider)
     await m.click(m.buttons(nav(m)?.kids).find((b) => m.text([b]) === "Mijn week")!);
     await m.settle();
     for (const k of ["Edial", "Loui", "Allebei"]) expect(exact(m, k), k).toBeTruthy();

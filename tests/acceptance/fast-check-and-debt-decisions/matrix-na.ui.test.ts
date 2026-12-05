@@ -1,7 +1,7 @@
 // HC-42 (PRD fast-check-and-debt-decisions c12): a not-applicable cell in the settings matrix is announced as a disabled switch in the off state,
 // labelled "niet van toepassing". Same DOM harness and ADR 0017 fixture as settings-channel-toggles/matrix.ui.test.ts.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { L, P2, fixtures, gotoMeer, installEnv, loadAll, mountApp, pathTo, textOf, type Mount, type N, type VP } from "../mobile-ux-act-paths/helpers";
+import { L, P2, fixtures, installEnv, openMenu, loadAll, mountApp, pathTo, textOf, type Mount, type N, type VP } from "../mobile-ux-act-paths/helpers";
 import { DEFAULTS, NOT_APPLICABLE, matrixFixture } from "../settings-channel-toggles/helpers";
 
 vi.mock("preact/hooks", async () => (await import("../mobile-ux-act-paths/helpers")).hooks);
@@ -30,11 +30,18 @@ for (const vp of [L, P2] as VP[]) {
       const fx = matrixFixture(new Map(DEFAULTS.map(([k, c, on]) => [`${k}|${c}`, on])));
       fixtures[fx.path] = fx.body;
       const m = await mountApp(vp);
-      await gotoMeer(m, /^Instellingen/);
-      const b = m.button(/Wat gaat waarheen/i);
-      if (b) await m.click(b);
+      // RETARGETED by HC-62 (PRD settings-screen): Instellingen is its own destination (phone: last hamburger row; laptop: the gear).
+      if (vp.layout === "phone") {
+        await openMenu(m);
+        const menu = m.all((n) => n.tag === "nav" && n.props["aria-label"] === "Hoofdmenu")[0]!;
+        await m.click(m.buttons(menu.kids).find((b) => norm(textOf(b)) === "Instellingen")!);
+      } else {
+        await m.click(m.buttons().find((b) => b.props["aria-label"] === "Instellingen")!);
+      }
+      await m.settle();
       const na = m.all((n) => n.props.role === "switch").filter((n) => /niet van toepassing/i.test(accName(m, n)));
-      expect(na.length, "one switch per not-applicable cell").toBe(NOT_APPLICABLE.length);
+      // RETARGETED by HC-62 (PRD settings-screen c10): the phone cards do not show not-applicable channels at all; the grid keeps one disabled switch per cell.
+      expect(na.length, vp.layout === "phone" ? "phone: no not-applicable switches" : "one switch per not-applicable cell").toBe(vp.layout === "phone" ? 0 : NOT_APPLICABLE.length);
       for (const n of na) {
         expect(isFalse(n.props["aria-checked"]), `aria-checked=false, got ${String(n.props["aria-checked"])}`).toBe(true);
         expect(isTrue(n.props["aria-disabled"]), `aria-disabled=true, got ${String(n.props["aria-disabled"])}`).toBe(true);

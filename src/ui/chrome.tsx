@@ -60,9 +60,17 @@ export function PhoneMenuPanel({ tabs, tab, onPick, onClose, panelRef }: { tabs:
         {tabs.map((t) => (
           <button type="button" key={t.id} data-row="" aria-current={t.id === tab ? "page" : undefined} onClick={() => onPick(t.id)}>{t.label}</button>
         ))}
+        <hr class="phone-menu-divider" />
+        <button type="button" data-row="" aria-current={tab === SETTINGS_TAB ? "page" : undefined} onClick={() => onPick(SETTINGS_TAB)}>Instellingen</button>
       </nav>
     </div>
   );
+}
+
+/** Instellingen is a destination of its own (HC-62), not a top tab: the phone menu's last row and the gear next to the tab bar. */
+export const SETTINGS_TAB = "instellingen";
+export function SettingsGear({ tab, onOpen }: { tab: TabId; onOpen: () => void }) {
+  return <button type="button" class="icon-btn gear-btn" aria-label="Instellingen" aria-current={tab === SETTINGS_TAB ? "page" : undefined} onClick={onOpen}><span aria-hidden="true">{"⚙"}</span></button>;
 }
 
 /** Phone (ADR 0015, HC-57): the top bar's left hamburger (icon only, 44x44) and the panel it opens with all destinations (rendered right after the top bar).

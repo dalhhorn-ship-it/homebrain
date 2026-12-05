@@ -141,7 +141,7 @@ describe("HC-24 iPad layout shell", () => {
     expect(burger, "Menu hamburger button").toBeTruthy();
     expect(burger!.props["aria-label"]).toBe("Menu");
     await m.click(burger!);
-    expect(m.buttons(hoofdmenu(m)!.kids).map((b) => m.text([b]))).toEqual(["Overzicht", "Kalender", "Toetsen", "Taken", "Meer"]);
+    expect(m.buttons(hoofdmenu(m)!.kids).map((b) => m.text([b]))).toEqual(["Overzicht", "Kalender", "Toetsen", "Taken", "Meer", "Instellingen"]); // RETARGETED by HC-62: Instellingen is the last menu row (after a divider)
     await m.click(m.buttons(hoofdmenu(m)!.kids).find((b) => m.text([b]) === "Overzicht")!); // choose a row: the menu closes
     // RETARGETED by HC-60 (PRD mobile-cockpit-dws c14): the phone order is now Vandaag, ..., Mijn taken, Schoolnieuws, Komende afspraken.
     const flat = order(m);

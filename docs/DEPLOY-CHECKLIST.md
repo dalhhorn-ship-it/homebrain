@@ -104,4 +104,4 @@ Each step needs Dan's explicit yes; never automatic. How-to and response: automa
 - [ ] Apply (Dan's yes after the dry run).
 
 ## One-off: parents in Settings (HC-46, ADR 0019)
-- [x] Done 2026-12-01 (0028 live, d1_migrations id 22). Order for a new setup: fix env `PARENTS` (every entry is seeded active), apply 0028, deploy, check Meer > Instellingen > Ouders. `config.json` `recipients` must list every active parent.
+- [x] Done 2026-12-01 (0028 live, d1_migrations id 22). Order for a new setup: fix env `PARENTS` (every entry is seeded active), apply 0028, deploy, check Instellingen > Gezin > Ouders. `config.json` `recipients` must list every active parent.

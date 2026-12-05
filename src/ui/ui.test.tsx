@@ -88,7 +88,7 @@ describe("components", () => {
     expect(squash(text(<TestsView data={{ kids, tests: [] }} />))).toContain("Geen toetsen in zicht");
     expect(squash(text(<TasksView data={{ me: "Dan", kids, cards: [] }} actions={{ patch() {}, create() {} }} />))).toContain("Nog geen taken");
     expect(squash(text(<NewsArchiveView data={{ kids, news: [] }} />))).toContain("Nog geen Schoolnieuws");
-    expect(squash(text(<MoreView sections={[]} me="Dan" onLogout={() => undefined} />))).toContain("Instellingen");
+    expect(squash(text(<MoreView sections={[]} />))).toContain("Review en Automatisering verschijnen hier");
   });
 
   it("renders overview content and the review badge", () => {
@@ -212,9 +212,9 @@ describe("iPad shell (HC-24)", () => {
     const picked: string[] = [];
     let closed = 0;
     const node = <PhoneMenuPanel tabs={laptopReg.topTabs} tab="schoolnieuws" onPick={(t) => picked.push(t)} onClose={() => { closed += 1; }} />;
-    expect(squash(text(node))).toBe("Overzicht Kalender Schema Toetsen Taken Schoolnieuws Meer");
+    expect(squash(text(node))).toBe("Overzicht Kalender Schema Toetsen Taken Schoolnieuws Meer Instellingen"); // HC-62: Instellingen is the last row, after a divider
     const rows = findAll(node, (p) => p["data-row"] !== undefined);
-    expect(rows).toHaveLength(7);
+    expect(rows).toHaveLength(8);
     expect(findAll(node, (p) => p["aria-current"] === "page")).toHaveLength(1);
     (rows[1]!.onClick as () => void)();
     expect(picked).toEqual(["kalender"]);

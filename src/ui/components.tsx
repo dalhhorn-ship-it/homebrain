@@ -159,8 +159,8 @@ export const Tick = (p: { done: boolean; label: string; onToggle: () => void }) 
 );
 
 /** On/off switch (HC-38): a native button, so Space and Enter toggle it; the target is at least 44 px (see .switch in app.css). */
-export const Switch = (p: { checked: boolean; label: string; onToggle: () => void }) => (
-  <button type="button" class="switch" role="switch" aria-checked={p.checked} aria-label={p.label} onClick={p.onToggle}>
+export const Switch = (p: { checked: boolean; label: string; onToggle: () => void; disabled?: boolean }) => (
+  <button type="button" class="switch" role="switch" aria-checked={p.checked} aria-label={p.label} disabled={p.disabled} aria-disabled={p.disabled ? "true" : undefined} onClick={p.onToggle}>
     <span class="switch-track" aria-hidden="true"><span class="switch-knob" /></span>
   </button>
 );

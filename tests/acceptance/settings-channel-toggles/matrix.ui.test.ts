@@ -1,10 +1,10 @@
-// HC-38 slice 2 (PRD settings-channel-toggles c6, c7, c8 UI half, c12 confirm step): Meer > Instellingen > "Wat gaat waarheen" through the Shell
+// HC-38 slice 2 (PRD settings-channel-toggles c6, c7, c8 UI half, c12 confirm step): Instellingen > "Wat de app verstuurt" (HC-62; was Meer > Instellingen > "Wat gaat waarheen") through the Shell
 // (tiny vnode renderer, shipped CSS cascade for tap areas, effects on, fake document), laptop = matrix, phone = one card per kind.
 // The screen's data path and payload are not named by the PRD: they come from the matrixFixture adapter (helpers.ts, ADR 0017: GET /settings/channels).
 // Elements are found by role="switch" and the accessible name "<kind> in <channel>" only; "row"/"card" = the smallest element holding the kind's
 // label and exactly its own switches. Layout is approximated (no browser): see tests/acceptance/mobile-ux-act-paths/helpers.ts.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { L, P2, fixtures, gotoMeer, installEnv, loadAll, mountApp, net, pathTo, pressKey, tapArea, textOf, writes, type Mount, type N, type VP } from "../mobile-ux-act-paths/helpers";
+import { L, P2, fixtures, installEnv, openMenu, loadAll, mountApp, net, pathTo, pressKey, tapArea, textOf, writes, type Mount, type N, type VP } from "../mobile-ux-act-paths/helpers";
 import { ALL_KINDS, APPLICABLE, CHANNELS, DEFAULTS, NOT_APPLICABLE, isApplicable, matrixFixture, type Channel, type Kind } from "./helpers";
 
 vi.mock("preact/hooks", async () => (await import("../mobile-ux-act-paths/helpers")).hooks);
@@ -58,9 +58,16 @@ async function open(vp: VP, matrix = defaultsMap()): Promise<Mount> {
   const fx = matrixFixture(matrix);
   fixtures[fx.path] = fx.body;
   const m = await mountApp(vp);
-  await gotoMeer(m, /^Instellingen/);
-  const b = m.button(/Wat gaat waarheen/i);
-  if (b) await m.click(b);
+  // RETARGETED by HC-62 (PRD settings-screen): Instellingen is its own destination (phone: last hamburger row; iPad/laptop: the gear), the
+  // matrix is the section "Wat de app verstuurt" on that page; no Meer > Instellingen > "Wat gaat waarheen" any more.
+  if (vp.layout === "phone") {
+    await openMenu(m);
+    const nav = m.all((n) => n.tag === "nav" && n.props["aria-label"] === "Hoofdmenu")[0]!;
+    await m.click(m.buttons(nav.kids).find((b) => norm(textOf(b)) === "Instellingen")!);
+  } else {
+    await m.click(m.buttons().find((b) => b.props["aria-label"] === "Instellingen")!);
+  }
+  await m.settle();
   return m;
 }
 async function toggle(m: Mount, sw: N) {
@@ -72,10 +79,11 @@ async function toggle(m: Mount, sw: N) {
 for (const vp of [L, P2]) {
   const shape = vp.layout === "laptop" ? "matrix" : "cards";
   describe(`HC-38 matrix UI (${vp.w}px, ${shape})`, () => {
+    // RETARGETED by HC-62 (location: Instellingen page; section 'Wat de app verstuurt'; title text kept so the test id stays stable)
     it("c6: the screen is reachable in Meer, Instellingen, titled 'Wat gaat waarheen', with the three channel labels", async () => {
       const m = await open(vp);
       const t = m.text();
-      expect(t).toMatch(/Wat gaat waarheen/i);
+      expect(t).toMatch(/Wat de app verstuurt/i);
       for (const c of ["Agenda + uitnodiging", "Wandscherm", "Weekmail", "Kanban"]) expect(t, c).toContain(c);
       expect(t).toContain("Standaard herstellen");
     });
@@ -151,38 +159,38 @@ for (const vp of [L, P2]) {
       expect(m.text(), "no false confirmation").not.toMatch(/opgeslagen(?!\s*niet)/i);
     });
 
+    // RETARGETED by HC-62 (title kept so the id stays stable): the grid shows a dash, the phone cards do not show n/a channels at all
     it("c8: not-applicable cells (Schema, Taken, Oefenen, Meenemen in Agenda) are not interactive and show a dash", async () => {
       const m = await open(vp);
       for (const [k, c] of NOT_APPLICABLE) {
         for (const n of find(m, k, c)) expect(disabled(n), `${k} in ${c} must be disabled`).toBe(true);
+        if (vp.layout === "phone") expect(find(m, k, c), `${k} in ${c}: hidden on a phone (HC-62 c10)`).toHaveLength(0);
       }
       for (const k of ["schedule", "taak", "oefenen", "meenemen"] as const) {
         const h = holder(m, k);
         expect(h, `${k}: row/card`).toBeTruthy();
-        expect(norm(textOf(h!)), `${k}: dash in the not-applicable cell`).toMatch(/[–—-]/);
+        if (vp.layout === "phone") expect(norm(textOf(h!)), `${k}: no dash on a phone card`).not.toMatch(/[–—]/); // RETARGETED by HC-62: n/a channels are hidden on phone
+        else expect(norm(textOf(h!)), `${k}: dash in the not-applicable cell`).toMatch(/[–—-]/);
       }
       const before = writes().length;
       for (const [k, c] of NOT_APPLICABLE) for (const n of find(m, k, c)) { const h = ["onClick", "onChange"].find((p) => typeof n.props[p] === "function"); if (h && !n.props.disabled) { /* aria-disabled only: handler must be inert */ await m.fire(n, h, {}); } }
       expect(writes().length, "no write for a not-applicable cell").toBe(before);
     });
 
+    // RETARGETED by HC-62 (title kept so the id stays stable): in-page alertdialog, never window.confirm
     it("c12: 'Standaard herstellen' asks for confirmation: declined (or not confirmed) nothing is saved; confirmed, a restore is sent", async () => {
-      // declined: window.confirm answers no
       let m = await open(vp);
-      vi.stubGlobal("confirm", () => false);
-      const restore = () => m.button(/Standaard herstellen/i)!;
-      expect(restore()).toBeTruthy();
-      await m.click(restore());
-      expect(writes(), "nothing saved before the user confirms").toHaveLength(0);
-      // confirmed
-      m = await open(vp);
-      let asked = 0;
-      vi.stubGlobal("confirm", () => { asked++; return true; });
-      const before = new Set(m.buttons());
+      vi.stubGlobal("confirm", () => { throw new Error("window.confirm must not be used"); });
+      expect(m.button(/Standaard herstellen/i)).toBeTruthy();
       await m.click(m.button(/Standaard herstellen/i)!);
-      const fresh = m.buttons().filter((b) => !before.has(b) && /bevestig|ja\b|herstel|zeker|doorgaan/i.test(textOf(b)));
-      expect(asked > 0 || fresh.length > 0, "a confirm step exists (confirm() or an in-page confirm button)").toBe(true);
-      if (asked === 0) { expect(writes(), "nothing saved until the in-page confirm is pressed").toHaveLength(0); await m.click(fresh[0]!); }
+      expect(m.all((n) => n.props.role === "alertdialog"), "an in-page confirm step").toHaveLength(1);
+      expect(writes(), "nothing saved before the user confirms").toHaveLength(0);
+      await m.click(m.button(/^Annuleren$/)!);
+      expect(writes(), "cancelled: nothing saved").toHaveLength(0);
+      m = await open(vp);
+      await m.click(m.button(/Standaard herstellen/i)!);
+      expect(writes(), "nothing saved until the in-page confirm is pressed").toHaveLength(0);
+      await m.click(m.button(/^Ja, herstel$/i)!);
       expect(writes(), "exactly one restore request").toHaveLength(1);
     });
   });
