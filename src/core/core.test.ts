@@ -218,6 +218,25 @@ describe("dates before migration 0024 (notes column)", () => {
   });
 });
 
+describe("migration 0031 (HC-59) with cards linked to dates", () => {
+  it("rebuilds dates without breaking foreign keys and keeps every card link (live D1 run failed on this)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "mig31-"));
+    for (const f of readdirSync("migrations").filter((x) => x.endsWith(".sql") && !x.startsWith("0031"))) copyFileSync(join("migrations", f), join(dir, f));
+    const db = new NodeSqliteDb();
+    applyMigrations(db, dir);
+    const kid = String(db.raw.prepare("SELECT id FROM kids LIMIT 1").get()!.id);
+    for (let i = 0; i < 3; i++) {
+      db.raw.prepare("INSERT INTO dates (id, title, start, kind, kid_id, dedup_key, created_at) VALUES (?, 'Toets', '2026-12-10', 'test', ?, ?, 'x')").run(`d${i}`, kid, `k${i}`);
+      db.raw.prepare("INSERT INTO cards (id, title, test_date_id, created_at) VALUES (?, 'Oefenen', ?, 'x')").run(`c${i}`, `d${i}`);
+    }
+    copyFileSync(join("migrations", "0031_dws.sql"), join(dir, "0031_dws.sql"));
+    expect(applyMigrations(db, dir)).toEqual(["0031_dws.sql"]);
+    expect(db.raw.prepare("SELECT count(*) AS n FROM cards WHERE test_date_id IS NOT NULL").get()!.n).toBe(3);
+    expect(db.raw.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
+    db.raw.prepare("INSERT INTO dates (id, title, start, kind, dedup_key, created_at) VALUES ('w', 'Day a Week School', '2027-01-12T08:45', 'dws', 'dws1', 'x')").run();
+  });
+});
+
 describe("nearMatch (HC-55)", () => {
   const t = (title: string, over: Record<string, unknown> = {}) => ({ kind: "test" as const, title, start: "2026-12-07", kidId: null as string | null, ...over });
   it("tokens drop accents, stopwords and group words", () => {

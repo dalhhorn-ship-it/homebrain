@@ -14,3 +14,4 @@
 2026-12-01 bugfix: docs index/backlog back under the doc budget (DOCS-1)
 2026-12-02 bugfix: security audit leads (Dan "Ok doe de bugfixes"): HC-53 auto-approval only for mail matching a pre-existing Date (ADR 0007 T21); backfill sender only from the delivered top-level mail; body caps before buffering on delivery/automation/wall; monitor-note dismiss must not reject a confirmed Date
 2026-12-03 bugfix: holiday/study_day Family events without attendees or notification mails (GOAL.md: "without flooding calendars or phones"; Dan "Ja allebei" after daily invite mails)
+2026-12-05 bugfix: migration 0031 (approved HC-59) failed on live D1 with FOREIGN KEY constraint failed (DROP TABLE dates while 21 cards link to it; deferred FK counter is not undone by RENAME). Unlink cards, rebuild, relink. Dan ran it ("after step 2"), D1 rolled back, no data change.
