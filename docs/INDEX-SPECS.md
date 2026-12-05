@@ -33,6 +33,7 @@
 | docs/specs/parents-in-settings-and-holiday-kids.md | 68 | PRD: Parents… — sections: Problem:5, Goal and…:9, Users…:12, Scope:17, Non-goals:28, Acceptanc…:34, UX /…:50, Risks…:53, Effort…:60, Open…:63 |
 | docs/specs/quick-plan-modal.md | 55 | PRD: Quick… — sections: Problem:5, Goal and…:8, Users…:11, Scope:16, Non-goals:24, Acceptanc…:29, UX /…:43, Risks…:46, Effort…:49, Open…:52 |
 | docs/specs/settings-channel-toggles.md | 95 | PRD:… — sections: Revision…:5, Problem:14, What…:17, Goal and…:26, Users…:29, Scope:34, Non-goals:59, Acceptanc…:62, UX /…:81, Risks…:84, Effort…:89, Open…:92 |
+| docs/specs/settings-screen.md | 61 | PRD:… — sections: Problem:5, Goal and…:8, Users…:11, Scope:16, Non-goals:21, Acceptanc…:24, Supersede…:42, UX /…:48, Risks…:51, Effort…:54, Open…:57 |
 | docs/specs/top-tabs-schema-nieuws-things.md | 90 | PRD: Schema,… — sections: Problem:5, Goal and…:12, Users…:15, Scope:21, Non-goals:34, Acceptanc…:40, UX /…:68, Risks…:71, Effort…:78, Answered:81, Open…:86, Revision…:89 |
 | docs/specs/triage-attachments.md | 73 | PRD: Triage… — sections: Problem:5, Goal and…:8, Users…:11, Scope:16, Non-goals:27, Acceptanc…:30, UX /…:46, Risks…:49, Effort…:56, Open…:59, Revision…:67 |
 | docs/specs/triage-near-duplicates.md | 70 | PRD: Triage… — sections: Problem:5, Goal and…:8, Users…:11, Scope:15, Non-goals:32, Acceptanc…:38, UX /…:54, Risks…:59, Effort…:64, Open…:67 |

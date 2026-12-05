@@ -18,54 +18,55 @@
 
 | File | Lines | Summary |
 |---|---:|---|
-| CLAUDE.md | 42 | Always-loaded instructions.… |
-| docs/BACKLOG.md | 101 | Milestones and work items;… — sections: Milestone: M0…:7, Milestone: M1…:12, Milestone: M2…:39, Milestone: M4…:44, Milestone: M5…:51, Milestone: M6…:64, Milestone: M3…:97 |
-| docs/DEPLOY-CHECKLIST.md | 107 | For Dan, every deploy. Names… — sections: 1. One-time…:5, 2. Config…:18, 3. Database:44, 4. Go / no-go…:51, 5. Smoke test…:60, 6. Kill…:71, 7. Rollback plan:85, One-off:…:101, One-off:…:106 |
-| docs/GOAL.md | 63 | Parent OS (`parent-os`,… — sections: Outcome:5, Users:16, Artifact type:22, Constraints:25, Risk profile:32, Acceptance…:39, Non-goals:48, First milestone:55, Open questions:58 |
-| docs/OPERATING-MODEL.md | 71 | How this project is built:… — sections: Path and rigor:5, Agents and…:11, Practices and…:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations…:68 |
-| docs/TECH-DEBT.md | 79 | Known shortcuts and their… — sections: Open:7, Resolved:45 |
-| docs/TEMPLATE-GUIDE.md | 134 | A template for starting… — sections: Start a new…:5, Adopt an…:18, The flow:38, What's inside:69, Guard rails,…:84, Autonomy pack:91, Commands:111, Maintaining…:128, License:132 |
-| docs/design/mijn-week-tab-print-margins-theme/ux-review.md | 24 | UX review: HC-48 Mijn week… — sections: Checked and fine:21 |
-| docs/design/mobile-cockpit/design-de.md | 33 | Design: phone cockpit, part… |
-| docs/design/mobile-cockpit/design.md | 64 | Design: Parent OS on the… — sections: Critique (what…:5, A. Overzicht…:12, B. Top bar on…:33, C. Mijn week…:40, D and E:49, Open questions…:52, Recommendation…:59 |
-| docs/design/triage-attachments/architecture.md | 53 | Triage attachments (HC-56):… — sections: Flow (inside…:5, App changes…:16, SQL guard:25, Test strategy…:28, Build order:37, Risks and spikes:47, Spike S0…:52 |
+| CLAUDE.md | 42 | Always-loaded… |
+| docs/BACKLOG.md | 101 | Milestones and work… — sections: Milestone:…:7, Milestone:…:12, Milestone:…:39, Milestone:…:44, Milestone:…:51, Milestone:…:64, Milestone:…:97 |
+| docs/DEPLOY-CHECKLIST.md | 107 | For Dan, every deploy.… — sections: 1. One-time…:5, 2. Config…:18, 3. Database:44, 4. Go /…:51, 5. Smoke…:60, 6. Kill…:71, 7. Rollback…:85, One-off:…:101, One-off:…:106 |
+| docs/GOAL.md | 63 | Parent OS… — sections: Outcome:5, Users:16, Artifact type:22, Constraints:25, Risk profile:32, Acceptance…:39, Non-goals:48, First…:55, Open questions:58 |
+| docs/OPERATING-MODEL.md | 71 | How this project is… — sections: Path and rigor:5, Agents and…:11, Practices…:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations…:68 |
+| docs/TECH-DEBT.md | 79 | Known shortcuts and… — sections: Open:7, Resolved:45 |
+| docs/TEMPLATE-GUIDE.md | 134 | A template for… — sections: Start a new…:5, Adopt an…:18, The flow:38, What's inside:69, Guard rails,…:84, Autonomy pack:91, Commands:111, Maintaining…:128, License:132 |
+| docs/design/mijn-week-tab-print-margins-theme/ux-review.md | 24 | UX review: HC-48 Mijn… — sections: Checked and…:21 |
+| docs/design/mobile-cockpit/design-de.md | 33 | Design: phone cockpit,… |
+| docs/design/mobile-cockpit/design.md | 64 | Design: Parent OS on… — sections: Critique…:5, A. Overzicht…:12, B. Top bar…:33, C. Mijn week…:40, D and E:49, Open…:52, Recommendatio…:59 |
+| docs/design/settings-screen/design.md | 72 | Instellingen: critique… — sections: A. Critique:5, B.…:14, C. Channel…:31, D. Save…:41, E. Leave…:51, Touch and…:55, For the…:58, Open…:61, Recommendatio…:67 |
+| docs/design/triage-attachments/architecture.md | 53 | Triage attachments… — sections: Flow (inside…:5, App changes…:16, SQL guard:25, Test…:28, Build order:37, Risks and…:47, Spike S0…:52 |
 | docs/design/triage-near-duplicates/architect-decision.md | 21 | Part of… |
 | docs/design/triage-near-duplicates/build-check.md | 19 | Part of… |
-| docs/design/triage-near-duplicates/design.md | 70 | Design: possible_duplicate… — sections: Brief…:5, Card (Row…:8, Behaviour and…:21, Layout:24, States:29, Run report…:38, Accessible names:41, Labels (exact,…:48, For the…:60, Build check…:69 |
-| docs/operating-model/AGENT-ROUTING.md | 100 | Which agent gets involved… — sections: Principles:5, By moment:12, Verification…:46, Tie-breakers…:57, Path rosters…:70, Parallel build:86, Changelog:94 |
-| docs/operating-model/DECISION-TREE.md | 78 | Picks the operating model… |
-| docs/operating-model/LEARNINGS.md | 38 | Append-only log written by… |
-| docs/operating-model/paths/adopt-existing.md | 59 | Bringing an existing build… |
-| docs/operating-model/paths/automation-script.md | 25 | Glue code, integrations,… |
-| docs/operating-model/paths/data-spreadsheet.md | 32 | Spreadsheets, financial/data… |
-| docs/operating-model/paths/documents-content.md | 25 | Documents, decks, handbooks,… |
-| docs/operating-model/paths/infra-ops.md | 26 | Infrastructure as code,… |
-| docs/operating-model/paths/library-cli.md | 30 | Packages, SDKs, CLIs that… |
-| docs/operating-model/paths/prototype-spike.md | 20 | Throwaway code to learn or… |
-| docs/operating-model/paths/research-analysis.md | 25 | Questions answered from… |
-| docs/operating-model/paths/software-product.md | 40 | Apps, APIs, services with… |
-| docs/policies/async-delivery.md | 23 | The agent's time is the most… |
+| docs/design/triage-near-duplicates/design.md | 70 | Design:… — sections: Brief…:5, Card (Row…:8, Behaviour…:21, Layout:24, States:29, Run report…:38, Accessible…:41, Labels…:48, For the…:60, Build check…:69 |
+| docs/operating-model/AGENT-ROUTING.md | 100 | Which agent gets… — sections: Principles:5, By moment:12, Verification…:46, Tie-breakers…:57, Path rosters…:70, Parallel build:86, Changelog:94 |
+| docs/operating-model/DECISION-TREE.md | 78 | Picks the operating… |
+| docs/operating-model/LEARNINGS.md | 38 | Append-only log… |
+| docs/operating-model/paths/adopt-existing.md | 59 | Bringing an existing… |
+| docs/operating-model/paths/automation-script.md | 25 | Glue code,… |
+| docs/operating-model/paths/data-spreadsheet.md | 32 | Spreadsheets,… |
+| docs/operating-model/paths/documents-content.md | 25 | Documents, decks,… |
+| docs/operating-model/paths/infra-ops.md | 26 | Infrastructure as… |
+| docs/operating-model/paths/library-cli.md | 30 | Packages, SDKs, CLIs… |
+| docs/operating-model/paths/prototype-spike.md | 20 | Throwaway code to… |
+| docs/operating-model/paths/research-analysis.md | 25 | Questions answered… |
+| docs/operating-model/paths/software-product.md | 40 | Apps, APIs, services… |
+| docs/policies/async-delivery.md | 23 | The agent's time is… |
 | docs/policies/documentation.md | 12 | Docs are part of done.… |
 | docs/policies/evals-visualizations.md | 10 | Hook evidence, proof… |
-| docs/policies/evals.md | 38 | Behavioural evals for the… — sections: Why:5, How to run:8, Rules:27 |
-| docs/policies/issue-ledger.md | 24 | Failing admitted acceptance… |
-| docs/policies/merge-gate.md | 68 | One command, one verdict… — sections: Use:5, Checks, in order:11, Reading a…:30, Acceptance…:33, Trailers:42, Config…:47, Security scan…:56, Issue ledger:61, Honest limits:64 |
-| docs/policies/mission.md | 43 | One approved brief lets the… |
-| docs/policies/prd-approval.md | 31 | No feature work starts until… — sections: When it applies:5, Flow:14, Enforcement:22 |
-| docs/policies/runner-release.md | 20 | Part of the autonomy pack… |
-| docs/policies/runner-safety.md | 19 | Part of the autonomy pack… |
-| docs/policies/runner.md | 42 | Part of the autonomy pack… — sections: Start a run:7, What a run does:15, Parallel…:26, Caps:39 |
-| docs/policies/security.md | 32 | Secure defaults always;… |
-| docs/policies/template-maintenance.md | 11 | How a checkout is recognised… |
-| docs/policies/testing-and-metrics.md | 28 | Fast feedback is a feature.… |
-| docs/policies/token-economy.md | 35 | Spend tokens on decisions,… |
-| docs/proposed-automations.md | 60 | Proposed Claude automations |
-| docs/reference/copilothome/design-system/README.md | 78 | docs/reference/copilothome/de… — sections: Principles:3, Content…:10, Color:21, Typography:32, Spacing and…:42, Shape and depth:49, Motion:55, Iconography:61, Using the…:69 |
-| docs/reviews/review-2026-12-05-hc57-61.md | 9 | Review HC-57..HC-61 (mobile… |
-| docs/reviews/ux-review-2026-11-30-a.md | 63 | Part of [the UX review… — sections: 1. Taken opens…:5, 2. + Plan and…:19, 3. The…:34, 4. The Kind /…:54 |
-| docs/reviews/ux-review-2026-11-30-b.md | 66 | Part of [the UX review… — sections: 5. Loui's week…:5, 6. On a phone,…:22, 7. Actions…:34, 8. A dropped…:50 |
+| docs/policies/evals.md | 38 | Behavioural evals for… — sections: Why:5, How to run:8, Rules:27 |
+| docs/policies/issue-ledger.md | 24 | Failing admitted… |
+| docs/policies/merge-gate.md | 68 | One command, one… — sections: Use:5, Checks, in…:11, Reading a…:30, Acceptance…:33, Trailers:42, Config…:47, Security…:56, Issue ledger:61, Honest limits:64 |
+| docs/policies/mission.md | 43 | One approved brief… |
+| docs/policies/prd-approval.md | 31 | No feature work starts… — sections: When it…:5, Flow:14, Enforcement:22 |
+| docs/policies/runner-release.md | 20 | Part of the autonomy… |
+| docs/policies/runner-safety.md | 19 | Part of the autonomy… |
+| docs/policies/runner.md | 42 | Part of the autonomy… — sections: Start a run:7, What a run…:15, Parallel…:26, Caps:39 |
+| docs/policies/security.md | 32 | Secure defaults… |
+| docs/policies/template-maintenance.md | 11 | How a checkout is… |
+| docs/policies/testing-and-metrics.md | 28 | Fast feedback is a… |
+| docs/policies/token-economy.md | 35 | Spend tokens on… |
+| docs/proposed-automations.md | 60 | Proposed Claude… |
+| docs/reference/copilothome/design-system/README.md | 78 | docs/reference/copiloth… — sections: Principles:3, Content…:10, Color:21, Typography:32, Spacing and…:42, Shape and…:49, Motion:55, Iconography:61, Using the…:69 |
+| docs/reviews/review-2026-12-05-hc57-61.md | 9 | Review HC-57..HC-61… |
+| docs/reviews/ux-review-2026-11-30-a.md | 63 | Part of [the UX review… — sections: 1. Taken…:5, 2. + Plan…:19, 3. The…:34, 4. The Kind…:54 |
+| docs/reviews/ux-review-2026-11-30-b.md | 66 | Part of [the UX review… — sections: 5. Loui's…:5, 6. On a…:22, 7. Actions…:34, 8. A dropped…:50 |
 | docs/reviews/ux-review-2026-11-30-c.md | 59 | Part of [the UX review… — sections: 9.…:5, 10. Kalender…:18, 11. Touch…:31, Leave alone:54 |
-| docs/reviews/ux-review-2026-11-30.md | 89 | UX review, 2026-11-30 — sections: 1. Verdict:19, 2. What works…:25, 3.…:38, 4.…:46, 5. Not tested:78 |
-| docs/security/audit-2026-11-29.md | 60 | Skill: `security-audit-run`… — sections: Summary for Dan:5, Method and…:11, Coverage:14, Findings:32, Accepted by…:57 |
-| docs/security/audit-2026-12-02.md | 61 | Skill: `security-audit-run`… — sections: Summary for Dan:5, Needs…:21, Rejected…:36, Hardening (not…:41, Coverage:51, Fixed:58 |
+| docs/reviews/ux-review-2026-11-30.md | 89 | UX review, 2026-11-30 — sections: 1. Verdict:19, 2. What…:25, 3.…:38, 4.…:46, 5. Not tested:78 |
+| docs/security/audit-2026-11-29.md | 60 | Skill:… — sections: Summary for…:5, Method and…:11, Coverage:14, Findings:32, Accepted by…:57 |
+| docs/security/audit-2026-12-02.md | 61 | Skill:… — sections: Summary for…:5, Needs…:21, Rejected…:36, Hardening…:41, Coverage:51, Fixed:58 |
 | docs/reference/ (22) | | copilothome/GOAL, copilothome/README, copilothome/design-system/components/BrowserShell/README, copilothome/design-system/components/Button/README, copilothome/design-system/components/CopilotPanel/README, copilothome/design-system/components/EventCard/README, copilothome/design-system/components/Icon/README, copilothome/design-system/components/ItemRow/README, copilothome/design-system/components/Kbd/README, copilothome/design-system/components/KidAvatar/README, copilothome/design-system/components/NavItem/README, copilothome/design-system/components/PhoneShell/README, copilothome/design-system/components/Segmented/README, copilothome/design-system/components/StatusPill/README, copilothome/design-system/components/TabBar/README, copilothome/design-system/components/TabletShell/README, copilothome/design-system/components/TextField/README, copilothome/design-system/platforms, ipad/layout-feedback, ipad/tasks-kanban-layout, settings-kanban-channel, uitjes/2026-12 |
