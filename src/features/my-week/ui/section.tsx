@@ -2,7 +2,7 @@
 // ?kid= preselects), "<" "Vandaag" ">" within -4/+8 weeks, "Afdrukken (A4)". The wall link card and tick log are the Meer row "Wandscherm".
 import { useEffect, useState } from "preact/hooks";
 import { PRINT_HINT } from "../print-hint";
-import { usePoll } from "../../../ui/api";
+import { api, usePoll } from "../../../ui/api";
 import { ErrorNote, Loading } from "../../../ui/components";
 import type { SectionProps } from "../../../ui/registry";
 import { layoutFor } from "../../views/domain/views";
@@ -58,7 +58,7 @@ export function MyWeekSection(p: SectionProps) {
         {first && !phone ? printLink : null}
       </div>
       {first && !phone ? <p class="muted">{PRINT_HINT}</p> : null}
-      {first ? phone ? <PhoneWeek weeks={weeks} /> : <div class="board-scroll"><Board data={data!} /></div> : <Loading error={error} onRetry={reload} />}
+      {first ? phone ? <PhoneWeek weeks={weeks} onTick={(id, done) => api(`/views/cards/${id}/tick`, { method: "POST", body: { done } }).then(() => { void reload(); return true; }, () => false)} /> : <div class="board-scroll"><Board data={data!} /></div> : <Loading error={error} onRetry={reload} />}
       {first && phone ? <div class="pw-print">{printLink && <a class="pw-print-link" href={printLink.props.href} target="_blank" rel="noopener">Afdrukken (A4)</a>}<p class="muted">{PRINT_HINT}</p></div> : null}
     </div>
   );

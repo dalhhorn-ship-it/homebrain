@@ -16,3 +16,4 @@
 2026-12-03 bugfix: holiday/study_day Family events without attendees or notification mails (GOAL.md: "without flooding calendars or phones"; Dan "Ja allebei" after daily invite mails)
 2026-12-05 bugfix: migration 0031 (approved HC-59) failed on live D1 with FOREIGN KEY constraint failed (DROP TABLE dates while 21 cards link to it; deferred FK counter is not undone by RENAME). Unlink cards, rebuild, relink. Dan ran it ("after step 2"), D1 rolled back, no data change.
 2026-12-05 bugfix: review follow-ups on approved HC-59/HC-61 (docs/specs/mobile-cockpit-dws.md): DWS title match too broad, deleted cards still mutable/counted as todo/owner, double remove of a rejected Date
+2026-12-05 bugfix: phone Mijn week "Taken deze week" rows rendered read-only; approved design C of docs/specs/mobile-cockpit-dws.md specifies rows with a 44px checkbox (Dan: "Zorg dat ik taken hier kan aftikken!")

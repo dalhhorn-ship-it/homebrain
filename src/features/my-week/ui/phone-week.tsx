@@ -1,6 +1,6 @@
 // Mijn week on a phone (HC-58, PRD mobile-cockpit-dws criteria 4-7, design C): a vertical day-by-day list, one day card per day Monday to Sunday.
 // Same MyWeek model as the board; tablet/laptop keep the grid (board.tsx), print and wall are untouched. Type label is text, never colour alone.
-import { useEffect } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { KidTag } from "../../../ui/components";
 import type { MyWeek } from "../domain/my-week";
 
@@ -10,8 +10,18 @@ const head = (date: string, i: number) => `${WD[i]} ${Number(date.slice(8))} ${M
 // The week model carries no "meenemen" tag (those are task cards, shown under Taken deze week), so there is no MEENEMEN row here.
 const isBring = (t: string) => /meenemen/i.test(t);
 
-export function PhoneWeek({ weeks }: { weeks: MyWeek[] }) {
+export function PhoneWeek({ weeks, onTick }: { weeks: MyWeek[]; onTick?: (id: string, done: boolean) => Promise<boolean> }) {
   const first = weeks[0]!;
+  // Optimistic ticks: shown at once, dropped again when the save fails or fresh data arrives.
+  const [ticks, setTicks] = useState<Record<string, boolean>>({});
+  useEffect(() => setTicks({}), [weeks]);
+  const isDone = (t: { id: string; done: boolean }) => (t.id in ticks ? ticks[t.id]! : t.done);
+  const toggle = async (t: { id: string; done: boolean }) => {
+    if (!onTick) return;
+    const next = !isDone(t);
+    setTicks((m) => ({ ...m, [t.id]: next }));
+    if (!(await onTick(t.id, next))) setTicks((m) => { const { [t.id]: _, ...rest } = m; return rest; });
+  };
   const kids = first.kids as never;
   useEffect(() => { if (typeof document !== "undefined" && typeof document.getElementById === "function") document.getElementById("mw-today")?.scrollIntoView?.({ block: "start" }); }, [first.week.monday, first.today]);
   return (
@@ -58,11 +68,15 @@ export function PhoneWeek({ weeks }: { weeks: MyWeek[] }) {
         {weeks.every((w) => !w.tasks.length) ? <p class="muted">Geen taken deze week.</p> : null}
         {weeks.filter((w) => w.tasks.length).map((w) => (
           <div key={w.kid.id} class="pw-kid">
-            <div class="panel-head"><h3>{w.kid.name}</h3><p class="progress muted">{w.tasks.filter((t) => t.done).length} / {w.tasks.length} klaar</p></div>
+            <div class="panel-head"><h3>{w.kid.name}</h3><p class="progress muted">{w.tasks.filter(isDone).length} / {w.tasks.length} klaar</p></div>
             <ul class="tiles">
-              {w.tasks.map((t) => (
-                <li key={t.id}><div class={`tile static${t.done ? " done" : ""}`} data-id={t.id}><span class="box">{t.done ? "✓" : ""}</span><span class="label"><span class="t">{t.title}</span>{t.late && !t.done ? <span class="late">te laat</span> : null}</span></div></li>
-              ))}
+              {w.tasks.map((t) => {
+                const done = isDone(t);
+                const body = <><span class="box" aria-hidden="true">{done ? "✓" : ""}</span><span class="label"><span class="t">{t.title}</span>{t.late && !done ? <span class="late">te laat</span> : null}</span></>;
+                return <li key={t.id}>{onTick
+                  ? <button type="button" class={`tile${done ? " done" : ""}`} data-id={t.id} role="checkbox" aria-checked={done} aria-label={`${t.title}${done ? ", klaar" : ""}`} onClick={() => void toggle(t)}>{body}</button>
+                  : <div class={`tile static${done ? " done" : ""}`} data-id={t.id}>{body}</div>}</li>;
+              })}
             </ul>
             {w.more ? <p class="more muted">+{w.more} meer</p> : null}
           </div>
