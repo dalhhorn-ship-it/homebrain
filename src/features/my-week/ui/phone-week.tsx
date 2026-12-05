@@ -1,0 +1,73 @@
+// Mijn week on a phone (HC-58, PRD mobile-cockpit-dws criteria 4-7, design C): a vertical day-by-day list, one day card per day Monday to Sunday.
+// Same MyWeek model as the board; tablet/laptop keep the grid (board.tsx), print and wall are untouched. Type label is text, never colour alone.
+import { useEffect } from "preact/hooks";
+import { KidTag } from "../../../ui/components";
+import type { MyWeek } from "../domain/my-week";
+
+const WD = ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"];
+const MON = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+const head = (date: string, i: number) => `${WD[i]} ${Number(date.slice(8))} ${MON[Number(date.slice(5, 7)) - 1]}`;
+// The week model carries no "meenemen" tag (those are task cards, shown under Taken deze week), so there is no MEENEMEN row here.
+const isBring = (t: string) => /meenemen/i.test(t);
+
+export function PhoneWeek({ weeks }: { weeks: MyWeek[] }) {
+  const first = weeks[0]!;
+  const kids = first.kids as never;
+  useEffect(() => { document.getElementById("mw-today")?.scrollIntoView?.({ block: "start" }); }, [first.week.monday, first.today]);
+  return (
+    <div class="board phone-week">
+      <div class="pw-days">
+        {first.days.map((d0, i) => {
+          const date = d0.date;
+          const today = date === first.today;
+          const per = weeks.map((w) => ({ kid: w.kid, d: w.days[i]! }));
+          const note = per.map((p) => p.d.note).find(Boolean) ?? null;
+          const withBlocks = per.filter((p) => p.d.blocks.length);
+          const empty = withBlocks.length === 0;
+          const id = `pw-h-${date}`;
+          return (
+            <section key={date} id={today ? "mw-today" : undefined} class={`pw-day${today ? " today" : ""}${empty ? " pw-empty" : ""}`} aria-labelledby={id}>
+              <h2 id={id}>{head(date, i)}{today ? <span class="tag-today">Vandaag</span> : null}</h2>
+              {empty ? (
+                <p class="pw-free">{note || i < 5 ? <><strong>Vrij</strong>{note ? <span> {note}</span> : null}</> : "Niets gepland"}</p>
+              ) : (
+                <>
+                  {note ? <p class="note">{note}</p> : null}
+                  {withBlocks.map(({ kid, d }) => (
+                    <div key={kid.id} class="pw-kid">
+                      <KidTag kids={kids} id={kid.id} />
+                      <ul class="pw-rows">
+                        {[...d.blocks].sort((a, b) => Number(isBring(a.title)) - Number(isBring(b.title))).map((b, k) => (
+                          <li key={k} class={`block t-${b.tag}`}>
+                            <span class="time">{b.start ?? "Dag"}</span>
+                            <span class="title">{b.title}</span>
+                            <span class="tag">{b.tag}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </>
+              )}
+            </section>
+          );
+        })}
+      </div>
+      <section class="pw-tasks" aria-labelledby="pw-tasks-h">
+        <h2 id="pw-tasks-h">Taken deze week</h2>
+        {weeks.every((w) => !w.tasks.length) ? <p class="muted">Geen taken deze week.</p> : null}
+        {weeks.filter((w) => w.tasks.length).map((w) => (
+          <div key={w.kid.id} class="pw-kid">
+            <div class="panel-head"><h3>{w.kid.name}</h3><p class="progress muted">{w.tasks.filter((t) => t.done).length} / {w.tasks.length} klaar</p></div>
+            <ul class="tiles">
+              {w.tasks.map((t) => (
+                <li key={t.id}><div class={`tile static${t.done ? " done" : ""}`} data-id={t.id}><span class="box">{t.done ? "✓" : ""}</span><span class="label"><span class="t">{t.title}</span>{t.late && !t.done ? <span class="late">te laat</span> : null}</span></div></li>
+              ))}
+            </ul>
+            {w.more ? <p class="more muted">+{w.more} meer</p> : null}
+          </div>
+        ))}
+      </section>
+    </div>
+  );
+}

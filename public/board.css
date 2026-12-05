@@ -72,3 +72,23 @@
 .board .tile.done .box { background: var(--clear); border-color: var(--clear); color: var(--bg); }
 .board-scroll { overflow-x: auto; max-width: 100%; }
 .board-scroll .board { min-width: 720px; }
+
+/* HC-58: Mijn week on a phone, a vertical day-by-day list (PhoneWeek; below 744px only, JS picks it). */
+.phone-week { max-width: 100%; }
+.phone-week .pw-days { display: flex; flex-direction: column; gap: var(--space-2, 8px); }
+.phone-week .pw-day { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md, 8px); padding: 8px 12px; scroll-margin-top: 64px; overflow-wrap: anywhere; }
+.phone-week .pw-day.today { border: 2px solid var(--beacon); background: var(--beacon-soft); }
+.phone-week .pw-day h2 { font-size: 16px; line-height: 24px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.phone-week .pw-day .tag-today { display: inline-block; padding: 0 8px; border: 1px solid var(--beacon-strong); border-radius: 999px; }
+.phone-week .pw-empty h2, .phone-week .pw-empty .pw-free { display: inline; }
+.phone-week .pw-empty { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.phone-week .pw-free { color: var(--ink-muted); margin: 0; }
+.phone-week .pw-kid { margin-top: 8px; }
+.phone-week .pw-rows { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.phone-week .pw-rows .block { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; white-space: normal; text-overflow: clip; }
+.phone-week .pw-rows .block .time { font-family: var(--font-mono, ui-monospace, monospace); }
+.phone-week .pw-rows .block .title { white-space: normal; overflow: visible; }
+.phone-week .pw-rows .block .tag { margin: 0; }
+.phone-week .pw-tasks { margin-top: var(--space-3, 12px); }
+.pw-print { margin-top: var(--space-4, 16px); text-align: center; }
+.pw-print .pw-print-link { font-size: 14px; color: var(--ink-muted); text-decoration: underline; display: inline-block; padding: 12px; }

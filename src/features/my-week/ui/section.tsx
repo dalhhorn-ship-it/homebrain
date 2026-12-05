@@ -5,7 +5,15 @@ import { PRINT_HINT } from "../print-hint";
 import { usePoll } from "../../../ui/api";
 import { ErrorNote, Loading } from "../../../ui/components";
 import type { SectionProps } from "../../../ui/registry";
+import { layoutFor } from "../../views/domain/views";
 import { Board, weeksOf, type WeekAnswer } from "./board";
+import { PhoneWeek } from "./phone-week";
+
+const usePhone = (): boolean => {
+  const [w, setW] = useState(() => (typeof window === "undefined" ? 1280 : window.innerWidth));
+  useEffect(() => { const on = () => setW(window.innerWidth); window.addEventListener("resize", on); return () => window.removeEventListener("resize", on); }, []);
+  return layoutFor(w) === "phone";
+};
 
 const KEY = "app.myweek.kid";
 const BOTH = "both";
@@ -32,7 +40,9 @@ export function MyWeekSection(p: SectionProps) {
   const kids = first?.kids ?? [];
   const picked = kids.find(match);
   const setChoice = (c: string) => { setChoiceState(c); setWeek(""); store((s) => s.setItem(KEY, c)); };
+  const phone = usePhone();
   const printKid = kid === BOTH || !picked ? BOTH : picked.id;
+  const printLink = first ? <a class="btn" href={`/api/app/my-week/print?kid=${encodeURIComponent(printKid)}&week=${first.week.monday}`} target="_blank" rel="noopener">Afdrukken (A4)</a> : null;
   return (
     <div>
       <ErrorNote message={data ? error : null} />
@@ -45,10 +55,11 @@ export function MyWeekSection(p: SectionProps) {
         <button type="button" class="btn" onClick={() => setWeek("")}>Vandaag</button>
         <button type="button" class="btn" aria-label="Volgende week" disabled={!first?.next} onClick={() => first?.next && setWeek(first.next)}>&gt;</button>
         {first ? <span class="grow muted">Week {first.week.isoWeek} · {first.week.label}</span> : <span class="grow" />}
-        {first ? <a class="btn" href={`/api/app/my-week/print?kid=${encodeURIComponent(printKid)}&week=${first.week.monday}`} target="_blank" rel="noopener">Afdrukken (A4)</a> : null}
+        {first && !phone ? printLink : null}
       </div>
-      {first ? <p class="muted">{PRINT_HINT}</p> : null}
-      {first ? <div class="board-scroll"><Board data={data!} /></div> : <Loading error={error} onRetry={reload} />}
+      {first && !phone ? <p class="muted">{PRINT_HINT}</p> : null}
+      {first ? phone ? <PhoneWeek weeks={weeks} /> : <div class="board-scroll"><Board data={data!} /></div> : <Loading error={error} onRetry={reload} />}
+      {first && phone ? <div class="pw-print">{printLink && <a class="pw-print-link" href={printLink.props.href} target="_blank" rel="noopener">Afdrukken (A4)</a>}<p class="muted">{PRINT_HINT}</p></div> : null}
     </div>
   );
 }

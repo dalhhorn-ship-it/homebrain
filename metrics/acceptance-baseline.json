@@ -291,6 +291,16 @@
     "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c3: opening and closing the panel > c3: Escape closes the panel and the section stays",
     "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c3: opening and closing the panel > c3: a tap outside the panel closes it without navigating",
     "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c3: opening and closing the panel > c3: tapping the hamburger opens the panel under the top bar, aria-controls points at it, the current section is the aria-current row",
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c4: day cards on a phone of 360 px > c4: Monday to Sunday are seven day cards (sections labelled by their header) in order",
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c4: day cards on a phone of 360 px > c4: no element is declared wider than the viewport, and no sideways scroller holds a wider board (360px)",
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c4: day cards on a phone of 360 px > c4: the other days are expanded too (Tuesday's rows are in the tree)",
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c4: day cards on a phone of 360 px > c4: today (Wednesday 25 Nov) is expanded with a 'Vandaag' pill, and no other day card carries one",
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c5: kid blocks and rows > c5: a long title is shown in full and is not cut off (no nowrap, no ellipsis on it or its ancestors in the card)",
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c5: kid blocks and rows > c5: a row shows time, the title and a text type label (SCHOOL, BSO, SPORT, TOETS)",
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c5: kid blocks and rows > c5: each kid has a block in the day, in which the kid's rows sit (name before its own rows, not mixed)",
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c6: free days > c6: a free day on a holiday shows 'Vrij' plus the holiday name",
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c6: free days > c6: an empty weekend day is one line 'Niets gepland' without kid blocks",
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c7: bottom of the page; other layouts as before > c7: 'Taken deze week' follows Sunday, and 'Afdrukken (A4)' is the last action on the page, after the tasks",
     "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: Kalender shows no 'Markeer als goedgekeurd' / 'Goedkeuring weghalen', in week and month view (1280px)",
     "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: Kalender shows no 'Markeer als goedgekeurd' / 'Goedkeuring weghalen', in week and month view (360px)",
     "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: Kalender shows no 'Markeer als goedgekeurd' / 'Goedkeuring weghalen', in week and month view (820px)",
@@ -823,5 +833,5 @@
     "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: the very first tick of the 07:xx hour queues it (no wait until 08:00, no jitter): a single run at 07:00 is enough",
     "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: when the first tick of the hour is later (07:30, 07:59) the mail is queued then, still before 08:00"
   ],
-  "sha": "b327b49"
+  "sha": "6880bef"
 }
