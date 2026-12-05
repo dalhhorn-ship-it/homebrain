@@ -2320,6 +2320,86 @@
       "reference": null,
       "sha": "64c4c07"
     },
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c4: day cards on a phone of 360 px > c4: Monday to Sunday are seven day cards (sections labelled by their header) in order": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "26b2cf2"
+    },
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c4: day cards on a phone of 360 px > c4: no element is declared wider than the viewport, and no sideways scroller holds a wider board (360px)": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "26b2cf2"
+    },
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c4: day cards on a phone of 360 px > c4: the other days are expanded too (Tuesday's rows are in the tree)": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "26b2cf2"
+    },
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c4: day cards on a phone of 360 px > c4: today (Wednesday 25 Nov) is expanded with a 'Vandaag' pill, and no other day card carries one": {
+      "before": "fail",
+      "criterion": "4",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "26b2cf2"
+    },
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c5: kid blocks and rows > c5: a long title is shown in full and is not cut off (no nowrap, no ellipsis on it or its ancestors in the card)": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "26b2cf2"
+    },
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c5: kid blocks and rows > c5: a row shows time, the title and a text type label (SCHOOL, BSO, SPORT, TOETS)": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "26b2cf2"
+    },
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c5: kid blocks and rows > c5: each kid has a block in the day, in which the kid's rows sit (name before its own rows, not mixed)": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "26b2cf2"
+    },
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c6: free days > c6: a free day on a holiday shows 'Vrij' plus the holiday name": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "26b2cf2"
+    },
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c6: free days > c6: an empty weekend day is one line 'Niets gepland' without kid blocks": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "26b2cf2"
+    },
+    "mobile-cockpit-dws/phone.week.ui.test::HC-58 c7: bottom of the page; other layouts as before > c7: 'Taken deze week' follows Sunday, and 'Afdrukken (A4)' is the last action on the page, after the tasks": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "26b2cf2"
+    },
     "mobile-cockpit-dws/slice1.approval.ui.test::HC-57 c1: no manual approval control, pills stay > c1: Kalender shows no 'Markeer als goedgekeurd' / 'Goedkeuring weghalen', in week and month view (1280px)": {
       "before": "fail",
       "criterion": "1",
@@ -7474,6 +7554,24 @@
           "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c3: opening and closing the panel > c3: a tap outside the panel closes it without navigating",
           "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c3: opening and closing the panel > c3: tapping the hamburger opens the panel under the top bar, aria-controls points at it, the current section is the aria-current row"
         ],
+        "4": [
+          "mobile-cockpit-dws/phone.week.ui.test::HC-58 c4: day cards on a phone of 360 px > c4: Monday to Sunday are seven day cards (sections labelled by their header) in order",
+          "mobile-cockpit-dws/phone.week.ui.test::HC-58 c4: day cards on a phone of 360 px > c4: no element is declared wider than the viewport, and no sideways scroller holds a wider board (360px)",
+          "mobile-cockpit-dws/phone.week.ui.test::HC-58 c4: day cards on a phone of 360 px > c4: the other days are expanded too (Tuesday's rows are in the tree)",
+          "mobile-cockpit-dws/phone.week.ui.test::HC-58 c4: day cards on a phone of 360 px > c4: today (Wednesday 25 Nov) is expanded with a 'Vandaag' pill, and no other day card carries one"
+        ],
+        "5": [
+          "mobile-cockpit-dws/phone.week.ui.test::HC-58 c5: kid blocks and rows > c5: a long title is shown in full and is not cut off (no nowrap, no ellipsis on it or its ancestors in the card)",
+          "mobile-cockpit-dws/phone.week.ui.test::HC-58 c5: kid blocks and rows > c5: a row shows time, the title and a text type label (SCHOOL, BSO, SPORT, TOETS)",
+          "mobile-cockpit-dws/phone.week.ui.test::HC-58 c5: kid blocks and rows > c5: each kid has a block in the day, in which the kid's rows sit (name before its own rows, not mixed)"
+        ],
+        "6": [
+          "mobile-cockpit-dws/phone.week.ui.test::HC-58 c6: free days > c6: a free day on a holiday shows 'Vrij' plus the holiday name",
+          "mobile-cockpit-dws/phone.week.ui.test::HC-58 c6: free days > c6: an empty weekend day is one line 'Niets gepland' without kid blocks"
+        ],
+        "7": [
+          "mobile-cockpit-dws/phone.week.ui.test::HC-58 c7: bottom of the page; other layouts as before > c7: 'Taken deze week' follows Sunday, and 'Afdrukken (A4)' is the last action on the page, after the tasks"
+        ],
         "8": [
           "mobile-cockpit-dws/dws.data.test::HC-59 c8: the 2027 data > c8: Loui has exactly the 19 Tuesday dates of the slide, once each, nothing for Edial or outside the slide",
           "mobile-cockpit-dws/dws.data.test::HC-59 c8: the 2027 data > c8: every DWS date runs 08:45-14:45 local time (Europe/Amsterdam, summer and winter time) and is timed, not all-day",
@@ -8739,7 +8837,12 @@
       "HC-59 c10: Mijn week is tested through the parent API reads (GET loui-week?format=json, GET my-week/week, print page), not the Mijn week UI; field names inside those JSONs are not fixed by the PRD, so the checks are text-based (day JSON contains DWS, no \"School\" title/label/school field). Schema tests assume a Loui/Edial weekly 'School' entry (title School) seeded through POST /api/app/schedule.",
       "HC-59 c11: the chip format is not specified; tests accept '12 jan', '12-1', '12/1' or ISO and check one container holds the heading and all 19 dates. 'one chip per date' is not countable without markup; 'past ones hidden or dimmed' is not tested (open choice).",
       "HC-59 c12: 'no invite or attendee is sent or stored (as for holiday)': tested as attend=false on the Date and no calendar stand-in event / outbox mail mentioning DWS or a parent address after the invite/publish jobs run. A free work-calendar event with a neutral title (what holidays get) is not forbidden by these tests; is that allowed for DWS?",
-      "HC-59 c13: 'mail run touches the same day' tested with a triage mail (same title, and a different DWS-like title, on 2027-01-12) and the holiday import (30 March 2027 is both a study day and a DWS date). Expected: DWS rows keep id/title/time/kid/status and no second 'Day a Week School' appears. Whether the different-title mail may create its own Date is left free."
+      "HC-59 c13: 'mail run touches the same day' tested with a triage mail (same title, and a different DWS-like title, on 2027-01-12) and the holiday import (30 March 2027 is both a study day and a DWS date). Expected: DWS rows keep id/title/time/kid/status and no second 'Day a Week School' appears. Whether the different-title mail may create its own Date is left free.",
+      "HC-58 c4: 'scrolled into view' on load and real horizontal overflow cannot be observed in the test renderer (resolved CSS widths only); manual check on a phone.",
+      "HC-58 c5: where do 'meenemen' rows come from? Week model Block tags have no Meenemen (meenemen cards are in the tasks list, not in days), so 'meenemen rows come last' and the MEENEMEN label are not tested.",
+      "HC-58 c5: 'part of day' for rows without a time: Block has no day-part field in the week model, so only timed rows are tested.",
+      "HC-58 c6: is a free weekday without holiday (no items, no note) 'Niets gepland' or 'Vrij'? Only empty weekends and holiday days are tested.",
+      "HC-58 c7: 'tablet/laptop/print/wall render as before' passes before the build (regression), so no test is admitted for it; existing suites cover it."
     ],
     "mobile-ux-act-paths": [
       "c1: where the Controleren list opens (Meer tab, a section, or an overlay) is not stated. Assumption: tests only require that the proposals are listed and the Meer menu entries (Schoolnieuws, Automatisering) are NOT shown.",
