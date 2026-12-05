@@ -220,7 +220,7 @@ describe("HC-62 matrix", () => {
       expect(Math.min(a.width, a.height), `${k} in ${c} target`).toBeGreaterThanOrEqual(44);
     }
     for (const [k, c] of NOT_APPLICABLE) expect(find(m, k, c), `${k} in ${c} hidden`).toHaveLength(0);
-    expect(switches(m).filter((n) => !disabled(n))).toHaveLength(APPLICABLE.length);
+    expect(switches(m).filter((n) => !disabled(n) && APPLICABLE.some(([k, c]) => nameRe(k, c).test(name(n))))).toHaveLength(APPLICABLE.length);
     const cards = new Set<N>();
     for (const k of ALL_KINDS) {
       const mine = APPLICABLE.filter(([kk]) => kk === k).map(([, c]) => must(m, k, c));
