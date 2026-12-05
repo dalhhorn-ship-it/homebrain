@@ -6,6 +6,7 @@ import { api, newestPerKey, usePoll } from "../api";
 import type { SectionProps } from "../registry";
 import { noticeFor, type CardPatch } from "./board";
 import type { Notify } from "../toast";
+import { PhoneError, PhoneOverview, PhoneSkeleton } from "./OverviewPhone";
 
 export type OverviewData = Overview & { kids: Kid[] };
 export type TaskList = "mine" | "unassigned";
@@ -108,6 +109,10 @@ export interface OverviewTabProps extends SectionProps {
   shifted: boolean;
   newsOpen: boolean | null;
   onNewsToggle: (open: boolean) => void;
+  /** Phone (HC-60): the cockpit instead of agenda + tasks panes. */
+  phone?: boolean;
+  onOpenTasks?: (scope: "mine" | "unassigned") => void;
+  onOpenCalendar?: (day?: string) => void;
 }
 
 const withTick = (c: CardView, ticks: Record<string, boolean>): CardView => (c.id in ticks ? { ...c, done: ticks[c.id]!, column: ticks[c.id] ? "done" : c.column === "done" ? "todo" : c.column } : c);
@@ -155,7 +160,11 @@ export function OverviewTab(p: OverviewTabProps) {
   return (
     <div class="tab">
       <ErrorNote message={data ? error : null} />
-      {shown
+      {p.phone
+        ? shown
+          ? <PhoneOverview data={shown} actions={actions} newsOpen={p.newsOpen} onNewsToggle={p.onNewsToggle} onOpenReview={p.onOpenReview} onOpenTasks={p.onOpenTasks} onOpenCalendar={p.onOpenCalendar} />
+          : error ? <PhoneError onRetry={reload} /> : <PhoneSkeleton />
+        : shown
         ? <OverviewView data={shown} dates={dates} actions={actions} list={list} onList={setList} newsOpen={p.newsOpen} onNewsToggle={p.onNewsToggle} onOpenReview={p.onOpenReview} onPlan={p.onPlan} />
         : <Loading error={error} onRetry={reload} />}
     </div>

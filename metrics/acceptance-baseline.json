@@ -280,6 +280,26 @@
     "mobile-cockpit-dws/dws.ui.test::HC-59 c9: DWS tokens and contrast > c9: day --dws, --dws-soft and --on-dws exist and --dws on --dws-soft is at least 4.5:1",
     "mobile-cockpit-dws/dws.ui.test::HC-59 c9: DWS tokens and contrast > c9: night --dws, --dws-soft and --on-dws exist and --dws on --dws-soft is at least 4.5:1",
     "mobile-cockpit-dws/phone.back.ui.test::HC-57 c3: Back closes the panel > c3: Back closes the open panel, stays on the section and does not leave the app",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Komende afspraken lists the dates from the day after tomorrow on, not today's or tomorrow's",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Mijn taken shows the first 4 tasks and an 'Alle taken (n)' button with the total",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Morgen shows at most 5 rows, then a link to Kalender",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Schoolnieuws is collapsed even with news, and opens on tap",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Vandaag shows today's items; with nothing planned it still shows, with 'Niets gepland vandaag.', and an empty Morgen is hidden",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Vandaag, Morgen, Jouw aandacht, Mijn taken, Schoolnieuws, Komende afspraken appear in that order",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c15: recurring Schema rows > c15: the page shows each of today's recurring rows exactly once, and the later occurrences nowhere",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c15: recurring Schema rows > c15: today's recurring rows show in Vandaag, one line per kid (each in its own element), and in no other block",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c16: Jouw aandacht > c16: the overdue row opens Taken",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c16: Jouw aandacht > c16: the proposal row opens Controleren",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c16: Jouw aandacht > c16: the unassigned row opens Taken on the tab 'Niet toegewezen'",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c16: Jouw aandacht > c16: with 2 overdue tasks, 1 proposal and 3 unassigned cards there are exactly three rows, each a button of at least 48 px",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c16: Jouw aandacht > c16: with nothing to do it shows 'Alles onder controle.' and no rows",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c17: tests in the next 7 days > c17: a card with testDay within 7 days shows the same kind of row",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c17: tests in the next 7 days > c17: a test in 3 days reads 'Toets over 3 dagen: title'; one tomorrow reads 'Toets over 1 dag: title'",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c17: tests in the next 7 days > c17: at most 2 per kid (the nearest two), and none beyond 7 days",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c18: controls that leave Overzicht on a phone > c18: no range switcher, no sub-bar review button and no 'Mijn taken' jump button",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c19: loading, error, offline > c19: offline with earlier data keeps the blocks and shows the existing notice",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c19: loading, error, offline > c19: on error without data, 'Kon het overzicht niet laden.' shows with 'Opnieuw proberen', which reloads",
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c19: loading, error, offline > c19: while loading, 3 skeleton cards show and no block text",
     "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Kalender the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (360px)",
     "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Kalender the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (390px)",
     "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Mijn week the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (360px)",
@@ -833,5 +853,5 @@
     "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: the very first tick of the 07:xx hour queues it (no wait until 08:00, no jitter): a single run at 07:00 is enough",
     "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: when the first tick of the hour is later (07:30, 07:59) the mail is queued then, still before 08:00"
   ],
-  "sha": "6880bef"
+  "sha": "c3d1e07"
 }

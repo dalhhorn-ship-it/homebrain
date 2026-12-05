@@ -438,3 +438,30 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .chip.dws-chip.past { opacity: .5; }
 .week-item.dws-item { display: inline-block; background: var(--dws-soft); border-left: 4px solid var(--dws); border-radius: var(--radius-sm, 6px); padding: 2px 6px; }
 .dws-tag { color: var(--dws); font-weight: 700; margin-right: 4px; }
+
+/* ---- HC-60: Overzicht cockpit on a phone (design A). Blocks are cards, one column, 16px sides, 12px gap. ---- */
+.cockpit { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); min-width: 0; overflow-x: hidden; }
+.cp-card, .cockpit .news { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-3); min-width: 0; flex: none; max-height: none; }
+.cockpit .news { padding: 0; }
+.cockpit .news-head { min-height: 48px; width: 100%; padding: 0 var(--space-3); font-size: 16px; color: var(--ink); }
+.cockpit .news-body { padding: 0 var(--space-3) var(--space-3); overflow: visible; }
+.cp-head { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+.cp-head h2 { font-size: 16px; line-height: 24px; font-weight: 600; margin: 0; }
+.cp-aside { margin-left: auto; font-size: 13px; }
+.cp-kid { display: flex; flex-direction: column; gap: var(--space-1); align-items: flex-start; padding: var(--space-1) 0; }
+.cp-rows, .cp-list { list-style: none; margin: 0; padding: 0; width: 100%; }
+.cp-row { display: flex; align-items: baseline; gap: var(--space-2); padding: 6px 0; min-width: 0; }
+.cp-time { flex: none; min-width: 44px; color: var(--ink-muted); font-size: 13px; }
+.cp-title { flex: 1; min-width: 0; overflow-wrap: anywhere; text-align: left; }
+.cp-row.dws { border-left: 4px solid var(--dws); padding-left: var(--space-2); }
+.cp-row.dws .kind-icon { color: var(--dws); }
+.cp-schema { color: var(--ink-muted); font-size: 14px; }
+.cp-attn { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 48px; padding: 0 var(--space-1); background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; font: inherit; color: var(--ink); }
+.cp-attn > .cp-title:first-child { padding-left: var(--space-1); }
+.cp-list > li:last-child .cp-attn { border-bottom: 0; }
+.cp-more { width: 100%; margin-top: var(--space-2); }
+.cp-card .empty { border-top: 0; padding: var(--space-3) 0; }
+.cp-card .rows > li { flex-wrap: wrap; }
+.cp-skel { display: flex; flex-direction: column; gap: var(--space-2); min-height: 96px; }
+.cp-bar { display: block; height: 14px; border-radius: var(--radius-sm); background: var(--surface-inset); }
+.cp-bar.short { width: 55%; }

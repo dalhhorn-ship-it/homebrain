@@ -48,11 +48,11 @@ function FilterPill({ name, value, open, pos, options, onToggle, onPick }: {
   );
 }
 
-export function TasksView({ data, actions, view = "bord", onView, openCardId = null, onNotice }: {
-  data: TasksData; actions: TaskActions; view?: TasksViewMode; onView?: (v: TasksViewMode) => void; openCardId?: string | null; onNotice?: Notify;
+export function TasksView({ data, actions, view = "bord", onView, openCardId = null, onNotice, initialScope = null }: {
+  data: TasksData; actions: TaskActions; view?: TasksViewMode; onView?: (v: TasksViewMode) => void; openCardId?: string | null; onNotice?: Notify; initialScope?: Scope | null;
 }) {
   const [today] = useState(() => todayLocal(systemClock));
-  const [scope, setScope] = useState<Scope>("all");
+  const [scope, setScope] = useState<Scope>(initialScope ?? "all");
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [pill, setPill] = useState<string | null>(null);
   const [pillPos, setPillPos] = useState<PillPos | null>(null);
@@ -232,7 +232,7 @@ export function TasksView({ data, actions, view = "bord", onView, openCardId = n
 interface Op { opId: number; id: string; patch: CardPatch }
 
 /** `openCardId`: card selected via quick-jump; it opens in the inspector drawer. `view`/`onView`: Bord|Lijst lifted to the shell. */
-export function TasksTab(p: SectionProps & { openCardId?: string | null; view?: TasksViewMode; onView?: (v: TasksViewMode) => void; onNotice?: Notify }) {
+export function TasksTab(p: SectionProps & { openCardId?: string | null; initialScope?: Scope | null; view?: TasksViewMode; onView?: (v: TasksViewMode) => void; onNotice?: Notify }) {
   const { data, error, reload } = usePoll<TasksData>("/views/tasks", p.onUnauthorized);
   const [fail, setFail] = useState<string | null>(null);
   const [ops, setOps] = useState<Op[]>([]);
@@ -259,7 +259,7 @@ export function TasksTab(p: SectionProps & { openCardId?: string | null; view?: 
     <div class="tab">
       <ErrorNote message={data ? error : null} />
       {fail ? <p class="error" role="status">{fail}</p> : null}
-      {shown ? <TasksView data={shown} actions={actions} view={p.view ?? localView} onView={p.onView ?? setLocalView} openCardId={p.openCardId} onNotice={p.onNotice} /> : <Loading error={error} onRetry={reload} />}
+      {shown ? <TasksView data={shown} actions={actions} view={p.view ?? localView} onView={p.onView ?? setLocalView} openCardId={p.openCardId} initialScope={p.initialScope} onNotice={p.onNotice} /> : <Loading error={error} onRetry={reload} />}
     </div>
   );
 }

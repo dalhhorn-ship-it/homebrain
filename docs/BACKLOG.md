@@ -91,8 +91,8 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [x] HC-57 Phone: remove manual approval button, hamburger in the top bar (S) (docs/specs/mobile-cockpit-dws.md)
 - [x] HC-58 Mijn week vertical day list on phone (M) (docs/specs/mobile-cockpit-dws.md)
 - [x] HC-59 Day a Week School for Loui: 19 Tuesdays 2027 08:45-14:45, teal, replaces School, Schema list (M) (docs/specs/mobile-cockpit-dws.md)
-- [~] HC-60 Overzicht cockpit on phone (L) (docs/specs/mobile-cockpit-dws.md)
-- [ ] HC-61 Swipe: Verwijderen (soft delete, undo) and Klaar on phone (L) (docs/specs/mobile-cockpit-dws.md)
+- [x] HC-60 Overzicht cockpit on phone (L) (docs/specs/mobile-cockpit-dws.md)
+- [~] HC-61 Swipe: Verwijderen (soft delete, undo) and Klaar on phone (L) (docs/specs/mobile-cockpit-dws.md)
 
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.

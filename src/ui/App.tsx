@@ -93,6 +93,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
   const [openCard, setOpenCard] = useState<string | null>(null);
   // Bord|Lijst: the parent's choice (a UI preference kept in the browser) wins; else the list on a phone, the board elsewhere.
   const [tasksChoice, setTasksChoice] = useState<TasksViewMode | null>(() => { const v = readPref(TASKS_VIEW_KEY); return v === "bord" || v === "lijst" ? v : null; });
+  const [tasksScope, setTasksScope] = useState<"mine" | "unassigned" | null>(null); // Taken opened from the Overzicht cockpit
   const { toast, notify, dismiss } = useToast();
   const [newsOpen, setNewsOpen] = useState<boolean | null>(null); // null: default (open when there is news); survives tab switches
   const extra = registry.tabSections(tab);
@@ -108,7 +109,7 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
     return () => window.removeEventListener("keydown", on);
   }, []);
 
-  const goTab = (t: TabId) => { if (t === tab && t === "meer") setMeerTaps(meerTaps + 1); setMeerStart(null); setMeerFocus(null); setTabFocus(null); setTab(t); };
+  const goTab = (t: TabId) => { setTasksScope(null); if (t === tab && t === "meer") setMeerTaps(meerTaps + 1); setMeerStart(null); setMeerFocus(null); setTabFocus(null); setTab(t); };
   // One way to open a section by id (the week's Schema link, review links, agenda links): a top tab with that id, else a Meer section.
   const openSection = (id: string, focusId?: string) => {
     if (registry.topTabs.some((t) => t.id === id)) { goTab(id); setTabFocus(focusId ?? null); return; }
@@ -142,13 +143,13 @@ export function Shell({ me, registry, onUnauthorized, onLogout, layout }: { me: 
         <button type="button" class="plan" data-action="plan" onClick={(e) => openPlan(undefined, e)}>+ Plan</button>
       </header>
       {phone ? menu.panel : null}
-      {phone && switcher ? <div class="rangebar">{switcher}</div> : null}
+      {phone && switcher && tab !== "overzicht" ? <div class="rangebar">{switcher}</div> : null}
       <main class="main">
         {tab === "meer" || phone ? null : <ScreenTitle phone={phone} class="sr">{registry.topTabs.find((t) => t.id === tab)?.label}</ScreenTitle>}
-        {tab === "overzicht" ? <OverviewTab onUnauthorized={onUnauthorized} range={ovRange} shifted={ovOffset !== 0} newsOpen={newsOpen} onNewsToggle={setNewsOpen} onNotice={notify} onPlan={() => openPlan()} onOpenReview={(id) => openSection("controleren", id)} /> : null}
+        {tab === "overzicht" ? <OverviewTab onUnauthorized={onUnauthorized} range={ovRange} shifted={ovOffset !== 0} newsOpen={newsOpen} onNewsToggle={setNewsOpen} phone={phone} onOpenTasks={(scope) => { goTab("taken"); setTasksScope(scope); }} onOpenCalendar={(day) => { if (day) { setCalAnchor(day); setFocusDay(day); } goTab("kalender"); }} onNotice={notify} onPlan={() => openPlan()} onOpenReview={(id) => openSection("controleren", id)} /> : null}
         {tab === "kalender" ? <CalendarTab onUnauthorized={onUnauthorized} anchor={calAnchor} mode={calMode} onMode={chooseCalMode} focusDay={focusDay} onPlanDay={(d, e) => openPlan(d, e)} /> : null}
         {tab === "toetsen" ? <TestsTab onUnauthorized={onUnauthorized} onNotice={notify} /> : null}
-        {tab === "taken" ? <TasksTab onUnauthorized={onUnauthorized} openCardId={openCard} view={tasksView} onView={chooseTasksView} onNotice={notify} /> : null}
+        {tab === "taken" ? <TasksTab onUnauthorized={onUnauthorized} initialScope={tasksScope} openCardId={openCard} view={tasksView} onView={chooseTasksView} onNotice={notify} /> : null}
         {tab === "meer" ? <MoreView phone={phone} key={`${meerStart ?? "root"}:${meerFocus ?? ""}:${meerTaps}`} sections={registry.meerSections} me={me} onLogout={onLogout} onUnauthorized={onUnauthorized} initial={meerStart} focusId={meerFocus} onNotice={notify} onOpenSection={openSection} /> : null}
         {featureTab ? <TabFrame>{(() => { const C = featureTab.component!; return <C key={featureTab.id} onUnauthorized={onUnauthorized} onNotice={notify} focusId={tabFocus} onOpenSection={openSection} onPlan={planFrom} />; })()}</TabFrame> : null}
         {extra.length ? <div class="extras">{extra.map((s) => { const C = s.component; return <C key={s.id} onUnauthorized={onUnauthorized} />; })}</div> : null}
