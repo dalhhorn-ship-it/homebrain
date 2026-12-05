@@ -18,6 +18,9 @@ const TITLE = "Day a Week School";
 /** Real routes of a fresh app at `now`, with Loui and Edial each having a weekly School entry Monday-Friday. */
 async function server(now: string) {
   const t = createTestApp({ now });
+  const { features } = await import("../../../src/generated/features.server");
+  const jctx = { env: t.env, db: t.db, clock: t.clock, log: { info() {}, error() {} } };
+  for (const [name, f] of Object.entries(features) as [string, any][]) for (const j of f.jobs ?? []) if (/dws|day.?a.?week/i.test(`${name} ${j.name}`)) await j.run(jctx as any);
   const cookie = await signIn(t, "parent-a@example.test");
   const hdr = { cookie, origin: "http://localhost", "content-type": "application/json", accept: "application/json" };
   const { createStore } = await import("../../../src/core");
