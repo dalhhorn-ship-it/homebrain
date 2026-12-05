@@ -2232,6 +2232,166 @@
       "reference": null,
       "sha": "64c4c07"
     },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Komende afspraken lists the dates from the day after tomorrow on, not today's or tomorrow's": {
+      "before": "fail",
+      "criterion": "14",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Mijn taken shows the first 4 tasks and an 'Alle taken (n)' button with the total": {
+      "before": "fail",
+      "criterion": "14",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Morgen shows at most 5 rows, then a link to Kalender": {
+      "before": "fail",
+      "criterion": "14",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Schoolnieuws is collapsed even with news, and opens on tap": {
+      "before": "fail",
+      "criterion": "14",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Vandaag shows today's items; with nothing planned it still shows, with 'Niets gepland vandaag.', and an empty Morgen is hidden": {
+      "before": "fail",
+      "criterion": "14",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Vandaag, Morgen, Jouw aandacht, Mijn taken, Schoolnieuws, Komende afspraken appear in that order": {
+      "before": "fail",
+      "criterion": "14",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c15: recurring Schema rows > c15: the page shows each of today's recurring rows exactly once, and the later occurrences nowhere": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c15: recurring Schema rows > c15: today's recurring rows show in Vandaag, one line per kid (each in its own element), and in no other block": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c16: Jouw aandacht > c16: the overdue row opens Taken": {
+      "before": "fail",
+      "criterion": "16",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c16: Jouw aandacht > c16: the proposal row opens Controleren": {
+      "before": "fail",
+      "criterion": "16",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c16: Jouw aandacht > c16: the unassigned row opens Taken on the tab 'Niet toegewezen'": {
+      "before": "fail",
+      "criterion": "16",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c16: Jouw aandacht > c16: with 2 overdue tasks, 1 proposal and 3 unassigned cards there are exactly three rows, each a button of at least 48 px": {
+      "before": "fail",
+      "criterion": "16",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c16: Jouw aandacht > c16: with nothing to do it shows 'Alles onder controle.' and no rows": {
+      "before": "fail",
+      "criterion": "16",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c17: tests in the next 7 days > c17: a card with testDay within 7 days shows the same kind of row": {
+      "before": "fail",
+      "criterion": "17",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c17: tests in the next 7 days > c17: a test in 3 days reads 'Toets over 3 dagen: title'; one tomorrow reads 'Toets over 1 dag: title'": {
+      "before": "fail",
+      "criterion": "17",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c17: tests in the next 7 days > c17: at most 2 per kid (the nearest two), and none beyond 7 days": {
+      "before": "fail",
+      "criterion": "17",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c18: controls that leave Overzicht on a phone > c18: no range switcher, no sub-bar review button and no 'Mijn taken' jump button": {
+      "before": "fail",
+      "criterion": "18",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c19: loading, error, offline > c19: offline with earlier data keeps the blocks and shows the existing notice": {
+      "before": "fail",
+      "criterion": "19",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c19: loading, error, offline > c19: on error without data, 'Kon het overzicht niet laden.' shows with 'Opnieuw proberen', which reloads": {
+      "before": "fail",
+      "criterion": "19",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
+    "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c19: loading, error, offline > c19: while loading, 3 skeleton cards show and no block text": {
+      "before": "fail",
+      "criterion": "19",
+      "date": "2026-12-05",
+      "prd": "mobile-cockpit-dws",
+      "reference": null,
+      "sha": "f4ac86b"
+    },
     "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Kalender the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (360px)": {
       "before": "fail",
       "criterion": "2",
@@ -7538,6 +7698,38 @@
           "mobile-cockpit-dws/dws.data.test::HC-59 c13: imports and mail do not overwrite or duplicate DWS > c13: a triage mail with the same title and day, and one with another title on a DWS day, create no duplicate and change no DWS date",
           "mobile-cockpit-dws/dws.data.test::HC-59 c13: imports and mail do not overwrite or duplicate DWS > c13: the school-calendar import (Tuesday 30 March 2027 is also a study day) leaves the 19 DWS dates as they were, even when run twice"
         ],
+        "14": [
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Komende afspraken lists the dates from the day after tomorrow on, not today's or tomorrow's",
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Mijn taken shows the first 4 tasks and an 'Alle taken (n)' button with the total",
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Morgen shows at most 5 rows, then a link to Kalender",
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Schoolnieuws is collapsed even with news, and opens on tap",
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Vandaag shows today's items; with nothing planned it still shows, with 'Niets gepland vandaag.', and an empty Morgen is hidden",
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c14: block order on a phone > c14: Vandaag, Morgen, Jouw aandacht, Mijn taken, Schoolnieuws, Komende afspraken appear in that order"
+        ],
+        "15": [
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c15: recurring Schema rows > c15: the page shows each of today's recurring rows exactly once, and the later occurrences nowhere",
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c15: recurring Schema rows > c15: today's recurring rows show in Vandaag, one line per kid (each in its own element), and in no other block"
+        ],
+        "16": [
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c16: Jouw aandacht > c16: the overdue row opens Taken",
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c16: Jouw aandacht > c16: the proposal row opens Controleren",
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c16: Jouw aandacht > c16: the unassigned row opens Taken on the tab 'Niet toegewezen'",
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c16: Jouw aandacht > c16: with 2 overdue tasks, 1 proposal and 3 unassigned cards there are exactly three rows, each a button of at least 48 px",
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c16: Jouw aandacht > c16: with nothing to do it shows 'Alles onder controle.' and no rows"
+        ],
+        "17": [
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c17: tests in the next 7 days > c17: a card with testDay within 7 days shows the same kind of row",
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c17: tests in the next 7 days > c17: a test in 3 days reads 'Toets over 3 dagen: title'; one tomorrow reads 'Toets over 1 dag: title'",
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c17: tests in the next 7 days > c17: at most 2 per kid (the nearest two), and none beyond 7 days"
+        ],
+        "18": [
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c18: controls that leave Overzicht on a phone > c18: no range switcher, no sub-bar review button and no 'Mijn taken' jump button"
+        ],
+        "19": [
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c19: loading, error, offline > c19: offline with earlier data keeps the blocks and shows the existing notice",
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c19: loading, error, offline > c19: on error without data, 'Kon het overzicht niet laden.' shows with 'Opnieuw proberen', which reloads",
+          "mobile-cockpit-dws/phone.overview.ui.test::HC-60 c19: loading, error, offline > c19: while loading, 3 skeleton cards show and no block text"
+        ],
         "2": [
           "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Kalender the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (360px)",
           "mobile-cockpit-dws/phone.topbar.ui.test::HC-57 c2: the top bar of a phone > c2: on Kalender the top bar holds hamburger, section name, search and + Plan in that order, and nothing is fixed at the bottom (390px)",
@@ -8842,7 +9034,12 @@
       "HC-58 c5: where do 'meenemen' rows come from? Week model Block tags have no Meenemen (meenemen cards are in the tasks list, not in days), so 'meenemen rows come last' and the MEENEMEN label are not tested.",
       "HC-58 c5: 'part of day' for rows without a time: Block has no day-part field in the week model, so only timed rows are tested.",
       "HC-58 c6: is a free weekday without holiday (no items, no note) 'Niets gepland' or 'Vrij'? Only empty weekends and holiday days are tested.",
-      "HC-58 c7: 'tablet/laptop/print/wall render as before' passes before the build (regression), so no test is admitted for it; existing suites cover it."
+      "HC-58 c7: 'tablet/laptop/print/wall render as before' passes before the build (regression), so no test is admitted for it; existing suites cover it.",
+      "HC-60 c14: the PRD names no markup for the blocks; tests find each block by a heading (h1-h6 or role=heading) whose text starts with Vandaag / Morgen / Jouw aandacht / Mijn taken / Komende afspraken, and Schoolnieuws by a heading or button starting with Schoolnieuws (names taken from design section A). Is that acceptable?",
+      "HC-60 c15: the PRD says recurring Schema rows show 'as one compact line per kid in Vandaag only'. Tests assert only that each kid's row sits in its own element in Vandaag and that no recurring row (also tomorrow's) shows anywhere else; they do not settle how two recurring rows of one kid are merged into one line.",
+      "HC-60 c16: the PRD gives no exact row texts. Tests match /2.*(laat|achter)/, /1.*voorstel/, /3.*niet toegewezen/ and a button height >= 48 px (resolved CSS). 'Overdue' = Dan's open tasks with due before today (design A).",
+      "HC-60 c17: singular/plural is taken from the PRD text 'Toets over n dag(en)': tests expect 'Toets over 1 dag: x' and 'Toets over 3 dagen: x'. Is that right? The row's place is taken as inside Jouw aandacht (design A), and a test due tomorrow also counts (n = 1).",
+      "HC-60 c19: the PRD names no markup for skeleton cards; tests count outermost elements with a class containing 'skeleton' (must be exactly 3). Error state means usePoll gives no data plus an error; offline means data plus an error, and the existing notice is the text 'Geen verbinding'."
     ],
     "mobile-ux-act-paths": [
       "c1: where the Controleren list opens (Meer tab, a section, or an overlay) is not stated. Assumption: tests only require that the proposals are listed and the Meer menu entries (Schoolnieuws, Automatisering) are NOT shown.",
