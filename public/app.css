@@ -432,3 +432,9 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   .matrix-cell { justify-content: space-between; }
   .matrix-chan { display: inline; }
 }
+/* HC-59: DWS chips in Schema and the DWS block in the Schema week */
+.dws-dates .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
+.chip.dws-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; background: var(--dws-soft); color: var(--dws); border-color: var(--dws); font-weight: 600; cursor: default; white-space: nowrap; }
+.chip.dws-chip.past { opacity: .5; }
+.week-item.dws-item { display: inline-block; background: var(--dws-soft); border-left: 4px solid var(--dws); border-radius: var(--radius-sm, 6px); padding: 2px 6px; }
+.dws-tag { color: var(--dws); font-weight: 700; margin-right: 4px; }
