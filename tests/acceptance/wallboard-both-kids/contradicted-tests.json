@@ -1,0 +1,5 @@
+{
+ "HC-63 (PRD wallboard-both-kids c15, amended 2026-12-05): RETARGETED, not weakened: on a phone (<744 px) ticking sends exactly one POST /views/cards/<id>/tick with done:true and the row shows checked; the original 'no checkbox controls and no write call when everything is tapped' assertion is kept at tablet and laptop width": [
+  "wallboard-both-kids/mijn-week.ui.test.ts c15: 'HC-40 B: read-only in the parent app > c15: tasks show done or open and nothing in the view ticks...' now 'HC-40 B / HC-63: tasks in the parent app > c15 (amended HC-63, phone)' plus c15 (tablet) and c15 (laptop)"
+ ]
+}

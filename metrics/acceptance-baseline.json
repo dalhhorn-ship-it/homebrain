@@ -775,6 +775,9 @@
     "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c8: no horizontal scroll at 1024 and 1180 wide (no fixed width of 1000px or more, no horizontal overflow rule); the task panels scroll inside themselves (stylesheet)",
     "wallboard-both-kids/allebei.wall.test::HC-40 A: Allebei on the wall > c9: with one kid the read lists only that kid (so no 'Allebei'); a gone kid id falls back to the first kid (page falls back to Allebei)",
     "wallboard-both-kids/allebei.wall.test::HC-40 A: ticking from Allebei (c4) > c4: a tap on a task of either kid with the one wall token sets it done, the app sees it, tapping again undoes it; the page shows 'Opslaan lukte niet, probeer opnieuw' on failure",
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B / HC-63: tasks in the parent app (phone ticks, tablet and laptop read-only) > c15 (amended HC-63, phone): ticking a task sends exactly one POST /views/cards/<id>/tick with done:true and the row shows checked",
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B / HC-63: tasks in the parent app (phone ticks, tablet and laptop read-only) > c15 (laptop): tasks show done or open and nothing in the view ticks: no checkbox controls and no write call when everything is tapped",
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B / HC-63: tasks in the parent app (phone ticks, tablet and laptop read-only) > c15 (tablet): tasks show done or open and nothing in the view ticks: no checkbox controls and no write call when everything is tapped",
     "wallboard-both-kids/mijn-week.ui.test::HC-40 B: Meer menu > c12: Meer lists 'Mijn week' and no longer 'Week van Loui', 'Week van Edial' or 'Wandscherm'",
     "wallboard-both-kids/mijn-week.ui.test::HC-40 B: kid filter and week navigation > c13: ?kid=Edial preselects Edial",
     "wallboard-both-kids/mijn-week.ui.test::HC-40 B: kid filter and week navigation > c13: a chosen filter is saved on this device and restored after a reload (new mount)",
@@ -782,7 +785,6 @@
     "wallboard-both-kids/mijn-week.ui.test::HC-40 B: kid filter and week navigation > c14: '<', 'Vandaag' and '>' are there and there is no date picker",
     "wallboard-both-kids/mijn-week.ui.test::HC-40 B: print button and removed pieces > c17: 'Afdrukken (A4)' is one button/link to the print page for the chosen filter; 'Print beide' and 'Week afdrukken' are gone",
     "wallboard-both-kids/mijn-week.ui.test::HC-40 B: print button and removed pieces > c20: no 'Binnenkort' block, no 'Schema' button and no week date picker in the view; the Schema section of Meer (top tab) still opens",
-    "wallboard-both-kids/mijn-week.ui.test::HC-40 B: read-only in the parent app > c15: tasks show done or open and nothing in the view ticks: no checkbox controls and no write call when everything is tapped",
     "wallboard-both-kids/mijn-week.ui.test::HC-40 B: wall link and tick log on the same page > c16: the wall page tells a revoked link 'Deze link werkt niet meer' and the tick log shows the last 20 ticks (API)",
     "wallboard-both-kids/mijn-week.ui.test::HC-40 B: wall link and tick log on the same page > c16: with an active link 'Link intrekken' asks for confirmation and then revokes (DELETE /wall/link); 'Nieuwe link maken' is offered",
     "wallboard-both-kids/mijn-week.ui.test::HC-40 B: wall link and tick log on the same page > c16: with no link 'Link maken' creates it (POST /wall/link), it is shown once with 'Link kopi\u00ebren', and the tick log heading is on this page",
@@ -879,5 +881,5 @@
     "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: the very first tick of the 07:xx hour queues it (no wait until 08:00, no jitter): a single run at 07:00 is enough",
     "wallboard-my-week/weekmail.test::HC-37 slice B: when the mail is queued (revised 2026-11-30: Saturday 07:00 Amsterdam, first job tick of that hour, no jitter) > c18: when the first tick of the hour is later (07:30, 07:59) the mail is queued then, still before 08:00"
   ],
-  "sha": "3ba48f4"
+  "sha": "91e851c"
 }

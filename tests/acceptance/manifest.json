@@ -6216,6 +6216,30 @@
       "reference": null,
       "sha": "2ec929d"
     },
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B / HC-63: tasks in the parent app (phone ticks, tablet and laptop read-only) > c15 (amended HC-63, phone): ticking a task sends exactly one POST /views/cards/<id>/tick with done:true and the row shows checked": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B / HC-63: tasks in the parent app (phone ticks, tablet and laptop read-only) > c15 (laptop): tasks show done or open and nothing in the view ticks: no checkbox controls and no write call when everything is tapped": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
+    "wallboard-both-kids/mijn-week.ui.test::HC-40 B / HC-63: tasks in the parent app (phone ticks, tablet and laptop read-only) > c15 (tablet): tasks show done or open and nothing in the view ticks: no checkbox controls and no write call when everything is tapped": {
+      "before": "fail",
+      "criterion": "15",
+      "date": "2026-11-30",
+      "prd": "wallboard-both-kids",
+      "reference": null,
+      "sha": "2ec929d"
+    },
     "wallboard-both-kids/mijn-week.ui.test::HC-40 B: Meer menu > c12: Meer lists 'Mijn week' and no longer 'Week van Loui', 'Week van Edial' or 'Wandscherm'": {
       "before": "fail",
       "criterion": "12",
@@ -6267,14 +6291,6 @@
     "wallboard-both-kids/mijn-week.ui.test::HC-40 B: print button and removed pieces > c20: no 'Binnenkort' block, no 'Schema' button and no week date picker in the view; the Schema section of Meer (top tab) still opens": {
       "before": "fail",
       "criterion": "20",
-      "date": "2026-11-30",
-      "prd": "wallboard-both-kids",
-      "reference": null,
-      "sha": "2ec929d"
-    },
-    "wallboard-both-kids/mijn-week.ui.test::HC-40 B: read-only in the parent app > c15: tasks show done or open and nothing in the view ticks: no checkbox controls and no write call when everything is tapped": {
-      "before": "fail",
-      "criterion": "15",
       "date": "2026-11-30",
       "prd": "wallboard-both-kids",
       "reference": null,
@@ -8897,7 +8913,9 @@
           "wallboard-both-kids/mijn-week.ui.test::HC-40 B: kid filter and week navigation > c14: '<', 'Vandaag' and '>' are there and there is no date picker"
         ],
         "15": [
-          "wallboard-both-kids/mijn-week.ui.test::HC-40 B: read-only in the parent app > c15: tasks show done or open and nothing in the view ticks: no checkbox controls and no write call when everything is tapped"
+          "wallboard-both-kids/mijn-week.ui.test::HC-40 B / HC-63: tasks in the parent app (phone ticks, tablet and laptop read-only) > c15 (amended HC-63, phone): ticking a task sends exactly one POST /views/cards/<id>/tick with done:true and the row shows checked",
+          "wallboard-both-kids/mijn-week.ui.test::HC-40 B / HC-63: tasks in the parent app (phone ticks, tablet and laptop read-only) > c15 (tablet): tasks show done or open and nothing in the view ticks: no checkbox controls and no write call when everything is tapped",
+          "wallboard-both-kids/mijn-week.ui.test::HC-40 B / HC-63: tasks in the parent app (phone ticks, tablet and laptop read-only) > c15 (laptop): tasks show done or open and nothing in the view ticks: no checkbox controls and no write call when everything is tapped"
         ],
         "16": [
           "wallboard-both-kids/mijn-week.ui.test::HC-40 B: wall link and tick log on the same page > c16: the wall page tells a revoked link 'Deze link werkt niet meer' and the tick log shows the last 20 ticks (API)",

@@ -3,24 +3,26 @@
 // week model (ADR 0016 shape) is offered on every plausible path; tests below only rely on what the page SHOWS. DOM-only points (390px layout,
 // "equals the wall's view", one-page print fit) are in questions.json and stay manual.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { P1, fixtures, gotoTab, installEnv, isSel, loadAll, net, route, visibleName, writes, Mount as MountCls, type Mount, type N } from "../mobile-ux-act-paths/helpers";
+import { P1, T, L, fixtures, gotoTab, installEnv, isSel, loadAll, net, route, visibleName, writes, Mount as MountCls, type Mount, type N } from "../mobile-ux-act-paths/helpers";
 
 vi.mock("preact/hooks", async () => (await import("../mobile-ux-act-paths/helpers")).hooks);
 vi.mock("../../../src/ui/api", async (orig) => ({ ...(await orig<any>()), usePoll: (await import("../mobile-ux-act-paths/helpers")).poll }));
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 const KIDS = [{ id: "k-loui", name: "Loui" }, { id: "k-edial", name: "Edial" }];
+const doneIds = new Set<string>();
 const model = (kid: string) => ({
   kid: KIDS.find((k) => k.id === kid || k.name === kid) ?? KIDS[0], kids: KIDS, today: "2026-11-25",
   week: { monday: "2026-11-23", sunday: "2026-11-29", isoWeek: 48, label: "23 - 29 november" }, prev: "2026-11-16", next: "2026-12-02",
   days: Array.from({ length: 7 }, (_, i) => ({ date: `2026-11-${23 + i}`, note: null, blocks: i === 2 ? [{ start: "16:00", end: "17:15", title: `Voetbal ${kid}`, tag: "Sport" }] : [] })),
-  tasks: [{ id: `t-${kid}`, title: `Spelling oefenen ${kid}`, due: "2026-11-26", done: false, late: false }], more: 0, progress: { done: 0, total: 1 },
+  tasks: [{ id: `t-${kid}`, title: `Spelling oefenen ${kid}`, due: "2026-11-26", done: doneIds.has(`t-${kid}`), late: false }], more: 0, progress: { done: 0, total: 1 },
 });
 const PATHS = ["/my-week", "/wall/week", "/loui-week", "/my-week/week"];
 const TICKS = { ticks: [{ id: "w1", title: "Spelling oefenen", kid: "Loui", done: true, at: "2026-11-25T08:00:00Z" }] };
 
-async function mountMeer(o: { link?: boolean; search?: string; saved?: string; section?: boolean; wall?: boolean } = {}) {
-  installEnv(P1); loadAll();
+async function mountMeer(o: { link?: boolean; search?: string; saved?: string; section?: boolean; wall?: boolean; vp?: typeof P1 | typeof T | typeof L } = {}) {
+  doneIds.clear();
+  installEnv(o.vp ?? P1); loadAll();
   if (o.search) (globalThis as any).location.search = o.search;
   if (o.saved) for (const k of ["wall.kid", "mijnweek.kid", "my-week.kid"]) localStorage.setItem(k, o.saved);
   const state = { active: !!o.link };
@@ -30,6 +32,7 @@ async function mountMeer(o: { link?: boolean; search?: string; saved?: string; s
     return { active: state.active, mode: state.active ? "family" : null, createdAt: state.active ? "2026-11-24T10:00:00Z" : null };
   });
   route(/\/wall\/ticks/, () => TICKS);
+  route(/\/views\/cards\/[^/]+\/tick$/, (c) => { if (c.method === "POST") { doneIds.add(decodeURIComponent(c.url.split("/views/cards/")[1]!.split("/")[0]!)); for (const p of PATHS) fixtures[p] = model("Loui"); return { ok: true }; } return undefined; });
   route(/week/, (c) => (c.method === "GET" ? model(new URL(c.url, "http://x").searchParams.get("kid") ?? "Loui") : undefined));
   fixtures["/wall/link"] = { active: state.active, mode: state.active ? "family" : null, createdAt: state.active ? "2026-11-24T10:00:00Z" : null };
   fixtures["/wall/ticks"] = TICKS;
@@ -38,7 +41,7 @@ async function mountMeer(o: { link?: boolean; search?: string; saved?: string; s
   const { buildRegistry } = await import("../../../src/ui/registry");
   const { featureUis } = await import("../../../src/generated/features.ui");
   const { h } = await import("preact");
-  const mk = () => new MountCls(h(Shell as any, { me: "Dan", registry: buildRegistry(featureUis as Record<string, any>), layout: "phone", onUnauthorized: () => undefined, onLogout: () => undefined }));
+  const mk = () => new MountCls(h(Shell as any, { me: "Dan", registry: buildRegistry(featureUis as Record<string, any>), layout: (o.vp ?? P1).layout, onUnauthorized: () => undefined, onLogout: () => undefined }));
   const m = mk();
   await m.settle();
   // HC-48: the week view is the top tab "Mijn week"; the wall link and tick log live in Meer > Wandscherm.
@@ -98,16 +101,36 @@ describe("HC-40 B: kid filter and week navigation", () => {
   });
 });
 
-describe("HC-40 B: read-only in the parent app", () => {
-  it("c15: tasks show done or open and nothing in the view ticks: no checkbox controls and no write call when everything is tapped", async () => {
+describe("HC-40 B / HC-63: tasks in the parent app (phone ticks, tablet and laptop read-only)", () => {
+  const boxes = (m: Mount) => m.all((n) => (n.tag === "input" && n.props.type === "checkbox") || n.props.role === "checkbox" || n.props.role === "switch");
+  it("c15 (amended HC-63, phone): ticking a task sends exactly one POST /views/cards/<id>/tick with done:true and the row shows checked", async () => {
     const { m } = await mountMeer();
     expect(text(m)).toMatch(/Mijn week/);
-    expect(m.all((n) => (n.tag === "input" && n.props.type === "checkbox") || n.props.role === "checkbox" || n.props.role === "switch"), "no tick controls").toHaveLength(0);
-    const before = writes().length;
-    for (const b of buttons(m, /spelling|oefenen|opdracht|klaar|tik/i)) await m.click(b);
-    expect(writes().length, "no write").toBe(before);
-    expect(net.calls.some((c) => c.method !== "GET" && /\/(wall\/cards|cards)\/[^/]+\/(done|tick)/.test(c.url))).toBe(false);
+    const cbs = boxes(m).filter((n) => n.props.role === "checkbox");
+    expect(cbs.length, "tick controls on the phone").toBeGreaterThan(0);
+    const target = cbs[0]!;
+    expect(String(target.props["aria-checked"]), "open before").toBe("false");
+    await m.click(target);
+    await m.settle();
+    const ticks = net.calls.filter((c) => c.method === "POST" && /\/views\/cards\/[^/]+\/tick$/.test(c.url));
+    expect(ticks, "exactly one tick call").toHaveLength(1);
+    expect(ticks[0]!.url).toMatch(/\/views\/cards\/(t-Loui|t-Edial)\/tick$/);
+    expect(ticks[0]!.body?.done, "done:true").toBe(true);
+    expect(writes().length, "no other write").toBe(1);
+    expect(boxes(m).some((n) => String(n.props["aria-checked"]) === "true"), "row shows checked").toBe(true);
   });
+
+  for (const [label, vp] of [["tablet", T], ["laptop", L]] as const) {
+    it(`c15 (${label}): tasks show done or open and nothing in the view ticks: no checkbox controls and no write call when everything is tapped`, async () => {
+      const { m } = await mountMeer({ vp });
+      expect(text(m)).toMatch(/Mijn week/);
+      expect(boxes(m), "no tick controls").toHaveLength(0);
+      const before = writes().length;
+      for (const b of buttons(m, /spelling|oefenen|opdracht|klaar|tik/i)) await m.click(b);
+      expect(writes().length, "no write").toBe(before);
+      expect(net.calls.some((c) => c.method !== "GET" && /\/(wall\/cards|cards|views\/cards)\/[^/]+\/(done|tick)/.test(c.url))).toBe(false);
+    });
+  }
 });
 
 describe("HC-40 B: wall link and tick log on the same page", () => {
