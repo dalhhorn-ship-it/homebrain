@@ -95,6 +95,7 @@ Format: `## Milestone: <name> (target: YYYY-MM-DD)`, then `- [ ]` todo, `[~]` do
 - [x] HC-61 Swipe: Verwijderen (soft delete, undo) and Klaar on phone (L) (docs/specs/mobile-cockpit-dws.md)
 - [x] HC-62 Instellingen as own screen (docs/specs/settings-screen.md)
 - [x] HC-63 Tick tasks in phone Mijn week (parent app); amends HC-40 c15 (S) (docs/specs/wallboard-both-kids.md)
+- [~] HC-64 Digest mail: inline styles, no past deadlines, no past invites, test only under Toetsen (S) (docs/specs/digest-mail-fix-past-deadlines.md)
 
 ## Milestone: M3 — Landing page
 > Sequence: LP-1 is a separate fast-track deploy (landing/, own Cloudflare Workers project), independent of the app.

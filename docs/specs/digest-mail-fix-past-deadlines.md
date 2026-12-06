@@ -1,6 +1,6 @@
 # PRD: Digest mail fix: inline styles and no past deadlines
 
-> Status: draft · Owner: product-manager · Backlog: HC-64 (proposed, not yet in BACKLOG)
+> Status: approved · 2026-12-06 · by user in chat ("Ok", both open questions on the recommended defaults) · Owner: product-manager · Backlog: HC-64
 
 ## Problem
 Dan's Sunday digest ("Parent OS, Week van 7 december 2026") renders broken in the Gmail Android app (dark mode). Date chips, uppercase card titles, row padding and kid labels are gone, text runs together ("ma 7/12Topografie...", "vr 11/12Winterberg") and text touches the card border. Cause: row/chip/title styles live in a `<head><style>` block (classes .r .ct .rn .ch .kt .a .c-* .k-*), which Gmail app (non-Gmail/IMAP accounts) and some other clients strip. The approved PRD docs/specs/digest-email-design.md (HC-30) already requires inline styles. Second, the mail lists "Nog open" cards with deadlines already past ("voor 3 december 2026" in a mail for the week of 7 December), and nagging about the past is useless. Third, calendar invites could be created or updated, notifying attendees, for events that already ended.
@@ -18,13 +18,14 @@ Parent-facing mails are readable in any client and never nag about the past (doc
 2. **Past deadlines** (buildDigest in digest.ts): an open card with a due date before the digest's send day (the Sunday) is omitted from Taken and Nog open, in html and text, and is not used for the preheader. Cards with no due date stay. Due on the Sunday or later stays. The app keeps showing overdue cards with the existing "te laat"/"Verlopen" marking, unchanged.
 3. **Invites** (publisher.ts, targets.ts): never create or update an invite for an event whose end is already in the past (all-day: the day is before today, Europe/Amsterdam). Such items stay "wanted", so nothing already sent is cancelled just because it became past. Existing sent rows stay as they are. Cancelling a past event is not sent either: mark it cancelled locally only (see decision below).
 
+4. **No duplicate test** (buildDigest): a Date of kind test is listed under Toetsen only, not also under Komende week (html and text). The preheader may still use it.
+
 Unchanged: sections, order, news cap, Automatiseringen footer, subject, safety rules (ADR 0003, PROMPT.md rule 9).
 
 ## Decision (recommended default)
 Cancelling an invite for an event that is over: do not send the cancellation (no notification about something finished); record it as cancelled locally only. Alternative: send the cancel anyway so attendee calendars are tidied. Listed as open question 1.
 
 ## Non-goals
-- Duplicate "Toetsen" vs "Komende week" listing (a test shows twice). Out of scope unless Dan says yes (open question 2).
 - Headline quality of Schoolnieuws items such as "Niets voor ons.".
 - Automatiseringen footer wording.
 - Changing how overdue cards appear in the app.
@@ -39,7 +40,8 @@ Cancelling an invite for an event that is over: do not send the cancellation (no
 6. Given an invite already sent for an event that has since become past, when the publisher runs, then it does not cancel it and the row is unchanged.
 7. Given a wanted cancel for a past event, when the publisher runs, then no cancel is sent and the row is marked cancelled locally.
 8. Future and ongoing events still get create/update/cancel as before (regression).
-9. Manual: Dan checks the next Sunday digest in Gmail Android (dark mode): chips, spacing and card padding visible, no past-due items.
+9. Given a test Date in the coming week, when buildDigest runs, then it appears under Toetsen and not under Komende week, in html and text; other kinds still appear under Komende week.
+10. Manual: Dan checks the next Sunday digest in Gmail Android (dark mode): chips, spacing and card padding visible, no past-due items.
 
 ## UX / behaviour notes
 - "Today" and the send day are evaluated in Europe/Amsterdam.
@@ -54,6 +56,6 @@ Cancelling an invite for an event that is over: do not send the cancellation (no
 ## Effort and sequencing
 S overall (three small changes in digest-html.ts, digest.ts, publisher.ts/targets.ts). Value lane. Order: inline styles and past-deadline filter first (visible in the next digest), invite guard in the same slice.
 
-## Open questions
-1. Past-event cancel: local-only (recommended) or still send the cancellation?
-2. Duplicate test in "Toetsen" and "Komende week": recommend keeping the Toetsen section and dropping tests from Komende week. Out of scope unless Dan says yes.
+## Open questions (resolved 2026-12-06, Dan: "Ok" on the recommendations)
+1. Past-event cancel: local-only, no cancellation sent.
+2. Duplicate test: keep the Toetsen section, drop tests from Komende week (scope item 4, criterion 10).
