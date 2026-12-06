@@ -19,7 +19,7 @@
 | File | Lines | Summary |
 |---|---:|---|
 | CLAUDE.md | 42 | Always-loaded… |
-| docs/BACKLOG.md | 103 | Milestones and work… — sections: Milestone:…:7, Milestone:…:12, Milestone:…:39, Milestone:…:44, Milestone:…:51, Milestone:…:64, Milestone:…:99 |
+| docs/BACKLOG.md | 104 | Milestones and work… — sections: Milestone:…:7, Milestone:…:12, Milestone:…:39, Milestone:…:44, Milestone:…:51, Milestone:…:64, Milestone:…:100 |
 | docs/DEPLOY-CHECKLIST.md | 107 | For Dan, every deploy.… — sections: 1. One-time…:5, 2. Config…:18, 3. Database:44, 4. Go /…:51, 5. Smoke…:60, 6. Kill…:71, 7. Rollback…:85, One-off:…:101, One-off:…:106 |
 | docs/GOAL.md | 63 | Parent OS… — sections: Outcome:5, Users:16, Artifact type:22, Constraints:25, Risk profile:32, Acceptance…:39, Non-goals:48, First…:55, Open questions:58 |
 | docs/OPERATING-MODEL.md | 71 | How this project is… — sections: Path and rigor:5, Agents and…:11, Practices…:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations…:68 |

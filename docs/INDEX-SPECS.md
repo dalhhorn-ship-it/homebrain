@@ -16,7 +16,7 @@
 | docs/missions/ipad-kanban-report.md | 70 | Mission… — sections: Shipped:9, Verific…:18, Live…:26, For Dan:30, Assumpt…:36, Parked:52, Cost:56, Time:62, Gate…:68 |
 | docs/specs/calendar-recurring-maillinks.md | 89 | PRD:… — sections: Problem:7, Goal…:10, Users…:13, Scope:19, Non-goa…:34, Accepta…:42, UX /…:72, Risks…:77, Effort…:83, Answere…:86 |
 | docs/specs/delivery-without-work-invites.md | 54 | PRD:… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Non-goa…:28, Accepta…:31, UX /…:41, Risks…:44, Effort…:49, Open…:52 |
-| docs/specs/digest-mail-fix-past-deadlines.md | 59 | PRD:… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Decisio…:23, Non-goa…:26, Accepta…:33, UX /…:44, Risks…:49, Effort…:54, Open…:57 |
+| docs/specs/digest-mail-fix-past-deadlines.md | 61 | PRD:… — sections: Problem:5, Goal…:8, Users…:11, Scope:16, Decisio…:25, Non-goa…:28, Accepta…:34, UX /…:46, Risks…:51, Effort…:56, Open…:59 |
 | docs/specs/fast-check-and-debt-decisions.md | 76 | PRD:… — sections: Problem:5, Goal…:8, Users…:11, Scope:15, Non-goa…:24, Accepta…:30, UX /…:40, Risks…:43, Effort…:47, Open…:50, Decisio…:60 |
 | docs/specs/hc-phase1-app.md | 63 | PRD:… — sections: Problem:5, Goal…:8, Users…:11, Scope:18, Non-goa…:24, Accepta…:29, UX /…:46, Risks…:52, Effort…:59, Open…:62 |
 | docs/specs/hc-phase1-foundation.md | 78 | PRD: Phase… — sections: Problem:5, Goal…:8, Users…:11, Scope:17, Non-goa…:37, Accepta…:44, UX /…:60, Risks…:65, Effort…:74, Open…:77 |
