@@ -7511,9 +7511,6 @@
           "digest-mail-fix-past-deadlines/digest.test::HC-64 past deadlines are not nagged > c3: open cards due before the Sunday are absent from html, text and preheader",
           "digest-mail-fix-past-deadlines/digest.test::HC-64 past deadlines are not nagged > c3: with only past cards neither the card titles nor a hidden preheader mention them"
         ],
-        "4": [
-          "digest-mail-fix-past-deadlines/digest.test::HC-64 past deadlines are not nagged > c4: open cards due on the Sunday, after it, and without due date are all present"
-        ],
         "5": [
           "digest-mail-fix-past-deadlines/invites.test::HC-64 no create or update for events that are over > c5: a timed event that ended earlier today gets no event.create or event.update",
           "digest-mail-fix-past-deadlines/invites.test::HC-64 no create or update for events that are over > c5: an all-day event of a day before today (Amsterdam) gets no event.create or event.update",
@@ -7521,17 +7518,10 @@
           "digest-mail-fix-past-deadlines/invites.test::HC-64 no create or update for events that are over > c5: the late evening of the day after still counts as past for an all-day event (clock moves, still no create)"
         ],
         "6": [
-          "digest-mail-fix-past-deadlines/invites.test::HC-64 an invite already sent is left alone once the event is past > c6: a still-wanted, now-past event with a changed title gets no event.update (and no cancel); the row is unchanged",
-          "digest-mail-fix-past-deadlines/invites.test::HC-64 an invite already sent is left alone once the event is past > c6: running the planner again for the same past event changes nothing"
+          "digest-mail-fix-past-deadlines/invites.test::HC-64 an invite already sent is left alone once the event is past > c6: a still-wanted, now-past event with a changed title gets no event.update (and no cancel); the row is unchanged"
         ],
         "7": [
           "digest-mail-fix-past-deadlines/invites.test::HC-64 cancelling a past event is local only > c7: a sent event whose Date is rejected after its end sends no event.cancel and the row becomes cancelled"
-        ],
-        "8": [
-          "digest-mail-fix-past-deadlines/invites.test::HC-64 regression: future and ongoing events behave as before > c8: a future event is created, updated when edited and cancelled when rejected",
-          "digest-mail-fix-past-deadlines/invites.test::HC-64 regression: future and ongoing events behave as before > c8: an all-day event of today is created, and one in the future too",
-          "digest-mail-fix-past-deadlines/invites.test::HC-64 regression: future and ongoing events behave as before > c8: an ongoing event that is edited is updated, and cancelling it while ongoing sends the cancel",
-          "digest-mail-fix-past-deadlines/invites.test::HC-64 regression: future and ongoing events behave as before > c8: an ongoing timed event (started, not yet ended) is created"
         ],
         "9": [
           "digest-mail-fix-past-deadlines/digest.test::HC-64 a test Date is listed under Toetsen only > c9: a week with only a test Date has no Komende week listing for it",

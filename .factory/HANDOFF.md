@@ -1,4 +1,4 @@
-# Handoff — 2026-12-06 — HC-64 digest mail fix, PRD approved, acceptance tests being written
+# Handoff — 2026-12-06 — HC-64 digest mail fix built on branch, waits for Dan's ok to go to main
 
 ## Task
 Dan (screenshot of Sunday digest in Gmail Android): "Fix ui ux" + "nooit reminders sturen voor events met deadlines in het verleden".
@@ -12,7 +12,9 @@ PRD docs/specs/digest-mail-fix-past-deadlines.md approved 2026-12-06 ("Ok", both
 
 ## State
 - Branch ccr-785eb936-sgal3y (contains HC-62 commits from claude/focused-carson-21g3rg + PRD commits). Pushed.
-- test-writer writing tests/acceptance/digest-mail-fix-past-deadlines/; then second reading + `python3 scripts/acceptance.py admit digest-mail-fix-past-deadlines --reference-dir DIR`, then build.
+- HC-64 built and ticked: 14 acceptance tests admitted (second reading via scratch reference), regression tests moved to unit tests (src/features/invites/past-events.test.ts, digest.test.ts). check.sh ok (660), acceptance 915/915 (3 known missing: HC-47 c12, HC-56 c7/c8).
+- Second-reading script needs bwrap/socat; workaround: general agent writes overlay in scratch dir, absolute imports, then `admit --reference-dir`.
+- Next: ask Dan "mag HC-62 + HC-64 live?" (branch also carries HC-62). Manual check c10: Dan views next Sunday digest in Gmail Android.
 - Self-claiming a PRD exemption is denied by the classifier: always go via PRD.
 
 ## Older open items (from 2026-12-05)
