@@ -61,7 +61,8 @@ export function buildDigest(i: DigestInput): Digest {
   const sections: { title: string | null; lines: string[] }[] = [];
 
   const allow = i.allow ?? (() => true);
-  const open = i.cards.filter((c) => c.status === "open" && allow(c.type));
+  // HC-64: a deadline before the send day (the Sunday) is not nagged about in the mail; no due date or due on/after it stays.
+  const open = i.cards.filter((c) => c.status === "open" && allow(c.type) && !(c.due && c.due.slice(0, 10) < i.slotDate));
   const byDue = (a: CardRow, b: CardRow) => (a.due ?? "9999").localeCompare(b.due ?? "9999") || a.title.localeCompare(b.title);
   const mine = open.filter((c) => c.owner === i.me).sort(byDue);
   const other = open.filter((c) => c.owner !== i.me && c.owner !== "Unassigned").sort(byDue);
@@ -73,11 +74,15 @@ export function buildDigest(i: DigestInput): Digest {
   const week = i.dates
     .filter((d) => d.status !== "rejected" && d.visibility !== "work" && (d.kind === "dws" || allow(d.kind)) && day(d) >= monday && day(d) <= sunday)
     .sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
-  const dateLines = week.map((d) => {
+  const tests = week.filter((d) => d.kind === "test"); // HC-64: tests only under Toetsen
+  const nonTests = week.filter((d) => d.kind !== "test");
+  const dateLines = nonTests.map((d) => {
     const t = d.all_day ? "" : ` ${localParts(new Date(d.start)).time}`;
-    return `${shortDay(day(d))}${t}: ${sanitiseTitle(d.title)}${d.kind === "test" ? " (toets)" : ""}`;
+    return `${shortDay(day(d))}${t}: ${sanitiseTitle(d.title)}`;
   });
-  sections.push({ title: "Komende week", lines: dateLines.length ? dateLines : [QUIET_WEEK] });
+  const testLines = tests.map((d) => `${shortDay(day(d))}: ${sanitiseTitle(d.title)}${d.kid_id ? ` (${kidLabel(d.kid_id)})` : ""}`);
+  if (dateLines.length || !testLines.length) sections.push({ title: "Komende week", lines: dateLines.length ? dateLines : [QUIET_WEEK] });
+  if (testLines.length) sections.push({ title: "Toetsen", lines: testLines });
 
   if (unassigned.length) sections.push({ title: "Nog open (nog niemand)", lines: unassigned.map(cardLine) });
 
@@ -105,23 +110,24 @@ export function buildDigest(i: DigestInput): Digest {
   const item = (d: DateRow): MailWeekItem => ({
     day: shortDay(day(d)), time: d.all_day ? "" : localParts(new Date(d.start)).time, title: sanitiseTitle(d.title), kind: d.kind, kid: d.kid_id ? kidLabel(d.kid_id) : null,
   });
-  const weekItems = week.map(item);
+  const weekItems = nonTests.map(item);
+  const testItems = tests.map(item);
   const kids = new Map<string, MailWeekItem[]>();
-  for (const it of week.filter((d) => d.kind === "test").map(item)) kids.set(it.kid ?? "Algemeen", [...(kids.get(it.kid ?? "Algemeen") ?? []), it]);
+  for (const it of testItems) kids.set(it.kid ?? "Algemeen", [...(kids.get(it.kid ?? "Algemeen") ?? []), it]);
   const openItems: MailLink[] = unassigned.map((c) => ({ text: cardLine(c), href: null }));
   if (i.reviewOpen > 0) openItems.push({ text: `${i.reviewOpen} ${i.reviewOpen === 1 ? "item wacht" : "items wachten"} op controle`, href: base ? `${base}/#/review` : null });
   const model: MailModel = {
     weekLabel: `Week van ${dutchDate(monday)}`, base, week: weekItems,
-    quiet: !weekItems.length && !mine.length && !other.length && !openItems.length && !news.length ? QUIET_WEEK : null,
+    quiet: !weekItems.length && !testItems.length && !mine.length && !other.length && !openItems.length && !news.length ? QUIET_WEEK : null,
     tasks: [...mine, ...other].map((c) => ({ owner: ownerName(c.owner), title: sanitiseTitle(c.title), due: c.due ? dutchDate(c.due) : null })),
     tests: [...kids].map(([kid, items]) => ({ kid, items })), open: openItems,
     news: news.map((s) => ({ text: headline(s.text), href: newsHref(s.id) })), newsMore,
     runs: i.runs.map((r) => ({ line: (r.failed ? `FOUT ${r.line}${r.errorSummary ? ` (${r.errorSummary})` : ""}` : r.line) + (r.tokens ? `, ${r.tokens} tokens` : ""), failed: r.failed })),
   };
-  const first = weekItems[0];
+  const first = week.length ? item(week[0]!) : undefined; // the preheader may still use a test
   const pre = first ? `${first.day}: ${first.title}` : model.tasks[0] ? `${model.tasks[0].owner}: ${model.tasks[0].title}` : QUIET_WEEK;
   const html = renderDigestHtml(model, pre);
-  if (sections.length === 1 && !dateLines.length) return { subject, text: `${QUIET_WEEK}\n\n${link}`, html };
+  if (sections.length === 1 && !dateLines.length && !testLines.length) return { subject, text: `${QUIET_WEEK}\n\n${link}`, html };
   const text = sections.map((s) => `${s.title ? `${s.title}\n` : ""}${s.lines.map((l) => `- ${l}`).join("\n")}`).join("\n\n");
   return { subject, text: link ? `${text}\n\n${link}` : `${text}\n`, html };
 }

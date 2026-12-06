@@ -52,7 +52,8 @@ describe("buildDigest", () => {
       date({ title: "Werk", visibility: "work", start: "2026-12-08" }),
       date({ title: "Afgewezen", status: "rejected", start: "2026-12-08" }),
     ] });
-    expect(d.text).toContain("wo 9/12: Toets rekenen (toets)");
+    expect(d.text).toContain("Toetsen\n- wo 9/12: Toets rekenen"); // HC-64: tests only under Toetsen
+    expect(d.text).not.toContain("(toets)");
     expect(d.text).toContain("di 8/12 16:30: Oudergesprek");
     for (const x of ["Te laat", "Werk", "Afgewezen", QUIET_WEEK]) expect(d.text).not.toContain(x);
   });

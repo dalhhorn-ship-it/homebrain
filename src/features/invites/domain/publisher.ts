@@ -10,7 +10,7 @@ import { describeEvent, markerOf, sanitiseTitle } from "../../delivery/domain/sa
 import type { Outbox } from "../../delivery/domain/outbox";
 import { requireParents } from "../../../core/parents";
 import { ConfigError, RecipientRejected } from "./adapter";
-import { isQuietKind, type CalendarTarget, type DesiredEvent, type DesiredItem, type Parent } from "./targets";
+import { eventTimes, isQuietKind, type CalendarTarget, type DesiredEvent, type DesiredItem, type Parent } from "./targets";
 
 export const BUDGET_REASON = "ruisbudget overschreden";
 export const BUDGETS: Record<"family" | "work", number> = { family: 8, work: 3 };
@@ -53,6 +53,13 @@ const code = (e: unknown) => (e instanceof RecipientRejected ? "recipient_reject
 export interface PublishDeps { env: Env; db: Db; clock: Clock; store: Store; outbox: Outbox; targets: CalendarTarget[] }
 
 const CALENDAR_KEYS = new Set(["family", "work"]);
+
+/** HC-64: an event is over when its end has passed. Timed: end <= now. All-day: end is the exclusive day after, so over when end <= today (Amsterdam). */
+export function isPastEvent(ev: { end: string; allDay: boolean }, now: Date): boolean {
+  if (ev.allDay) return ev.end.slice(0, 10) <= localParts(now).date;
+  const t = Date.parse(ev.end);
+  return Number.isFinite(t) && t <= now.getTime();
+}
 
 /** The outbox payload for an event (ADR 0007): only fields the app rendered; the description ends with the idempotency marker. */
 export function eventPayload(ev: DesiredEvent, appUrl: string, idemKey: string, externalId?: string) {
@@ -108,6 +115,7 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
       const hash = JSON.stringify({ ...it.event, notify: undefined }); // notify follows from attendees/kind: not a published field
       const f = { dateId: it.dateId ?? null, attendees: it.event.attendees };
       if (row?.state === "hidden") continue;
+      if (isPastEvent(it.event, clock.now())) continue; // HC-64: never create/update an ended event; it stays wanted (no cancel)
       try {
         if (row?.external_id && row.state !== "cancelled") {
           if (row.state === "sent" && row.hash === hash) continue; // up to date: nothing to do (idempotent)
@@ -156,6 +164,12 @@ export async function publish(deps: PublishDeps): Promise<PublishResult> {
         if (row.state === "hidden" || row.state === "held_back" || (row.state === "failed" && !row.external_id)) { await drop(t, key); continue; }
         if (row.state === "cancelled" || !row.external_id) continue;
         if (row.state === "queued" && row.hash === CANCEL_HASH && (await outbox.open(t.id, key))) continue; // cancel already waiting
+        // HC-64: the event is over: send no cancellation, record it as cancelled locally only.
+        const pastDate = row.date_id ? dates.find((d) => d.id === row.date_id) : undefined;
+        if (pastDate && isPastEvent(eventTimes(pastDate), clock.now())) {
+          await save(t, key, { dateId: row.date_id, externalId: row.external_id, state: "cancelled", hash: row.hash, sentMonth: row.sent_month, attendees: JSON.parse(row.attendees) as string[], error: row.last_error });
+          continue;
+        }
         // Re-check the allowlist: stored attendees may include an address removed from PARENTS / WORK_EMAIL_DAN since (TD-027).
         const allowed = new Set([...ctx.parents.map((p) => p.email), ...(ctx.env.WORK_EMAIL_DAN ? [ctx.env.WORK_EMAIL_DAN] : [])].map((a) => a.toLowerCase()));
         const last = await outbox.latest(t.id, key);

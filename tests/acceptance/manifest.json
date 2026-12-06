@@ -424,6 +424,118 @@
       "reference": null,
       "sha": "fbd1d6f"
     },
+    "digest-mail-fix-past-deadlines/digest.test::HC-64 a test Date is listed under Toetsen only > c9: a week with only a test Date has no Komende week listing for it": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-12-06",
+      "prd": "digest-mail-fix-past-deadlines",
+      "reference": "second-reading",
+      "sha": "7da9cc8"
+    },
+    "digest-mail-fix-past-deadlines/digest.test::HC-64 a test Date is listed under Toetsen only > c9: html lists the test Date under Toetsen, not under Komende week; other kinds stay under Komende week": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-12-06",
+      "prd": "digest-mail-fix-past-deadlines",
+      "reference": "second-reading",
+      "sha": "7da9cc8"
+    },
+    "digest-mail-fix-past-deadlines/digest.test::HC-64 a test Date is listed under Toetsen only > c9: text does not list the test Date under Komende week; other kinds stay there": {
+      "before": "fail",
+      "criterion": "9",
+      "date": "2026-12-06",
+      "prd": "digest-mail-fix-past-deadlines",
+      "reference": "second-reading",
+      "sha": "7da9cc8"
+    },
+    "digest-mail-fix-past-deadlines/digest.test::HC-64 digest html survives style stripping > c1: each card heading cell has inline padding and each link has an inline colour": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-06",
+      "prd": "digest-mail-fix-past-deadlines",
+      "reference": "second-reading",
+      "sha": "7da9cc8"
+    },
+    "digest-mail-fix-past-deadlines/digest.test::HC-64 digest html survives style stripping > c1: without the <style> block each row has inline padding and each chip has inline background and a gap to the title": {
+      "before": "fail",
+      "criterion": "1",
+      "date": "2026-12-06",
+      "prd": "digest-mail-fix-past-deadlines",
+      "reference": "second-reading",
+      "sha": "7da9cc8"
+    },
+    "digest-mail-fix-past-deadlines/digest.test::HC-64 past deadlines are not nagged > c3: open cards due before the Sunday are absent from html, text and preheader": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-12-06",
+      "prd": "digest-mail-fix-past-deadlines",
+      "reference": "second-reading",
+      "sha": "7da9cc8"
+    },
+    "digest-mail-fix-past-deadlines/digest.test::HC-64 past deadlines are not nagged > c3: with only past cards neither the card titles nor a hidden preheader mention them": {
+      "before": "fail",
+      "criterion": "3",
+      "date": "2026-12-06",
+      "prd": "digest-mail-fix-past-deadlines",
+      "reference": "second-reading",
+      "sha": "7da9cc8"
+    },
+    "digest-mail-fix-past-deadlines/digest.test::HC-64 the <style> block > c2: contains only prefers-color-scheme dark-mode rules (nothing outside such a media block)": {
+      "before": "fail",
+      "criterion": "2",
+      "date": "2026-12-06",
+      "prd": "digest-mail-fix-past-deadlines",
+      "reference": "second-reading",
+      "sha": "7da9cc8"
+    },
+    "digest-mail-fix-past-deadlines/invites.test::HC-64 an invite already sent is left alone once the event is past > c6: a still-wanted, now-past event with a changed title gets no event.update (and no cancel); the row is unchanged": {
+      "before": "fail",
+      "criterion": "6",
+      "date": "2026-12-06",
+      "prd": "digest-mail-fix-past-deadlines",
+      "reference": "second-reading",
+      "sha": "7da9cc8"
+    },
+    "digest-mail-fix-past-deadlines/invites.test::HC-64 cancelling a past event is local only > c7: a sent event whose Date is rejected after its end sends no event.cancel and the row becomes cancelled": {
+      "before": "fail",
+      "criterion": "7",
+      "date": "2026-12-06",
+      "prd": "digest-mail-fix-past-deadlines",
+      "reference": "second-reading",
+      "sha": "7da9cc8"
+    },
+    "digest-mail-fix-past-deadlines/invites.test::HC-64 no create or update for events that are over > c5: a timed event that ended earlier today gets no event.create or event.update": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-06",
+      "prd": "digest-mail-fix-past-deadlines",
+      "reference": "second-reading",
+      "sha": "7da9cc8"
+    },
+    "digest-mail-fix-past-deadlines/invites.test::HC-64 no create or update for events that are over > c5: an all-day event of a day before today (Amsterdam) gets no event.create or event.update": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-06",
+      "prd": "digest-mail-fix-past-deadlines",
+      "reference": "second-reading",
+      "sha": "7da9cc8"
+    },
+    "digest-mail-fix-past-deadlines/invites.test::HC-64 no create or update for events that are over > c5: an event that is past stays unpublished when it is edited later": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-06",
+      "prd": "digest-mail-fix-past-deadlines",
+      "reference": "second-reading",
+      "sha": "7da9cc8"
+    },
+    "digest-mail-fix-past-deadlines/invites.test::HC-64 no create or update for events that are over > c5: the late evening of the day after still counts as past for an all-day event (clock moves, still no create)": {
+      "before": "fail",
+      "criterion": "5",
+      "date": "2026-12-06",
+      "prd": "digest-mail-fix-past-deadlines",
+      "reference": "second-reading",
+      "sha": "7da9cc8"
+    },
     "fast-check-and-debt-decisions/matrix-na.ui.test::HC-42 matrix not-applicable cells (1280px) > c12: every not-applicable cell is role=switch, aria-checked=false, aria-disabled=true and named 'niet van toepassing'": {
       "before": "fail",
       "criterion": "12",
