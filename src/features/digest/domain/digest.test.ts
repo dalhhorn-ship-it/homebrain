@@ -123,3 +123,19 @@ describe("Schoolnieuws order", () => {
     expect(d.text.indexOf("Nieuws nieuw")).toBeLessThan(d.text.indexOf("Nieuws oud"));
   });
 });
+
+// HC-64 c4 (moved out of the acceptance suite: it passed without the new behaviour)
+describe("past-deadline filter keeps current cards", () => {
+  it("c4: open cards due on the Sunday, after it, and without due date are all present", async () => {
+    const cards = [
+      card({ id: "a", title: "Zondag taak", owner: "Dan", due: "2026-12-06" }),
+      card({ id: "b", title: "Latere taak", owner: "Dan", due: "2026-12-09" }),
+      card({ id: "c", title: "Taak zonder datum", owner: "Dan", due: null }),
+    ];
+    const { html, text } = await buildDigest({ ...base, cards, dates: [] });
+    for (const t of ["Zondag taak", "Latere taak", "Taak zonder datum"]) {
+      expect(html, `html ${t}`).toContain(t);
+      expect(text, `text ${t}`).toContain(t);
+    }
+  });
+});

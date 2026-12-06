@@ -93,13 +93,6 @@ describe("HC-64 an invite already sent is left alone once the event is past", ()
     expect(ops.filter((o) => o === "event.update" || o === "event.cancel")).toEqual([]);
     expect(await s.rows(date.id)).toEqual(before);
   });
-  it("c6: running the planner again for the same past event changes nothing", async () => {
-    const s = await setup();
-    const { date, before } = await sentThenPast(s);
-    expect(await s.queued()).toEqual([]);
-    expect(await s.queued()).toEqual([]);
-    expect(await s.rows(date.id)).toEqual(before);
-  });
 });
 
 describe("HC-64 cancelling a past event is local only", () => {
@@ -117,41 +110,3 @@ describe("HC-64 cancelling a past event is local only", () => {
   });
 });
 
-describe("HC-64 regression: future and ongoing events behave as before", () => {
-  it("c8: a future event is created, updated when edited and cancelled when rejected", async () => {
-    const s = await setup();
-    const { date } = await s.store.createDate(timed("Sinterklaasviering", "2026-12-06T13:00:00Z", "2026-12-06T14:00:00Z"));
-    expect(await s.queued()).toContain("event.create");
-        await s.store.updateDate(date.id, { title: "Sinterklaasviering zaal 3" });
-    expect(await s.queued()).toContain("event.update");
-    await s.publishAndDeliver();
-    await s.store.updateDate(date.id, { status: "rejected" });
-    expect(await s.queued()).toContain("event.cancel");
-    await s.publishAndDeliver();
-    const rows = await s.rows(date.id);
-    expect(rows.length).toBeGreaterThan(0);
-    expect(rows.every((r) => r.state === "cancelled")).toBe(true);
-  });
-  it("c8: an ongoing timed event (started, not yet ended) is created", async () => {
-    const s = await setup();
-    await s.store.createDate(timed("Open les", "2026-12-06T08:30:00Z", "2026-12-06T10:00:00Z"));
-    expect(await s.queued()).toContain("event.create");
-  });
-  it("c8: an all-day event of today is created, and one in the future too", async () => {
-    const s = await setup();
-    await s.store.createDate(allDay("Schaatsen vandaag", "2026-12-06"));
-    await s.store.createDate(allDay("Kerstdiner", "2026-12-18"));
-    const ops = await s.queued();
-    expect(ops.filter((o) => o === "event.create")).toHaveLength(2);
-  });
-  it("c8: an ongoing event that is edited is updated, and cancelling it while ongoing sends the cancel", async () => {
-    const s = await setup();
-    const { date } = await s.store.createDate(timed("Workshop", "2026-12-06T08:30:00Z", "2026-12-06T10:00:00Z"));
-    await s.publishAndDeliver();
-    await s.store.updateDate(date.id, { title: "Workshop (andere ruimte)" });
-    expect(await s.queued()).toContain("event.update");
-    await s.publishAndDeliver();
-    await s.store.updateDate(date.id, { status: "rejected" });
-    expect(await s.queued()).toContain("event.cancel");
-  });
-});

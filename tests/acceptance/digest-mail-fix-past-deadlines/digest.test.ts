@@ -123,18 +123,6 @@ describe("HC-64 past deadlines are not nagged", () => {
     const { html, text } = await build({ cards: past, dates: [] });
     for (const t of ["Verlopen taak Dan", "Verlopen taak Partner"]) { expect(html).not.toContain(t); expect(text).not.toContain(t); }
   });
-  it("c4: open cards due on the Sunday, after it, and without due date are all present", async () => {
-    const cards = [
-      card({ id: "a", title: "Zondag taak", owner: "Dan", due: "2026-12-06" }),
-      card({ id: "b", title: "Latere taak", owner: "Dan", due: "2026-12-09" }),
-      card({ id: "c", title: "Taak zonder datum", owner: "Dan", due: null }),
-    ];
-    const { html, text } = await build({ cards, dates: [] });
-    for (const t of ["Zondag taak", "Latere taak", "Taak zonder datum"]) {
-      expect(html, `html ${t}`).toContain(t);
-      expect(text, `text ${t}`).toContain(t);
-    }
-  });
 });
 
 describe("HC-64 a test Date is listed under Toetsen only", () => {
