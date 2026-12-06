@@ -23,7 +23,7 @@
 | docs/DEPLOY-CHECKLIST.md | 107 | For Dan, every deploy.… — sections: 1. One-time…:5, 2. Config…:18, 3. Database:44, 4. Go /…:51, 5. Smoke…:60, 6. Kill…:71, 7. Rollback…:85, One-off:…:101, One-off:…:106 |
 | docs/GOAL.md | 63 | Parent OS… — sections: Outcome:5, Users:16, Artifact type:22, Constraints:25, Risk profile:32, Acceptance…:39, Non-goals:48, First…:55, Open questions:58 |
 | docs/OPERATING-MODEL.md | 71 | How this project is… — sections: Path and rigor:5, Agents and…:11, Practices…:28, Policies:37, Commands:43, Quality gates:51, Deploy:60, Budgets:63, Deviations…:68 |
-| docs/TECH-DEBT.md | 80 | Known shortcuts and… — sections: Open:7, Resolved:45 |
+| docs/TECH-DEBT.md | 81 | Known shortcuts and… — sections: Open:7, Resolved:45 |
 | docs/TEMPLATE-GUIDE.md | 134 | A template for… — sections: Start a new…:5, Adopt an…:18, The flow:38, What's inside:69, Guard rails,…:84, Autonomy pack:91, Commands:111, Maintaining…:128, License:132 |
 | docs/design/mijn-week-tab-print-margins-theme/ux-review.md | 24 | UX review: HC-48 Mijn… — sections: Checked and…:21 |
 | docs/design/mobile-cockpit/design-de.md | 33 | Design: phone cockpit,… |
@@ -65,6 +65,7 @@
 | docs/reviews/review-2026-12-05-hc57-61.md | 9 | Review HC-57..HC-61… |
 | docs/reviews/review-2026-12-05-hc62.md | 17 | Review HC-62… |
 | docs/reviews/review-2026-12-05-hc63.md | 5 | Review HC-63 + phone… |
+| docs/reviews/review-2026-12-06-hc64.md | 5 | Review HC-64 (digest… |
 | docs/reviews/ux-review-2026-11-30-a.md | 63 | Part of [the UX review… — sections: 1. Taken…:5, 2. + Plan…:19, 3. The…:34, 4. The Kind…:54 |
 | docs/reviews/ux-review-2026-11-30-b.md | 66 | Part of [the UX review… — sections: 5. Loui's…:5, 6. On a…:22, 7. Actions…:34, 8. A dropped…:50 |
 | docs/reviews/ux-review-2026-11-30-c.md | 59 | Part of [the UX review… — sections: 9.…:5, 10. Kalender…:18, 11. Touch…:31, Leave alone:54 |
