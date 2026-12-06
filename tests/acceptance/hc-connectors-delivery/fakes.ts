@@ -64,7 +64,7 @@ export interface RunnerOpts {
 export async function runDelivery(t: { request: (p: string, i?: RequestInit) => Response | Promise<Response> }, o: RunnerOpts) {
   const call = (path: string, body: unknown, token = DELIVERY_TOKEN) =>
     Promise.resolve(t.request(`/api/delivery/v1${path}`, { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify(body) }));
-  const ids = o.calendarIds ?? CAL_IDS;
+  const ids: Record<string, string> = o.calendarIds ?? CAL_IDS;
   const claimRes = await call("/outbox/claim", { limit: o.limit ?? 20 });
   const claim: any = claimRes.status === 200 ? await claimRes.json() : { items: [] };
   const acks: { item: any; status: number; sent: any }[] = [];

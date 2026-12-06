@@ -46,7 +46,6 @@ async function setup(now = NOW) {
 type S = Awaited<ReturnType<typeof setup>>;
 const timed = (title: string, start: string, end: string) => ({ title, start, end, allDay: false, kind: "event" as const, visibility: "family" as const, status: "confirmed" as const });
 const allDay = (title: string, start: string) => ({ title, start, allDay: true, kind: "event" as const, visibility: "family" as const, status: "confirmed" as const });
-const creates = (ops: string[]) => ops.filter((o) => o === "event.create" || o === "event.update");
 
 /** A family event today 14:00-15:00 that was sent while still in the future; afterwards the clock moves to 16:00 (it is now past). */
 async function sentThenPast(s: S) {
